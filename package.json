@@ -1,0 +1,17 @@
+{
+  "name": "faderui-monorepo",
+  "private": true,
+  "packageManager": "bun@1.3.14",
+  "workspaces": [
+    "apps/web",
+    "mcp"
+  ],
+  "scripts": {
+    "check": "bun run --cwd apps/web check && bun run --cwd mcp typecheck && scripts/check-clean.sh history . && scripts/check-clean.sh brand .",
+    "test": "bun run --cwd apps/web test && cd mcp && bun test",
+    "build": "bun run --cwd apps/web build"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,162 @@
+import { MOTION_CSS } from "@/lib/motion-css";
+
+/**
+ * The Fader UI theme layer: everything a project needs for the components to look
+ * right without shadcn. Paste it into your globals.css (below `@import
+ * "tailwindcss";`). A shadcn project has the base tokens already and gets
+ * Fader UI's extras from the `theme` registry item, which lib/theme-registry.ts
+ * builds from this string.
+ *
+ * Keep in sync with src/styles/globals.css (this is the consumer-facing subset:
+ * tokens, @theme mappings, animations and the utilities components rely on,
+ * minus site-only bits like grid-noise and shiki).
+ */
+export const THEME_CSS = `@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+    /* Base palette */
+    --background: oklch(99% 0.004 270);
+    --foreground: oklch(22% 0.075 270);
+    --card: oklch(96.5% 0.012 270);
+    --muted-foreground: oklch(50% 0.06 270);
+    --border: oklch(22% 0.075 270 / 0.08);
+    /* Fader UI extensions */
+    --border-strong: #c6c6c0;
+    --surface-2: #efefeb;
+    --surface-3: #e3e3de;
+    --sky: #2a66c8;
+    --fader-accent: #bf5520;
+    --fader-accent-foreground: #ffffff;
+    --neon: oklch(80% 0.22 145);
+    --danger: oklch(62% 0.22 25);
+    --success: #0f7a5c;
+    --warning: oklch(78% 0.18 75);
+    --glass-bg: oklch(99% 0.004 270 / 0.55);
+    --glass-border: oklch(22% 0.075 270 / 0.08);
+    --glass-strong-bg: rgb(255 255 255 / 0.7);
+    --glass-thin-bg: rgb(255 255 255 / 0.45);
+    /* shadcn semantic tokens */
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --primary: oklch(22% 0.075 270);
+    --primary-foreground: oklch(99% 0.004 270);
+    --secondary: var(--card);
+    --secondary-foreground: var(--foreground);
+    --muted: var(--card);
+    --accent: var(--fader-accent);
+    --accent-foreground: var(--fader-accent-foreground);
+    --destructive: var(--danger);
+    --input: var(--border);
+    --ring: var(--border-strong);
+}
+
+.dark {
+    --background: oklch(17% 0.03 270);
+    --foreground: oklch(96% 0.01 270);
+    --card: oklch(21% 0.035 270);
+    --muted-foreground: oklch(68% 0.04 270);
+    --border: oklch(96% 0.01 270 / 0.06);
+    --border-strong: #3a3b40;
+    --surface-2: #202124;
+    --surface-3: #2b2c30;
+    --sky: #9cc4ff;
+    --success: #7fe0c0;
+    --fader-accent: #ffad7a;
+    --fader-accent-foreground: #2a1408;
+    --primary: oklch(96% 0.01 270);
+    --primary-foreground: oklch(17% 0.03 270);
+    --glass-bg: oklch(21% 0.035 270 / 0.55);
+    --glass-border: oklch(96% 0.01 270 / 0.08);
+    --glass-strong-bg: oklch(21% 0.035 270 / 0.6);
+    --glass-thin-bg: oklch(17% 0.03 270 / 0.45);
+}
+
+@theme inline {
+${MOTION_CSS}
+
+    --color-border: var(--border);
+    --color-border-strong: var(--border-strong);
+    --color-surface-2: var(--surface-2);
+    --color-surface-3: var(--surface-3);
+    --color-sky: var(--sky);
+    --color-neon: var(--neon);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-fader-accent: var(--fader-accent);
+    --color-fader-accent-foreground: var(--fader-accent-foreground);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+}
+
+@theme {
+    --animate-marquee: marquee 30s linear infinite;
+    --animate-marquee-vertical: marquee-vertical 30s linear infinite;
+    --animate-shimmer: shimmer 2.5s linear infinite;
+
+    @keyframes marquee {
+        from { transform: translateX(0); }
+        to { transform: translateX(calc(-100% - var(--gap, 1rem))); }
+    }
+    @keyframes marquee-vertical {
+        from { transform: translateY(0); }
+        to { transform: translateY(calc(-100% - var(--gap, 1rem))); }
+    }
+    @keyframes shimmer {
+        from { background-position: 200% 0; }
+        to { background-position: -200% 0; }
+    }
+}
+
+@layer utilities {
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { scrollbar-width: none; }
+
+    .mask-radial-fade {
+        mask-image: radial-gradient(ellipse at center, black 40%, transparent 75%);
+    }
+    .mask-b-fade {
+        mask-image: linear-gradient(to bottom, black 60%, transparent);
+    }
+
+    .glass {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px) saturate(160%);
+        border: 1px solid var(--glass-border);
+        box-shadow:
+            0 1px 0 0 rgb(255 255 255 / 0.06) inset,
+            0 24px 60px -24px rgb(0 0 0 / 0.45);
+    }
+    .glass-strong {
+        background: var(--glass-strong-bg);
+        backdrop-filter: blur(16px);
+    }
+    .glass-thin {
+        background: var(--glass-thin-bg);
+        backdrop-filter: blur(12px);
+        border: 1px solid var(--glass-border);
+    }
+
+    .press {
+        transition: transform 120ms var(--ease-fader-out);
+    }
+    .press:active {
+        transform: scale(0.97);
+    }
+}
+`;

@@ -1,0 +1,120 @@
+{
+  "hero": {
+    "headline": "<line>Animated React UI</line> <last>for people and agents.</last>",
+    "lede": "<strong>{count} agent-operable, spring-animated components, micro-interactions, and zero-dependency Web Audio sounds</strong> built on Vercel Labs' <uisdk>UI SDK</uisdk>, Motion, and Tailwind CSS. Copy the source into your app—no DOM scraping, no lock-in.",
+    "browse": "Browse components",
+    "getStarted": "Get started",
+    "copyForAgent": "Copy for your agent",
+    "agentNote": "100% agent coverage verified across all {interactiveCount} interactive controls via <code>createAgent().snapshot()</code>—plus an <link>MCP server and agent guide</link>."
+  },
+  "wall": {
+    "title": "Touch any of them",
+    "body": "Every tile is the working component. Hover it, press it or drag it; some play by themselves. Open one to read its code.",
+    "filterLabel": "Show components from",
+    "filters": {
+      "all": "All",
+      "components": "Components",
+      "micro-interactions": "Micro",
+      "sounds": "Sounds"
+    },
+    "hints": {
+      "hover": "Hover",
+      "press": "Press",
+      "pressHold": "Press and hold",
+      "drag": "Drag",
+      "type": "Type",
+      "scroll": "Scroll or drag",
+      "plays": "Plays by itself",
+      "keys": "Arrow keys or a press"
+    },
+    "seeAll": "See every component",
+    "seeCategory": "See all {count} in {name}",
+    "speedHint": "Drag it. Every demo slows down.",
+    "reducedNote": "Your system asks for less motion, so these fade and do not travel."
+  },
+  "motion": {
+    "title": "One motion language, in one file",
+    "body": "Every component moves on the same few springs and curves. They live in <code>lib/ease.ts</code>, so the library feels made by one hand, and one change there reaches all of it.",
+    "body2": "Motion follows the person. A pointer animates a popup; a key opens and closes it at once. Turn on reduced motion and the movement goes, the meaning stays.",
+    "keys": "<kbd>Enter</kbd> opens at once <kbd>Esc</kbd> closes at once",
+    "curves": {
+      "popup": { "name": "Popup spring", "use": "Menus, tooltips, toasts" },
+      "glide": { "name": "Glide", "use": "Sliders and dragged handles" },
+      "accordion": { "name": "Accordion spring", "use": "Panels that open" },
+      "exit": { "name": "Popup exit", "use": "Leaving, never waits" }
+    },
+    "source": "Drawn from <code>lib/ease.ts</code>. The dots follow the Speed control.",
+    "again": "Run them again"
+  },
+  "agents": {
+    "title": "AI agents can operate your UI, no DOM scraping",
+    "body": "Normally, browser agents and in-app copilots have to take screenshots, guess coordinates, or break on CSS selectors. Every Fader UI component exposes its label, live state, and typed actions through UI SDK automatically.",
+    "userPanel": "What users see",
+    "switches": {
+      "emailAlerts": "Email alerts",
+      "weeklySummary": "Weekly summary"
+    },
+    "volume": "Alert volume",
+    "promptsLabel": "Ask an agent",
+    "prompts": {
+      "alertsLoud": "Turn on alerts at 80%",
+      "muteAll": "Mute all emails",
+      "reset": "Reset defaults"
+    },
+    "logIdle": "Pick a prompt above to run real UI SDK actions on these controls.",
+    "logRunning": "Running {step}…",
+    "logDone": "Done in {count, plural, one {# step} other {# steps}}, zero CSS selectors.",
+    "logFail": "The agent step failed.",
+    "snapshot": "What the agent sees",
+    "snapshotNote": "@ui-sdk/react/agent",
+    "stateOn": "on",
+    "stateOff": "off",
+    "actionsLabel": "actions"
+  },
+  "tests": {
+    "title": "Tested before it is called done",
+    "body": "Every interactive component is verified for UI SDK agent snapshots, keyboard navigation, and axe accessibility, with popup timing and reduced-motion guarantees checked in Chromium CI.",
+    "items": {
+      "agentCoverage": { "name": "100% agent coverage", "detail": "All {count} interactive components verified in createAgent().snapshot() — zero missing" },
+      "keyboard": { "name": "Keyboard", "detail": "Tab, arrows, Enter and Escape, driven in tests" },
+      "axe": { "name": "Roles and names", "detail": "Checked with axe for every tested state" },
+      "reducedMotion": { "name": "Reduced motion", "detail": "Movement drops out, fades and color stay" },
+      "browser": { "name": "Real browser timing", "detail": "Popup timing and reduced-motion guarantees verified in Chromium CI" }
+    }
+  },
+  "takeHome": {
+    "title": "Take one home",
+    "body": "Nothing to install up front and no package to keep up to date. Each component is a file in your project.",
+    "pick": {
+      "title": "Pick one",
+      "body": "Slow it down here, see how it moves, then copy it from its page."
+    },
+    "run": {
+      "title": "Run the command",
+      "body": "The shadcn CLI fetches it from the registry, with the files it needs."
+    },
+    "own": {
+      "title": "Own the file",
+      "body": "Change anything. Or let your coding agent do steps 1 and 2 through the MCP server.",
+      "added": "added"
+    }
+  },
+  "card": {
+    "view": "View {name}"
+  },
+  "faq": {
+    "title": "Questions people ask first",
+    "free": {
+      "question": "Can I use Fader UI in paid work?",
+      "answer": "Yes. The library is under the MIT license, so you can use it and change it in commercial apps. Any copy of the source, or of a large part of it, has to keep the copyright and license notice. <link>Read the license</link>."
+    },
+    "install": {
+      "question": "How does a component get into my app?",
+      "answer": "Each component page shows a shadcn command, such as <code>{command}</code>. It switches between bun, npm, pnpm and yarn, and the Manual tab has the files if you would rather copy them."
+    }
+  },
+  "category": {
+    "others": "Other categories",
+    "count": "{count, plural, one {# component} other {# components}}"
+  }
+}

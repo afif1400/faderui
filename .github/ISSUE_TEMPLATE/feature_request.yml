@@ -1,0 +1,39 @@
+name: Feature request
+description: Suggest a new component, micro-interaction, sound, or improvement.
+title: "[Feature]: "
+labels: ["enhancement", "needs-triage"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - New component
+        - New micro-interaction
+        - New sound
+        - Improvement to an existing item
+        - Agent operability
+        - Docs site
+        - MCP server
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does it solve?
+      description: The use case, and why existing items do not cover it.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposal
+      description: How it should look, move, sound, and behave, including keyboard, touch, reduced motion, and how an agent would operate it.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Links or recordings that show what you mean. Please only share material you are allowed to share.

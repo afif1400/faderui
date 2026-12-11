@@ -1,0 +1,92 @@
+---
+name: faderui
+description: Find and install Fader UI (@faderui) animated, agent-operable React components, micro-interactions, and synthesized UI sounds from the public MCP server or shadcn registry. Reach for it when a task needs animated UI controls (buttons, dialogs, selects, tabs, switches, menus, popovers, drawers, date pickers), focused micro-interactions (copy, like, confirm), or Web Audio UI sounds. It turns a request into the exact @faderui install slug, so you install a tested component rather than writing a custom control from scratch.
+---
+
+# Fader UI
+
+Fader UI ships copy-paste source across three web sections — `components` (built on `@ui-sdk/react` and Motion), `micro-interactions`, and `sounds` (zero-dependency Web Audio presets). You install them through the public MCP server or from the `@faderui` registry with the shadcn CLI.
+
+The [AI agents guide](http://localhost:3000/docs/ai-agents) lists the live endpoints and setup steps.
+`http://localhost:8787/mcp` is the public MCP server (free, stateless Streamable HTTP, no API key required).
+
+## Workflow
+
+1. Find the component. With the MCP server connected, call `search_components` or `list_components` (optionally filtered by category: `components`, `micro-interactions`, or `sounds`). Without MCP, fetch the live index:
+
+```bash
+curl -fsS http://localhost:3000/r
+```
+
+2. Install using the exact slug from `install_slugs`. Each component has one canonical install slug (extra styles are props and examples on the same page). Call MCP `get_install_command` to verify a slug first.
+3. Read the docs before you write code. Call MCP `get_component_docs` or fetch `http://localhost:3000/r/<slug>.md` for usage examples, props with types and defaults, exported data types, and accessibility notes. To inspect source directly, call MCP `get_component` or run:
+
+```bash
+npx shadcn@latest view @faderui/<slug>
+```
+
+The first time a project installs a Fader UI component, call MCP `get_setup` or read `http://localhost:3000/docs/theme`. Components built on `@ui-sdk/react` also need `@import "@ui-sdk/core/layer.css";` as the first line of the stylesheet so the `ui-sdk` CSS layer stays below Tailwind's. If a component uses Fader UI's extra theme tokens, the shadcn CLI adds them automatically; for manual installs, add `http://localhost:3000/r/theme.json` or paste `http://localhost:3000/theme.css` once.
+
+4. Write every file the MCP server returns (adjusting paths and import aliases to match the project) and install its npm dependencies, or install with the user's package manager:
+
+```bash
+# Direct registry URL (works immediately with no components.json setup)
+npx shadcn@latest add http://localhost:3000/r/<slug>.json
+# or once @faderui is configured in components.json
+npx shadcn@latest add @faderui/<slug>
+```
+
+5. Import the named exports from the added files. There is no `faderui` runtime package.
+
+Treat the live registry as the authority. Use the picker table below only to distinguish similar items.
+
+## Picker
+
+<!-- picker:start (generated from lib/agent-picker.ts; run bun scripts/sync-skill.ts) -->
+
+| User asks for | Install `@faderui/...` | Avoid |
+| --- | --- | --- |
+| A stacked list of expandable FAQ or settings sections | `accordion` | Use `collapsible` for a single standalone disclosure section. |
+| A confirmation dialog for destructive or irreversible actions | `alert-dialog` | Use `dialog` for general modals and `hold-to-confirm` for inline hold confirmations. |
+| A freeform text input with filtered autocomplete suggestions | `autocomplete` | Use `combobox` when values must come from a known option set. |
+| A button with press motion and async loading state | `button` | Use `copy-button` for clipboard copy and `like-button` for stateful favorites. |
+| A color picker with 2D color area, hue/alpha sliders, and swatches | `color-picker` | Use `slider` for generic numeric ranges. |
+| A searchable single- or multi-select dropdown with chips | `combobox` | Use `select` for short fixed option lists without typing and `autocomplete` for freeform text. |
+| A searchable command palette or quick-jump launcher | `command`, `dialog` | Use `combobox` for form option selection and `autocomplete` for freeform text suggestions. |
+| A date or date-range picker with a popup calendar | `date-picker` | Use `date-input` for keyboard-only segmented entry and `calendar` for an inline always-visible calendar. |
+| A modal dialog for focused tasks or forms | `dialog` | Use `toast` for non-blocking status notifications. |
+| A slide-over sheet or draggable bottom drawer | `drawer` | Use `dialog` for centered modal forms. |
+| An interactive image cropper with zoom, rotation, aspect ratio, and export helper | `image-cropper` | Use `file-input` for file selection and drag-and-drop uploads. |
+| A dropdown action menu or right-click context menu | `menu` | Use `select` for choosing a form value and `menubar` for desktop menu bars. |
+| An interactive floating panel anchored to a button | `popover` | Use `tooltip` for short non-interactive hints and `hover-card` for read-only hover previews. |
+| A compact segmented pill switcher with a gliding active indicator | `segmented-control` | Use `tabs` when each option reveals its own content panel and `radio` for vertical form lists. |
+| A dropdown select menu to pick from options | `select` | Use `tabs` for switching between visible views in place. |
+| A single- or dual-thumb range slider with keyboard stepping | `slider` | Use `number-input` for exact numeric typing and `meter` for read-only threshold gauges. |
+| An on/off toggle switch for settings | `switch` | Use `like-button` for social favorites or `button` for one-shot actions. |
+| Animated tabs with a sliding active indicator | `tabs` | Use `select` when choosing a single form value from a compact popup list. |
+| Non-blocking toast notifications with actions | `toast` | Use `dialog` when the user must respond before continuing. |
+| A brief hover or focus hint with an optional shortcut | `tooltip` | Use `popover` for interactive controls inside a popup. |
+| A hierarchical file or outline tree with expand/collapse and selection | `tree` | Use `listbox` for flat lists and `menu` for transient action popups. |
+| A nested request trace or performance span waterfall chart | `waterfall` | Use `timeline` for chronological activity feeds and status steps. |
+| A copy-to-clipboard button with checkmark feedback | `copy-button` | Use `button` for general actions. |
+| A compact search icon button that morphs into an inline search field | `expandable-search` | Use `command` for full modal quick-jump search palettes. |
+| An inline press-and-hold confirmation button with progress fill | `hold-to-confirm` | Use `alert-dialog` when the user needs to read a detailed warning before confirming. |
+| An animated heart or favorite toggle button | `like-button` | Use `switch` for binary settings. |
+| A crisp synthesized UI button click sound with zero audio files | `click` | Use `tick` for slider detents and `snap` for toggles or checkboxes. |
+| A bright two-note Web Audio success chime for completed tasks | `success-chime` | Use `confirm` for subtle single confirmations and `notify` for neutral alerts. |
+
+<!-- picker:end -->
+
+## Composition rules
+
+- Install a Fader UI component before writing a one-off animated control from scratch.
+- Import named exports from the files shadcn added.
+- Adjust layout and local styles via `className`; keep internal motion and accessibility wiring intact unless asked to change it.
+- Keep the helpers the registry bundles (`@/lib/ease`, `@/lib/utils`, `@/lib/ui-sdk-popup`, `@/lib/sound`).
+- Guard any custom transform motion with `useReducedMotion()` from `motion/react`.
+- Guard decorative hover effects with `useHoverCapable()`.
+- Animate `transform` and `opacity` only; avoid animating layout properties.
+
+## In this repo
+
+To work on Fader UI itself, follow root `AGENTS.md` and `apps/web/AGENTS.md`. Each new v1 component, micro-interaction, or sound is written as a brand-new file (`components/ui/`, `components/micro/`, or `lib/sounds/`) with a preview, registry metadata, accessibility + UI SDK agent operability tests (`bun test`), and — for popups — a case on `/dev/harness` verified with `bun run check:browser -- --engine chromium --strict`. Both `bun run check` and `bun test` must pass.

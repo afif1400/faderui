@@ -1,0 +1,34 @@
+# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+
+# dependencies
+/node_modules
+
+# testing
+/coverage
+
+# build output (vite + scripts/build-static.ts) and wrangler state
+/dist/
+/.build/
+/.tanstack/
+/.wrangler/
+.dev.vars*
+
+# misc
+.DS_Store
+*.pem
+
+# local env files
+.env*.local
+
+# typescript
+*.tsbuildinfo
+
+# local working notes
+/docs/
+
+# editor / local agent config
+.claude/
+.env
+
+# browser check output (scripts/browser-check.ts)
+/.browser-check/

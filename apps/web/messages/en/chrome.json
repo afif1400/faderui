@@ -1,0 +1,103 @@
+{
+  "header": {
+    "components": "Components",
+    "micro-interactions": "Interactions",
+    "sounds": "Sounds",
+    "playground": "Playground",
+    "themes": "Themes",
+    "starOnGithub": "Star on GitHub",
+    "starOnGithubCount": "Star on GitHub, {count} stars",
+    "resources": "Resources",
+    "gettingStarted": "Getting started",
+    "motionGuides": "Motion guides",
+    "howToGuides": "How-to guides",
+    "changelog": "Changelog",
+    "menu": {
+      "gettingStarted": "Prerequisites, UI SDK CSS layer, and first install",
+      "playground": "Shape a spring or a curve, take the code",
+      "themes": "Try your colors on every component",
+      "motionGuides": "How long, which curve, and reduced motion",
+      "howToGuides": "Build familiar animated UI, step by step",
+      "changelog": "What was added and fixed"
+    },
+    "home": "Fader UI home",
+    "more": "More"
+  },
+  "speed": {
+    "title": "Speed",
+    "group": "Demo speed",
+    "label": "Speed of the demos on this page",
+    "reset": "{value}, reset to 1×",
+    "resetHint": "Reset to 1×. Double click the slider to do the same.",
+    "chip": "Speed of the demos on this page, {value}",
+    "description": "Pick a preset or drag the fader to slow down every moving demo.",
+    "presets": "Speed presets",
+    "slowMoLabel": "Slow-mo",
+    "slowMoOn": "Return demos to normal speed (1.0×)",
+    "slowMoOff": "Slow down demos to 0.2×"
+  },
+  "sound": {
+    "label": "Mute sounds",
+    "mute": "Mute sounds",
+    "unmute": "Turn sounds on"
+  },
+  "mobileNav": {
+    "open": "Open navigation",
+    "close": "Close navigation",
+    "title": "Menu",
+    "browse": "Components",
+    "more": "More"
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "dock": {
+    "email": "Email"
+  },
+  "docsPages": {
+    "gettingStarted": "Getting started",
+    "aiAgents": "AI Agents",
+    "agentGuide": "Agent Guide",
+    "motionGuides": "Motion Guides",
+    "themeSetup": "Theme setup",
+    "changelog": "Changelog",
+    "forCodingAgents": "For coding agents",
+    "theming": "Theming",
+    "motionPatterns": "Motion patterns"
+  },
+  "sidebar": {
+    "home": "Home",
+    "resources": "Resources"
+  },
+  "search": {
+    "label": "Search components",
+    "trigger": "Find a component",
+    "placeholder": "Button, dialog, select…",
+    "empty": "Nothing by that name. Try a shorter word.",
+    "pages": "Pages"
+  },
+  "footer": {
+    "description": "Animated, agent-operable React components powered by UI SDK, kept in your project as source. Slow any demo down before you take it.",
+    "columns": {
+      "library": "Library",
+      "learn": "Learn",
+      "agents": "For agents",
+      "faderui": "Fader UI"
+    },
+    "agentGuide": "Agent guide",
+    "mcpServer": "MCP server",
+    "github": "GitHub",
+    "copyright": "© {year} Fader UI",
+    "docsTagline": "Animated, agent-operable React components",
+    "label": "Footer"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "Nothing lives at this address.",
+    "homeLabel": "Back home",
+    "browseLabel": "Browse components"
+  }
+}

@@ -1,0 +1,53 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { createAgent } from "@ui-sdk/react/agent";
+import { axe } from "jest-axe";
+import { Field, FieldLabel } from "@/components/ui/field";
+import { Switch } from "@/components/ui/switch";
+
+afterEach(cleanup);
+
+describe("Switch", () => {
+  test("passes axe, accepts focus, toggles on activation, and supports UI SDK agent", async () => {
+    const agent = createAgent();
+
+    const { container, getByRole } = render(
+      <div>
+        <Field>
+          <FieldLabel>Spring motion</FieldLabel>
+          <Switch />
+        </Field>
+        <Field disabled>
+          <FieldLabel>Locked setting</FieldLabel>
+          <Switch defaultChecked />
+        </Field>
+      </div>,
+    );
+
+    expect((await axe(container)).violations).toEqual([]);
+
+    const control = getByRole("switch", { name: "Spring motion" });
+    expect(control.getAttribute("aria-checked")).toBe("false");
+
+    act(() => {
+      control.focus();
+    });
+    expect(document.activeElement).toBe(control);
+    fireEvent.click(control);
+    expect(control.getAttribute("aria-checked")).toBe("true");
+
+    const entry = agent.snapshot().find((item) => item.component === "switch" && item.label === "Spring motion");
+    if (!entry) throw new Error("Expected Spring motion switch in agent snapshot");
+
+    const res = await act(() =>
+      agent.act({ steps: [{ ref: entry.ref, action: "setChecked", args: [false] }] }),
+    );
+    expect(res.ok).toBe(true);
+    expect(control.getAttribute("aria-checked")).toBe("false");
+
+    const refused = await act(() =>
+      agent.act({ steps: [{ ref: "Locked setting", action: "setChecked", args: [false] }] }),
+    );
+    expect(refused.ok).toBe(false);
+  });
+});

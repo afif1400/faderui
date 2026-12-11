@@ -1,0 +1,167 @@
+{
+  "newBadge": "New",
+  "category": {
+    "new": "New",
+    "ogImageAlt": "{name} by Fader UI",
+    "components": {
+      "title": "Animated React components to slow down and copy",
+      "heading": "Animated React components",
+      "description": "Animated, agent-operable React components built on UI SDK and Tailwind CSS. Slow any demo with Speed in the top bar, then take its TypeScript source into your app.",
+      "allLabel": "All animated components",
+      "count": "{count, plural, one {# component} other {# components}}"
+    },
+    "micro-interactions": {
+      "title": "React Micro-interactions",
+      "heading": "Micro-interactions",
+      "subheading": "Small React controls with a bit of motion. Press one, then take its source.",
+      "description": "Focused interactive moments for common interface actions that answer a press with motion. Each one is a file you copy into your app.",
+      "allLabel": "All micro-interactions",
+      "count": "{count, plural, one {# micro-interaction} other {# micro-interactions}}",
+      "filterLabel": "Filter by interaction",
+      "filters": {
+        "all": "All",
+        "tap": "Tap",
+        "select": "Select",
+        "feedback": "Feedback"
+      },
+      "open": "Open {name}",
+      "play": "Play {name}",
+      "pause": "Pause {name}"
+    },
+    "sounds": {
+      "title": "UI Sound Effects for React",
+      "heading": "Sounds",
+      "subheading": "Short interface sounds, made in the browser as they play. Press a pad to hear one.",
+      "description": "Tactile UI sound presets for React, synthesized with Web Audio when they play, with zero audio files. Install any preset with one shadcn command.",
+      "allLabel": "All sounds",
+      "count": "{count, plural, one {# sound} other {# sounds}}",
+      "muted": "Sounds are muted. Turn them on",
+      "keysHint": "Press any sound pad to hear it, or open a preset for its source and install command.",
+      "play": "Play {name}",
+      "open": "Open {name} docs",
+      "code": "Code"
+    }
+  },
+  "component": {
+    "seoTitle": "Animated {name} for React",
+    "metaDescription": "{description} An open-source motion component for React and Next.js, free to use. Install it with the shadcn CLI or copy the source in.",
+    "ogImageAlt": "{name} component preview",
+    "preview": "Preview",
+    "usage": "Usage",
+    "code": "Code",
+    "files": "Files",
+    "copyAll": "Copy all",
+    "loadError": "This file didn't load. Refresh the page and it will be fetched again.",
+    "lines": "{count, plural, one {# line} other {# lines}}",
+    "moreVariants": "More in {name}",
+    "variantSeoTitle": "{name} for React",
+    "install": "Install",
+    "installDescription": "One shadcn command, or copy the files yourself.",
+    "composition": "Composition",
+    "howItWorks": "How it works",
+    "note": "Note:",
+    "relatedComponents": "Related components",
+    "updated": "Updated <time>{date}</time>",
+    "contributedBy": "Contributed by",
+    "includesDesignsBy": "Includes designs by",
+    "opensInNewTab": "(opens in a new tab)",
+    "home": "Home",
+    "breadcrumb": "Breadcrumb",
+    "variants": "Variants",
+    "accessibility": "Keyboard and accessibility",
+    "props": "Props"
+  },
+  "install": {
+    "cli": "CLI",
+    "manual": "Manual",
+    "themeNotice": "The component reads Fader UI's theme tokens. Set them up one time with <code>{command}</code>, or paste the theme CSS. <link>Theme setup</link>",
+    "dependencies": "Install dependencies",
+    "layer": "Add the UI SDK layer",
+    "layerHint": "This component is built on UI SDK. Put this line first in your global stylesheet, above Tailwind, so your own styles win over UI SDK's.",
+    "addFiles": "{count, plural, one {Add # file} other {Add # files}}",
+    "filesHint": "Each file keeps the path shown in this list. To read one before you copy it, open it in the Code tab above.",
+    "copyAll": "Copy all"
+  },
+  "copyButton": {
+    "copy": "Copy code",
+    "copied": "Copied"
+  },
+  "headingAnchor": {
+    "copy": "Copy link",
+    "copyAria": "Copy link to {section}",
+    "copied": "Link copied"
+  },
+  "expandCode": "Expand Code",
+  "copyPage": {
+    "copy": "Copy Page",
+    "tryAgain": "Try again",
+    "copyAria": "Copy page as Markdown",
+    "copiedAria": "Page copied",
+    "errorAria": "Copy failed. Try again",
+    "moreActions": "More page actions",
+    "viewMarkdown": "View as Markdown",
+    "openIn": "Open in {app}"
+  },
+  "keepInMind": {
+    "title": "Keep in mind",
+    "body": "A number of components here began as someone else's idea on the web, rebuilt to learn how they work and sometimes taken further. The credit belongs to the people who made them first. If something looks familiar and its credit is missing, <link>open an issue</link> and it will be fixed right away."
+  },
+  "pager": {
+    "label": "Previous and next components",
+    "previous": "Previous",
+    "next": "Next",
+    "previousNamed": "Previous: {name}",
+    "nextNamed": "Next: {name}"
+  },
+  "previewExpand": {
+    "expand": "Expand preview",
+    "replay": "Replay preview",
+    "exit": "Exit expanded preview",
+    "exitTitle": "Exit (Esc)",
+    "replayLabel": "Replay",
+    "expandLabel": "Expand"
+  },
+  "propsTable": {
+    "prop": "Prop",
+    "type": "Type",
+    "default": "Default",
+    "description": "What it does"
+  },
+  "rail": {
+    "label": "Install and contents",
+    "install": "Install",
+    "installNote": "Copies the source into your project. No package to update.",
+    "onThisPage": "On this page"
+  },
+  "changelog": {
+    "title": "Changelog",
+    "heading": "What's new in Fader UI",
+    "description": "Each Fader UI release: the components it added, and what it changed or fixed.",
+    "rss": "RSS feed",
+    "new": "New",
+    "improved": "Improved",
+    "fixed": "Fixed",
+    "view": "View {name}",
+    "learnMore": "Learn more",
+    "all": "All",
+    "filterLabel": "Filter changes by type"
+  },
+  "seoIndex": {
+    "guides": {
+      "title": "React Animation Guides",
+      "description": "Walkthroughs that build common animated React interfaces out of Fader UI components, one step at a time.",
+      "heading": "Guides",
+      "intro": "Each guide builds one piece of animated React UI, using Fader UI components."
+    }
+  },
+  "article": {
+    "guide": "Guide",
+    "components": "Components in this guide",
+    "faq": "FAQ",
+    "updated": "Updated <time></time>",
+    "browse": "Browse free components",
+    "opensInNewTab": "(opens in a new tab)",
+    "ctaHeading": "Use the ready-made one",
+    "ctaBody": "Every component here installs with one shadcn command, and the source is yours to change."
+  }
+}

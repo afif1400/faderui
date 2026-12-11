@@ -1,0 +1,60 @@
+name: Bug report
+description: A component, micro-interaction, sound, agent operability, docs site, or MCP server problem.
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. Please search existing issues first. For security problems, use the private report link instead.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Component
+        - Micro-interaction
+        - Sound
+        - Agent operability (createAgent snapshot / act)
+        - Accessibility
+        - Docs site, Theme Studio, or Playground
+        - Registry
+        - MCP server
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: item
+    attributes:
+      label: Item name
+      description: The component, micro-interaction, sound, or MCP tool, if any.
+      placeholder: e.g. accordion, copy-button, success-chime
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: For agent operability issues, include the snapshot() output and the act() call that failed.
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: Browser and OS, React / Next.js version, input type (mouse, touch, keyboard), and whether reduced motion is on.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?
+      description: Screenshots, recordings, or logs.

@@ -1,0 +1,614 @@
+@import "@ui-sdk/core/layer.css";
+@import "tailwindcss";
+@import "@fontsource-variable/onest";
+@import "@fontsource-variable/anybody/wdth.css";
+@import "@fontsource/fragment-mono";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+    --font-ui: "Onest Variable";
+    --font-head: "Anybody Variable";
+    --font-code: "Fragment Mono";
+    /* The page's side margin and the content's widest measure. */
+    --gutter: clamp(16px, 4vw, 48px);
+    --site-max: 1296px;
+}
+
+:root {
+    /* Light mode. Neutral paper, apricot for actions. */
+    --background: #f4f4f1;
+    --foreground: #16171a;
+    --card: #fcfcfa;
+    --muted-foreground: #54555a;
+    --border: #dfdfda;
+    /* Fader UI extensions (no shadcn equivalent). */
+    --border-strong: #c6c6c0;
+    --surface-2: #efefeb;
+    --surface-3: #e3e3de;
+    --ink-3: #6b6c71;
+    --sky: #2a66c8;
+    /* Fader UI's brand highlight (checked, selected, active). Its own token so a
+       shadcn app's --accent (a pale hover gray there) stays as it is. */
+    --fader-accent: #bf5520;
+    --fader-accent-foreground: #ffffff;
+    --neon: oklch(80% 0.22 145);
+    --danger: oklch(62% 0.22 25);
+    --success: #0f7a5c;
+    --warning: oklch(78% 0.18 75);
+    --glass-bg: rgb(252 252 250 / 0.55);
+    --glass-border: rgb(22 23 26 / 0.08);
+    --glass-strong-bg: rgb(255 255 255 / 0.7);
+    --glass-thin-bg: rgb(255 255 255 / 0.45);
+    --gradient-bg: linear-gradient(135deg, #f4f4f1 0%, #ecece8 100%);
+    /* The fade: apricot into sky. Speed slider fill, chart lines, timelines. */
+    --fade: linear-gradient(90deg, var(--fader-accent), var(--sky));
+    /* shadcn semantic tokens, mapped onto the base. */
+    --card-foreground: var(--foreground);
+    --popover: var(--card);
+    --popover-foreground: var(--foreground);
+    --primary: #16171a;
+    --primary-foreground: #f4f4f1;
+    --secondary: var(--surface-2);
+    --secondary-foreground: var(--foreground);
+    --muted: var(--surface-2);
+    --accent: var(--fader-accent);
+    --accent-foreground: var(--fader-accent-foreground);
+    --destructive: var(--danger);
+    --input: var(--border);
+    /* Focus rings are apricot: 3:1 or more against the page in both themes. */
+    --ring: var(--fader-accent);
+}
+
+/* Dark mode, the main theme. Semantic tokens follow the base via var(). */
+.dark {
+    --background: #0e0f10;
+    --foreground: #f4f4f1;
+    --card: #17181a;
+    --muted-foreground: #b3b4b8;
+    --border: #25262a;
+    --border-strong: #3a3b40;
+    --surface-2: #202124;
+    --surface-3: #2b2c30;
+    --ink-3: #85868b;
+    --sky: #9cc4ff;
+    --success: #7fe0c0;
+    --fader-accent: #ffad7a;
+    --fader-accent-foreground: #2a1408;
+    --primary: #f4f4f1;
+    --primary-foreground: #0e0f10;
+    --glass-bg: rgb(23 24 26 / 0.55);
+    --glass-border: rgb(244 244 241 / 0.08);
+    --glass-strong-bg: rgb(23 24 26 / 0.6);
+    --glass-thin-bg: rgb(14 15 16 / 0.45);
+    --gradient-bg: linear-gradient(135deg, #0e0f10 0%, #121314 100%);
+}
+
+@theme inline {
+    /* Motion tokens, the CSS form of lib/ease.ts (see lib/motion-css.ts). */
+    --accordion-exit-ms: 180ms;
+    --accordion-rise: 6px;
+    --accordion-spring: linear(0, 0.01, 0.037, 0.077, 0.125, 0.179, 0.237, 0.296, 0.354, 0.412, 0.467, 0.52, 0.57, 0.616, 0.659, 0.699, 0.735, 0.767, 0.797, 0.824, 0.847, 0.868, 0.887, 0.904, 0.918, 0.931, 0.942, 0.951, 0.96, 0.967, 0.973, 0.978, 0.982, 0.986, 0.989, 0.992, 0.994, 1);
+    --accordion-spring-duration: 370ms;
+    --backdrop-exit-ms: 160ms;
+    --backdrop-ms: 250ms;
+    --dialog-offset: 16px;
+    --ease-drawer: cubic-bezier(0.25, 0.8, 0.25, 1);
+    --ease-fader-in: cubic-bezier(0.5, 0, 0.75, 0);
+    --ease-fader-in-out: cubic-bezier(0.45, 0, 0.2, 1);
+    --ease-fader-out: cubic-bezier(0.22, 1, 0.36, 1);
+    --popup-blur: 6px;
+    --popup-exit-ms: 140ms;
+    --popup-fade-ms: 260ms;
+    --popup-offset: 8px;
+    --popup-scale: 1;
+    --popup-spring: linear(0, 0.014, 0.05, 0.102, 0.164, 0.232, 0.303, 0.374, 0.443, 0.509, 0.571, 0.629, 0.681, 0.728, 0.771, 0.808, 0.841, 0.87, 0.895, 0.916, 0.934, 0.949, 0.961, 0.972, 0.98, 0.987, 0.992, 0.996, 1, 1.002, 1.004, 1.005, 1.006, 1.006, 1.006, 1.006, 1.006, 1.006, 1.005, 1);
+    --popup-spring-duration: 390ms;
+    --press-scale: 0.96;
+    --spring-glide: linear(0, 0.028, 0.095, 0.182, 0.276, 0.37, 0.458, 0.539, 0.611, 0.674, 0.729, 0.775, 0.815, 0.848, 0.876, 0.898, 0.917, 0.933, 0.946, 0.956, 0.965, 0.972, 0.977, 0.982, 0.985, 0.988, 0.991, 0.992, 0.994, 1);
+    --spring-glide-duration: 290ms;
+    --spring-layout: linear(0, 0.016, 0.057, 0.115, 0.184, 0.259, 0.336, 0.413, 0.486, 0.555, 0.619, 0.677, 0.73, 0.776, 0.816, 0.852, 0.882, 0.908, 0.929, 0.947, 0.962, 0.973, 0.983, 0.99, 0.996, 1, 1.004, 1.006, 1.007, 1.008, 1.008, 1.008, 1.008, 1.008, 1.007, 1.007, 1.006, 1.005, 1);
+    --spring-layout-duration: 380ms;
+    --spring-morph: linear(0, 0.014, 0.05, 0.102, 0.164, 0.232, 0.303, 0.374, 0.443, 0.509, 0.571, 0.629, 0.681, 0.728, 0.771, 0.808, 0.841, 0.87, 0.895, 0.916, 0.934, 0.949, 0.961, 0.972, 0.98, 0.987, 0.992, 0.996, 1, 1.002, 1.004, 1.005, 1.006, 1.006, 1.006, 1.006, 1.006, 1.006, 1.005, 1);
+    --spring-morph-duration: 390ms;
+    --spring-mouse: linear(0, 0.02, 0.07, 0.139, 0.219, 0.303, 0.387, 0.468, 0.543, 0.612, 0.673, 0.728, 0.776, 0.817, 0.852, 0.882, 0.907, 0.927, 0.944, 0.958, 0.969, 0.977, 0.984, 0.99, 0.994, 1);
+    --spring-mouse-duration: 250ms;
+    --spring-panel: linear(0, 0.015, 0.053, 0.107, 0.172, 0.242, 0.314, 0.387, 0.456, 0.523, 0.584, 0.641, 0.693, 0.739, 0.78, 0.816, 0.848, 0.875, 0.899, 0.919, 0.936, 0.95, 0.961, 0.971, 0.979, 0.985, 0.99, 0.994, 1);
+    --spring-panel-duration: 280ms;
+    --spring-press: linear(0, 0.029, 0.1, 0.194, 0.299, 0.404, 0.505, 0.597, 0.678, 0.748, 0.807, 0.855, 0.895, 0.926, 0.95, 0.968, 0.982, 0.992, 0.999, 1.003, 1.006, 1.007, 1.008, 1.008, 1.007, 1.007, 1.006, 1);
+    --spring-press-duration: 270ms;
+    --spring-swap: linear(0, 0.019, 0.068, 0.135, 0.213, 0.296, 0.38, 0.46, 0.536, 0.606, 0.669, 0.724, 0.774, 0.816, 0.852, 0.883, 0.909, 0.93, 0.947, 0.961, 0.973, 0.981, 0.988, 0.993, 1);
+    --spring-swap-duration: 240ms;
+    --stagger-max-ms: 150ms;
+    --stagger-ms: 30ms;
+    --switch-squash: 0;
+    --switch-stretch: 0.25;
+    --tooltip-blur: 3px;
+    --tooltip-exit-ms: 120ms;
+    --tooltip-offset: 4px;
+    --tooltip-spring: linear(0, 0.014, 0.05, 0.102, 0.164, 0.232, 0.303, 0.374, 0.443, 0.509, 0.571, 0.629, 0.681, 0.728, 0.771, 0.808, 0.841, 0.87, 0.895, 0.916, 0.934, 0.949, 0.961, 0.972, 0.98, 0.987, 0.992, 0.996, 1, 1.002, 1.004, 1.005, 1.006, 1.006, 1.006, 1.006, 1.006, 1.006, 1.005, 1);
+    --tooltip-spring-duration: 390ms;
+
+    --color-border: var(--border);
+    --color-border-strong: var(--border-strong);
+    --color-surface-2: var(--surface-2);
+    --color-surface-3: var(--surface-3);
+    --color-ink-3: var(--ink-3);
+    --color-sky: var(--sky);
+    --color-neon: var(--neon);
+    --color-success: var(--success);
+    --color-warning: var(--warning);
+    --color-fader-accent: var(--fader-accent);
+    --color-fader-accent-foreground: var(--fader-accent-foreground);
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-destructive: var(--destructive);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+
+    --font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+    --font-mono: var(--font-code), ui-monospace, monospace;
+    --font-display: var(--font-head), var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+}
+
+@theme {
+    --background-image-brand-bg: var(--gradient-bg);
+    --animate-marquee: marquee 30s linear infinite;
+    --animate-marquee-vertical: marquee-vertical 30s linear infinite;
+    --animate-shine-sweep: shine-sweep 5s var(--ease-fader-in-out) infinite;
+    --animate-shimmer: shimmer 2.5s linear infinite;
+    --animate-action-send: action-send 520ms var(--ease-fader-out) both;
+    --animate-action-copy: action-copy 520ms var(--ease-fader-out) both;
+    --animate-action-download: action-download 540ms var(--ease-fader-out) both;
+    --animate-action-archive: action-archive 520ms var(--ease-fader-out) both;
+    --animate-action-bell: action-bell 680ms var(--ease-fader-out) both;
+    --animate-action-settings: action-settings 720ms var(--ease-fader-out) both;
+
+    @keyframes marquee {
+        from {
+            transform: translateX(0);
+        }
+        to {
+            transform: translateX(calc(-100% - var(--gap, 1rem)));
+        }
+    }
+    @keyframes marquee-vertical {
+        from {
+            transform: translateY(0);
+        }
+        to {
+            transform: translateY(calc(-100% - var(--gap, 1rem)));
+        }
+    }
+    @keyframes shimmer {
+        from {
+            background-position: 200% 0;
+        }
+        to {
+            background-position: -200% 0;
+        }
+    }
+    /* The Pro CTA's light band: one pass across, then a rest until the next. */
+    @keyframes shine-sweep {
+        0% {
+            transform: translateX(-100%) skewX(-12deg);
+        }
+        24%,
+        100% {
+            transform: translateX(200%) skewX(-12deg);
+        }
+    }
+    @keyframes action-send {
+        0%,
+        100% {
+            transform: translate(0, 0);
+        }
+        45% {
+            transform: translate(2px, -2px);
+        }
+    }
+    @keyframes action-copy {
+        0%,
+        100% {
+            transform: translate(0, 0);
+        }
+        40% {
+            transform: translate(1.5px, -1.5px);
+        }
+        70% {
+            transform: translate(-1px, 1px);
+        }
+    }
+    @keyframes action-download {
+        0%,
+        100% {
+            transform: translateY(0);
+        }
+        42% {
+            transform: translateY(2.5px);
+        }
+    }
+    @keyframes action-archive {
+        0%,
+        100% {
+            transform: scale(1);
+        }
+        45% {
+            transform: scale(0.9);
+        }
+    }
+    @keyframes action-bell {
+        0%,
+        100% {
+            transform: rotate(0deg);
+        }
+        18% {
+            transform: rotate(14deg);
+        }
+        36% {
+            transform: rotate(-12deg);
+        }
+        54% {
+            transform: rotate(8deg);
+        }
+        72% {
+            transform: rotate(-5deg);
+        }
+    }
+    @keyframes action-settings {
+        0% {
+            transform: rotate(0deg);
+        }
+        100% {
+            transform: rotate(90deg);
+        }
+    }
+}
+
+@layer base {
+    button:not(:disabled),
+    [role="button"]:not(:disabled),
+    a {
+        cursor: pointer;
+    }
+    html {
+        color-scheme: light dark;
+        overflow-x: clip;
+    }
+    body {
+        background: var(--background);
+        color: var(--foreground);
+        font: 400 1rem / 1.55 var(--font-sans);
+        overflow-x: clip;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+    h1,
+    h2,
+    h3 {
+        font-family: var(--font-display);
+        /* Anybody a touch wide: the width axis is the face's voice. */
+        font-stretch: 104%;
+        letter-spacing: -0.015em;
+        text-wrap: balance;
+    }
+    ::selection {
+        background: color-mix(in oklch, var(--accent) 30%, transparent);
+        color: var(--foreground);
+    }
+    /* One focus ring for every control; a component's own ring wins. */
+    :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+}
+
+@utility site-wrap {
+    width: min(100% - 2 * var(--gutter), var(--site-max));
+    margin-inline: auto;
+}
+
+/* The headline's trails: three outlined copies of the text, stepped back and
+   fading, drawn from data-text so the words are in the document once. */
+.trail {
+    --trail-x: -0.1em;
+    --trail-y: -0.075em;
+    position: relative;
+    isolation: isolate;
+}
+.trail > span {
+    position: relative;
+    z-index: 1;
+    display: block;
+}
+.trail::before,
+.trail::after,
+.trail > span::before {
+    /* The empty alternative text keeps screen readers from reading the trails. */
+    content: attr(data-text) / "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    color: transparent;
+    -webkit-text-stroke: 0.014em var(--accent);
+    opacity: calc(0.42 / var(--n));
+    transform: translate(calc(var(--n) * var(--trail-x)), calc(var(--n) * var(--trail-y)));
+    pointer-events: none;
+    user-select: none;
+}
+.trail > span::before {
+    --n: 1;
+}
+.trail::after {
+    --n: 2;
+}
+.trail::before {
+    --n: 3;
+}
+@media (min-width: 40rem) {
+    .trail {
+        --trail-x: -0.16em;
+        --trail-y: -0.12em;
+    }
+}
+/* High contrast mode paints transparent text solid, which would bury the headline. */
+@media (forced-colors: active) {
+    .trail::before,
+    .trail::after,
+    .trail > span::before {
+        content: none;
+    }
+}
+
+@layer utilities {
+    .text-balance {
+        text-wrap: balance;
+    }
+    .text-pretty {
+        text-wrap: pretty;
+    }
+
+    .grid-noise {
+        background-image:
+            linear-gradient(
+                to right,
+                color-mix(in oklch, var(--foreground) 6%, transparent) 1px,
+                transparent 1px
+            ),
+            linear-gradient(
+                to bottom,
+                color-mix(in oklch, var(--foreground) 6%, transparent) 1px,
+                transparent 1px
+            );
+        background-size: 32px 32px;
+    }
+
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+    .scrollbar-hide {
+        scrollbar-width: none;
+    }
+
+    .mask-radial-fade {
+        mask-image: radial-gradient(
+            ellipse at center,
+            black 40%,
+            transparent 75%
+        );
+    }
+    .mask-b-fade {
+        mask-image: linear-gradient(to bottom, black 60%, transparent);
+    }
+
+    .glass {
+        background: var(--glass-bg);
+        backdrop-filter: blur(20px) saturate(160%);
+        border: 1px solid var(--glass-border);
+        box-shadow:
+            0 1px 0 0 rgb(255 255 255 / 0.06) inset,
+            0 24px 60px -24px rgb(0 0 0 / 0.45);
+    }
+    .glass-strong {
+        background: var(--glass-strong-bg);
+        backdrop-filter: blur(16px);
+        /* -webkit-backdrop-filter: blur(16px); */
+    }
+    .glass-thin {
+        background: var(--glass-thin-bg);
+        backdrop-filter: blur(12px);
+        /* -webkit-backdrop-filter: blur(12px); */
+        border: 1px solid var(--glass-border);
+    }
+
+    .press {
+        transition: transform 120ms var(--ease-fader-out);
+    }
+    .press:active {
+        transform: scale(0.97);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    /* Calm everything down.fewer + gentler, not zero. Keep opacity
+     and color transitions for comprehension; drop transform-based motion. */
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@layer base {
+    .shiki,
+    .shiki span {
+        color: var(--shiki-light);
+    }
+
+    .dark .shiki,
+    .dark .shiki span {
+        color: var(--shiki-dark);
+    }
+}
+
+/* Blog post bodies: HTML rendered from Markdown at build time (lib/blog-markdown.ts).
+   Code blocks render through CodeBlock between these runs, not here. */
+@layer components {
+    .blog-prose {
+        color: var(--muted-foreground);
+        line-height: 1.75;
+    }
+    .blog-prose > * + * {
+        margin-top: 1rem;
+    }
+    .blog-prose h2 {
+        margin-top: 2.5rem;
+        font-size: 1.25rem;
+        font-weight: 500;
+        letter-spacing: -0.01em;
+        color: var(--foreground);
+    }
+    .blog-prose h3 {
+        margin-top: 2rem;
+        font-weight: 500;
+        color: var(--foreground);
+    }
+    .blog-prose strong {
+        font-weight: 500;
+        color: var(--foreground);
+    }
+    .blog-prose a {
+        color: var(--foreground);
+        text-decoration: underline;
+        text-underline-offset: 3px;
+        text-decoration-color: var(--border-strong);
+    }
+    .blog-prose a:hover {
+        text-decoration-color: currentColor;
+    }
+    .blog-prose ul,
+    .blog-prose ol {
+        padding-left: 1.25rem;
+    }
+    .blog-prose ul {
+        list-style: disc;
+    }
+    .blog-prose ol {
+        list-style: decimal;
+    }
+    .blog-prose li + li {
+        margin-top: 0.375rem;
+    }
+    .blog-prose :not(pre) > code {
+        border-radius: 0.375rem;
+        background: var(--card);
+        padding: 0.125rem 0.375rem;
+        font-family: var(--font-code), ui-monospace, monospace;
+        font-size: 0.875em;
+        color: var(--foreground);
+    }
+    .blog-prose blockquote {
+        border-left: 2px solid var(--border-strong);
+        padding-left: 1rem;
+    }
+    .blog-prose img {
+        border-radius: 1rem;
+        border: 1px solid var(--border);
+    }
+    .blog-prose table {
+        width: 100%;
+        font-size: 0.875rem;
+        border-collapse: collapse;
+    }
+    .blog-prose th,
+    .blog-prose td {
+        border-bottom: 1px solid var(--border);
+        padding: 0.5rem 0.75rem 0.5rem 0;
+        text-align: left;
+    }
+    .blog-prose th {
+        font-weight: 500;
+        color: var(--foreground);
+    }
+}
+
+/* ── Home page (components/app/landing) ──────────────────────────────────
+   The hero headline settles once on load: each line from condensed Anybody
+   to its set width, a beat apart. Reduced motion shows it set. */
+.hero-headline {
+    --stretch: 0;
+    --stretch-range: 6;
+    /* Three lines below md. The widest is 9.2em at its widest setting, so it
+       always fits the page's 1rem gutters. */
+    font-size: min(3rem, calc((100vw - 2rem) / 9.3));
+    font-variation-settings:
+        "wdth" calc(104 + var(--stretch) * var(--stretch-range)),
+        "wght" 760;
+    transition: font-variation-settings 180ms var(--ease-fader-out);
+}
+@media (min-width: 48rem) {
+    .hero-headline {
+        font-size: clamp(2.375rem, 5.4vw, 4.75rem);
+    }
+}
+/* From lg the first line has room to reach width 116 without wrapping
+   (16.5em there, against a page at least 17em wide). */
+@media (min-width: 64rem) {
+    .hero-headline {
+        --stretch-range: 12;
+    }
+}
+.hero-settle {
+    animation: hero-settle 1100ms var(--ease-fader-out) backwards;
+}
+.hero-settle:nth-child(2) {
+    animation-delay: 90ms;
+}
+.hero-settle:nth-child(3) {
+    animation-delay: 180ms;
+}
+@keyframes hero-settle {
+    from {
+        font-variation-settings: "wdth" 52, "wght" 760;
+        opacity: 0;
+        filter: blur(6px);
+    }
+}
+@media (prefers-reduced-motion: reduce) {
+    .hero-settle {
+        animation: none;
+    }
+}
+
+/* The Speed control has two homes. On the home page it sits on the wall's
+   desk, so the top bar's copy stays away until the desk's has scrolled off
+   (components/app/landing/home/desk-fader.tsx sets data-desk-fader). */
+[data-home-speed] {
+    opacity: 0;
+    visibility: hidden;
+    transition:
+        opacity 200ms var(--ease-fader-out),
+        visibility 0s 200ms;
+}
+html[data-desk-fader="out"] [data-home-speed] {
+    opacity: 1;
+    visibility: visible;
+    transition:
+        opacity 200ms var(--ease-fader-out),
+        visibility 0s;
+}

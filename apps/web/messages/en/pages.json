@@ -1,0 +1,656 @@
+{
+  "gettingStarted": {
+    "meta": {
+      "title": "Getting started",
+      "description": "Set up Fader UI in a React 19 and Tailwind CSS v4 project: prerequisites, the required UI SDK CSS layer, shadcn CLI installs, and optional Web Audio sounds.",
+      "ogDescription": "Install animated, agent-operable React components in minutes: prerequisites, UI SDK CSS layer, shadcn CLI, and tactile Web Audio sounds."
+    },
+    "header": {
+      "eyebrow": "Setup",
+      "title": "Getting started",
+      "intro": "Fader UI ships as copy-paste TypeScript source built on Vercel Labs' UI SDK, Motion, and Tailwind CSS v4. Add one CSS layer line once, then install only the components, micro-interactions, and sounds you need."
+    },
+    "prerequisites": {
+      "title": "Prerequisites",
+      "body": "Fader UI targets modern React and Tailwind CSS v4 projects—Next.js, Vite, or TanStack Start—initialized with shadcn.",
+      "react": {
+        "label": "React 19",
+        "detail": "Components use React 19 refs and concurrent rendering with zero legacy wrappers."
+      },
+      "tailwind": {
+        "label": "Tailwind CSS v4",
+        "detail": "Theme tokens and cascade layers rely on Tailwind v4's CSS-first configuration."
+      },
+      "shadcn": {
+        "label": "shadcn initialized",
+        "detail": "Run <code>shadcn init</code> once so your project has <code>components.json</code>, CSS tokens, and path aliases."
+      }
+    },
+    "cssLayer": {
+      "title": "Add the UI SDK CSS layer",
+      "badge": "Required",
+      "body": "Put <code>@import \"@ui-sdk/core/layer.css\";</code> on the very first line of your global stylesheet (<code>globals.css</code>), <strong>above</strong> <code>@import \"tailwindcss\";</code>.",
+      "whyTitle": "Why this line has to come first",
+      "whyBody": "<code>@ui-sdk/core/layer.css</code> declares the <code>ui-sdk</code> cascade layer so UI SDK's base popup and overlay rules stay underneath Tailwind's utilities. If it is missing or placed below Tailwind, popups, dialogs, menus, and overlays will not style or layer reliably. Because the shadcn CLI can only append imports after Tailwind, add this line once by hand.",
+      "themeNote": "Components that use Fader UI's extra color or surface tokens pull in the theme item automatically on install. To configure custom colors up front, see <link>Theme setup</link>."
+    },
+    "install": {
+      "title": "Install components",
+      "body": "Every component installs directly into your project with its own TypeScript source, motion helpers (<code>lib/ease.ts</code>), and pinned <code>@ui-sdk/*</code> packages. Pick either zero-config direct URLs or the short <code>@faderui</code> namespace.",
+      "directTitle": "Option 1: Direct URL (zero config)",
+      "directBody": "Works right away without editing <code>components.json</code>. Pass the component's registry JSON URL directly to <code>shadcn@latest</code>:",
+      "namespaceTitle": "Option 2: Add the @faderui namespace",
+      "namespaceBody": "Register the namespace once in <code>components.json</code> to install components, micro-interactions, and sounds with short slugs:",
+      "namespaceAfter": "Then add any item by slug:"
+    },
+    "sounds": {
+      "title": "Optional tactile UI sounds",
+      "body": "Fader UI includes zero-dependency Web Audio sound presets synthesized in the browser—no MP3 or WAV files to bundle or fetch. Sound is always opt-in and respects global mute controls.",
+      "installBody": "Install a preset with the same shadcn command (this also adds <code>lib/sound.tsx</code> and the Web Audio engine):",
+      "usageBody": "Wrap your app in <code>SoundProvider</code> for global mute and volume control, then trigger presets with <code>useSound</code>:",
+      "browseLink": "Audition all sound presets"
+    },
+    "nextSteps": {
+      "title": "Where to go next",
+      "body": "Every interactive component works out of the box with UI SDK's agent runtime, shared motion tokens, and theme studio.",
+      "aiAgents": {
+        "title": "AI agents & MCP",
+        "description": "Connect the MCP server, inspect live createAgent() snapshots, or point coding agents at llms.txt."
+      },
+      "theme": {
+        "title": "Theme setup",
+        "description": "Install Fader UI's semantic tokens via shadcn or plain CSS, and customize your palette."
+      },
+      "motionPatterns": {
+        "title": "Motion guide",
+        "description": "Shared springs, timing ranges, recipes, and reduced-motion design rules."
+      },
+      "components": {
+        "title": "Browse components",
+        "description": "Try every animated component, micro-interaction, and sound live before copying its source."
+      }
+    }
+  },
+  "theme": {
+    "meta": {
+      "title": "Theme setup",
+      "description": "Set up the tokens that Fader UI components take their colors from: add them through shadcn, or paste the theme CSS into globals.css. You do it once.",
+      "ogDescription": "Add Fader UI's theme tokens through shadcn or as plain CSS, once per project."
+    },
+    "eyebrow": "Setup",
+    "title": "Theme setup",
+    "intro": "Components take their colors from shadcn's semantic tokens (<code>bg-primary</code>, <code>text-muted-foreground</code>, border, ring). Once a project has them, any component you add looks right. There are two ways to get them:",
+    "option1": {
+      "title": "Option 1: shadcn (recommended)",
+      "body": "Any shadcn setup ships the base colors. On top of those, Fader UI uses neon, success, warning, border-strong, the glass surfaces and its ease curves. Each component brings the tokens it uses when you install it. This command adds the whole set up front and leaves your current colors as they are."
+    },
+    "option2": {
+      "title": "Option 2: plain CSS",
+      "body": "Without shadcn, paste this into <code>globals.css</code> right after <code>@import \"tailwindcss\";</code>. The file holds the tokens, the animations and the surface utilities that components rely on. You need Tailwind CSS v4.",
+      "alsoAvailable": "Also available at <link>/theme.css</link>."
+    },
+    "customize": {
+      "title": "Use your own colors",
+      "body": "On <link>Themes</link>, choose a primary color and a base gray, check how every component looks with them in light and dark mode, then copy the tokens and paste them under this theme."
+    }
+  },
+  "aiAgents": {
+    "meta": {
+      "title": "AI Agents",
+      "description": "How coding agents use Fader UI: an agent skill, an MCP server, and static endpoints such as llms.txt, the JSON registry and raw source files."
+    },
+    "header": {
+      "eyebrow": "Agent guide",
+      "title": "For AI agents",
+      "intro": "Everything an agent needs is served as static files. Give your agent the Fader UI skill, connect the MCP server below, use the WebMCP tools from a browser tab, or read the endpoints directly. Claude, Codex, Cursor, Amp and other coding agents can then find a component, fetch it with its dependencies and write the files into a project."
+    },
+    "agentSkill": {
+      "title": "Agent skill",
+      "body": "The skill tells a coding agent to read the live registry before anything else, find the <code>items[].name</code> install slug that fits best, look at it with shadcn, and then install it and build from the source it gets. Give it to your agent so it reaches for a Fader UI component before writing its own animated widget."
+    },
+    "mcpServer": {
+      "title": "MCP server",
+      "body": "Once the Fader UI MCP server is connected, your agent can look components up and install them itself. The server address is <code>{url}</code>.",
+      "manual": "Using another client? Paste this into its MCP config.",
+      "addToCursor": "Add to Cursor",
+      "addToVsCode": "Add to VS Code",
+      "windsurf": "In Windsurf the field is called <code>serverUrl</code>, not <code>url</code>:",
+      "tools": "<code>get_setup</code> covers project setup. <code>list_components</code> and <code>search_components</code> find components, and <code>get_component_docs</code>, <code>get_component</code> and <code>get_install_command</code> fetch the docs, the source and the install command."
+    },
+    "webmcp": {
+      "title": "WebMCP",
+      "body": "If an agent controls a browser tab, it can call tools on the page and skip scraping. <link>WebMCP</link> is a W3C Community Group draft, on trial in Chrome and Edge. In a browser that has it, every page on this site registers 4 read-only tools on <code>document.modelContext</code>. Other browsers load nothing more.",
+      "tools": "<code>read_page</code> returns the open page as Markdown. <code>search_components</code>, <code>get_component_docs</code> and <code>get_install_command</code> do what their names say. Every result is JSON with <code>ok</code>, plus <code>data</code> on success or an <code>error</code> with a code and a hint on failure.",
+      "discovery": "Agents that only make HTTP requests can still find everything. Each page links to its Markdown copy. The home page also sends a Link header that lists three files: <code>/llms.txt</code>, <code>/.well-known/api-catalog</code> (the API catalog) and <code>/.well-known/agent-skills/index.json</code> (the index of agent skills)."
+    },
+    "endpoints": {
+      "title": "Endpoints",
+      "open": "Open",
+      "llmsTxt": {
+        "label": "llms.txt",
+        "desc": "A Markdown index, following llmstxt.org."
+      },
+      "registryIndex": {
+        "label": "Registry index",
+        "desc": "Every component, listed as JSON."
+      },
+      "componentDetail": {
+        "label": "Component detail",
+        "desc": "One component as JSON: its files, dependencies and source."
+      },
+      "shadcnCatalog": {
+        "label": "shadcn catalog",
+        "desc": "The catalog in the format shadcn's directory reads."
+      },
+      "shadcnItem": {
+        "label": "shadcn item",
+        "desc": "A shadcn install item: file contents inline, colors as shadcn semantic classes."
+      },
+      "rawSource": {
+        "label": "Raw source",
+        "desc": "The .tsx file as plain text."
+      }
+    },
+    "agentFlow": {
+      "title": "Agent flow",
+      "body": "Two fetches, then write the files and install dependencies. Each component brings all of its helpers with it; there is no Fader UI package to add."
+    },
+    "shadcnFlow": {
+      "title": "shadcn flow",
+      "body": "Installing the shadcn item writes the source files, adds the npm packages they need, and brings in Fader UI's extra theme tokens automatically through the theme dependency."
+    },
+    "entryShape": {
+      "title": "Entry shape",
+      "body": "Helpers from inside the library, such as <code>@/lib/utils</code>, come in the same response as <code>type: util</code> files, so the agent never has to go looking for an import."
+    }
+  },
+  "motionPatterns": {
+    "meta": {
+      "title": "Motion Guides",
+      "description": "When to animate in a React interface, which Fader UI motion token to use, how long it should take, and what reduced motion keeps.",
+      "ogDescription": "How to choose timing, easing and springs in React UI, and how to make motion that respects reduced motion."
+    },
+    "header": {
+      "eyebrow": "Motion guide",
+      "title": "Motion with a reason behind it",
+      "intro": "How to decide whether something should move, pick a token for it, and keep the result quick, consistent and accessible."
+    },
+    "sections": {
+      "decisionFramework": {
+        "eyebrow": "Decision framework",
+        "title": "Ask these before anything moves",
+        "description": "Most motion choices are settled before you pick a duration or a spring."
+      },
+      "motionTokens": {
+        "eyebrow": "Motion tokens",
+        "title": "A few tokens, used everywhere",
+        "description": "Fader UI's motion lives in a few shared tokens. Pick one for what the motion is for, so components feel like a set without all moving the same way."
+      },
+      "timing": {
+        "eyebrow": "Timing",
+        "title": "Short enough that nobody waits",
+        "description": "How long a motion takes depends on how big the thing is, how far it travels and how often people see it. Treat the ranges below as a place to start."
+      },
+      "recipes": {
+        "eyebrow": "Recipes",
+        "title": "Recipes for common moments",
+        "description": "Each recipe names what the motion is for, the token it uses, what it does under reduced motion, and how it tends to go wrong."
+      },
+      "accessibility": {
+        "eyebrow": "Accessibility",
+        "title": "Design the reduced-motion version too",
+        "description": "Turning everything off is not the goal. Keep the feedback that helps people follow along; drop the movement that can make them unwell."
+      }
+    },
+    "decisions": {
+      "frequency": {
+        "title": "How often is it seen?",
+        "body": "Something people do over and over should respond almost at once. Keep the showier motion for things they see now and then.",
+        "note": "Seen a hundred times a day? Keep it plain. Seen once a week? It can show off a little."
+      },
+      "purpose": {
+        "title": "What is it for?",
+        "body": "Good reasons to move: to show where something went, to confirm a press, to show a state, or to soften a change. Looking nice is not a reason by itself.",
+        "note": "Can't say why it moves? Then it shouldn't."
+      },
+      "physics": {
+        "title": "Which curve fits?",
+        "body": "Entrances get ease-out, things moving on screen get ease-in-out, progress is linear, and gestures use springs.",
+        "note": "Pick the curve for what the object does, not for what you like."
+      },
+      "fallback": {
+        "title": "What stays without motion?",
+        "body": "With reduced motion, opacity and color changes stay because they carry meaning; travel, scale and parallax go.",
+        "note": "Treat reduced motion as one of the states you design, from the start."
+      }
+    },
+    "timing": {
+      "interaction": "Interaction",
+      "range": "Range",
+      "desiredFeel": "Desired feel",
+      "note": "Most interface motion should finish in under 300ms. Go longer only for demos that teach, deliberate gestures and big changes of layout.",
+      "rows": {
+        "press": {
+          "use": "Press feedback",
+          "range": "100–160ms",
+          "feel": "Answers the finger at once"
+        },
+        "tooltip": {
+          "use": "Tooltip / popover",
+          "range": "125–200ms",
+          "feel": "Fast, growing out of its trigger"
+        },
+        "dropdown": {
+          "use": "Dropdown / select",
+          "range": "150–250ms",
+          "feel": "Open before anyone has to wait"
+        },
+        "modal": {
+          "use": "Modal / drawer",
+          "range": "200–500ms",
+          "feel": "Long enough to show where it came from"
+        },
+        "marketing": {
+          "use": "Marketing demo",
+          "range": "Flexible",
+          "feel": "Easy to follow beats fast"
+        }
+      }
+    },
+    "easing": {
+      "title": "The curves side by side",
+      "subtitle": "Each box travels as far, for as long. Only the curve differs.",
+      "easeOut": "Things appearing or leaving react at once, then come to rest gently.",
+      "easeInOut": "Things already on screen speed up and slow down the way real objects do.",
+      "springPress": "Quick feedback with some weight, for buttons and anything else you press.",
+      "springLayout": "For shared surfaces and indicators that travel smoothly from one place to another."
+    },
+    "recipes": {
+      "purpose": "Purpose",
+      "avoid": "Avoid",
+      "viewRecipe": "View recipe",
+      "press": {
+        "title": "Press feedback",
+        "eyebrow": "Feedback",
+        "description": "Show the press before the action is done: a small scale, right away.",
+        "purpose": "Tells people the interface got their input.",
+        "avoid": "Big scale changes, slow bounces back, or a spring on every child element."
+      },
+      "icon": {
+        "title": "Icons that act out their action",
+        "eyebrow": "Meaning",
+        "description": "Make the icon act out what it does: a bell swings on its hinge, a download arrow falls into its tray.",
+        "purpose": "Shows what the action does with no extra label.",
+        "avoid": "Giving every icon the same bounce, or animating hover on touch devices."
+      },
+      "reveal": {
+        "title": "Content reveal",
+        "eyebrow": "Entrance",
+        "description": "Bring in one surface that matters with a short rise and a little blur. It should be done before the eye lands on it.",
+        "purpose": "New content arrives without a hard visual cut.",
+        "avoid": "UI entrances that take half a second, or long staggers across many small children."
+      },
+      "layout": {
+        "title": "Layout continuity",
+        "eyebrow": "Movement",
+        "description": "The surface stays on screen while its size changes. Change the shape first; the label comes after.",
+        "purpose": "A small control grows and is still clearly the same object.",
+        "avoid": "Animating width directly, or showing text before the surface has room for it."
+      },
+      "swap": {
+        "title": "Content swap",
+        "eyebrow": "State change",
+        "description": "When a small view changes, the old content should go quicker than the new one comes in. Move things a few pixels at most.",
+        "purpose": "Shows that the content changed and everything around it did not.",
+        "avoid": "Big, page-sized transitions for tabs, filters or views that change often."
+      }
+    },
+    "accessibility": {
+      "title": "Drop the travel, keep the signal",
+      "body": "What stays: opacity, color and state changes that happen at once. What goes: parallax, big transforms, repeated scaling and spring overshoot."
+    },
+    "demos": {
+      "replay": "Replay",
+      "pressMe": "Press me",
+      "hoverBell": "Hover bell",
+      "newSurface": "New surface",
+      "readyBeforeFocus": "Settled before you look.",
+      "expandPanel": "Expand panel",
+      "collapsePanel": "Collapse panel",
+      "openPanel": "Open panel",
+      "exampleViews": "Example views",
+      "preview": "Preview",
+      "code": "Code",
+      "livePreview": "Running component",
+      "copyReadySource": "Source to copy"
+    }
+  },
+  "themes": {
+    "meta": {
+      "title": "Color themes for Fader UI",
+      "description": "Try a primary color and a gray on every Fader UI component, in light and dark mode, then copy the CSS tokens into globals.css."
+    },
+    "title": "Themes",
+    "intro": "Choose a color and a gray, and this whole page changes to match. Copy the CSS when you like it.",
+    "color": "Color",
+    "base": "Base gray",
+    "mode": "Mode",
+    "colors": {
+      "graphite": "Graphite",
+      "blue": "Blue",
+      "sky": "Sky",
+      "teal": "Teal",
+      "green": "Green",
+      "amber": "Amber",
+      "orange": "Orange",
+      "red": "Red",
+      "rose": "Rose"
+    },
+    "bases": {
+      "neutral": "Neutral",
+      "warm": "Warm",
+      "cool": "Cool"
+    },
+    "modes": {
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "copyLink": "Copy link",
+    "linkCopied": "Link copied",
+    "reset": "Reset",
+    "css": "CSS",
+    "copyCss": "Copy CSS",
+    "cssCopied": "Copied",
+    "cssHint": "Goes in globals.css, after the Fader UI theme. Covers light and dark mode.",
+    "exportTitle": "Fader UI theme: {color} on {base}",
+    "board": {
+      "buttons": "Buttons",
+      "continue": "Continue",
+      "download": "Download",
+      "outline": "Outline",
+      "ghost": "Ghost",
+      "settings": "Settings",
+      "notifications": "Notifications",
+      "sync": "Back up to the cloud",
+      "volume": "Volume",
+      "tabs": "Tabs",
+      "overview": "Overview",
+      "activity": "Activity",
+      "billing": "Billing",
+      "overviewBody": "The main numbers in one place.",
+      "activityBody": "Recent edits by your team.",
+      "billingBody": "Your plan and past payments.",
+      "reactions": "Reactions",
+      "menus": "Menus",
+      "planFree": "Free",
+      "planPro": "Pro",
+      "planTeam": "Team",
+      "sort": "Sort",
+      "sortRecent": "Most recent",
+      "sortPopular": "Most popular",
+      "export": "Export",
+      "checkout": "Checkout",
+      "poll": "Poll",
+      "pollSprings": "Springs",
+      "pollCurves": "Easing curves",
+      "pollBoth": "A bit of each",
+      "toast": "Toast",
+      "showToast": "Trigger a toast",
+      "toastTitle": "Theme saved",
+      "toastBody": "Copy the CSS whenever you're ready."
+    }
+  },
+  "playground": {
+    "meta": {
+      "title": "Playground",
+      "description": "Adjust a spring, a tween or a stagger, see it run, and take the Motion code with you."
+    },
+    "header": {
+      "title": "Playground",
+      "body": "Change a value and watch the box react. Each line of the code is explained in plain words beside it, and you can copy it once the motion looks right."
+    },
+    "howItWorks": "How it works",
+    "try": "Try",
+    "soon": "Soon",
+    "preview": "Preview",
+    "replay": "Replay",
+    "controls": {
+      "checkpoint": "Checkpoint {index}",
+      "checkpointStart": "Checkpoint {index} (start)",
+      "checkpointEnd": "Checkpoint {index} (end)",
+      "removeCheckpoint": "Remove checkpoint {index}",
+      "addCheckpoint": "Add checkpoint",
+      "curveEditor": "Easing curve editor"
+    },
+    "travel": {
+      "start": "start",
+      "target": "target"
+    },
+    "spring": {
+      "label": "Spring",
+      "blurb": "Motion driven by physics. Stiffness pulls the box to the target, damping holds it back, and mass makes it heavy. Less damping, more overshoot.",
+      "controls": {
+        "stiffness": {
+          "label": "Stiffness",
+          "hint": "Pull toward the target. Higher = faster, snappier."
+        },
+        "damping": {
+          "label": "Damping",
+          "hint": "Resistance / friction. Lower = more bounce and overshoot."
+        },
+        "mass": {
+          "label": "Mass",
+          "hint": "Weight of the object. Heavier = slower, more sluggish."
+        }
+      },
+      "presets": {
+        "gentle": "Gentle",
+        "wobbly": "Wobbly",
+        "stiff": "Stiff",
+        "slow": "Slow"
+      },
+      "explain": {
+        "type": "There is no duration. A spring pulls the box toward the target, and the three numbers below set how that pull feels.",
+        "stiffness": "How hard the spring pulls. {value} is {level, select, soft {soft, so it moves slowly} medium {medium} other {strong, so it snaps fast}}. Higher = faster, more urgent.",
+        "damping": "Damping slows the spring down. {level, select, low {At {value} it is low: the box shoots past the target and bounces a few times before it stops.} medium {At {value} the box overshoots a little, then comes to rest.} other {At {value} it is high: the box glides in and never bounces.}}",
+        "mass": "How heavy the box is. {level, select, light {At {value} it is light and responds fast.} heavy {At {value} it is heavy, so it is slow to get going and feels sluggish.} other {At {value} it sits in the middle.}} More mass means more inertia and slower motion."
+      }
+    },
+    "tween": {
+      "label": "Tween / Ease",
+      "blurb": "Motion that runs on a clock. Duration is how long it takes; the cubic-bezier curve decides where it speeds up and slows down. Drag the handles to change the curve.",
+      "controls": {
+        "duration": {
+          "label": "Duration",
+          "hint": "Total time from start to end."
+        },
+        "curve": {
+          "label": "Easing curve",
+          "hint": "Pacing over time. Drag the handles: steep = fast, flat = slow."
+        }
+      },
+      "curves": {
+        "linear": "The same speed from start to finish, like a machine.",
+        "easeIn": "Slow at first, fastest at the end. Suits things that leave.",
+        "easeOut": "Fast at first, gentle at the end. Suits things that arrive.",
+        "easeInOut": "Gentle at both ends, quickest in the middle. Feels smooth.",
+        "customTitle": "custom",
+        "custom": "A curve you shaped: steep parts move the box quickly, flat parts slowly."
+      },
+      "explain": {
+        "duration": "Set in seconds. The move always lasts {value}s, however far the box travels. Tweens have a duration; springs do not.",
+        "ease": "A cubic-bezier easing curve. The four numbers, x1, y1, x2 and y2, are the positions of two handles, and together they decide where the motion is quick and where it is slow. Nobody types them in; drag the handles on the curve.",
+        "curve": "This is a \"{title}\" curve: {text} Each dot in the preview marks where the box is after the same slice of time, so wide gaps mean fast and tight gaps mean slow."
+      }
+    },
+    "stagger": {
+      "label": "Stagger",
+      "blurb": "The children start one after another. Stagger is the wait between two of them; delay holds back the whole group before the first one moves.",
+      "controls": {
+        "count": {
+          "label": "Children",
+          "hint": "Number of children in the group."
+        },
+        "stagger": {
+          "label": "Stagger",
+          "hint": "Gap between each child starting. Higher = more of a wave."
+        },
+        "delayChildren": {
+          "label": "Delay",
+          "hint": "Wait before the first child starts."
+        },
+        "direction": {
+          "label": "Direction",
+          "hint": "Which end of the list starts first.",
+          "forward": "Forward",
+          "reverse": "Reverse"
+        }
+      },
+      "presets": {
+        "tight": "Tight",
+        "relaxed": "Relaxed",
+        "dramatic": "Dramatic"
+      },
+      "explain": {
+        "variants": "Two named states: \"hidden\" (invisible, small, a little lower) to begin with and \"show\" to end on. Each child goes from the first to the second. You name the states; Motion works out the steps.",
+        "staggerChildren": "Seconds between one child starting and the next. Instead of moving together, child 2 starts {value}s after child 1, child 3 {value}s after that, and the wave builds.",
+        "delayChildren": "Seconds the group waits before its first child moves. {immediate, select, yes {0 means no wait at all.} other {Here that is {value}s of nothing at the start.}}",
+        "summaryCode": "{count} items, {direction, select, reverse {reverse} other {forward}}",
+        "summary": "{count} children, {stagger}s apart{delayed, select, yes {, after a wait of {delay}s} other {}}: the last one starts at {last}s. {direction, select, reverse {In reverse, the last child goes first.} other {Forward order starts with the first child and ends with the last.}}"
+      }
+    },
+    "keyframes": {
+      "label": "Keyframes",
+      "blurb": "One property moves through a list of values in turn, with equal time for each step. Change the list and the path changes.",
+      "controls": {
+        "property": {
+          "label": "Property",
+          "hint": "The property the values apply to. Picking another one starts the list over."
+        },
+        "frames": {
+          "label": "Keyframe values",
+          "hint": "The box passes each slider's value in turn. Drag a slider, or add and remove them."
+        },
+        "duration": {
+          "label": "Duration",
+          "hint": "How long one run through the list takes."
+        },
+        "repeat": {
+          "label": "Repeat",
+          "hint": "Play once, start over each time, or go back and forth.",
+          "once": "Once",
+          "loop": "Loop",
+          "mirror": "Mirror"
+        }
+      },
+      "presets": {
+        "pulse": "Pulse",
+        "spin": "Spin",
+        "blink": "Blink"
+      },
+      "describe": {
+        "scale": "{percent}% size{trend, select, bigger {, bigger} smaller {, smaller} other {, normal}}",
+        "opacity": "{percent}% visible{state, select, invisible {, invisible} solid {, solid} other {}}",
+        "rotate": "rotated {value}°{upright, select, yes {, upright} other {}}",
+        "x": "{value}px {side, select, right {right of} left {left of} other {at}} start"
+      },
+      "read": {
+        "scale": "{value} ({percent}% size{trend, select, bigger {, bigger} smaller {, smaller} other {, normal}})",
+        "opacity": "{value} ({percent}% visible)"
+      },
+      "explain": {
+        "sequence": "The box visits these values one after another: {sequence}. It is not a move from A to B; each value is a stop on the way.",
+        "countCode": "{count} keyframes over {duration}s",
+        "spacing": "Each value gets an equal share of the duration. With {count} values in {duration}s, every step between two values lasts about {leg}s. Add or remove values to reshape the path.",
+        "loop": "Loop: after the last value it jumps straight back to the first and starts over, which can show as a snap.",
+        "mirror": "Mirror: forward, then backward, then forward again. No snap, so it reads like a pulse.",
+        "once": "Once: one run, then it stays on the last value."
+      }
+    },
+    "gestures": {
+      "label": "Gestures",
+      "blurb": "Animation driven by the pointer. whileHover and whileTap move to a state only while the gesture lasts; drag lets you grab an element and throw it.",
+      "box": "drag",
+      "controls": {
+        "hover": {
+          "label": "Hover scale",
+          "hint": "Scale while hovered."
+        },
+        "tap": {
+          "label": "Tap scale",
+          "hint": "Size while pressed. Under 1 = a press-in."
+        },
+        "drag": {
+          "label": "Drag",
+          "hint": "Drag along one axis, in any direction, or not at all.",
+          "off": "Off",
+          "x": "X only",
+          "y": "Y only",
+          "free": "Free"
+        }
+      },
+      "presets": {
+        "subtle": "Subtle",
+        "pop": "Pop"
+      },
+      "explain": {
+        "hover": "Hovering scales the box to {value}× ({percent}%). Move the pointer away and it springs back. You write no state and no event handlers for this.",
+        "tap": "While it's being pressed, go to {value}× size. {pressIn, select, yes {Under 1 = a press-in, the tactile feel of a real button.} other {At 1 it stays put on press.}}",
+        "dragOff": "Drag is turned off.",
+        "drag": "You can drag the box{mode, select, free { in any direction} other { along the {mode}-axis only}}. dragConstraints keeps it within its parent; throw it past an edge and it springs back."
+      }
+    },
+    "layout": {
+      "label": "Layout",
+      "blurb": "When two elements share a layoutId, Motion animates from one to the other as they swap, so an indicator slides to its new place instead of jumping.",
+      "tab": "Tab {index}",
+      "clickTab": "click a tab",
+      "controls": {
+        "feel": {
+          "label": "Feel",
+          "hint": "How the pill moves between tabs.",
+          "snappy": "Snappy",
+          "smooth": "Smooth",
+          "slow": "Slow"
+        }
+      },
+      "explain": {
+        "layoutId": "This is what makes it work. There is a single pill, and it lives inside whichever tab is selected. Selecting a new tab removes the pill from the old one and adds it to the new one; because both have the same layoutId, Motion treats them as one element and slides it across rather than letting it jump.",
+        "conditional": "The pill is rendered only inside the active tab. You never work out positions or offsets: Motion measures where it was and where it is now, and animates the difference.",
+        "transitionCode": "transition ({feel})",
+        "transition": "Controls how the pill travels. {feel, select, Slow {A timed tween, same duration every move.} Snappy {A stiff spring, so it snaps over quickly.} other {A softer spring, so it glides.}}"
+      }
+    },
+    "scroll": {
+      "label": "Scroll",
+      "blurb": "A value that follows the scroll position. useScroll gives progress from 0 to 1, and useTransform turns that progress into a transform value.",
+      "scrollDown": "scroll down ↓",
+      "controls": {
+        "effect": {
+          "label": "Effect",
+          "hint": "What happens to the box while the panel scrolls.",
+          "fade": "Fade",
+          "scale": "Scale",
+          "slide": "Slide",
+          "rotate": "Rotate"
+        }
+      },
+      "range": {
+        "fadeStart": "15% visible",
+        "fadeEnd": "fully visible",
+        "scaleStart": "60% size",
+        "scaleEnd": "full size",
+        "slideStart": "70px left",
+        "slideEnd": "in place",
+        "rotateStart": "0°",
+        "rotateEnd": "180°"
+      },
+      "explain": {
+        "useScroll": "Tracks the panel's scroll position as scrollYProgress, which runs from 0 at the top to 1 at the bottom and changes as you scroll, frame by frame.",
+        "useTransform": "Converts the 0 to 1 progress into the range you want. While progress moves from 0 to 1, {prop} moves across {range}: {start} at the top and {end} at the bottom.",
+        "style": "The result is a motion value plugged directly into the box's style, so it follows the scroll exactly, and runs backward when you scroll up."
+      }
+    },
+    "motionTypes": "Motion types"
+  }
+}

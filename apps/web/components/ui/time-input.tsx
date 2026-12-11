@@ -1,0 +1,159 @@
+"use client";
+
+import {
+  createTimeInputController,
+  type HourCycle,
+  type TimeInputChangeOptions,
+  type TimeInputController,
+  type TimeInputGranularity,
+  type TimeInputSegmentData,
+  type TimeInputSegmentState,
+  type TimeInputSegmentType,
+  type TimeInputState,
+  type TimeInputValueChangeReason,
+  TimeInput as UiTimeInput,
+  TimeInputSegment as UiTimeInputSegment,
+} from "@ui-sdk/react/time-input";
+import { type ComponentProps, createContext, useContext } from "react";
+import { useLocale, useMessages } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
+
+export { createTimeInputController };
+export type {
+  HourCycle,
+  TimeInputChangeOptions,
+  TimeInputController,
+  TimeInputGranularity,
+  TimeInputSegmentData,
+  TimeInputSegmentState,
+  TimeInputSegmentType,
+  TimeInputState,
+  TimeInputValueChangeReason,
+};
+
+/** Default English accessible label overrides for `TimeInput` spinbutton segments. */
+export const timeInputMessages = {
+  hour: "Hour",
+  minute: "Minute",
+  second: "Second",
+  dayPeriod: "AM/PM",
+};
+
+export type TimeInputSize = "sm" | "md" | "lg";
+
+const ROOT_SIZE_CLASSES: Record<TimeInputSize, string> = {
+  sm: "h-8 px-2 text-xs rounded-lg",
+  md: "h-9 px-2.5 text-sm rounded-lg",
+  lg: "h-11 px-3 text-sm rounded-xl",
+};
+
+type TimeInputSegmentKey = keyof typeof timeInputMessages;
+
+function isTimeSegmentMessageKey(type: TimeInputSegmentType): type is TimeInputSegmentKey {
+  return type === "hour" || type === "minute" || type === "second" || type === "dayPeriod";
+}
+
+type TimeInputLabelsContextValue = Partial<typeof timeInputMessages> | undefined;
+
+const TimeInputLabelsContext = createContext<TimeInputLabelsContextValue>(undefined);
+
+export type TimeInputProps = Omit<ComponentProps<typeof UiTimeInput>, "size"> & {
+  /** Control height and text density. Default: "md" */
+  size?: TimeInputSize;
+  /** Localized accessible label overrides for hour, minute, second, and AM/PM segments. */
+  labels?: Partial<typeof timeInputMessages>;
+};
+
+/**
+ * Segmented accessible time input built on `@ui-sdk/react/time-input`.
+ * Supports 12-hour and 24-hour clocks, optional seconds, keyboard stepping, and min/max validation.
+ */
+export function TimeInput({
+  size = "md",
+  value: controlledValue,
+  defaultValue,
+  locale,
+  labels,
+  className,
+  children,
+  ...props
+}: TimeInputProps) {
+  const { locale: providerLocale } = useLocale();
+
+  return (
+    <TimeInputLabelsContext.Provider value={labels}>
+      <UiTimeInput
+        {...props}
+        locale={locale ?? providerLocale}
+        value={controlledValue}
+        defaultValue={controlledValue === undefined ? defaultValue : undefined}
+        className={cn(
+          "inline-flex w-full min-w-0 items-center border border-border bg-card text-foreground shadow-xs outline-none",
+          "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
+          "hover:border-border-strong focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25",
+          "data-[invalid]:border-destructive data-[invalid]:focus-within:ring-destructive/25",
+          "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",
+          "data-[readonly]:bg-surface-2/60",
+          ROOT_SIZE_CLASSES[size],
+          className,
+        )}
+      >
+        {children ??
+          (({ segments }) =>
+            segments.map((segment) => (
+              <TimeInputSegment key={segment.key} segment={segment} />
+            )))}
+      </UiTimeInput>
+    </TimeInputLabelsContext.Provider>
+  );
+}
+
+export type TimeInputSegmentProps = ComponentProps<typeof UiTimeInputSegment> & {
+  /** Localized accessible label overrides for this time segment. */
+  labels?: Partial<typeof timeInputMessages>;
+};
+
+/** Individual editable spinbutton or literal separator rendered inside `TimeInput`. */
+export function TimeInputSegment({
+  segment,
+  labels,
+  className,
+  "aria-label": ariaLabel,
+  ...props
+}: TimeInputSegmentProps) {
+  const inheritedLabels = useContext(TimeInputLabelsContext);
+  const t = useMessages("time-input", timeInputMessages, labels ?? inheritedLabels);
+
+  let resolvedAriaLabel = ariaLabel;
+  if (
+    resolvedAriaLabel === undefined &&
+    segment.editable &&
+    isTimeSegmentMessageKey(segment.type)
+  ) {
+    const translated = t(segment.type);
+    if (translated !== timeInputMessages[segment.type]) {
+      resolvedAriaLabel = translated;
+    }
+  }
+
+  return (
+    <UiTimeInputSegment
+      {...props}
+      segment={segment}
+      aria-label={resolvedAriaLabel}
+      className={cn(
+        segment.editable
+          ? cn(
+              "box-content rounded px-0.5 py-0.5 text-center font-mono tabular-nums text-foreground outline-none",
+              "transition-[background-color,color] duration-100 ease-[var(--ease-fader-out)]",
+              "focus-visible:bg-fader-accent/15 focus-visible:text-foreground",
+              "data-[empty]:text-muted-foreground/70",
+              "data-[disabled]:cursor-not-allowed",
+              segment.type === "dayPeriod" ? "w-[3.4ch] font-sans font-medium" : "w-[2.4ch]",
+            )
+          : "select-none px-0.5 text-muted-foreground/75",
+        className,
+      )}
+    />
+  );
+}

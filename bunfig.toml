@@ -1,0 +1,3 @@
+[install]
+# Flat node_modules keeps workspace packages and hoisted TypeScript/Zod resolution predictable.
+linker = "hoisted"

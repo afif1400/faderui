@@ -1,0 +1,202 @@
+"use client";
+
+import {
+  createOTPInputController,
+  type OTPInputController,
+  type OTPInputPattern,
+  type OTPInputSlotData,
+  type OTPInputSlotState,
+  type OTPInputState,
+  type OTPInputValueChangeReason,
+  OTPInput as UiOTPInput,
+  OTPInputGroup as UiOTPInputGroup,
+  OTPInputSeparator as UiOTPInputSeparator,
+  OTPInputSlot as UiOTPInputSlot,
+} from "@ui-sdk/react/otp-input";
+import { Minus } from "lucide-react";
+import {
+  type ComponentProps,
+  createContext,
+  useCallback,
+  useContext,
+} from "react";
+import { useSound } from "@/lib/sound";
+import { confirmSound } from "@/lib/sounds/confirm";
+import { tickSound } from "@/lib/sounds/tick";
+import { cn } from "@/lib/utils";
+
+export { createOTPInputController };
+export type {
+  OTPInputController,
+  OTPInputPattern,
+  OTPInputSlotData,
+  OTPInputSlotState,
+  OTPInputState,
+  OTPInputValueChangeReason,
+};
+
+export type OTPInputSize = "sm" | "md" | "lg";
+
+const OTPSizeContext = createContext<OTPInputSize>("md");
+
+const SLOT_SIZE_CLASSES: Record<OTPInputSize, string> = {
+  sm: "h-8 w-8 text-xs",
+  md: "h-10 w-9 text-sm",
+  lg: "h-12 w-11 text-base",
+};
+
+export type OTPInputProps = ComponentProps<typeof UiOTPInput> & {
+  /** Shared slot dimensions and typography scale. Default: "md" */
+  size?: OTPInputSize;
+  /** Play subtle tick and confirm sounds as slots fill and complete. Default: false */
+  sound?: boolean;
+};
+
+/**
+ * One-time code input built on `@ui-sdk/react/otp-input` backed by a single native
+ * input for paste, autofill, undo, and native form validation.
+ */
+export function OTPInput({
+  size = "md",
+  sound = false,
+  value,
+  defaultValue,
+  onValueChange,
+  onValueCommit,
+  className,
+  ...props
+}: OTPInputProps) {
+  const playTick = useSound(tickSound, { enabled: sound });
+  const playConfirm = useSound(confirmSound, { enabled: sound });
+
+  const handleValueChange = useCallback<
+    NonNullable<OTPInputProps["onValueChange"]>
+  >(
+    (next, details) => {
+      onValueChange?.(next, details);
+      if (details.canceled) return;
+      if (sound && details.reason === "input-change") {
+        playTick();
+      }
+    },
+    [onValueChange, playTick, sound],
+  );
+
+  const handleValueCommit = useCallback<
+    NonNullable<OTPInputProps["onValueCommit"]>
+  >(
+    (next, details) => {
+      if (sound) playConfirm();
+      onValueCommit?.(next, details);
+    },
+    [onValueCommit, playConfirm, sound],
+  );
+
+  return (
+    <OTPSizeContext.Provider value={size}>
+      <UiOTPInput
+        {...props}
+        value={value}
+        defaultValue={value === undefined ? defaultValue : undefined}
+        onValueChange={handleValueChange}
+        onValueCommit={handleValueCommit}
+        className={cn(
+          "group/otp relative inline-flex items-center gap-2",
+          "data-[disabled]:opacity-55",
+          className,
+        )}
+      />
+    </OTPSizeContext.Provider>
+  );
+}
+
+export type OTPInputGroupProps = ComponentProps<typeof UiOTPInputGroup>;
+
+/** Contiguous run of `OTPInputSlot` cells sharing outer rounded corners. */
+export function OTPInputGroup({ className, ...props }: OTPInputGroupProps) {
+  return (
+    <UiOTPInputGroup
+      {...props}
+      className={cn("inline-flex items-center", className)}
+    />
+  );
+}
+
+export type OTPInputSlotProps = ComponentProps<typeof UiOTPInputSlot>;
+
+/** Individual character cell displaying its indexed code character and active caret. */
+export function OTPInputSlot({
+  className,
+  children,
+  ...props
+}: OTPInputSlotProps) {
+  const size = useContext(OTPSizeContext);
+
+  return (
+    <UiOTPInputSlot
+      {...props}
+      className={cn(
+        "relative -ms-px flex shrink-0 items-center justify-center border border-border bg-card font-mono font-medium tabular-nums text-foreground shadow-xs select-none",
+        "first:ms-0 first:rounded-s-lg last:rounded-e-lg",
+        "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
+        "data-[filled]:border-border-strong",
+        "data-[active]:z-10 data-[active]:border-ring data-[active]:ring-2 data-[active]:ring-ring/25",
+        "group-has-[input[aria-invalid=true]]/otp:border-destructive group-has-[input[aria-invalid=true]]/otp:data-[active]:ring-destructive/25",
+        "data-[disabled]:bg-surface-2",
+        SLOT_SIZE_CLASSES[size],
+        className,
+      )}
+    >
+      {(state) =>
+        children !== undefined ? (
+          typeof children === "function" ? (
+            children(state)
+          ) : (
+            children
+          )
+        ) : (
+          <>
+            {state.char}
+            {state.hasFakeCaret ? (
+              <span
+                aria-hidden="true"
+                className="pointer-events-none h-4 w-px animate-pulse bg-fader-accent motion-reduce:animate-none"
+              />
+            ) : null}
+          </>
+        )
+      }
+    </UiOTPInputSlot>
+  );
+}
+
+export type OTPInputSeparatorProps = ComponentProps<typeof UiOTPInputSeparator>;
+
+/** Visual separator placed between `OTPInputGroup` segments. */
+export function OTPInputSeparator({
+  className,
+  children,
+  ...props
+}: OTPInputSeparatorProps) {
+  return (
+    <UiOTPInputSeparator
+      {...props}
+      className={cn(
+        "inline-flex items-center justify-center text-muted-foreground select-none",
+        className,
+      )}
+    >
+      {(state) =>
+        children !== undefined ? (
+          typeof children === "function" ? (
+            children(state)
+          ) : (
+            children
+          )
+        ) : (
+          <Minus className="size-3.5" aria-hidden="true" />
+        )
+      }
+    </UiOTPInputSeparator>
+  );
+}

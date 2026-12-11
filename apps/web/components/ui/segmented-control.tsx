@@ -1,0 +1,126 @@
+"use client";
+
+import {
+  SegmentedControl as UiSegmentedControl,
+  SegmentedControlIndicator as UiSegmentedControlIndicator,
+  SegmentedControlItem as UiSegmentedControlItem,
+} from "@ui-sdk/react/segmented-control";
+import { type ComponentProps, createContext, useContext } from "react";
+import { useSound } from "@/lib/sound";
+import { tickSound } from "@/lib/sounds/tick";
+import { cn } from "@/lib/utils";
+
+export type SegmentedControlSize = "sm" | "md" | "lg";
+
+const SegmentedControlSizeContext = createContext<SegmentedControlSize>("md");
+
+const ITEM_SIZE_CLASSES: Record<SegmentedControlSize, string> = {
+  sm: "h-7 px-2.5 text-xs",
+  md: "h-8 px-3 text-sm",
+  lg: "h-9 px-4 text-sm",
+};
+
+export type SegmentedControlProps<T extends string = string> = Omit<
+  ComponentProps<typeof UiSegmentedControl<T>>,
+  "controller" | "debug"
+> & {
+  /** Height and text density shared by all segments. Default: "md" */
+  size?: SegmentedControlSize;
+  /** Automatically render the spring-gliding active indicator behind items. Default: true */
+  showIndicator?: boolean;
+  /** Slide the indicator to follow hovered segments before returning on pointer leave. Default: false */
+  followHover?: boolean;
+  /** Play the mechanical detent tick sound when the selected segment changes. Default: false */
+  sound?: boolean;
+};
+
+/**
+ * Animated segmented radio selector isolating UI SDK's experimental segmented control behind Fader UI props.
+ * Glides its active pill on Fader UI's layout spring and snaps cleanly under reduced motion.
+ */
+export function SegmentedControl<T extends string = string>({
+  size = "md",
+  showIndicator = true,
+  followHover = false,
+  sound = false,
+  className,
+  onValueChange,
+  children,
+  ...props
+}: SegmentedControlProps<T>) {
+  const playTick = useSound(tickSound, { enabled: sound });
+
+  return (
+    <SegmentedControlSizeContext.Provider value={size}>
+      <UiSegmentedControl<T>
+        {...(props as ComponentProps<typeof UiSegmentedControl<T>>)}
+        onValueChange={(value, details) => {
+          (onValueChange as ((v: T | null, d: typeof details) => void) | undefined)?.(
+            value,
+            details,
+          );
+          if (details.canceled) return;
+          if (sound) playTick();
+        }}
+        className={cn(
+          "relative isolate inline-flex shrink-0 items-center gap-0.5 rounded-xl border border-border bg-surface-2 p-1",
+          "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
+          "data-[disabled]:opacity-50",
+          className,
+        )}
+      >
+        {(state) => (
+          <>
+            {showIndicator ? <SegmentedControlIndicator followHover={followHover} /> : null}
+            {typeof children === "function" ? children(state) : children}
+          </>
+        )}
+      </UiSegmentedControl>
+    </SegmentedControlSizeContext.Provider>
+  );
+}
+
+export type SegmentedControlItemProps = ComponentProps<typeof UiSegmentedControlItem>;
+
+/** Selectable segment button inside `SegmentedControl`. */
+export function SegmentedControlItem({ className, ...props }: SegmentedControlItemProps) {
+  const size = useContext(SegmentedControlSizeContext);
+
+  return (
+    <UiSegmentedControlItem
+      {...props}
+      className={cn(
+        "relative z-10 inline-flex cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-medium text-muted-foreground",
+        "transition-[color,scale] duration-150 ease-[var(--ease-fader-out)]",
+        "hover:text-foreground data-[checked]:text-foreground",
+        "active:scale-(--press-scale) motion-reduce:active:scale-100",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        "disabled:cursor-not-allowed disabled:opacity-40 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40",
+        ITEM_SIZE_CLASSES[size],
+        className,
+      )}
+    />
+  );
+}
+
+export type SegmentedControlIndicatorProps = ComponentProps<typeof UiSegmentedControlIndicator>;
+
+/** GPU-isolated sliding pill indicator positioned from UI SDK's measured segment variables. */
+export function SegmentedControlIndicator({
+  className,
+  ...props
+}: SegmentedControlIndicatorProps) {
+  return (
+    <UiSegmentedControlIndicator
+      {...props}
+      className={cn(
+        "pointer-events-none absolute top-0 left-0 z-0 rounded-lg border border-border/80 bg-card shadow-xs opacity-0 data-[visible]:opacity-100",
+        "[translate:var(--segmented-control-indicator-left,0px)_var(--segmented-control-indicator-top,0px)]",
+        "[width:var(--segmented-control-indicator-width,0px)] [height:var(--segmented-control-indicator-height,0px)]",
+        "transition-[translate,width,height,opacity] duration-[var(--spring-layout-duration)] ease-[var(--spring-layout)]",
+        "data-[activation-direction=none]:transition-none motion-reduce:transition-none",
+        className,
+      )}
+    />
+  );
+}

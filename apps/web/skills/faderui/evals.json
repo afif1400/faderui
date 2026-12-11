@@ -1,0 +1,41 @@
+{
+  "skill_name": "faderui",
+  "evals": [
+    {
+      "id": "modal-dialog",
+      "prompt": "Add an accessible animated confirmation modal dialog with spring entrance and backdrop blur.",
+      "expected_slugs": ["dialog", "alert-dialog"],
+      "not_slugs": ["drawer"]
+    },
+    {
+      "id": "command-palette",
+      "prompt": "Build a Cmd+K filterable command palette with keyboard shortcuts and match highlighting.",
+      "expected_slugs": ["command"],
+      "not_slugs": ["combobox"]
+    },
+    {
+      "id": "searchable-select",
+      "prompt": "Add a searchable multi-select dropdown with chips for choosing team members.",
+      "expected_slugs": ["combobox"],
+      "not_slugs": ["select"]
+    },
+    {
+      "id": "hold-destructive-action",
+      "prompt": "Add a press-and-hold destructive delete button that fills a ring before confirming.",
+      "expected_slugs": ["hold-to-confirm"],
+      "not_slugs": ["button"]
+    },
+    {
+      "id": "tactile-sound-click",
+      "prompt": "Add a zero-dependency Web Audio tactile click sound for toolbar buttons.",
+      "expected_slugs": ["click"],
+      "not_slugs": ["error"]
+    },
+    {
+      "id": "rolling-metrics",
+      "prompt": "Animate a live metric counter whose digits roll smoothly when the number updates.",
+      "expected_slugs": ["rolling-counter"],
+      "not_slugs": ["meter"]
+    }
+  ]
+}

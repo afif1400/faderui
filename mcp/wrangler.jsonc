@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "faderui-mcp",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-09-16",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "observability": { "enabled": true },
+  // Pro is off until PRO_REGISTRY_URL, PRO_API_URL and an OAUTH_KV binding
+  // are all set (src/pro-registry.ts, isProEnabled).
+  // For same-zone production deploys, attach a `services` binding named
+  // `WEB_WORKER` targeting `faderui-web` so registry fetches stay internal.
+  "vars": {
+    "REGISTRY_URL": "http://localhost:3000"
+  }
+}

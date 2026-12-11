@@ -1,0 +1,17 @@
+{
+  "name": "Fader UI",
+  "short_name": "Fader UI",
+  "description": "Animated React components, copied into your project as source. Slow any demo down to see how it moves.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0a0f1c",
+  "theme_color": "#0a0f1c",
+  "icons": [
+    {
+      "src": "/mark.png",
+      "sizes": "any",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
