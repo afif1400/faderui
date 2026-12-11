@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, within } from "@testing-library/react";
 import { axe } from "jest-axe";
 import { StatusDot, type StatusDotState } from "@/components/micro/status-dot";
 
@@ -8,7 +8,7 @@ afterEach(cleanup);
 describe("StatusDot", () => {
   test("passes axe across all states and icon-only mode", async () => {
     const states: StatusDotState[] = ["online", "busy", "away", "offline", "syncing"];
-    const { container, getAllByRole, rerender } = render(
+    const { container, rerender } = render(
       <div>
         {states.map((status) => (
           <StatusDot key={status} status={status} />
@@ -18,7 +18,7 @@ describe("StatusDot", () => {
     );
 
     expect((await axe(container)).violations).toEqual([]);
-    const pills = getAllByRole("status");
+    const pills = within(container).getAllByRole("status");
     expect(pills.length).toBe(6);
     expect(pills[0]?.getAttribute("data-status")).toBe("online");
     expect(pills[5]?.getAttribute("aria-label")).toBe("Status: Online");

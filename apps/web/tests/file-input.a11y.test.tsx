@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
 import { useState } from "react";
@@ -72,7 +72,7 @@ describe("FileInput", () => {
     );
     expect(addRes.ok).toBe(true);
     expect(getByText("readme.md")).toBeTruthy();
-    expect(getByRole("alert").textContent).toContain("huge.exe");
+    expect(within(container).getByRole("alert").textContent).toContain("huge.exe");
     expect((await axe(container)).violations).toEqual([]);
 
     const removeBtn = getByRole("button", { name: "Remove readme.md" });

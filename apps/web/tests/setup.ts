@@ -1,6 +1,13 @@
+import { afterEach } from "bun:test";
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
 
 GlobalRegistrator.register();
+
+afterEach(() => {
+  for (const el of document.querySelectorAll("[data-ui-sdk-announcer]")) {
+    el.remove();
+  }
+});
 
 (
   globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }
