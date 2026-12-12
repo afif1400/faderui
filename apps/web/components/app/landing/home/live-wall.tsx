@@ -5,6 +5,7 @@ import {
   BookOpen,
   FolderPlus,
   Palette,
+  Play,
   UserPlus,
   Volume2,
   VolumeX,
@@ -179,25 +180,26 @@ type SoundPadSpec = {
     | "notify"
     | "pop-in"
     | "whoosh";
-  role: "clicks" | "toggles" | "feedback" | "motion";
   sound: Sound;
   bars: readonly [number, number, number, number, number];
 };
 
 const SOUNDBOARD_PADS: readonly SoundPadSpec[] = [
-  { slug: "click", role: "clicks", sound: clickSound, bars: [4, 12, 7, 10, 5] },
-  { slug: "sharp-click", role: "clicks", sound: sharpClickSound, bars: [3, 14, 5, 8, 3] },
-  { slug: "tick", role: "clicks", sound: tickSound, bars: [4, 9, 4, 6, 3] },
-  { slug: "detent", role: "toggles", sound: detentSound, bars: [5, 8, 12, 6, 4] },
-  { slug: "latch", role: "toggles", sound: latchSound, bars: [6, 11, 5, 10, 4] },
-  { slug: "snap", role: "toggles", sound: snapSound, bars: [3, 13, 8, 5, 4] },
-  { slug: "toggle-on", role: "toggles", sound: toggleOnSound, bars: [4, 7, 10, 13, 7] },
-  { slug: "confirm", role: "feedback", sound: confirmSound, bars: [5, 11, 6, 13, 8] },
-  { slug: "success-chime", role: "feedback", sound: successChimeSound, bars: [5, 9, 12, 14, 9] },
-  { slug: "notify", role: "feedback", sound: notifySound, bars: [4, 10, 13, 8, 5] },
-  { slug: "pop-in", role: "motion", sound: popInSound, bars: [4, 12, 9, 6, 4] },
-  { slug: "whoosh", role: "motion", sound: whooshSound, bars: [3, 7, 11, 13, 6] },
+  { slug: "click", sound: clickSound, bars: [4, 12, 7, 10, 5] },
+  { slug: "sharp-click", sound: sharpClickSound, bars: [3, 14, 5, 8, 3] },
+  { slug: "tick", sound: tickSound, bars: [4, 9, 4, 6, 3] },
+  { slug: "detent", sound: detentSound, bars: [5, 8, 12, 6, 4] },
+  { slug: "latch", sound: latchSound, bars: [6, 11, 5, 10, 4] },
+  { slug: "snap", sound: snapSound, bars: [3, 13, 8, 5, 4] },
+  { slug: "toggle-on", sound: toggleOnSound, bars: [4, 7, 10, 13, 7] },
+  { slug: "confirm", sound: confirmSound, bars: [5, 11, 6, 13, 8] },
+  { slug: "success-chime", sound: successChimeSound, bars: [5, 9, 12, 14, 9] },
+  { slug: "notify", sound: notifySound, bars: [4, 10, 13, 8, 5] },
+  { slug: "pop-in", sound: popInSound, bars: [4, 12, 9, 6, 4] },
+  { slug: "whoosh", sound: whooshSound, bars: [3, 7, 11, 13, 6] },
 ];
+
+const PITCH_OPTIONS = [0.8, 1, 1.25] as const;
 
 type PendingAudio = { sound: Sound; pitch?: number };
 
@@ -707,13 +709,24 @@ function MicroAndAudioShowcaseCell() {
                   audition(pad.sound);
                 }}
                 className={cn(
-                  "press flex h-11 cursor-pointer items-center justify-between rounded-lg border px-2.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "press group/pad flex h-10 cursor-pointer items-center justify-between gap-1.5 rounded-lg border px-2.5 text-xs font-medium shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   isActive
                     ? "border-border-strong bg-surface-2 text-foreground"
-                    : "border-border bg-card/50 text-muted-foreground hover:border-border-strong hover:bg-card hover:text-foreground",
+                    : "border-border bg-card text-muted-foreground hover:border-border-strong hover:bg-surface-2 hover:text-foreground",
                 )}
               >
-                <span className="truncate">{pad.label}</span>
+                <span className="inline-flex min-w-0 items-center gap-1.5">
+                  <Play
+                    aria-hidden="true"
+                    className={cn(
+                      "size-2.5 shrink-0 fill-current transition-colors",
+                      isActive
+                        ? "text-foreground"
+                        : "text-ink-3 group-hover/pad:text-foreground",
+                    )}
+                  />
+                  <span className="truncate">{pad.label}</span>
+                </span>
                 <span aria-hidden="true" className="flex h-3 shrink-0 items-end gap-0.5">
                   {pad.bars.map((height, index) => (
                     <span
@@ -747,14 +760,15 @@ function MicroAndAudioShowcaseCell() {
 }
 
 /**
- * Compact 4×3 tactile hardware soundboard for the Homepage "Sounds" tab:
- * aligned vertical grid lines, whole-pad tap-to-play + 1.25× pitch audition,
- * auto-unmute on click, and direct source links.
+ * Compact 4×3 Web Audio soundboard for the Homepage "Sounds" tab:
+ * unmistakable pressable Play button on every pad, shared pitch control in
+ * the footer, auto-unmute on click, and direct links to each preset's source.
  */
 function SoundsShowcaseGrid() {
   const t = useTranslations("Landing.wall.soundboard");
   const { enabled, audition } = useAutoAudition();
   const [activeSlug, setActiveSlug] = useState<string | null>(null);
+  const [pitch, setPitch] = useState<(typeof PITCH_OPTIONS)[number]>(1);
 
   return (
     <div>
@@ -766,65 +780,57 @@ function SoundsShowcaseGrid() {
             <article
               key={pad.slug}
               className={cn(
-                "flex min-h-[8.5rem] flex-col justify-between bg-background transition-colors",
-                isActive ? "bg-card/75" : "hover:bg-card/50",
+                "flex min-h-[8.5rem] flex-col justify-between bg-background p-4 transition-colors",
+                isActive ? "bg-card/70" : "hover:bg-card/45",
               )}
             >
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveSlug(pad.slug);
-                  audition(pad.sound);
-                }}
-                className="press flex flex-1 cursor-pointer flex-col justify-between p-3.5 text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:p-4"
-              >
-                <div className="flex w-full items-start justify-between gap-2">
-                  <span className="text-[13px] font-medium text-foreground sm:text-[13.5px]">
-                    {name}
-                  </span>
-                  <span aria-hidden="true" className="flex h-4 shrink-0 items-end gap-[2.5px]">
-                    {pad.bars.map((height, index) => (
-                      <span
-                        key={`${pad.slug}-${BAR_SLOTS_5[index]}`}
-                        style={{ height: `${height}px` }}
-                        className={cn(
-                          "w-[2px] rounded-full transition-colors duration-150",
-                          isActive ? "bg-foreground" : "bg-ink-3/60",
-                        )}
-                      />
-                    ))}
-                  </span>
+              <div>
+                <div className="flex items-start justify-between gap-2">
+                  <span className="text-[13.5px] font-medium text-foreground">{name}</span>
+                  <Link
+                    href={componentPath("sounds", pad.slug)}
+                    aria-label={t("inspectAria", { name })}
+                    className="-mt-0.5 -mr-1 inline-flex size-6 shrink-0 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+                  >
+                    <ArrowUpRight aria-hidden="true" className="size-3.5" />
+                  </Link>
                 </div>
-                <p className="mt-2 line-clamp-2 text-[11.5px] leading-snug text-muted-foreground sm:text-xs sm:leading-relaxed">
+                <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-muted-foreground">
                   {t(`items.${pad.slug}.note`)}
                 </p>
-              </button>
+              </div>
 
-              <div className="flex items-center justify-between gap-2 border-t border-border/60 px-3.5 py-2 sm:px-4">
-                <div className="flex items-center gap-2">
-                  <span className="font-mono text-[10.5px] text-ink-3">
-                    {t(`roles.${pad.role}`)}
-                  </span>
-                  <button
-                    type="button"
-                    aria-label={t("pitchAria", { name })}
-                    onClick={() => {
-                      setActiveSlug(pad.slug);
-                      audition(pad.sound, 1.25);
-                    }}
-                    className="cursor-pointer rounded border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground tabular-nums transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
-                  >
-                    {t("pitch")}
-                  </button>
-                </div>
-
-                <Link
-                  href={componentPath("sounds", pad.slug)}
-                  aria-label={t("inspectAria", { name })}
-                  className="inline-flex size-6 items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <button
+                  type="button"
+                  aria-label={t("playAria", { name })}
+                  onClick={() => {
+                    setActiveSlug(pad.slug);
+                    audition(pad.sound, pitch);
+                  }}
+                  className={cn(
+                    "press inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    isActive
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border-strong bg-card text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground",
+                  )}
                 >
-                  <ArrowUpRight aria-hidden="true" className="size-3.5" />
-                </Link>
+                  <Play aria-hidden="true" className="size-3 fill-current" />
+                  <span>{t("play")}</span>
+                </button>
+
+                <span aria-hidden="true" className="flex h-4 shrink-0 items-end gap-[2.5px]">
+                  {pad.bars.map((height, index) => (
+                    <span
+                      key={`${pad.slug}-${BAR_SLOTS_5[index]}`}
+                      style={{ height: `${height}px` }}
+                      className={cn(
+                        "w-[2px] rounded-full transition-colors duration-150",
+                        isActive ? "bg-foreground" : "bg-ink-3/50",
+                      )}
+                    />
+                  ))}
+                </span>
               </div>
             </article>
           );
@@ -832,14 +838,45 @@ function SoundsShowcaseGrid() {
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card/50 px-5 py-3 text-xs">
-        <span className="inline-flex items-center gap-2 text-muted-foreground">
-          {enabled ? (
-            <Volume2 aria-hidden="true" className="size-3.5 text-ink-3" />
-          ) : (
-            <VolumeX aria-hidden="true" className="size-3.5 text-ink-3" />
-          )}
-          <span>{enabled ? t("note") : t("mutedNote")}</span>
-        </span>
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+            {enabled ? (
+              <Volume2 aria-hidden="true" className="size-3.5 text-ink-3" />
+            ) : (
+              <VolumeX aria-hidden="true" className="size-3.5 text-ink-3" />
+            )}
+            <span>{enabled ? t("note") : t("mutedNote")}</span>
+          </span>
+
+          <fieldset
+            aria-label={t("pitchLabel")}
+            className="inline-flex items-center gap-1 rounded-lg border border-border bg-background p-0.5"
+          >
+            <span aria-hidden="true" className="px-1.5 text-[11px] text-ink-3">
+              {t("pitchLabel")}
+            </span>
+            {PITCH_OPTIONS.map((option) => {
+              const selected = pitch === option;
+              return (
+                <button
+                  key={option}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setPitch(option)}
+                  className={cn(
+                    "h-6 cursor-pointer rounded-md px-2 font-mono text-[11px] font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+                    selected
+                      ? "bg-surface-2 text-foreground"
+                      : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {option}×
+                </button>
+              );
+            })}
+          </fieldset>
+        </div>
+
         <Link
           href="/sounds"
           className="inline-flex items-center gap-1 font-medium text-foreground transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"

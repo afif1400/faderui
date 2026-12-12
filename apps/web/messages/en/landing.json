@@ -92,17 +92,12 @@
     },
     "soundboard": {
       "note": "Synthesized live in TypeScript · 0 audio files",
-      "mutedNote": "Site sound is muted — tap any pad to unmute and listen.",
+      "mutedNote": "Site sound is muted — press any button to unmute and play.",
       "browseAll": "Browse all {count} sounds",
-      "pitch": "1.25×",
-      "pitchAria": "Play {name} at higher pitch",
+      "play": "Play",
+      "playAria": "Play {name} sound",
+      "pitchLabel": "Pitch",
       "inspectAria": "Inspect {name} sound source",
-      "roles": {
-        "clicks": "Clicks",
-        "toggles": "Toggles",
-        "feedback": "Feedback",
-        "motion": "Motion"
-      },
       "items": {
         "click": { "name": "Click", "note": "Crisp filtered noise transient" },
         "sharp-click": { "name": "Sharp Click", "note": "Tight high-Q tactile snap" },
