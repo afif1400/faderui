@@ -3,10 +3,16 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 export const changelogEntries: ChangelogEntry[] = [
   {
     date: "2026-12-12",
-    title: "Monochrome Geist system and site redesign",
+    title: "Monochrome Geist system and AI & agent-native components",
     summary:
-      "Adopted a pure monochrome default palette with Geist typography, restructured the homepage around product breadth and live UI SDK operability, and upgraded catalog, soundboard, and docs pages.",
+      "Adopted a pure monochrome default palette with Geist typography, redesigned the homepage showcase and soundboard, and added five AI & agent-native UI components.",
     items: [
+      {
+        type: "new",
+        text: "Added five AI & agent-native UI SDK components: AI Prompt Input, Reasoning Trace, Tool Call Card, Streaming Text, and Artifact Split View.",
+        href: "/components/ai-prompt-input",
+        label: "AI Prompt Input",
+      },
       {
         type: "improved",
         text: "Switched default site and component tokens to pure monochrome (#09090b dark, #ffffff light) with Geist and Geist Mono, keeping color palettes one click away in Theme Studio.",

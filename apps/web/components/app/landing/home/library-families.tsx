@@ -75,6 +75,7 @@ const ALL_OVERLAY_SLUGS = new Set([
 
 const ALL_LAYOUT_SLUGS = new Set([
   "accordion",
+  "artifact-split-view",
   "avatar",
   "carousel",
   "collapsible",
@@ -82,11 +83,14 @@ const ALL_LAYOUT_SLUGS = new Set([
   "meter",
   "pagination",
   "progress",
+  "reasoning-trace",
   "resizable",
   "scroll-area",
   "separator",
+  "streaming-text",
   "tabs",
   "timeline",
+  "tool-call-card",
   "toolbar",
   "tree",
   "waterfall",

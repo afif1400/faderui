@@ -279,6 +279,7 @@ const RELATED_FAMILIES: readonly (readonly string[])[] = [
   ["calendar", "date-input", "date-picker", "time-input", "color-picker"],
   ["accordion", "collapsible", "scroll-area", "resizable", "separator", "tree"],
   ["progress", "meter", "timeline", "avatar", "image-cropper", "file-input", "carousel", "waterfall"],
+  ["ai-prompt-input", "reasoning-trace", "tool-call-card", "streaming-text", "artifact-split-view"],
 ];
 
 const RELATED_STOP_WORDS = new Set([

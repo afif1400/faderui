@@ -47,7 +47,9 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | User asks for | Install `@faderui/...` | Avoid |
 | --- | --- | --- |
 | A stacked list of expandable FAQ or settings sections | `accordion` | Use `collapsible` for a single standalone disclosure section. |
+| AI chat input, prompt composer, message box with attachments | `ai-prompt-input` | Avoid bare `textarea` when you need attachment chips and send/stop morphing. |
 | A confirmation dialog for destructive or irreversible actions | `alert-dialog` | Use `dialog` for general modals and `hold-to-confirm` for inline hold confirmations. |
+| AI artifact panel, split code and preview workbench with version switcher | `artifact-split-view` | Avoid manually wiring `resizable` and `segmented-control` for code/preview artifact panels. |
 | A freeform text input with filtered autocomplete suggestions | `autocomplete` | Use `combobox` when values must come from a known option set. |
 | A button with press motion and async loading state | `button` | Use `copy-button` for clipboard copy and `like-button` for stateful favorites. |
 | A color picker with 2D color area, hue/alpha sliders, and swatches | `color-picker` | Use `slider` for generic numeric ranges. |
@@ -59,12 +61,15 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | An interactive image cropper with zoom, rotation, aspect ratio, and export helper | `image-cropper` | Use `file-input` for file selection and drag-and-drop uploads. |
 | A dropdown action menu or right-click context menu | `menu` | Use `select` for choosing a form value and `menubar` for desktop menu bars. |
 | An interactive floating panel anchored to a button | `popover` | Use `tooltip` for short non-interactive hints and `hover-card` for read-only hover previews. |
+| AI thinking indicator, chain-of-thought disclosure, reasoning steps | `reasoning-trace` | Avoid plain `collapsible` or `accordion` when displaying timed AI thinking steps. |
 | A compact segmented pill switcher with a gliding active indicator | `segmented-control` | Use `tabs` when each option reveals its own content panel and `radio` for vertical form lists. |
 | A dropdown select menu to pick from options | `select` | Use `tabs` for switching between visible views in place. |
 | A single- or dual-thumb range slider with keyboard stepping | `slider` | Use `number-input` for exact numeric typing and `meter` for read-only threshold gauges. |
+| AI streaming text, token reveal, LLM response typewriter with pause and skip | `streaming-text` | Avoid unguarded setInterval typewriter effects that ignore prefers-reduced-motion. |
 | An on/off toggle switch for settings | `switch` | Use `like-button` for social favorites or `button` for one-shot actions. |
 | Animated tabs with a sliding active indicator | `tabs` | Use `select` when choosing a single form value from a compact popup list. |
 | Non-blocking toast notifications with actions | `toast` | Use `dialog` when the user must respond before continuing. |
+| AI tool call inspector, MCP call card, function call args and result viewer | `tool-call-card` | Avoid hand-building nested `collapsible` and `tabs` for tool call payloads. |
 | A brief hover or focus hint with an optional shortcut | `tooltip` | Use `popover` for interactive controls inside a popup. |
 | A hierarchical file or outline tree with expand/collapse and selection | `tree` | Use `listbox` for flat lists and `menu` for transient action popups. |
 | A nested request trace or performance span waterfall chart | `waterfall` | Use `timeline` for chronological activity feeds and status steps. |
