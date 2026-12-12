@@ -19,6 +19,12 @@ export const changelogEntries: ChangelogEntry[] = [
         href: "/components/sortable-list",
         label: "Sortable List",
       },
+      {
+        type: "new",
+        text: "Added Stepper with horizontal and vertical orientations, a spring progress rail, step completion state, keyboard navigation, opt-in sound, and UI SDK agent actions.",
+        href: "/components/stepper",
+        label: "Stepper",
+      },
     ],
   },
   {

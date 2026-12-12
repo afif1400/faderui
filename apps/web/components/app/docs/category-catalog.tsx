@@ -50,6 +50,7 @@ const LAYOUT_SLUGS = new Set([
   "scroll-area",
   "separator",
   "sortable-list",
+  "stepper",
   "tabs",
   "timeline",
   "toolbar",

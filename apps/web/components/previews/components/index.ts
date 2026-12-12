@@ -62,3 +62,4 @@ export const streamingText = lazyPreview("components/streaming-text", () => impo
 export const artifactSplitView = lazyPreview("components/artifact-split-view", () => import("./artifact-split-view.preview").then((m) => m.ArtifactSplitViewPreview));
 export const dataTable = lazyPreview("components/data-table", () => import("./data-table.preview").then((m) => m.DataTablePreview));
 export const sortableList = lazyPreview("components/sortable-list", () => import("./sortable-list.preview").then((m) => m.SortableListPreview));
+export const stepper = lazyPreview("components/stepper", () => import("./stepper.preview").then((m) => m.StepperPreview));

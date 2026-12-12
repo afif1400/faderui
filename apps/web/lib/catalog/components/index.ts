@@ -61,3 +61,4 @@ export { streamingTextMeta } from "./streaming-text";
 export { artifactSplitViewMeta } from "./artifact-split-view";
 export { dataTableMeta } from "./data-table";
 export { sortableListMeta } from "./sortable-list";
+export { stepperMeta } from "./stepper";
