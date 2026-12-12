@@ -3,14 +3,8 @@ import { componentPath } from "@/lib/component-paths";
 import { isComponentNew } from "@/lib/component-status";
 import type { CategoryEntry, ComponentEntry } from "@/lib/registry";
 
-/** The wall's category filter; each value except "all" and "ai-workbench" is a registry category slug. */
-export const WALL_FILTERS = [
-  "all",
-  "ai-workbench",
-  "components",
-  "micro-interactions",
-  "sounds",
-] as const;
+/** The wall's category filter; each value except "all" is a registry category slug. */
+export const WALL_FILTERS = ["all", "components", "micro-interactions", "sounds"] as const;
 export type WallFilter = (typeof WALL_FILTERS)[number];
 
 /** How a tile is played with: the hint in its corner. */
@@ -37,7 +31,7 @@ const ALL: WallPick[] = [
 ];
 
 /** Curated picks for each category filter on the home showcase. */
-const BY_CATEGORY: Record<Exclude<WallFilter, "all" | "ai-workbench">, WallPick[]> = {
+const BY_CATEGORY: Record<Exclude<WallFilter, "all">, WallPick[]> = {
   components: [
     { category: "components", slug: "segmented-control", hint: "press", stage: 360, zoom: 1 },
     { category: "components", slug: "slider", hint: "drag", stage: 380, zoom: 1 },
@@ -138,7 +132,6 @@ export function categoryTiles(category: string, components: ComponentEntry[]): W
 
 /** Curated showcase tiles for the selected home filter. */
 export function wallTiles(source: CategoryEntry[], filter: WallFilter): WallTile[] {
-  if (filter === "ai-workbench") return [];
   const picks = filter === "all" ? ALL : BY_CATEGORY[filter];
   return picks.flatMap((pick) => {
     const tile = pickTile(source, pick);

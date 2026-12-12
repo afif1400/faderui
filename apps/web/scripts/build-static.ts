@@ -16,7 +16,6 @@ import {
   playgroundMarkdown,
   seoIndexMarkdown,
   themesMarkdown,
-  workbenchMarkdown,
 } from "../lib/page-markdown";
 import { buildGuideMarkdown, GUIDE_SLUGS } from "../lib/guide-markdown";
 import { OG_SIZE } from "../lib/og";
@@ -197,7 +196,6 @@ async function buildMarkdownPages() {
   await write("/guides.md", seoIndexMarkdown("guides"));
   await write(`${CHANGELOG_PATH}.md`, changelogMarkdown());
   await write("/themes.md", themesMarkdown());
-  await write("/workbench.md", workbenchMarkdown());
   await write("/playground.md", playgroundMarkdown());
 }
 

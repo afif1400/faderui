@@ -16,7 +16,6 @@
     "filterLabel": "Filter showcase by category",
     "filters": {
       "all": "Showcase",
-      "ai-workbench": "AI Workbench",
       "components": "Components",
       "micro-interactions": "Interactions",
       "sounds": "Sounds"
@@ -275,67 +274,5 @@
   "category": {
     "others": "Other categories",
     "count": "{count, plural, one {# component} other {# components}}"
-  },
-  "workbench": {
-    "bar": {
-      "title": "AI Agent Workbench",
-      "scripted": "Scripted demo",
-      "runCanary": "Ship canary",
-      "runRollback": "Rollback 0%",
-      "replayAria": "Replay canary demo",
-      "soundOn": "Mute synthesized audio",
-      "soundOff": "Enable synthesized audio",
-      "audioOnLabel": "Audio on",
-      "audioOffLabel": "Muted"
-    },
-    "status": {
-      "ready": "{count} UI SDK actions · 0 selectors",
-      "thinking": "Reasoning over UI SDK snapshot…",
-      "acting": "Executing createAgent().act()…",
-      "streaming": "Streaming Markdown response…"
-    },
-    "controls": {
-      "canaryRollout": "Canary rollout",
-      "rolloutTraffic": "Rollout traffic"
-    },
-    "preview": {
-      "title": "Edge Release",
-      "trafficSub": "Canary traffic",
-      "stateLive": "Canary",
-      "stateStandby": "Standby",
-      "holdToPromote": "Hold to promote",
-      "promoted": "Promoted to production"
-    },
-    "steps": {
-      "inspectTitle": "Read UI SDK snapshot",
-      "inspectDetail": "Located Switch (Canary rollout) and Slider (Rollout traffic) via structured labels.",
-      "actTitle": "Execute typed agent actions",
-      "actDetail": "Invoke setChecked and setValue({traffic}) directly without DOM selectors.",
-      "artifactTitle": "Update ReleaseCard to {version}",
-      "artifactDetail": "Swapped the artifact source and synced the live preview."
-    },
-    "scenarios": {
-      "canary": {
-        "prompt": "Enable canary rollout at 65% and ship ReleaseCard v2.",
-        "response": "Canary routing is **live at {traffic}%** via `createAgent().act()`, with no CSS selectors.\n\n- Flipped `Canary rollout` on and moved `Rollout traffic` to `{traffic}%`\n- Promoted **ReleaseCard** to `v2` with press-and-hold deploy confirmation"
-      },
-      "rollback": {
-        "prompt": "Roll back canary rollout to 0% and restore ReleaseCard v1.",
-        "response": "Canary routing is **rolled back to 0%** via `createAgent().act()`.\n\n- Switched `Canary rollout` off and reset `Rollout traffic` to `0%`\n- Restored **ReleaseCard** to `v1`"
-      }
-    },
-    "composer": {
-      "placeholder": "Try \"Set traffic to 85%\" or \"Rollback\"…"
-    },
-    "snapshot": {
-      "zeroSelectors": "0 CSS selectors",
-      "on": "on",
-      "off": "off",
-      "mountHint": "Switch to Split or Preview to inspect mounted UI SDK controls."
-    },
-    "footer": {
-      "copyAll": "Copy install command",
-      "openFull": "Full workbench"
-    }
   }
 }
