@@ -71,20 +71,20 @@ function round(value: number, digits = 1) {
 // Fader UI's own neutral tokens, matching src/styles/globals.css so the default
 // theme exports exactly what ships.
 const NEUTRAL_LIGHT: Tokens = {
-  "--background": "#f4f4f1",
-  "--foreground": "#16171a",
-  "--card": "#fcfcfa",
-  "--muted-foreground": "#54555a",
-  "--border": "#dfdfda",
-  "--border-strong": "#c6c6c0",
+  "--background": "#ffffff",
+  "--foreground": "#09090b",
+  "--card": "#fafafa",
+  "--muted-foreground": "#52525b",
+  "--border": "rgb(9 9 11 / 0.085)",
+  "--border-strong": "rgb(9 9 11 / 0.16)",
 };
 const NEUTRAL_DARK: Tokens = {
-  "--background": "#0e0f10",
-  "--foreground": "#f4f4f1",
-  "--card": "#17181a",
-  "--muted-foreground": "#b3b4b8",
-  "--border": "#25262a",
-  "--border-strong": "#3a3b40",
+  "--background": "#09090b",
+  "--foreground": "#f4f4f5",
+  "--card": "#111113",
+  "--muted-foreground": "#a1a1aa",
+  "--border": "rgb(255 255 255 / 0.085)",
+  "--border-strong": "rgb(255 255 255 / 0.16)",
 };
 
 function baseTokens(base: ThemeBase, mode: "light" | "dark"): Tokens {
@@ -114,16 +114,16 @@ function colorTokens(choice: ThemeChoice, mode: "light" | "dark", base: Tokens):
     if (choice.base === "neutral") {
       return mode === "light"
         ? {
-            "--primary": "#16171a",
-            "--primary-foreground": "#f4f4f1",
-            "--fader-accent": "#bf5520",
+            "--primary": "#09090b",
+            "--primary-foreground": "#ffffff",
+            "--fader-accent": "#09090b",
             "--fader-accent-foreground": "#ffffff",
           }
         : {
-            "--primary": "#f4f4f1",
-            "--primary-foreground": "#0e0f10",
-            "--fader-accent": "#ffad7a",
-            "--fader-accent-foreground": "#2a1408",
+            "--primary": "#fafafa",
+            "--primary-foreground": "#09090b",
+            "--fader-accent": "#fafafa",
+            "--fader-accent-foreground": "#09090b",
           };
     }
     // Graphite on a tinted base: the ink of that base.

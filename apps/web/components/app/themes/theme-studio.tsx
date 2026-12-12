@@ -75,17 +75,17 @@ export function ThemeStudio() {
   return (
     <div className="site-wrap pt-8 pb-20 sm:pt-14 sm:pb-28">
       <header>
-        <h1 className="text-balance font-display text-[clamp(2.75rem,6vw,5rem)] leading-[0.94] font-extrabold tracking-[-0.03em] text-foreground [font-stretch:112%]">
+        <h1 className="text-balance font-sans text-[clamp(2.25rem,4.5vw,3.35rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-foreground">
           {t("title")}
         </h1>
-        <p className="mt-4 max-w-[44em] text-pretty text-base text-muted-foreground sm:text-[17px]">
+        <p className="mt-3 max-w-[44em] text-pretty text-[15.5px] leading-relaxed text-muted-foreground sm:text-base">
           {t("intro")}
         </p>
       </header>
 
       <div className="mt-10 grid gap-5 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
         <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20">
-          <section className="flex flex-col gap-5 rounded-[20px] border border-border bg-card p-5">
+          <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5">
             <div className="flex flex-col gap-2.5">
               <h2 className="text-sm font-medium text-foreground">{t("color")}</h2>
               <div className="flex flex-wrap gap-1.5">

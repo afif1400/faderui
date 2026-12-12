@@ -151,7 +151,7 @@ function GettingStartedContent({ data }: { data: GettingStartedPageData }) {
       <DocColumns railLabel={td("rail.label")} rail={<DocRail toc={toc} />}>
         <header id="overview" className="scroll-mt-24">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <h1 className="font-display text-[clamp(2.5rem,5.2vw,4.25rem)] leading-[0.94] font-extrabold tracking-[-0.03em] text-balance text-foreground [font-stretch:114%]">
+            <h1 className="font-sans text-[clamp(2rem,4vw,3.15rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance text-foreground">
               {t("header.title")}
             </h1>
             <CopyPage
@@ -159,7 +159,7 @@ function GettingStartedContent({ data }: { data: GettingStartedPageData }) {
               markdownPath={`${PAGE_PATH}.md`}
             />
           </div>
-          <p className="mt-4 max-w-[42em] text-pretty text-[16.5px] leading-[1.6] text-muted-foreground sm:text-lg">
+          <p className="mt-3 max-w-[44em] text-pretty text-[15.5px] leading-relaxed text-muted-foreground sm:text-base">
             {t("header.intro")}
           </p>
         </header>
@@ -174,20 +174,20 @@ function GettingStartedContent({ data }: { data: GettingStartedPageData }) {
         <p className="mt-3 max-w-[44em] text-muted-foreground">
           {t("prerequisites.body")}
         </p>
-        <ul className="mt-5 grid gap-2.5">
+        <ul className="mt-5 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
           {PREREQ_ITEMS.map((item) => (
             <li
               key={item}
-              className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-3 rounded-[14px] border border-border bg-card px-4 py-3.5"
+              className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-3 px-4 py-3.5"
             >
-              <span className="mt-0.5 grid size-6 place-items-center rounded-lg bg-[color-mix(in_oklab,var(--success)_16%,transparent)] text-success">
-                <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />
+              <span className="mt-0.5 grid size-5.5 place-items-center rounded-md border border-border-strong bg-surface-2 text-foreground">
+                <Check aria-hidden="true" className="size-3" strokeWidth={2.5} />
               </span>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-foreground">
+                <p className="text-sm font-medium text-foreground">
                   {t(`prerequisites.${item}.label`)}
                 </p>
-                <p className="mt-0.5 text-sm text-muted-foreground">
+                <p className="mt-0.5 text-[13.5px] text-muted-foreground">
                   {t.rich(`prerequisites.${item}.detail`, { code })}
                 </p>
               </div>

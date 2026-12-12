@@ -83,7 +83,7 @@ function MotionPatternsPage({ reducedMotionCode }: { reducedMotionCode: Highligh
       <DocColumns railLabel={td("rail.label")} rail={<DocRail toc={toc} />}>
         <header id="overview" className="scroll-mt-24">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <h1 className="font-display text-[clamp(2.5rem,5.2vw,4.25rem)] leading-[0.94] font-extrabold tracking-[-0.03em] text-balance text-foreground [font-stretch:112%]">
+            <h1 className="font-sans text-[clamp(2rem,4vw,3.15rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance text-foreground">
               {t("header.title")}
             </h1>
             <CopyPage
@@ -91,7 +91,7 @@ function MotionPatternsPage({ reducedMotionCode }: { reducedMotionCode: Highligh
               markdownPath={`${PAGE_PATH}.md`}
             />
           </div>
-          <p className="mt-4 max-w-[42em] text-pretty text-[16.5px] leading-[1.6] text-muted-foreground sm:text-lg">
+          <p className="mt-3 max-w-[44em] text-pretty text-[15.5px] leading-relaxed text-muted-foreground sm:text-base">
             {t("header.intro")}
           </p>
         </header>

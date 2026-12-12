@@ -37,7 +37,7 @@ import { createToaster, ToastRegion } from "@/components/ui/toast";
 
 const STAGE_DOTS: CSSProperties = {
   backgroundImage:
-    "radial-gradient(color-mix(in oklab, var(--foreground) 9%, transparent) 1px, transparent 1.2px)",
+    "radial-gradient(color-mix(in oklab, var(--foreground) 5.5%, transparent) 1px, transparent 1.2px)",
   backgroundSize: "22px 22px",
   backgroundPosition: "11px 11px",
 };
@@ -45,7 +45,7 @@ const STAGE_DOTS: CSSProperties = {
 /** One tile: Fader UI's studio card frame, dotted stage, and label. */
 function Tile({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <section className="mb-4 flex break-inside-avoid flex-col overflow-hidden rounded-[20px] border border-border bg-card">
+    <section className="mb-4 flex break-inside-avoid flex-col overflow-hidden rounded-2xl border border-border bg-card">
       <div
         style={STAGE_DOTS}
         className="flex flex-col items-center justify-center gap-4 px-5 py-8"

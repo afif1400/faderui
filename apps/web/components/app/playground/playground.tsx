@@ -149,9 +149,9 @@ export function Playground() {
                     aria-current={isCurrent ? "page" : undefined}
                     onClick={() => select(it.slug)}
                     className={cn(
-                      "w-full cursor-pointer rounded-r-lg border-l-2 px-2.5 py-1.5 text-left text-[13.5px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+                      "w-full cursor-pointer rounded-r-md border-l-2 px-2.5 py-1.5 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                       isCurrent
-                        ? "border-accent bg-surface-2/80 font-medium text-foreground"
+                        ? "border-foreground bg-surface-2/80 font-medium text-foreground"
                         : "border-transparent text-ink-3 hover:bg-surface-2 hover:text-foreground",
                     )}
                   >
@@ -177,10 +177,10 @@ export function Playground() {
       }
     >
       <header className="mb-8">
-        <h1 className="font-display text-[clamp(2.5rem,5.2vw,4.25rem)] leading-[0.94] font-extrabold tracking-[-0.03em] text-balance text-foreground [font-stretch:112%]">
+        <h1 className="font-sans text-[clamp(2rem,4vw,3.15rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance text-foreground">
           {t("header.title")}
         </h1>
-        <p className="mt-3 max-w-[42em] text-pretty text-base leading-6 text-muted-foreground">
+        <p className="mt-3 max-w-[42em] text-pretty text-[15.5px] leading-relaxed text-muted-foreground">
           {t("header.body")}
         </p>
       </header>
@@ -211,7 +211,7 @@ export function Playground() {
         <div className="min-w-0">
           {/* vocab: define the type for first-timers */}
           <div className="mb-5">
-            <h2 className="font-display text-2xl font-bold tracking-[-0.015em] text-foreground [font-stretch:104%]">
+            <h2 className="font-sans text-xl font-semibold tracking-[-0.025em] text-foreground">
               {active.label}
             </h2>
             <p className="mt-1.5 max-w-[42em] text-sm leading-6 text-muted-foreground">
@@ -221,7 +221,7 @@ export function Playground() {
 
           <div className="flex flex-col gap-5">
             {/* Preview on Fader UI's studio dotted stage with Slow-mo + Replay. */}
-            <div className="overflow-hidden rounded-[20px] border border-border bg-card">
+            <div className="overflow-hidden rounded-2xl border border-border bg-card">
               <div className="flex items-center justify-between border-b border-border px-5 py-3">
                 <span className="text-sm font-medium text-foreground">
                   {t("preview")}
