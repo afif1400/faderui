@@ -67,6 +67,7 @@
         "meta": "Expand spans",
         "panelTitle": "Request trace",
         "traceLabel": "Studio request trace",
+        "rangeLabel": "Trace time window",
         "spanCol": "Span",
         "durationCol": "Duration",
         "timelineCol": "Timeline",
@@ -82,6 +83,7 @@
         "audioMeta": "0 audio files",
         "muted": "Unmute",
         "copyLabel": "@faderui/button",
+        "playAria": "Preview {name} sound",
         "click": "Click",
         "detent": "Detent",
         "confirm": "Confirm",
@@ -149,6 +151,7 @@
       "title": "Web Audio Sounds",
       "description": "Synthesized in TypeScript on demand. Zero .mp3 or .wav files to host.",
       "link": "All {count} sounds",
+      "playPad": "Sample {name} sound",
       "pads": {
         "click": "Click",
         "detent": "Detent",

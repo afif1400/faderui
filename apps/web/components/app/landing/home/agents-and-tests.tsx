@@ -6,6 +6,7 @@ import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
 import { CopyButton } from "@/components/app/docs/copy-button";
+import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import {
@@ -340,15 +341,19 @@ function AgentPanel() {
                 {t("promptsLabel")}
               </span>
               {prompts.map((prompt) => (
-                <button
+                <Button
                   key={prompt.id}
-                  type="button"
+                  variant="outline"
+                  size="sm"
+                  sound
                   aria-disabled={running}
-                  onClick={() => runPrompt(prompt.steps)}
-                  className="inline-flex h-8 cursor-pointer items-center rounded-lg border border-border-strong bg-background px-3 text-[12.5px] font-medium text-foreground transition-colors hover:border-foreground/40 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-disabled:cursor-wait aria-disabled:opacity-60"
+                  onClick={() => {
+                    void runPrompt(prompt.steps);
+                  }}
+                  className="bg-background text-[12.5px] aria-disabled:cursor-wait aria-disabled:opacity-60"
                 >
                   “{t(`prompts.${prompt.id}`)}”
-                </button>
+                </Button>
               ))}
             </div>
 

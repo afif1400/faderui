@@ -5,6 +5,7 @@ import { cubicBezier } from "motion";
 import { useInView } from "motion/react";
 import { type CSSProperties, type ReactNode, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
+import { Button } from "@/components/ui/button";
 import { EASE_OUT, EASE_OUT_CSS, POPUP_EXIT_MS, POPUP_SPRING, SPRING_GLIDE } from "@/lib/ease";
 import { springCss } from "@/lib/motion-css";
 import { Link } from "@/lib/navigation";
@@ -144,17 +145,19 @@ function MotionProofCard() {
         </span>
         <div className="flex items-center gap-2">
           {reduce ? null : (
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="sm"
+              sound
               onClick={() => {
                 setRun((v) => v + 1);
                 requestAnimationFrame(() => requestAnimationFrame(() => setRun((v) => v + 1)));
               }}
-              className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-md border border-border bg-card px-2 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
+              className="h-7 gap-1 px-2 text-xs text-muted-foreground hover:text-foreground"
             >
               <RotateCcw aria-hidden="true" className="size-3" />
               <span>{t("replay")}</span>
-            </button>
+            </Button>
           )}
           <Link
             href="/playground"

@@ -23,6 +23,7 @@ import { RollingCounter } from "@/components/micro/rolling-counter";
 import { SaveIndicator, type SaveIndicatorStatus } from "@/components/micro/save-indicator";
 import { ShareBar } from "@/components/micro/share-bar";
 import { StatusDot, type StatusDotState } from "@/components/micro/status-dot";
+import { Button } from "@/components/ui/button";
 import { Calendar, type CalendarValue } from "@/components/ui/calendar";
 import {
   Command,
@@ -549,11 +550,14 @@ function WaterfallShowcaseCell() {
     { key: "secondHalf", range: [400, 900] },
   ];
 
+  const activePreset =
+    presets.find((preset) => preset.range[0] === range[0] && preset.range[1] === range[1])?.key ??
+    "full";
   const windowMs = range[1] - range[0];
 
   return (
     <article className="group/cell flex min-w-0 flex-col bg-background lg:col-span-8">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-2.5">
         <div className="flex items-center gap-3">
           <span className="text-[13px] font-medium text-foreground">{t("panelTitle")}</span>
           <span className="inline-flex items-center rounded-md border border-border bg-card px-2 py-0.5">
@@ -566,27 +570,27 @@ function WaterfallShowcaseCell() {
           </span>
         </div>
 
-        <div className="flex items-center gap-1">
-          {presets.map((preset) => {
-            const active = range[0] === preset.range[0] && range[1] === preset.range[1];
-            return (
-              <button
-                key={preset.key}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setRange(preset.range)}
-                className={cn(
-                  "h-7 cursor-pointer rounded-lg border px-2.5 font-mono text-[11px] font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                  active
-                    ? "border-border-strong bg-surface-2 text-foreground"
-                    : "border-transparent text-muted-foreground hover:border-border hover:text-foreground",
-                )}
-              >
-                {t(preset.key)}
-              </button>
-            );
-          })}
-        </div>
+        <SegmentedControl
+          size="sm"
+          sound
+          aria-label={t("rangeLabel")}
+          value={activePreset}
+          onValueChange={(next) => {
+            const matched = presets.find((preset) => preset.key === next);
+            if (matched) setRange(matched.range);
+          }}
+          className="rounded-lg p-0.5"
+        >
+          {presets.map((preset) => (
+            <SegmentedControlItem
+              key={preset.key}
+              value={preset.key}
+              className="h-6.5 px-2 font-mono text-[11px] tabular-nums"
+            >
+              {t(preset.key)}
+            </SegmentedControlItem>
+          ))}
+        </SegmentedControl>
       </div>
 
       <div className="flex flex-1 flex-col overflow-x-auto">
@@ -686,14 +690,15 @@ function MicroAndAudioShowcaseCell() {
               <span>{t("audioMeta")}</span>
             </span>
           ) : (
-            <button
-              type="button"
+            <Button
+              variant="outline"
+              size="sm"
               onClick={() => setEnabled(true)}
-              className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border bg-card px-2 py-0.5 font-mono text-[11px] text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="h-7 gap-1 px-2 font-mono text-[11px] text-muted-foreground hover:text-foreground"
             >
               <VolumeX aria-hidden="true" className="size-3" />
               <span>{t("muted")}</span>
-            </button>
+            </Button>
           )}
         </div>
 
@@ -701,19 +706,16 @@ function MicroAndAudioShowcaseCell() {
           {miniPads.map((pad) => {
             const isActive = activePad === pad.id;
             return (
-              <button
+              <Button
                 key={pad.id}
-                type="button"
+                variant={isActive ? "secondary" : "outline"}
+                size="sm"
+                aria-label={t("playAria", { name: pad.label })}
                 onClick={() => {
                   setActivePad(pad.id);
                   audition(pad.sound);
                 }}
-                className={cn(
-                  "press group/pad flex h-10 cursor-pointer items-center justify-between gap-1.5 rounded-lg border px-2.5 text-xs font-medium shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                  isActive
-                    ? "border-border-strong bg-surface-2 text-foreground"
-                    : "border-border bg-card text-muted-foreground hover:border-border-strong hover:bg-surface-2 hover:text-foreground",
-                )}
+                className="group/pad h-10 w-full justify-between px-2.5"
               >
                 <span className="inline-flex min-w-0 items-center gap-1.5">
                   <Play
@@ -739,7 +741,7 @@ function MicroAndAudioShowcaseCell() {
                     />
                   ))}
                 </span>
-              </button>
+              </Button>
             );
           })}
         </div>
@@ -801,23 +803,18 @@ function SoundsShowcaseGrid() {
               </div>
 
               <div className="mt-4 flex items-center justify-between gap-3">
-                <button
-                  type="button"
+                <Button
+                  variant={isActive ? "primary" : "outline"}
+                  size="sm"
                   aria-label={t("playAria", { name })}
                   onClick={() => {
                     setActiveSlug(pad.slug);
                     audition(pad.sound, pitch);
                   }}
-                  className={cn(
-                    "press inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium shadow-xs transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                    isActive
-                      ? "border-primary bg-primary text-primary-foreground"
-                      : "border-border-strong bg-card text-foreground hover:border-primary hover:bg-primary hover:text-primary-foreground",
-                  )}
                 >
                   <Play aria-hidden="true" className="size-3 fill-current" />
                   <span>{t("play")}</span>
-                </button>
+                </Button>
 
                 <span aria-hidden="true" className="flex h-4 shrink-0 items-end gap-[2.5px]">
                   {pad.bars.map((height, index) => (
@@ -837,7 +834,7 @@ function SoundsShowcaseGrid() {
         })}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card/50 px-5 py-3 text-xs">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card/50 px-5 py-2.5 text-xs">
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-1.5 text-muted-foreground">
             {enabled ? (
@@ -848,33 +845,32 @@ function SoundsShowcaseGrid() {
             <span>{enabled ? t("note") : t("mutedNote")}</span>
           </span>
 
-          <fieldset
-            aria-label={t("pitchLabel")}
-            className="inline-flex items-center gap-1 rounded-lg border border-border bg-background p-0.5"
-          >
-            <span aria-hidden="true" className="px-1.5 text-[11px] text-ink-3">
-              {t("pitchLabel")}
-            </span>
-            {PITCH_OPTIONS.map((option) => {
-              const selected = pitch === option;
-              return (
-                <button
+          <div className="inline-flex items-center gap-2">
+            <span className="text-[11px] text-ink-3">{t("pitchLabel")}</span>
+            <SegmentedControl
+              size="sm"
+              sound
+              aria-label={t("pitchLabel")}
+              value={String(pitch)}
+              onValueChange={(next) => {
+                const parsed = Number(next);
+                if (PITCH_OPTIONS.includes(parsed as (typeof PITCH_OPTIONS)[number])) {
+                  setPitch(parsed as (typeof PITCH_OPTIONS)[number]);
+                }
+              }}
+              className="rounded-lg p-0.5"
+            >
+              {PITCH_OPTIONS.map((option) => (
+                <SegmentedControlItem
                   key={option}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => setPitch(option)}
-                  className={cn(
-                    "h-6 cursor-pointer rounded-md px-2 font-mono text-[11px] font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
-                    selected
-                      ? "bg-surface-2 text-foreground"
-                      : "text-muted-foreground hover:text-foreground",
-                  )}
+                  value={String(option)}
+                  className="h-6 px-2 font-mono text-[11px] tabular-nums"
                 >
                   {option}×
-                </button>
-              );
-            })}
-          </fieldset>
+                </SegmentedControlItem>
+              ))}
+            </SegmentedControl>
+          </div>
         </div>
 
         <Link
