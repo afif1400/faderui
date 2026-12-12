@@ -36,7 +36,7 @@ export function PagePager({ prev, next }: Neighbors) {
           <span className="flex items-center gap-1.5 text-[13px] text-ink-3">
             <ArrowLeft
               aria-hidden="true"
-              className="size-3.5 transition-transform duration-150 group-hover:-translate-x-0.5 motion-reduce:transition-none"
+              className="size-3.5 transition-transform duration-150 group-hover:-translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-none"
             />
             {t("previous")}
           </span>
@@ -53,7 +53,7 @@ export function PagePager({ prev, next }: Neighbors) {
             {t("next")}
             <ArrowRight
               aria-hidden="true"
-              className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
+              className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-none"
             />
           </span>
           <span className="max-w-full truncate font-sans text-base font-semibold tracking-[-0.02em] text-foreground">

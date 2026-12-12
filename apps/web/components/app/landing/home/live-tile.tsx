@@ -97,7 +97,7 @@ export function LiveTile({
           ) : null}
           <ArrowUpRight
             aria-hidden="true"
-            className="size-3.5 transition-transform duration-150 group-hover/tile:translate-x-0.5 group-hover/tile:-translate-y-0.5"
+            className="size-3.5 transition-transform duration-150 group-hover/tile:translate-x-0.5 group-hover/tile:-translate-y-0.5 motion-reduce:transition-none motion-reduce:group-hover/tile:translate-none"
           />
         </div>
       </div>

@@ -321,7 +321,7 @@ export function CommandItemText({ className, ...props }: CommandItemTextProps) {
     <UiCommandItemText
       {...props}
       className={cn(
-        "truncate [&_mark]:rounded-xs [&_mark]:bg-fader-accent/15 [&_mark]:px-0.5 [&_mark]:font-medium [&_mark]:text-fader-accent",
+        "truncate [&_mark]:rounded-xs [&_mark]:bg-fader-accent/15 [&_mark]:px-0.5 [&_mark]:font-medium [&_mark]:text-foreground",
         className,
       )}
     />

@@ -40,7 +40,6 @@
     --glass-border: rgb(9 9 11 / 0.085);
     --glass-strong-bg: rgb(255 255 255 / 0.85);
     --glass-thin-bg: rgb(255 255 255 / 0.55);
-    --gradient-bg: linear-gradient(135deg, #ffffff 0%, #f4f4f5 100%);
     /* Tonal fade for fader rails and sliders. */
     --fade: linear-gradient(90deg, #09090b, #52525b);
     /* shadcn semantic tokens, mapped onto the base. */
@@ -71,6 +70,7 @@
     --surface-3: #242429;
     --ink-3: #71717a;
     --sky: #60a5fa;
+    --danger: oklch(67.5% 0.205 24);
     --success: #4ade80;
     --fader-accent: #fafafa;
     --fader-accent-foreground: #09090b;
@@ -82,7 +82,6 @@
     --glass-border: rgb(255 255 255 / 0.085);
     --glass-strong-bg: rgb(17 17 19 / 0.8);
     --glass-thin-bg: rgb(9 9 11 / 0.55);
-    --gradient-bg: linear-gradient(135deg, #09090b 0%, #111113 100%);
 }
 
 @theme inline {
@@ -165,10 +164,8 @@
 }
 
 @theme {
-    --background-image-brand-bg: var(--gradient-bg);
     --animate-marquee: marquee 30s linear infinite;
     --animate-marquee-vertical: marquee-vertical 30s linear infinite;
-    --animate-shine-sweep: shine-sweep 5s var(--ease-fader-in-out) infinite;
     --animate-shimmer: shimmer 2.5s linear infinite;
     --animate-action-send: action-send 520ms var(--ease-fader-out) both;
     --animate-action-copy: action-copy 520ms var(--ease-fader-out) both;
@@ -199,16 +196,6 @@
         }
         to {
             background-position: -200% 0;
-        }
-    }
-    /* The Pro CTA's light band: one pass across, then a rest until the next. */
-    @keyframes shine-sweep {
-        0% {
-            transform: translateX(-100%) skewX(-12deg);
-        }
-        24%,
-        100% {
-            transform: translateX(200%) skewX(-12deg);
         }
     }
     @keyframes action-send {
@@ -319,79 +306,12 @@
     margin-inline: auto;
 }
 
-/* The headline's trails: three outlined copies of the text, stepped back and
-   fading, drawn from data-text so the words are in the document once. */
-.trail {
-    --trail-x: -0.1em;
-    --trail-y: -0.075em;
-    position: relative;
-    isolation: isolate;
-}
-.trail > span {
-    position: relative;
-    z-index: 1;
-    display: block;
-}
-.trail::before,
-.trail::after,
-.trail > span::before {
-    /* The empty alternative text keeps screen readers from reading the trails. */
-    content: attr(data-text) / "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    color: transparent;
-    -webkit-text-stroke: 0.014em var(--accent);
-    opacity: calc(0.42 / var(--n));
-    transform: translate(calc(var(--n) * var(--trail-x)), calc(var(--n) * var(--trail-y)));
-    pointer-events: none;
-    user-select: none;
-}
-.trail > span::before {
-    --n: 1;
-}
-.trail::after {
-    --n: 2;
-}
-.trail::before {
-    --n: 3;
-}
-@media (min-width: 40rem) {
-    .trail {
-        --trail-x: -0.16em;
-        --trail-y: -0.12em;
-    }
-}
-/* High contrast mode paints transparent text solid, which would bury the headline. */
-@media (forced-colors: active) {
-    .trail::before,
-    .trail::after,
-    .trail > span::before {
-        content: none;
-    }
-}
-
 @layer utilities {
     .text-balance {
         text-wrap: balance;
     }
     .text-pretty {
         text-wrap: pretty;
-    }
-
-    .grid-noise {
-        background-image:
-            linear-gradient(
-                to right,
-                color-mix(in oklch, var(--foreground) 6%, transparent) 1px,
-                transparent 1px
-            ),
-            linear-gradient(
-                to bottom,
-                color-mix(in oklch, var(--foreground) 6%, transparent) 1px,
-                transparent 1px
-            );
-        background-size: 32px 32px;
     }
 
     .scrollbar-hide::-webkit-scrollbar {
@@ -441,8 +361,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    /* Calm everything down.fewer + gentler, not zero. Keep opacity
-     and color transitions for comprehension; drop transform-based motion. */
+    /* Calm everything down: keep opacity and color transitions for comprehension; drop transform-based motion. */
     *,
     *::before,
     *::after {
@@ -450,6 +369,9 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
+    }
+    .press:active {
+        transform: none;
     }
 }
 
@@ -462,87 +384,6 @@
     .dark .shiki,
     .dark .shiki span {
         color: var(--shiki-dark);
-    }
-}
-
-/* Blog post bodies: HTML rendered from Markdown at build time (lib/blog-markdown.ts).
-   Code blocks render through CodeBlock between these runs, not here. */
-@layer components {
-    .blog-prose {
-        color: var(--muted-foreground);
-        line-height: 1.75;
-    }
-    .blog-prose > * + * {
-        margin-top: 1rem;
-    }
-    .blog-prose h2 {
-        margin-top: 2.5rem;
-        font-size: 1.25rem;
-        font-weight: 500;
-        letter-spacing: -0.01em;
-        color: var(--foreground);
-    }
-    .blog-prose h3 {
-        margin-top: 2rem;
-        font-weight: 500;
-        color: var(--foreground);
-    }
-    .blog-prose strong {
-        font-weight: 500;
-        color: var(--foreground);
-    }
-    .blog-prose a {
-        color: var(--foreground);
-        text-decoration: underline;
-        text-underline-offset: 3px;
-        text-decoration-color: var(--border-strong);
-    }
-    .blog-prose a:hover {
-        text-decoration-color: currentColor;
-    }
-    .blog-prose ul,
-    .blog-prose ol {
-        padding-left: 1.25rem;
-    }
-    .blog-prose ul {
-        list-style: disc;
-    }
-    .blog-prose ol {
-        list-style: decimal;
-    }
-    .blog-prose li + li {
-        margin-top: 0.375rem;
-    }
-    .blog-prose :not(pre) > code {
-        border-radius: 0.375rem;
-        background: var(--card);
-        padding: 0.125rem 0.375rem;
-        font-family: var(--font-code), ui-monospace, monospace;
-        font-size: 0.875em;
-        color: var(--foreground);
-    }
-    .blog-prose blockquote {
-        border-left: 2px solid var(--border-strong);
-        padding-left: 1rem;
-    }
-    .blog-prose img {
-        border-radius: 1rem;
-        border: 1px solid var(--border);
-    }
-    .blog-prose table {
-        width: 100%;
-        font-size: 0.875rem;
-        border-collapse: collapse;
-    }
-    .blog-prose th,
-    .blog-prose td {
-        border-bottom: 1px solid var(--border);
-        padding: 0.5rem 0.75rem 0.5rem 0;
-        text-align: left;
-    }
-    .blog-prose th {
-        font-weight: 500;
-        color: var(--foreground);
     }
 }
 

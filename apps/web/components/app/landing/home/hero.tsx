@@ -158,6 +158,7 @@ export function Hero() {
           </LandingButton>
           <InstallLine
             slug="slider"
+            copyAriaLabel={t("copyInstall")}
             className="h-10 w-full rounded-lg bg-card text-xs sm:w-[24rem]"
           />
         </div>

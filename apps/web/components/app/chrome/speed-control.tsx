@@ -69,10 +69,10 @@ export function SpeedSlider({ className, large = false }: { className?: string; 
             aria-label={t("label")}
             className={cn(
               large ? "h-8 w-4 rounded-[5px]" : "h-[22px] w-3 rounded-[4px]",
-              "border border-foreground/55 bg-[linear-gradient(180deg,#fff,#e9e6e2)] shadow-[0_2px_6px_rgb(0_0_0/0.45),inset_0_-1px_0_rgb(0_0_0/0.12)]",
-              // The apricot line across the cap, as on a desk fader.
-              "after:absolute after:inset-x-0.5 after:top-1/2 after:-mt-px after:h-0.5 after:rounded-[1px] after:bg-accent",
-              "outline-offset-3 has-focus-visible:outline-2 has-focus-visible:outline-accent",
+              "border border-border-strong bg-primary shadow-sm",
+              // Contrasting center hairline across the fader cap in both themes.
+              "after:absolute after:inset-x-0.5 after:top-1/2 after:-mt-px after:h-0.5 after:rounded-[1px] after:bg-primary-foreground",
+              "outline-offset-3 has-focus-visible:outline-2 has-focus-visible:outline-ring",
             )}
           />
         </SliderTrack>
@@ -172,10 +172,8 @@ export function SpeedQuickToggle({ className }: { className?: string }) {
 }
 
 /**
- * The top bar's Speed control: a compact chip showing the active playback rate
- * that opens a popover with 1-click presets (0.2×, 0.5×, 1.0×, 1.5×) and the
- * fine-grained desk fader. Hidden when reduced motion is active, and waits on
- * the homepage until the hero DeskFader scrolls out of view (`data-home-speed`).
+ * Compact Speed popover control with 1-click presets (0.2×, 0.5×, 1.0×, 1.5×)
+ * and a fine-grained fader. Hidden when reduced motion is active.
  */
 export function SpeedControl() {
   const t = useTranslations("Chrome.speed");

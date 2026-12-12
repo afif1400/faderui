@@ -17,7 +17,7 @@ The one distinctive way a particular component arrives, leaves, or changes, such
 _Avoid_: Special effect, custom animation
 
 **Speed fader**:
-The global playback multiplier in the docs site top bar that slows down or speeds up every live component motion on the page.
+The playback multiplier available in preview toolbars and Playground that slows down or speeds up live component motion on the page.
 _Avoid_: Time scale, playback slider, slow-mo toggle
 
 **Reference kit**:

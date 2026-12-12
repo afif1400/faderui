@@ -11,6 +11,7 @@
       "count": "{count, plural, one {# component} other {# components}}",
       "filterLabel": "Filter components by family",
       "searchPlaceholder": "Filter components…",
+      "clearFilter": "Clear filter",
       "empty": "No components match that filter.",
       "filters": {
         "all": "All",
@@ -50,6 +51,7 @@
       "open": "Open {name} docs",
       "code": "Source",
       "copyCli": "Copy CLI",
+      "copyCliFor": "Copy install command for {name}",
       "filterLabel": "Filter sounds by category",
       "filters": {
         "all": "All",

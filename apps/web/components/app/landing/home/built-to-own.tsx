@@ -194,7 +194,11 @@ export function BuiltToOwn() {
             </p>
 
             <div className="mt-5 flex flex-col gap-2.5">
-              <InstallLine slug="slider" className="h-10 w-full rounded-lg bg-card text-xs" />
+              <InstallLine
+                slug="slider"
+                copyAriaLabel={t("cli.copyInstall")}
+                className="h-10 w-full rounded-lg bg-card text-xs"
+              />
               <div className="rounded-xl border border-border bg-card px-3.5 py-2.5 font-mono text-[11.5px] leading-[1.9] text-ink-3">
                 {EXAMPLE_FILES.map(({ dir, file }) => (
                   <p key={dir + file} className="flex items-center justify-between gap-2">
@@ -228,15 +232,19 @@ export function BuiltToOwn() {
               {t.rich("tokens.body", { code: (chunks) => <InlineCode>{chunks}</InlineCode> })}
             </p>
 
-            <div className="mt-5 rounded-xl border border-border bg-card p-3.5 font-mono text-[11.5px] leading-[1.85] text-muted-foreground">
-              <p className="text-ink-3">{"/* globals.css */"}</p>
-              <p>
-                <span className="text-foreground">--fader-accent</span>: #09090b;
-              </p>
-              <p className="mt-2 text-ink-3">{"// Zero .mp3 or .wav files"}</p>
-              <p>
-                <span className="text-foreground">{"<Switch sound />"}</span>
-              </p>
+            <div className="mt-5 flex flex-col gap-2 font-mono text-[11.5px] leading-[1.7] text-muted-foreground">
+              <div className="rounded-xl border border-border bg-card px-3.5 py-2.5">
+                <p className="text-ink-3">{"/* globals.css */"}</p>
+                <p>
+                  <span className="text-foreground">--fader-accent</span>: #3b82f6;
+                </p>
+              </div>
+              <div className="rounded-xl border border-border bg-card px-3.5 py-2.5">
+                <p className="text-ink-3">{"// Zero .mp3 or .wav files"}</p>
+                <p>
+                  <span className="text-foreground">{"<Switch sound />"}</span>
+                </p>
+              </div>
             </div>
           </div>
 

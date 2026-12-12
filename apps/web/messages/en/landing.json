@@ -6,6 +6,7 @@
     "lede": "<strong>{components} components</strong>, <strong>{micro} micro-interactions</strong>, and <strong>{sounds} Web Audio sounds</strong> for React and Tailwind CSS. Copy the source with one command—accessible for humans, operable by AI agents.",
     "worksWith": "Works with",
     "browse": "Browse components",
+    "copyInstall": "Copy hero install command",
     "getStarted": "Getting started",
     "copyPrompt": "Agent prompt",
     "agentGuideLink": "Agent guide"
@@ -93,7 +94,13 @@
     "sounds": {
       "title": "Web Audio Sounds",
       "description": "Synthesized in TypeScript on demand. Zero .mp3 or .wav files to host.",
-      "link": "All {count} sounds"
+      "link": "All {count} sounds",
+      "pads": {
+        "click": "Click",
+        "detent": "Detent",
+        "confirm": "Confirm",
+        "notify": "Notify"
+      }
     },
     "themes": {
       "title": "Theme Studio",
@@ -148,6 +155,7 @@
       "title": "Yours in one command",
       "body": "Install any component with the shadcn CLI. Dependencies and scoped tokens come along automatically.",
       "added": "added",
+      "copyInstall": "Copy CLI install command",
       "footer": "MIT · Plain source · No runtime package"
     },
     "motion": {

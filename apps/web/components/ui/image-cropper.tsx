@@ -132,7 +132,7 @@ export function ImageCropperViewport({ className, ...props }: ImageCropperViewpo
       className={cn(
         "relative w-full overflow-hidden rounded-xl border border-border bg-surface-3 select-none touch-none",
         "data-[mode=box]:aspect-[var(--image-cropper-aspect-ratio,32/21)]",
-        "data-[mode=frame]:aspect-square data-[mode=frame]:p-6 data-[mode=frame]:bg-primary/90",
+        "data-[mode=frame]:aspect-square data-[mode=frame]:p-6 data-[mode=frame]:bg-[#09090b]/90",
         "data-[dragging]:cursor-grabbing data-[disabled]:cursor-not-allowed",
         className,
       )}
@@ -225,7 +225,7 @@ export function ImageCropperHandle({
       aria-label={ariaLabel ?? t(HANDLE_MESSAGE_KEY[position])}
       className={cn(
         "group/handle size-6 -translate-x-1/2 -translate-y-1/2 outline-none",
-        "after:absolute after:inset-[7px] after:rounded-xs after:border after:border-primary/40 after:bg-white after:shadow-xs after:content-['']",
+        "after:absolute after:inset-[7px] after:rounded-xs after:border after:border-black/45 after:bg-white after:shadow-xs after:content-['']",
         "after:transition-[scale,background-color] after:duration-[var(--spring-press-duration)] after:ease-[var(--spring-press)]",
         "hover:after:scale-115 data-[dragging]:after:scale-120 data-[dragging]:after:bg-fader-accent",
         "focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring",

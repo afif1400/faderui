@@ -54,6 +54,7 @@ const SPEC_KEYS = ["agentCoverage", "axe", "keyboard", "browser"] as const;
 /** What the bridge reports for this panel's controls: the real snapshot, scoped to them. */
 function useSnapshot(labels: string[]) {
   const [entries, setEntries] = useState<AgentComponent[] | null>(null);
+  const lastSigRef = useRef("");
   const key = labels.join("|");
   useEffect(() => {
     const agent = getAgent();
@@ -67,6 +68,11 @@ function useSnapshot(labels: string[]) {
         seen.add(label);
         return true;
       });
+      const sig = matched
+        .map((e) => `${e.ref ?? e.label}:${String(e.checked)}:${String(e.value)}`)
+        .join("|");
+      if (sig === lastSigRef.current) return;
+      lastSigRef.current = sig;
       setEntries(matched);
     };
     const scheduleRead = () => {
@@ -140,6 +146,7 @@ function AgentPanel() {
   ];
 
   const runPrompt = async (steps: AgentStepSpec[]) => {
+    if (running) return;
     const id = ++runIdRef.current;
     setRunning(true);
     setTrace([]);
@@ -183,7 +190,7 @@ function AgentPanel() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/docs/ai-agents#mcp-server"
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-border px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-border px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <span>{t("mcpLink")}</span>
               <ArrowUpRight aria-hidden="true" className="size-3" />
@@ -336,9 +343,9 @@ function AgentPanel() {
                 <button
                   key={prompt.id}
                   type="button"
-                  disabled={running}
+                  aria-disabled={running}
                   onClick={() => runPrompt(prompt.steps)}
-                  className="inline-flex h-8 cursor-pointer items-center rounded-lg border border-border-strong bg-background px-3 text-[12.5px] font-medium text-foreground transition-colors hover:border-foreground/40 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-60"
+                  className="inline-flex h-8 cursor-pointer items-center rounded-lg border border-border-strong bg-background px-3 text-[12.5px] font-medium text-foreground transition-colors hover:border-foreground/40 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-disabled:cursor-wait aria-disabled:opacity-60"
                 >
                   “{t(`prompts.${prompt.id}`)}”
                 </button>

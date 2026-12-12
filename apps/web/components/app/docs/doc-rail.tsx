@@ -46,7 +46,7 @@ export function DocRail({
         <RailCard title={t("install")}>
           <InstallLine
             slug={install.slug}
-            className="h-10 rounded-lg bg-background text-[11.5px]"
+            className="h-10 gap-1.5 rounded-lg bg-background pl-2.5 text-[11px] sm:gap-1.5 sm:pl-2.5 sm:text-[11px]"
           />
           <p className="mt-2.5 text-xs leading-relaxed text-ink-3">{t("installNote")}</p>
         </RailCard>

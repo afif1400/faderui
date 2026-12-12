@@ -106,7 +106,7 @@ export function CategoryCatalog({
     <div className="mt-8">
       {showComponentFilters ? (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="max-w-full overflow-x-auto">
+          <div className="max-w-full overflow-x-auto scrollbar-hide [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)] sm:[mask-image:none]">
             <SegmentedControl
               aria-label={t("filterLabel")}
               value={family}
@@ -136,14 +136,14 @@ export function CategoryCatalog({
               onChange={(event) => setQuery(event.target.value)}
               placeholder={t("searchPlaceholder")}
               aria-label={t("searchPlaceholder")}
-              className="h-9 w-full rounded-lg border border-border bg-card pr-8 pl-8.5 text-sm text-foreground placeholder:text-ink-3 transition-colors focus:border-border-strong focus:outline-none"
+              className="h-9 w-full rounded-lg border border-border bg-card pr-8 pl-8.5 text-sm text-foreground placeholder:text-ink-3 outline-none transition-colors focus:border-border-strong focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             />
             {query ? (
               <button
                 type="button"
                 onClick={() => setQuery("")}
-                aria-label="Clear filter"
-                className="absolute top-1/2 right-2 grid size-5 -translate-y-1/2 cursor-pointer place-items-center rounded text-ink-3 hover:text-foreground"
+                aria-label={t("clearFilter")}
+                className="absolute top-1/2 right-2 grid size-5 -translate-y-1/2 cursor-pointer place-items-center rounded text-ink-3 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
               >
                 <X aria-hidden="true" className="size-3.5" />
               </button>

@@ -1,10 +1,10 @@
 import type { ThemeRegistration } from "shiki/core";
 
 /**
- * The docs' code colours, from the site's tokens (`src/styles/globals.css`):
- * keywords apricot, functions and attributes sky, tags and types mint,
- * comments the faint ink. Plain text is the second ink. Every colour keeps
- * 4.5:1 on the page and card backgrounds of its theme.
+ * The docs' syntax theme aligned to Fader UI's monochrome surfaces (`#fafafa`
+ * light, `#111113` dark): strong foreground for keywords, understated green
+ * strings, clean blue functions, and muted comments. Every color keeps 4.5:1
+ * contrast against its code surface.
  */
 type Palette = {
   text: string;

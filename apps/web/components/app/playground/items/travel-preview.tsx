@@ -45,7 +45,7 @@ export function TravelPreview({
 
         {/* start ghost */}
         <div className="absolute left-0 top-0 h-12 w-12 rounded-xl border border-dashed border-border" />
-        <span className="absolute left-0 top-full mt-2 text-[11px] text-muted-foreground">
+        <span className="absolute left-6 top-full mt-2 -translate-x-1/2 text-[11px] text-muted-foreground">
           {t("start")}
         </span>
 

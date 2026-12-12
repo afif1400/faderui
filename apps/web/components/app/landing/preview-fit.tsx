@@ -1,5 +1,6 @@
 "use client";
 
+import { useReducedMotion } from "motion/react";
 import { type ReactNode, useLayoutEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
@@ -51,6 +52,7 @@ export function PreviewFit({
   boxOnly?: boolean;
   className?: string;
 }) {
+  const reduced = useReducedMotion();
   const outerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const [fitScale, setFitScale] = useState(MIN_SCALE);
@@ -107,8 +109,8 @@ export function PreviewFit({
   }, [boxOnly]);
 
   // A playable preview never zooms under the pointer: it would move the
-  // target while someone is aiming at it.
-  const scale = Math.min(maxScale, fitScale) * (hover && !interactive ? HOVER_LIFT : 1);
+  // target while someone is aiming at it. Reduced motion omits scale lift.
+  const scale = Math.min(maxScale, fitScale) * (hover && !interactive && !reduced ? HOVER_LIFT : 1);
 
   return (
     <div

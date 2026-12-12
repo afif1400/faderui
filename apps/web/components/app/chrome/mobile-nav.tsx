@@ -51,6 +51,7 @@ export function MobileNav() {
       href: categoryPath(slug),
       label: t(`header.${key}`),
     })),
+    { href: "/themes", label: t("header.themes") },
     ...MORE_LINKS.map(({ key, href }) => ({ href, label: t(`header.${key}`) })),
   ];
   const browse = all.filter((item) => CATALOG.has(item.href));

@@ -95,12 +95,12 @@ export async function loadCategoryPage(input: CategoryPageInput) {
   return data;
 }
 
-/** Category tabs across all three v1 sections, marking the active page. */
+/** Page-level underline section tabs across all three v1 categories. */
 function CategoryLinks({ current }: { current: string }) {
   const t = useTranslations("Landing.category");
   return (
-    <nav aria-label={t("others")} className="mt-6">
-      <ul className="flex flex-wrap gap-1.5">
+    <nav aria-label={t("others")} className="mt-7 border-b border-border">
+      <ul className="-mb-px flex flex-wrap gap-6">
         {registry.map((category) => {
           const active = category.slug === current;
           return (
@@ -109,10 +109,10 @@ function CategoryLinks({ current }: { current: string }) {
                 href={categoryPath(category.slug)}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-8.5 items-center gap-2 rounded-lg border px-3 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "inline-flex items-baseline gap-2 border-b-2 pb-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   active
-                    ? "border-border-strong bg-surface-2 text-foreground"
-                    : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground",
+                    ? "border-foreground text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
               >
                 <span>{category.name}</span>

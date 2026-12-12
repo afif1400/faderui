@@ -70,7 +70,11 @@ function WallFilterControl({
         }}
       >
         {WALL_FILTERS.map((filter) => (
-          <SegmentedControlItem key={filter} value={filter}>
+          <SegmentedControlItem
+            key={filter}
+            value={filter}
+            className="px-2 text-xs sm:px-3 sm:text-sm"
+          >
             <span>{t(`filters.${filter}`)}</span>
             {filter !== "all" ? (
               <span className="ml-1.5 hidden font-mono text-[11px] text-ink-3 tabular-nums sm:inline">
@@ -143,23 +147,18 @@ function CommandShowcaseCell() {
         </Command>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-3 text-xs">
-        <Link
-          href="/components/command"
-          className="font-medium text-foreground transition-colors hover:text-muted-foreground"
-        >
-          {t("title")}
-        </Link>
-        <Link
-          href="/components/command"
-          className="inline-flex items-center gap-1 text-[11.5px] text-ink-3 transition-colors hover:text-foreground"
-        >
+      <Link
+        href="/components/command"
+        className="flex items-center justify-between gap-3 border-t border-border px-5 py-3 text-xs transition-colors hover:bg-card/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
+        <span className="font-medium text-foreground">{t("title")}</span>
+        <span className="inline-flex items-center gap-1 text-[11.5px] text-ink-3 transition-colors group-hover/cell:text-foreground">
           <span className="max-w-[14rem] truncate">
             {lastRan ? t("ran", { label: lastRan }) : t("meta")}
           </span>
           <ArrowUpRight aria-hidden="true" className="size-3 shrink-0" />
-        </Link>
-      </div>
+        </span>
+      </Link>
     </article>
   );
 }
@@ -257,21 +256,16 @@ function ControlsShowcaseCell() {
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-3 text-xs">
-        <Link
-          href="/components/slider"
-          className="font-medium text-foreground transition-colors hover:text-muted-foreground"
-        >
-          {t("title")}
-        </Link>
-        <Link
-          href="/components/slider"
-          className="inline-flex items-center gap-1 text-[11.5px] text-ink-3 transition-colors hover:text-foreground"
-        >
+      <Link
+        href="/components/slider"
+        className="flex items-center justify-between gap-3 border-t border-border px-5 py-3 text-xs transition-colors hover:bg-card/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
+        <span className="font-medium text-foreground">{t("title")}</span>
+        <span className="inline-flex items-center gap-1 text-[11.5px] text-ink-3 transition-colors group-hover/cell:text-foreground">
           <span>{t("meta")}</span>
           <ArrowUpRight aria-hidden="true" className="size-3 shrink-0" />
-        </Link>
-      </div>
+        </span>
+      </Link>
     </article>
   );
 }
@@ -296,8 +290,8 @@ function CounterAudioShowcaseCell() {
   return (
     <article className="group/cell flex min-w-0 flex-col bg-background">
       <div className="flex flex-1 items-center justify-center p-6 sm:p-7">
-        <div className="flex w-full max-w-[19.5rem] flex-col gap-3.5">
-          <div className="flex flex-col items-center gap-3 rounded-xl border border-border bg-card px-5 py-4.5">
+        <div className="flex w-full max-w-[21.5rem] flex-col gap-3.5 rounded-xl border border-border bg-card p-4 sm:p-5">
+          <div className="flex flex-col items-center gap-3 rounded-lg border border-border bg-background px-4 py-4">
             <RollingCounter
               value={amount}
               prefix="$"
@@ -344,10 +338,10 @@ function CounterAudioShowcaseCell() {
                     pad.play();
                   }}
                   className={cn(
-                    "press flex h-12 cursor-pointer items-center justify-between rounded-xl border px-3.5 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    "press flex h-11 cursor-pointer items-center justify-between rounded-lg border px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                     isActive
                       ? "border-border-strong bg-surface-2 text-foreground"
-                      : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground",
+                      : "border-border bg-background text-muted-foreground hover:border-border-strong hover:text-foreground",
                   )}
                 >
                   <span>{pad.label}</span>
@@ -370,21 +364,16 @@ function CounterAudioShowcaseCell() {
         </div>
       </div>
 
-      <div className="flex items-center justify-between gap-3 border-t border-border px-5 py-3 text-xs">
-        <Link
-          href="/sounds"
-          className="font-medium text-foreground transition-colors hover:text-muted-foreground"
-        >
-          {t("title")}
-        </Link>
-        <Link
-          href="/sounds"
-          className="inline-flex items-center gap-1 text-[11.5px] text-ink-3 transition-colors hover:text-foreground"
-        >
+      <Link
+        href="/sounds"
+        className="flex items-center justify-between gap-3 border-t border-border px-5 py-3 text-xs transition-colors hover:bg-card/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
+        <span className="font-medium text-foreground">{t("title")}</span>
+        <span className="inline-flex items-center gap-1 text-[11.5px] text-ink-3 transition-colors group-hover/cell:text-foreground">
           <span>{t("meta")}</span>
           <ArrowUpRight aria-hidden="true" className="size-3 shrink-0" />
-        </Link>
-      </div>
+        </span>
+      </Link>
     </article>
   );
 }
@@ -398,7 +387,7 @@ function CounterAudioShowcaseCell() {
 export function LiveWall({ className }: { className?: string }) {
   const t = useTranslations("Landing.wall");
   const [filter, setFilter] = useState<WallFilter>("all");
-  const tiles = wallTiles(registry, filter);
+  const tiles = filter === "all" ? [] : wallTiles(registry, filter);
 
   return (
     <section

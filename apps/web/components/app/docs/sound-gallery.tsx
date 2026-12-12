@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowUpRight, Volume2, VolumeX } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
 import { useSiteSound } from "@/components/app/chrome/site-sound";
 import { CopyButton } from "@/components/app/docs/copy-button";
@@ -122,6 +122,15 @@ export function SoundGallery({ components }: { components: ComponentEntry[] }) {
   const { enabled, setEnabled } = useSiteSound();
   const [group, setGroup] = useState<SoundGroup>("all");
   const [lastPlayed, setLastPlayed] = useState<string | null>(null);
+  const pendingSlugRef = useRef<string | null>(null);
+
+  // When a user clicks a pad while site sound is muted, play once SoundProvider commits enabled=true.
+  useEffect(() => {
+    if (!enabled || !pendingSlugRef.current) return;
+    const slug = pendingSlugRef.current;
+    pendingSlugRef.current = null;
+    SOUND_BY_SLUG[slug]?.play();
+  }, [enabled]);
 
   const counts = useMemo(() => {
     const out: Record<SoundGroup, number> = {
@@ -171,7 +180,7 @@ export function SoundGallery({ components }: { components: ComponentEntry[] }) {
 
       {/* Role filter + mute status */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="max-w-full overflow-x-auto">
+        <div className="max-w-full overflow-x-auto scrollbar-hide [mask-image:linear-gradient(to_right,black_calc(100%-24px),transparent)] sm:[mask-image:none]">
           <SegmentedControl
             aria-label={t("filterLabel")}
             value={group}
@@ -223,9 +232,13 @@ export function SoundGallery({ components }: { components: ComponentEntry[] }) {
               <button
                 type="button"
                 onClick={() => {
-                  if (!enabled) setEnabled(true);
                   setLastPlayed(item.slug);
-                  sound?.play();
+                  if (!enabled) {
+                    pendingSlugRef.current = item.slug;
+                    setEnabled(true);
+                  } else {
+                    sound?.play();
+                  }
                 }}
                 aria-label={t("play", { name: item.name })}
                 className="flex flex-1 cursor-pointer flex-col p-4.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:p-5"
@@ -253,6 +266,7 @@ export function SoundGallery({ components }: { components: ComponentEntry[] }) {
                   <CopyButton
                     text={cli}
                     label={t("copyCli")}
+                    ariaLabel={t("copyCliFor", { name: item.name })}
                     className="h-7 rounded-md border border-border bg-card px-2 text-[11px] font-medium text-muted-foreground shadow-none hover:border-border-strong hover:text-foreground"
                   />
                 </div>

@@ -21,10 +21,8 @@ function formatStarCount(count: number) {
 }
 
 /**
- * The top bar on every page: wordmark and links on the left, the Speed
- * control in the middle, then search, theme, sound and GitHub. The Speed
- * control is centred in the room between the two sides: with five links
- * and the search label, centring it on the page does not fit in 1296px.
+ * The top bar on every page: wordmark and primary navigation links on the left,
+ * search, theme, sound, and GitHub on the right.
  */
 export function SiteHeader() {
   const t = useTranslations("Chrome.header");

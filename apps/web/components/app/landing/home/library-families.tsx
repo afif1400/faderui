@@ -54,22 +54,59 @@ const LAYOUT_SLUGS = [
   "carousel",
 ];
 
+const ALL_OVERLAY_SLUGS = new Set([
+  "alert-dialog",
+  "command",
+  "dialog",
+  "drawer",
+  "hover-card",
+  "menu",
+  "menubar",
+  "navigation-menu",
+  "popover",
+  "toast",
+  "tooltip",
+  "trigger-menu",
+]);
+
+const ALL_LAYOUT_SLUGS = new Set([
+  "accordion",
+  "avatar",
+  "carousel",
+  "collapsible",
+  "image-cropper",
+  "meter",
+  "pagination",
+  "progress",
+  "resizable",
+  "scroll-area",
+  "separator",
+  "tabs",
+  "timeline",
+  "toolbar",
+  "tree",
+  "waterfall",
+]);
+
 const MICRO_SLUGS = [
   "hold-to-confirm",
   "rolling-counter",
   "copy-button",
   "bookmark-button",
   "expandable-search",
-  "share-bar",
 ];
 
+const COMPONENT_ITEMS = findCategory("components")?.components ?? [];
+const OVERLAY_COUNT = COMPONENT_ITEMS.filter((item) => ALL_OVERLAY_SLUGS.has(item.slug)).length;
+const LAYOUT_COUNT = COMPONENT_ITEMS.filter((item) => ALL_LAYOUT_SLUGS.has(item.slug)).length;
+const FORM_COUNT = COMPONENT_ITEMS.length - OVERLAY_COUNT - LAYOUT_COUNT;
 const MICRO_COUNT = findCategory("micro-interactions")?.components.length ?? 14;
 const SOUND_COUNT = findCategory("sounds")?.components.length ?? 28;
 
 const FAMILIES: FamilySpec[] = [
-  { id: "overlays", category: "components", count: 12, featured: OVERLAY_SLUGS },
-  { id: "forms", category: "components", count: 27, featured: FORM_SLUGS },
-  { id: "layout", category: "components", count: 16, featured: LAYOUT_SLUGS },
+  { id: "overlays", category: "components", count: OVERLAY_COUNT, featured: OVERLAY_SLUGS },
+  { id: "forms", category: "components", count: FORM_COUNT, featured: FORM_SLUGS },
+  { id: "layout", category: "components", count: LAYOUT_COUNT, featured: LAYOUT_SLUGS },
   { id: "micro", category: "micro-interactions", count: MICRO_COUNT, featured: MICRO_SLUGS },
 ];
 
@@ -104,10 +141,10 @@ function SoundFamilyCell() {
   const playNotify = useSound(notifySound);
 
   const pads = [
-    { id: "click", label: "Click", play: playClick },
-    { id: "detent", label: "Detent", play: playDetent },
-    { id: "confirm", label: "Confirm", play: playConfirm },
-    { id: "notify", label: "Notify", play: playNotify },
+    { id: "click", label: t("pads.click"), play: playClick },
+    { id: "detent", label: t("pads.detent"), play: playDetent },
+    { id: "confirm", label: t("pads.confirm"), play: playConfirm },
+    { id: "notify", label: t("pads.notify"), play: playNotify },
   ];
 
   return (

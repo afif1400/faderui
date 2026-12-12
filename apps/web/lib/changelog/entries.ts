@@ -2,6 +2,30 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    date: "2026-12-12",
+    title: "Monochrome Geist system and site redesign",
+    summary:
+      "Adopted a pure monochrome default palette with Geist typography, restructured the homepage around product breadth and live UI SDK operability, and upgraded catalog, soundboard, and docs pages.",
+    items: [
+      {
+        type: "improved",
+        text: "Switched default site and component tokens to pure monochrome (#09090b dark, #ffffff light) with Geist and Geist Mono, keeping color palettes one click away in Theme Studio.",
+        href: "/themes",
+        label: "Theme Studio",
+      },
+      {
+        type: "improved",
+        text: "Rebuilt the homepage with a live 3-column showcase, 97-item family directory, live UI SDK agent snapshot console, compact ownership proof strip, and developer FAQ; moved Slow-mo controls from the top bar into preview toolbars.",
+      },
+      {
+        type: "improved",
+        text: "Added family filtering and live search on /components, turned /sounds into a role-filtered Web Audio soundboard with inline explainer and CLI copy, and aligned component detail pages, docs, and Playground to flush hairline framing.",
+        href: "/sounds",
+        label: "Browse sounds",
+      },
+    ],
+  },
+  {
     date: "2026-12-11",
     title: "Safer installs into shadcn apps",
     items: [

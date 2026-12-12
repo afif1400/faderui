@@ -7,6 +7,7 @@ import { DocSection } from "@/components/app/docs/doc-layout";
 import { PreviewFit } from "@/components/app/landing/preview-fit";
 import { getPreview, previews } from "@/components/previews";
 import { componentPath } from "@/lib/component-paths";
+import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { Link } from "@/lib/navigation";
 import { findComponent } from "@/lib/registry";
 
@@ -78,13 +79,16 @@ export function TileGrid({ children }: { children: React.ReactNode }) {
 
 export function Tile({ item, live = true }: { item: RelatedItem; live?: boolean }) {
   const t = useTranslations("Landing.card");
+  const hoverCapable = useHoverCapable();
   const [hover, setHover] = useState(false);
   const Preview = live ? previewFor(item) : undefined;
 
   return (
     <article
       className="group/tile relative flex h-[196px] min-w-0 flex-col overflow-hidden bg-background shadow-[inset_-1px_-1px_0_var(--border)] transition-colors duration-200 hover:bg-card sm:h-[212px]"
-      onPointerEnter={() => setHover(true)}
+      onPointerEnter={(event) => {
+        if (hoverCapable && event.pointerType === "mouse") setHover(true);
+      }}
       onPointerLeave={() => setHover(false)}
     >
       {Preview ? (
@@ -100,7 +104,7 @@ export function Tile({ item, live = true }: { item: RelatedItem; live?: boolean 
         <span className="truncate font-medium text-foreground">{item.name}</span>
         <ArrowUpRight
           aria-hidden="true"
-          className="size-3.5 shrink-0 text-ink-3 transition-transform duration-150 group-hover/tile:translate-x-0.5 group-hover/tile:-translate-y-0.5 group-hover/tile:text-foreground"
+          className="size-3.5 shrink-0 text-ink-3 transition-transform duration-150 group-hover/tile:translate-x-0.5 group-hover/tile:-translate-y-0.5 group-hover/tile:text-foreground motion-reduce:transition-none motion-reduce:group-hover/tile:translate-none"
         />
       </div>
       <Link

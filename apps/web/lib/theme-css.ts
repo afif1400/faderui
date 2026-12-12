@@ -48,7 +48,7 @@ export const THEME_CSS = `@custom-variant dark (&:where(.dark, .dark *));
     --accent-foreground: var(--fader-accent-foreground);
     --destructive: var(--danger);
     --input: var(--border);
-    --ring: var(--border-strong);
+    --ring: var(--fader-accent);
 }
 
 .dark {
@@ -61,6 +61,7 @@ export const THEME_CSS = `@custom-variant dark (&:where(.dark, .dark *));
     --surface-2: #18181b;
     --surface-3: #242429;
     --sky: #60a5fa;
+    --danger: oklch(67.5% 0.205 24);
     --success: #4ade80;
     --fader-accent: #fafafa;
     --fader-accent-foreground: #09090b;

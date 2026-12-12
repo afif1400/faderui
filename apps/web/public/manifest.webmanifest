@@ -1,11 +1,11 @@
 {
   "name": "Fader UI",
   "short_name": "Fader UI",
-  "description": "Animated React components, copied into your project as source. Slow any demo down to see how it moves.",
+  "description": "Open-source animated React components, micro-interactions, and Web Audio sounds built on UI SDK and Tailwind CSS.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#0a0f1c",
-  "theme_color": "#0a0f1c",
+  "background_color": "#09090b",
+  "theme_color": "#09090b",
   "icons": [
     {
       "src": "/mark.png",
