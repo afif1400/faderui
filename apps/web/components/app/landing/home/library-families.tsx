@@ -67,6 +67,7 @@ const ALL_OVERLAY_SLUGS = new Set([
   "menu",
   "menubar",
   "navigation-menu",
+  "notification-stack",
   "popover",
   "toast",
   "tooltip",

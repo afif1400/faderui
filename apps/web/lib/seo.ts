@@ -274,7 +274,7 @@ export type RelatedComponent = {
 const RELATED_FAMILIES: readonly (readonly string[])[] = [
   ["button", "switch", "input", "inline-edit", "select", "checkbox", "radio", "slider", "toggle"],
   ["tabs", "segmented-control", "navigation-menu", "menubar", "pagination", "toolbar", "floating-dock"],
-  ["dialog", "alert-dialog", "drawer", "popover", "hover-card", "tooltip", "toast"],
+  ["dialog", "alert-dialog", "drawer", "popover", "hover-card", "tooltip", "toast", "notification-stack"],
   ["menu", "trigger-menu", "command", "combobox", "autocomplete", "listbox"],
   ["calendar", "date-input", "date-picker", "time-input", "color-picker"],
   ["accordion", "collapsible", "scroll-area", "resizable", "separator", "tree", "data-table", "sortable-list"],

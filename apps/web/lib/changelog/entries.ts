@@ -37,6 +37,12 @@ export const changelogEntries: ChangelogEntry[] = [
         href: "/components/floating-dock",
         label: "Floating Dock",
       },
+      {
+        type: "new",
+        text: "Added Notification Stack with layered collapse, spring fan-out, single-item dismiss, clear-all, Escape collapse, opt-in sound, and UI SDK agent actions.",
+        href: "/components/notification-stack",
+        label: "Notification Stack",
+      },
     ],
   },
   {

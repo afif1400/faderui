@@ -65,3 +65,4 @@ export const sortableList = lazyPreview("components/sortable-list", () => import
 export const stepper = lazyPreview("components/stepper", () => import("./stepper.preview").then((m) => m.StepperPreview));
 export const inlineEdit = lazyPreview("components/inline-edit", () => import("./inline-edit.preview").then((m) => m.InlineEditPreview));
 export const floatingDock = lazyPreview("components/floating-dock", () => import("./floating-dock.preview").then((m) => m.FloatingDockPreview));
+export const notificationStack = lazyPreview("components/notification-stack", () => import("./notification-stack.preview").then((m) => m.NotificationStackPreview));

@@ -64,3 +64,4 @@ export { sortableListMeta } from "./sortable-list";
 export { stepperMeta } from "./stepper";
 export { inlineEditMeta } from "./inline-edit";
 export { floatingDockMeta } from "./floating-dock";
+export { notificationStackMeta } from "./notification-stack";
