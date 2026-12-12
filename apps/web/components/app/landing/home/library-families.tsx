@@ -1,16 +1,20 @@
 "use client";
 
-import { ArrowUpRight, Volume2 } from "lucide-react";
-import { type CSSProperties, useState } from "react";
+import { ArrowUpRight, Play, Volume2 } from "lucide-react";
+import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
+import { useSiteSound } from "@/components/app/chrome/site-sound";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import {
+  SegmentedControl,
+  SegmentedControlItem,
+} from "@/components/ui/segmented-control";
+import { Switch } from "@/components/ui/switch";
 import { categoryPath, componentPath } from "@/lib/component-paths";
 import { Link } from "@/lib/navigation";
 import { findCategory, INSTALLABLE_COUNT } from "@/lib/registry";
-import { useSound } from "@/lib/sound";
-import { clickSound } from "@/lib/sounds/click";
-import { confirmSound } from "@/lib/sounds/confirm";
-import { detentSound } from "@/lib/sounds/detent";
-import { notifySound } from "@/lib/sounds/notify";
+import { clickSound, confirmSound, detentSound, notifySound, type Sound } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
 import { SECTION_GAP, SectionHeading, WRAP } from "./section-heading";
 
@@ -134,17 +138,22 @@ function resolveItems(category: string, slugs: string[]) {
 
 function SoundFamilyCell() {
   const t = useTranslations("Landing.families.sounds");
-  const [lastPlayed, setLastPlayed] = useState<string>("click");
-  const playClick = useSound(clickSound);
-  const playDetent = useSound(detentSound);
-  const playConfirm = useSound(confirmSound);
-  const playNotify = useSound(notifySound);
+  const { enabled, setEnabled } = useSiteSound();
+  const [lastPlayed, setLastPlayed] = useState<string | null>(null);
+  const pendingRef = useRef<Sound | null>(null);
+
+  useEffect(() => {
+    if (!enabled || !pendingRef.current) return;
+    const next = pendingRef.current;
+    pendingRef.current = null;
+    next.play();
+  }, [enabled]);
 
   const pads = [
-    { id: "click", label: t("pads.click"), play: playClick },
-    { id: "detent", label: t("pads.detent"), play: playDetent },
-    { id: "confirm", label: t("pads.confirm"), play: playConfirm },
-    { id: "notify", label: t("pads.notify"), play: playNotify },
+    { id: "click", label: t("pads.click"), sound: clickSound },
+    { id: "detent", label: t("pads.detent"), sound: detentSound },
+    { id: "confirm", label: t("pads.confirm"), sound: confirmSound },
+    { id: "notify", label: t("pads.notify"), sound: notifySound },
   ];
 
   return (
@@ -164,23 +173,28 @@ function SoundFamilyCell() {
           {pads.map((pad) => {
             const active = lastPlayed === pad.id;
             return (
-              <button
+              <Button
                 key={pad.id}
-                type="button"
+                variant={active ? "secondary" : "outline"}
+                size="sm"
+                aria-label={t("playPad", { name: pad.label })}
                 onClick={() => {
                   setLastPlayed(pad.id);
-                  pad.play();
+                  if (!enabled) {
+                    pendingRef.current = pad.sound;
+                    setEnabled(true);
+                  } else {
+                    pad.sound.play();
+                  }
                 }}
-                className={cn(
-                  "press flex h-9 cursor-pointer items-center justify-between rounded-lg border px-3 text-xs font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                  active
-                    ? "border-border-strong bg-surface-2 text-foreground"
-                    : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground",
-                )}
+                className="h-9 w-full justify-between px-3"
               >
-                <span>{pad.label}</span>
-                <Volume2 aria-hidden="true" className="size-3.5 opacity-65" />
-              </button>
+                <span className="inline-flex items-center gap-1.5">
+                  <Play aria-hidden="true" className="size-2.5 fill-current" />
+                  <span>{pad.label}</span>
+                </span>
+                <Volume2 aria-hidden="true" className="size-3.5 text-ink-3" />
+              </Button>
             );
           })}
         </div>
@@ -202,6 +216,14 @@ function ThemeFamilyCell() {
   const [preset, setPreset] = useState<ThemePreset>(THEME_PRESETS[0]);
   const [enabled, setEnabled] = useState(true);
 
+  const tokenStyle: CSSProperties | undefined =
+    preset.id === "mono"
+      ? undefined
+      : ({
+          "--fader-accent": preset.accent,
+          "--fader-accent-foreground": preset.accentFg,
+        } as CSSProperties);
+
   return (
     <div className="flex flex-col justify-between bg-background p-5 sm:p-6">
       <div>
@@ -215,66 +237,46 @@ function ThemeFamilyCell() {
           {t("description")}
         </p>
 
-        <div
-          className="mt-4 rounded-xl border border-border bg-card p-3"
-          style={
-            {
-              "--preview-accent": preset.accent,
-              "--preview-accent-fg": preset.accentFg,
-            } as CSSProperties
-          }
-        >
+        <div className="mt-4 rounded-xl border border-border bg-card p-3" style={tokenStyle}>
           <div className="flex items-center justify-between gap-3">
-            <span className="text-xs font-medium text-foreground">{t("sampleLabel")}</span>
-            <button
-              type="button"
-              role="switch"
-              aria-checked={enabled}
-              aria-label={t("sampleLabel")}
-              onClick={() => setEnabled((v) => !v)}
-              className="relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border border-border-strong p-0.5 transition-colors"
-              style={{
-                backgroundColor: enabled ? "var(--preview-accent)" : "var(--surface-3)",
-                borderColor: enabled ? "var(--preview-accent)" : undefined,
-              }}
-            >
-              <span
-                className={cn(
-                  "block size-3.5 rounded-full transition-transform duration-200",
-                  enabled ? "translate-x-4" : "translate-x-0",
-                )}
-                style={{
-                  backgroundColor: enabled ? "var(--preview-accent-fg)" : "var(--muted-foreground)",
-                }}
-              />
-            </button>
+            <Label htmlFor="family-theme-switch" className="text-xs font-medium text-foreground">
+              {t("sampleLabel")}
+            </Label>
+            <Switch
+              id="family-theme-switch"
+              size="sm"
+              sound
+              checked={enabled}
+              onCheckedChange={setEnabled}
+            />
           </div>
-          <div className="mt-3 flex items-center gap-1.5">
-            {THEME_PRESETS.map((item) => {
-              const selected = preset.id === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setPreset(item)}
-                  aria-pressed={selected}
-                  className={cn(
-                    "inline-flex h-7 flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-md border text-[11px] font-medium transition-colors",
-                    selected
-                      ? "border-border-strong bg-surface-2 text-foreground"
-                      : "border-transparent bg-background/60 text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  <span
-                    aria-hidden="true"
-                    className="size-2 rounded-full"
-                    style={{ backgroundColor: item.swatch }}
-                  />
-                  <span>{t(`presets.${item.id}`)}</span>
-                </button>
-              );
-            })}
-          </div>
+
+          <SegmentedControl
+            size="sm"
+            sound
+            aria-label={t("title")}
+            value={preset.id}
+            onValueChange={(next) => {
+              const found = THEME_PRESETS.find((item) => item.id === next);
+              if (found) setPreset(found);
+            }}
+            className="mt-3 flex w-full rounded-lg p-0.5"
+          >
+            {THEME_PRESETS.map((item) => (
+              <SegmentedControlItem
+                key={item.id}
+                value={item.id}
+                className="h-7 flex-1 gap-1.5 px-1.5 text-[11px]"
+              >
+                <span
+                  aria-hidden="true"
+                  className="size-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: item.swatch }}
+                />
+                <span>{t(`presets.${item.id}`)}</span>
+              </SegmentedControlItem>
+            ))}
+          </SegmentedControl>
         </div>
       </div>
 

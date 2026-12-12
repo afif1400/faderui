@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowUpRight, Volume2, VolumeX } from "lucide-react";
+import { ArrowUpRight, Play, VolumeX } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
 import { useSiteSound } from "@/components/app/chrome/site-sound";
 import { CopyButton } from "@/components/app/docs/copy-button";
 import { installCommandText } from "@/components/app/docs/install-command";
+import { Button } from "@/components/ui/button";
 import {
   SegmentedControl,
   SegmentedControlItem,
@@ -203,14 +204,10 @@ export function SoundGallery({ components }: { components: ComponentEntry[] }) {
           {enabled ? (
             <p className="text-xs text-ink-3">{t("keysHint")}</p>
           ) : (
-            <button
-              type="button"
-              onClick={() => setEnabled(true)}
-              className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-lg border border-border-strong bg-card px-3 text-xs font-medium text-foreground transition-colors hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
+            <Button variant="outline" size="sm" onClick={() => setEnabled(true)}>
               <VolumeX aria-hidden="true" className="size-3.5" />
-              {t("muted")}
-            </button>
+              <span>{t("muted")}</span>
+            </Button>
           )}
         </div>
       </div>
@@ -225,41 +222,38 @@ export function SoundGallery({ components }: { components: ComponentEntry[] }) {
             <li
               key={item.slug}
               className={cn(
-                "group flex flex-col justify-between bg-background transition-colors",
-                isActive ? "bg-card" : "hover:bg-card/70",
+                "flex flex-col justify-between bg-background transition-colors",
+                isActive ? "bg-card/80" : "hover:bg-card/50",
               )}
             >
-              <button
-                type="button"
-                onClick={() => {
-                  setLastPlayed(item.slug);
-                  if (!enabled) {
-                    pendingSlugRef.current = item.slug;
-                    setEnabled(true);
-                  } else {
-                    sound?.play();
-                  }
-                }}
-                aria-label={t("play", { name: item.name })}
-                className="flex flex-1 cursor-pointer flex-col p-4.5 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:p-5"
-              >
-                <div className="flex w-full items-center justify-between gap-2">
+              <div className="flex flex-1 flex-col justify-between p-4.5 sm:p-5">
+                <div>
                   <span className="text-[14.5px] font-medium text-foreground">{item.name}</span>
-                  <span
-                    className={cn(
-                      "grid size-7 shrink-0 place-items-center rounded-lg border transition-colors",
-                      isActive
-                        ? "border-border-strong bg-surface-2 text-foreground"
-                        : "border-border bg-card text-ink-3 group-hover:border-border-strong group-hover:text-foreground",
-                    )}
-                  >
-                    <Volume2 aria-hidden="true" className="size-3.5" />
-                  </span>
+                  <p className="mt-1.5 line-clamp-2 text-[12.5px] leading-relaxed text-muted-foreground">
+                    {item.description}
+                  </p>
                 </div>
-                <p className="mt-2 line-clamp-2 text-[12.5px] leading-relaxed text-muted-foreground">
-                  {item.description}
-                </p>
-              </button>
+
+                <div className="mt-4 flex items-center gap-2">
+                  <Button
+                    variant={isActive ? "primary" : "outline"}
+                    size="sm"
+                    aria-label={t("play", { name: item.name })}
+                    onClick={() => {
+                      setLastPlayed(item.slug);
+                      if (!enabled) {
+                        pendingSlugRef.current = item.slug;
+                        setEnabled(true);
+                      } else {
+                        sound?.play();
+                      }
+                    }}
+                  >
+                    <Play aria-hidden="true" className="size-3 fill-current" />
+                    <span>{t("playLabel")}</span>
+                  </Button>
+                </div>
+              </div>
 
               <div className="flex items-center justify-between gap-2 border-t border-border/70 px-4.5 py-2.5 sm:px-5">
                 <div className="flex min-w-0 items-center gap-1.5">

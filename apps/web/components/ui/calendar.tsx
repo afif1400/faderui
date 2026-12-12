@@ -385,7 +385,7 @@ export function CalendarDay({ className, ...props }: CalendarDayProps) {
         "focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring",
         "data-[today]:font-semibold data-[today]:underline data-[today]:underline-offset-2 data-[today]:not-data-[selected]:not-data-[range-start]:not-data-[range-end]:text-fader-accent",
         "data-[outside]:text-muted-foreground/45",
-        "data-[selected]:bg-primary data-[selected]:font-medium data-[selected]:text-primary-foreground data-[selected]:hover:bg-primary/90",
+        "data-[selected]:not-data-[range-middle]:bg-primary data-[selected]:not-data-[range-middle]:font-medium data-[selected]:not-data-[range-middle]:text-primary-foreground data-[selected]:not-data-[range-middle]:hover:bg-primary/90",
         "data-[range-middle]:rounded-none data-[range-middle]:bg-fader-accent/15 data-[range-middle]:text-foreground data-[range-middle]:hover:bg-fader-accent/25",
         "data-[range-start]:rounded-l-lg data-[range-start]:rounded-r-none data-[range-start]:bg-primary data-[range-start]:text-primary-foreground",
         "data-[range-end]:rounded-r-lg data-[range-end]:rounded-l-none data-[range-end]:bg-primary data-[range-end]:text-primary-foreground",
