@@ -7,7 +7,6 @@ import { HeaderNav } from "@/components/app/chrome/header-nav";
 import { MobileNav } from "@/components/app/chrome/mobile-nav";
 import { SiteSearch } from "@/components/app/chrome/site-search";
 import { SoundToggle } from "@/components/app/chrome/sound-toggle";
-import { SpeedControl } from "@/components/app/chrome/speed-control";
 import { ThemeToggle } from "@/components/app/chrome/theme-toggle";
 import { GithubIcon } from "@/components/app/icons";
 import { GITHUB_STARS_PATH } from "@/lib/github";
@@ -22,10 +21,8 @@ function formatStarCount(count: number) {
 }
 
 /**
- * The top bar on every page: wordmark and links on the left, the Speed
- * control in the middle, then search, theme, sound and GitHub. The Speed
- * control is centred in the room between the two sides: with five links
- * and the search label, centring it on the page does not fit in 1296px.
+ * The top bar on every page: wordmark and primary navigation links on the left,
+ * search, theme, sound, and GitHub on the right.
  */
 export function SiteHeader() {
   const t = useTranslations("Chrome.header");
@@ -58,7 +55,7 @@ export function SiteHeader() {
           <Link
             href="/"
             aria-label={t("home")}
-            className="shrink-0 rounded-md text-[19px] text-foreground md:text-[21px]"
+            className="shrink-0 rounded-md text-[17px] text-foreground md:text-[18px]"
           >
             <BrandMark />
           </Link>
@@ -66,7 +63,6 @@ export function SiteHeader() {
         </div>
 
         <div className="flex shrink-0 items-center justify-end gap-1.5 md:gap-2">
-          <SpeedControl />
           <SiteSearch />
           <ThemeToggle />
           <SoundToggle />

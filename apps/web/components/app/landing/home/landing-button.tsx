@@ -4,15 +4,14 @@ import { cn } from "@/lib/utils";
 type LandingButtonVariant = "primary" | "outline" | "ghost";
 
 const VARIANTS: Record<LandingButtonVariant, string> = {
-  // Hover mixes toward the text colour, so the label keeps its contrast in both themes.
-  primary: "bg-accent text-accent-foreground hover:bg-[color-mix(in_oklab,var(--accent)_88%,var(--foreground))]",
-  outline: "border border-border-strong bg-surface-2 text-foreground hover:border-ink-3",
+  primary: "bg-foreground text-background hover:bg-foreground/88",
+  outline: "border border-border-strong bg-transparent text-foreground hover:bg-surface-2",
   ghost: "text-muted-foreground hover:text-foreground",
 };
 
 /**
- * A site CTA: 44px tall with an 11px radius and the library Button's press
- * spring. Labels never wrap, so a narrow row moves the button, not its text.
+ * A site CTA: 42px tall, crisp radius, monochrome high-contrast primary with
+ * the library Button's press spring.
  */
 export function LandingButton({
   variant = "primary",
@@ -22,7 +21,7 @@ export function LandingButton({
   return (
     <PressLink
       className={cn(
-        "inline-flex h-11 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[11px] px-[18px] text-[15px] font-semibold transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&_svg]:size-4",
+        "inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&_svg]:size-4",
         VARIANTS[variant],
         className,
       )}

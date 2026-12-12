@@ -209,7 +209,7 @@ export function ComponentPage({ data }: { data: ComponentPageData }) {
   ];
 
   return (
-    <div className="min-w-0 pt-2">
+    <div className="min-w-0">
       <JsonLd data={data.jsonLd} />
       <DocCrumbs
         items={[
@@ -229,7 +229,16 @@ export function ComponentPage({ data }: { data: ComponentPageData }) {
           />
         }
       >
-        <DocTitle title={comp.name} summary={data.summary}>
+        <DocTitle
+          title={comp.name}
+          summary={data.summary}
+          action={
+            <CopyPage
+              pageUrl={pageUrlFor(catSlug, comp.slug)}
+              markdownPath={`${componentPath(catSlug, comp.slug)}.md`}
+            />
+          }
+        >
           <DocTag>{data.catName}</DocTag>
           {comp.badge === "new" ? <NewBadge launchedAt={comp.launchedAt} /> : null}
           {pageCredit ? (
@@ -237,12 +246,6 @@ export function ComponentPage({ data }: { data: ComponentPageData }) {
           ) : creditGroups.length ? (
             <CreditSummary groups={creditGroups} />
           ) : null}
-          <span className="ml-auto">
-            <CopyPage
-              pageUrl={pageUrlFor(catSlug, comp.slug)}
-              markdownPath={`${componentPath(catSlug, comp.slug)}.md`}
-            />
-          </span>
         </DocTitle>
 
         {data.examples.map((example, index) => (

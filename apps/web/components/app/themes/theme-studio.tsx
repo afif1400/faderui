@@ -75,20 +75,20 @@ export function ThemeStudio() {
   return (
     <div className="site-wrap pt-8 pb-20 sm:pt-14 sm:pb-28">
       <header>
-        <h1 className="text-balance font-display text-[clamp(2.75rem,6vw,5rem)] leading-[0.94] font-extrabold tracking-[-0.03em] text-foreground [font-stretch:112%]">
+        <h1 className="text-balance font-sans text-[clamp(2.25rem,4.5vw,3.35rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-foreground">
           {t("title")}
         </h1>
-        <p className="mt-4 max-w-[44em] text-pretty text-base text-muted-foreground sm:text-[17px]">
+        <p className="mt-3 max-w-[44em] text-pretty text-[15.5px] leading-relaxed text-muted-foreground sm:text-base">
           {t("intro")}
         </p>
       </header>
 
       <div className="mt-10 grid gap-5 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
         <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20">
-          <section className="flex flex-col gap-5 rounded-[20px] border border-border bg-card p-5">
+          <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5">
             <div className="flex flex-col gap-2.5">
               <h2 className="text-sm font-medium text-foreground">{t("color")}</h2>
-              <div className="flex flex-wrap gap-1.5">
+              <div className="grid grid-cols-9 gap-1">
                 {THEME_COLORS.map((color) => {
                   const selected = choice.color === color;
                   return (
@@ -99,14 +99,14 @@ export function ThemeStudio() {
                         aria-label={t(`colors.${color}`)}
                         onClick={() => setChoice((current) => ({ ...current, color }))}
                         className={cn(
-                          "inline-flex size-8 items-center justify-center rounded-full outline-none transition-shadow duration-150",
+                          "inline-flex size-7 items-center justify-center rounded-full outline-none transition-shadow duration-150",
                           "focus-visible:ring-2 focus-visible:ring-ring",
                           selected ? "ring-2 ring-foreground ring-offset-2 ring-offset-card" : "hover:ring-2 hover:ring-border-strong",
                         )}
                       >
                         <span
                           aria-hidden="true"
-                          className="size-6 rounded-full border border-border"
+                          className="size-5 rounded-full border border-border"
                           style={{ background: COLOR_SWATCH[color] }}
                         />
                       </button>
@@ -156,14 +156,14 @@ export function ThemeStudio() {
                 type="button"
                 onClick={() => setChoice(DEFAULT_THEME)}
                 disabled={choice.color === DEFAULT_THEME.color && choice.base === DEFAULT_THEME.base}
-                className="inline-flex h-8 items-center rounded-full px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50"
+                className="inline-flex h-8 items-center rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:border-transparent disabled:text-ink-3"
               >
                 {t("reset")}
               </button>
             </div>
           </section>
 
-          <section className="min-w-0 overflow-hidden rounded-[20px] border border-border bg-card">
+          <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
             <div className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-2">
               <h2 className="text-sm font-medium text-foreground">{t("css")}</h2>
               <CopyButton

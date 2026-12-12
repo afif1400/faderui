@@ -13,9 +13,9 @@ import { SITE_URL } from "@/lib/site";
 
 export const SITE = SITE_URL;
 export const SITE_NAME = "Fader UI";
-export const SITE_TAGLINE = "Animated React components to slow down and copy";
+export const SITE_TAGLINE = "Animated React UI, built for people and agents";
 export const SITE_DESCRIPTION =
-  "Animated React components, copied into your project as source. Slow any demo down to see how it moves.";
+  "Open-source animated React components, micro-interactions, and Web Audio sounds built on UI SDK and Tailwind CSS. Copy the source with one command.";
 /** The project is the author; no person is named. */
 export const AUTHOR = SITE_NAME;
 

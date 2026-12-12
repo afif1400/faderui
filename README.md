@@ -155,7 +155,7 @@ bun run --cwd apps/web check:browser -- --engine chromium --strict
 | Asset | Location | Licence |
 | --- | --- | --- |
 | Bricolage Grotesque &amp; Instrument Sans (social cards) | `apps/web/public/og/fonts/` (`@fontsource/*` 5.3.0) | SIL OFL 1.1 (`BricolageGrotesque-OFL.txt`, `InstrumentSans-OFL.txt`) |
-| Anybody, Onest &amp; Fragment Mono (site typography) | `@fontsource-variable/*`, `@fontsource/fragment-mono` | SIL OFL 1.1 |
+| Geist &amp; Geist Mono (site typography) | `@fontsource-variable/geist`, `@fontsource-variable/geist-mono` | SIL OFL 1.1 |
 | Lucide icons | `lucide-react` | ISC |
 | Interface sounds | `apps/web/lib/sounds/` | Synthesized in TypeScript via Web Audio (no audio files) |
 

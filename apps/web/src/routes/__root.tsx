@@ -8,8 +8,8 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { name: "theme-color", media: "(prefers-color-scheme: light)", content: "#f4f4f1" },
-      { name: "theme-color", media: "(prefers-color-scheme: dark)", content: "#0e0f10" },
+      { name: "theme-color", media: "(prefers-color-scheme: light)", content: "#ffffff" },
+      { name: "theme-color", media: "(prefers-color-scheme: dark)", content: "#09090b" },
       { name: "application-name", content: "Fader UI" },
       { name: "format-detection", content: "telephone=no, email=no, address=no" },
     ],

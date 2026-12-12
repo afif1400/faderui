@@ -65,8 +65,8 @@ export function SwitchThumb({ size = "md", className, ...props }: SwitchThumbPro
     <UiSwitchThumb
       {...props}
       className={cn(
-        "pointer-events-none block rounded-full bg-card shadow-sm ring-1 ring-black/5",
-        "transition-[translate,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
+        "pointer-events-none block rounded-full bg-foreground/70 shadow-sm ring-1 ring-black/5 data-[checked]:bg-fader-accent-foreground",
+        "transition-[translate,scale,background-color] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "group-active/switch:scale-x-[calc(1+var(--switch-stretch))] motion-reduce:group-active/switch:scale-x-100",
         "motion-reduce:transition-none",
         size === "sm"

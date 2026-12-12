@@ -69,10 +69,10 @@ export function SpeedSlider({ className, large = false }: { className?: string; 
             aria-label={t("label")}
             className={cn(
               large ? "h-8 w-4 rounded-[5px]" : "h-[22px] w-3 rounded-[4px]",
-              "border border-foreground/55 bg-[linear-gradient(180deg,#fff,#e9e6e2)] shadow-[0_2px_6px_rgb(0_0_0/0.45),inset_0_-1px_0_rgb(0_0_0/0.12)]",
-              // The apricot line across the cap, as on a desk fader.
-              "after:absolute after:inset-x-0.5 after:top-1/2 after:-mt-px after:h-0.5 after:rounded-[1px] after:bg-accent",
-              "outline-offset-3 has-focus-visible:outline-2 has-focus-visible:outline-accent",
+              "border border-border-strong bg-primary shadow-sm",
+              // Contrasting center hairline across the fader cap in both themes.
+              "after:absolute after:inset-x-0.5 after:top-1/2 after:-mt-px after:h-0.5 after:rounded-[1px] after:bg-primary-foreground",
+              "outline-offset-3 has-focus-visible:outline-2 has-focus-visible:outline-ring",
             )}
           />
         </SliderTrack>
@@ -105,7 +105,7 @@ export function SpeedPresets({
             aria-pressed={active}
             onClick={() => setSiteSpeed(preset)}
             className={cn(
-              "h-7 cursor-pointer rounded-[7px] px-2 text-xs font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent",
+              "h-7 cursor-pointer rounded-[7px] px-2 text-xs font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
               active
                 ? "bg-card text-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground",
@@ -157,10 +157,10 @@ export function SpeedQuickToggle({ className }: { className?: string }) {
       title={isSlow ? t("slowMoOn") : t("slowMoOff")}
       onClick={() => setSiteSpeed(isSlow ? 1 : 0.2)}
       className={cn(
-        "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border px-2 text-xs font-medium tabular-nums transition-colors motion-reduce:hidden",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium tabular-nums transition-colors motion-reduce:hidden",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         isSlow
-          ? "border-accent/45 bg-accent/12 text-foreground"
+          ? "border-border-strong bg-surface-2 text-foreground"
           : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground",
         className,
       )}
@@ -172,10 +172,8 @@ export function SpeedQuickToggle({ className }: { className?: string }) {
 }
 
 /**
- * The top bar's Speed control: a compact chip showing the active playback rate
- * that opens a popover with 1-click presets (0.2×, 0.5×, 1.0×, 1.5×) and the
- * fine-grained desk fader. Hidden when reduced motion is active, and waits on
- * the homepage until the hero DeskFader scrolls out of view (`data-home-speed`).
+ * Compact Speed popover control with 1-click presets (0.2×, 0.5×, 1.0×, 1.5×)
+ * and a fine-grained fader. Hidden when reduced motion is active.
  */
 export function SpeedControl() {
   const t = useTranslations("Chrome.speed");
@@ -202,7 +200,7 @@ export function SpeedControl() {
         aria-label={t("chip", { value })}
         className={cn(
           "inline-flex h-9 cursor-pointer items-center gap-2 rounded-[10px] border bg-card pr-2.5 pl-2 text-[13px] font-semibold tabular-nums text-foreground transition-colors motion-reduce:hidden",
-          "hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+          "hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
           isAdjusted ? "border-accent/50" : "border-border",
         )}
       >

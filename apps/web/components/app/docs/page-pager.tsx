@@ -29,18 +29,18 @@ export function PagePager({ prev, next }: Neighbors) {
   return (
     <nav
       aria-label={t("label")}
-      className="mt-18 grid gap-px overflow-hidden rounded-[18px] border border-border bg-border sm:grid-cols-2"
+      className="mt-16 grid gap-px overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2"
     >
       {prev ? (
         <Link href={prev.href} rel="prev" className={LINK_CLASS}>
           <span className="flex items-center gap-1.5 text-[13px] text-ink-3">
             <ArrowLeft
               aria-hidden="true"
-              className="size-3.5 transition-transform duration-150 group-hover:-translate-x-0.5 motion-reduce:transition-none"
+              className="size-3.5 transition-transform duration-150 group-hover:-translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-none"
             />
             {t("previous")}
           </span>
-          <span className="truncate font-display text-lg font-bold text-foreground [font-stretch:104%]">
+          <span className="truncate font-sans text-base font-semibold tracking-[-0.02em] text-foreground">
             {prev.name}
           </span>
         </Link>
@@ -53,10 +53,10 @@ export function PagePager({ prev, next }: Neighbors) {
             {t("next")}
             <ArrowRight
               aria-hidden="true"
-              className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none"
+              className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transition-none motion-reduce:group-hover:translate-none"
             />
           </span>
-          <span className="max-w-full truncate font-display text-lg font-bold text-foreground [font-stretch:104%]">
+          <span className="max-w-full truncate font-sans text-base font-semibold tracking-[-0.02em] text-foreground">
             {next.name}
           </span>
         </Link>

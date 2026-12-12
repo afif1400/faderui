@@ -11,11 +11,14 @@ export function CopyButton({
   text,
   className,
   label,
+  ariaLabel,
 }: {
   /** The text, or a function that loads it (a file not fetched yet). */
   text: string | (() => Promise<string>);
   /** Visible text beside the icon, e.g. "Copy all". Without it the button is icon-only. */
   label?: string;
+  /** Optional explicit accessible name to disambiguate multiple copy buttons on one page. */
+  ariaLabel?: string;
   className?: string;
 }) {
   const t = useTranslations("Docs.copyButton");
@@ -43,7 +46,9 @@ export function CopyButton({
         if (resetTimer.current) clearTimeout(resetTimer.current);
         resetTimer.current = setTimeout(() => setCopied(false), 1500);
       }}
-      aria-label={label ? undefined : copied ? t("copied") : t("copy")}
+      aria-label={
+        copied ? t("copied") : ariaLabel ?? (label ? undefined : t("copy"))
+      }
       className={cn(
         "rounded-[11px] text-muted-foreground hover:text-foreground",
         className,

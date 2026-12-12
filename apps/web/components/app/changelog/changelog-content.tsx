@@ -53,10 +53,10 @@ export function ChangelogContent() {
     <div className="site-wrap pt-8 pb-20 sm:pt-14 sm:pb-28">
       <header className="flex flex-col gap-6 border-b border-border pb-8 lg:flex-row lg:items-end lg:justify-between">
         <div>
-          <h1 className="text-balance font-display text-[clamp(2.5rem,5.4vw,4.5rem)] leading-[0.94] font-extrabold tracking-[-0.03em] text-foreground [font-stretch:112%]">
+          <h1 className="text-balance font-sans text-[clamp(2.25rem,4.5vw,3.35rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-foreground">
             {t("heading")}
           </h1>
-          <p className="mt-3 max-w-[40em] text-pretty text-base text-muted-foreground sm:text-[17px]">
+          <p className="mt-3 max-w-[40em] text-pretty text-[15.5px] leading-relaxed text-muted-foreground sm:text-base">
             {t("description")}
           </p>
         </div>
@@ -74,7 +74,7 @@ export function ChangelogContent() {
             <a
               href={CHANGELOG_FEED_PATH}
               aria-label={t("rss")}
-              className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-card text-muted-foreground transition-colors hover:border-border-strong hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-[10px] border border-border bg-card text-muted-foreground transition-colors hover:border-border-strong hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <Rss aria-hidden="true" className="size-4" />
             </a>

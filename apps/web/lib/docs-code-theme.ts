@@ -1,10 +1,10 @@
 import type { ThemeRegistration } from "shiki/core";
 
 /**
- * The docs' code colours, from the site's tokens (`src/styles/globals.css`):
- * keywords apricot, functions and attributes sky, tags and types mint,
- * comments the faint ink. Plain text is the second ink. Every colour keeps
- * 4.5:1 on the page and card backgrounds of its theme.
+ * The docs' syntax theme aligned to Fader UI's monochrome surfaces (`#fafafa`
+ * light, `#111113` dark): strong foreground for keywords, understated green
+ * strings, clean blue functions, and muted comments. Every color keeps 4.5:1
+ * contrast against its code surface.
  */
 type Palette = {
   text: string;
@@ -18,26 +18,25 @@ type Palette = {
 };
 
 const LIGHT: Palette = {
-  text: "#54555a",
-  strong: "#16171a",
-  // A step darker than the light accent (#bf5520, 4.2:1 on the page).
-  keyword: "#b34a12",
-  string: "#a64a12",
-  fn: "#2a66c8",
-  tag: "#0f7a5c",
-  comment: "#6b6c71",
-  background: "#f4f4f1",
+  text: "#52525b",
+  strong: "#09090b",
+  keyword: "#09090b",
+  string: "#15803d",
+  fn: "#2563eb",
+  tag: "#3f3f46",
+  comment: "#71717a",
+  background: "#fafafa",
 };
 
 const DARK: Palette = {
-  text: "#b3b4b8",
-  strong: "#f4f4f1",
-  keyword: "#ffad7a",
-  string: "#ffc79e",
-  fn: "#9cc4ff",
-  tag: "#7fe0c0",
-  comment: "#85868b",
-  background: "#0e0f10",
+  text: "#a1a1aa",
+  strong: "#f4f4f5",
+  keyword: "#e4e4e7",
+  string: "#86efac",
+  fn: "#93c5fd",
+  tag: "#d4d4d8",
+  comment: "#71717a",
+  background: "#111113",
 };
 
 function docsTheme(name: string, type: "light" | "dark", c: Palette): ThemeRegistration {

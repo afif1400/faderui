@@ -383,7 +383,7 @@ export function CalendarDay({ className, ...props }: CalendarDayProps) {
         "transition-[background-color,color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring",
-        "data-[today]:font-semibold data-[today]:text-fader-accent",
+        "data-[today]:font-semibold data-[today]:underline data-[today]:underline-offset-2 data-[today]:not-data-[selected]:not-data-[range-start]:not-data-[range-end]:text-fader-accent",
         "data-[outside]:text-muted-foreground/45",
         "data-[selected]:bg-primary data-[selected]:font-medium data-[selected]:text-primary-foreground data-[selected]:hover:bg-primary/90",
         "data-[range-middle]:rounded-none data-[range-middle]:bg-fader-accent/15 data-[range-middle]:text-foreground data-[range-middle]:hover:bg-fader-accent/25",

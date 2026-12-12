@@ -3,7 +3,6 @@
 import {
   BookOpen,
   type LucideIcon,
-  Palette,
   ScrollText,
   SlidersHorizontal,
   Spline,
@@ -23,7 +22,6 @@ export const MAIN_SECTIONS = [
 export const MORE_LINKS = [
   { key: "gettingStarted", href: "/docs/getting-started", icon: BookOpen },
   { key: "playground", href: "/playground", icon: SlidersHorizontal },
-  { key: "themes", href: "/themes", icon: Palette },
   { key: "motionGuides", href: "/docs/motion-patterns", icon: Spline },
   { key: "changelog", href: "/changelog", icon: ScrollText },
 ] as const satisfies readonly { key: string; href: string; icon: LucideIcon }[];
@@ -32,7 +30,7 @@ export function within(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-/** The top bar's links: Components, Interactions, Sounds, then More. */
+/** The top bar's links: Components, Interactions, Sounds, Themes, then More. */
 export function HeaderNav({ pathname, className }: { pathname: string; className?: string }) {
   const t = useTranslations("Chrome.header");
   const more: MorphNavItem[] = MORE_LINKS.map(({ key, href, icon: Icon }) => ({
@@ -51,6 +49,13 @@ export function HeaderNav({ pathname, className }: { pathname: string; className
           const href = categoryPath(slug);
           return { kind: "link" as const, id: slug, label: t(key), href, active: within(pathname, href) };
         }),
+        {
+          kind: "link",
+          id: "themes",
+          label: t("themes"),
+          href: "/themes",
+          active: within(pathname, "/themes"),
+        },
         {
           kind: "menu",
           id: "more",

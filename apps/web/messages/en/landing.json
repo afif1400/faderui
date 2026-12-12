@@ -1,117 +1,218 @@
 {
   "hero": {
-    "headline": "<line>Animated React UI</line> <last>for people and agents.</last>",
-    "lede": "<strong>{count} agent-operable, spring-animated components, micro-interactions, and zero-dependency Web Audio sounds</strong> built on Vercel Labs' <uisdk>UI SDK</uisdk>, Motion, and Tailwind CSS. Copy the source into your app—no DOM scraping, no lock-in.",
+    "eyebrowBadge": "Open Source",
+    "eyebrowText": "MIT · {count} copy-paste items · Built on UI SDK",
+    "headline": "<line>Animated React UI,</line> <last>built for people and agents.</last>",
+    "lede": "<strong>{components} components</strong>, <strong>{micro} micro-interactions</strong>, and <strong>{sounds} Web Audio sounds</strong> for React and Tailwind CSS. Copy the source with one command—accessible for humans, operable by AI agents.",
+    "worksWith": "Works with",
     "browse": "Browse components",
-    "getStarted": "Get started",
-    "copyForAgent": "Copy for your agent",
-    "agentNote": "100% agent coverage verified across all {interactiveCount} interactive controls via <code>createAgent().snapshot()</code>—plus an <link>MCP server and agent guide</link>."
+    "copyInstall": "Copy hero install command",
+    "getStarted": "Getting started",
+    "copyPrompt": "Agent prompt",
+    "agentGuideLink": "Agent guide"
   },
   "wall": {
-    "title": "Touch any of them",
-    "body": "Every tile is the working component. Hover it, press it or drag it; some play by themselves. Open one to read its code.",
-    "filterLabel": "Show components from",
+    "title": "Live showcase",
+    "filterLabel": "Filter showcase by category",
     "filters": {
-      "all": "All",
+      "all": "Showcase",
       "components": "Components",
-      "micro-interactions": "Micro",
+      "micro-interactions": "Interactions",
       "sounds": "Sounds"
     },
     "hints": {
       "hover": "Hover",
       "press": "Press",
-      "pressHold": "Press and hold",
+      "pressHold": "Hold",
       "drag": "Drag",
       "type": "Type",
-      "scroll": "Scroll or drag",
-      "plays": "Plays by itself",
-      "keys": "Arrow keys or a press"
+      "scroll": "Scroll",
+      "plays": "Play",
+      "keys": "Keys"
     },
-    "seeAll": "See every component",
-    "seeCategory": "See all {count} in {name}",
-    "speedHint": "Drag it. Every demo slows down.",
-    "reducedNote": "Your system asks for less motion, so these fade and do not travel."
+    "showcase": {
+      "command": {
+        "title": "Command",
+        "meta": "Keyboard + Agent",
+        "placeholder": "Type a command or search…",
+        "actionsGroup": "Actions",
+        "navigationGroup": "Navigation",
+        "newWorkspace": "Create new workspace",
+        "inviteMember": "Invite team member",
+        "themeTokens": "Open theme tokens",
+        "agentGuide": "Agent operability guide",
+        "ran": "Ran {label}"
+      },
+      "controls": {
+        "title": "Switch & Slider",
+        "meta": "Drag or invoke",
+        "panelTitle": "Workspace alerts",
+        "badge": "UI SDK live",
+        "email": "Email notifications",
+        "emailSub": "Send deploys and alerts",
+        "digest": "Weekly digest",
+        "digestSub": "Summary every Monday",
+        "threshold": "Confidence threshold",
+        "synced": "synced"
+      },
+      "counterAudio": {
+        "title": "Counter & Web Audio",
+        "meta": "0 audio files",
+        "click": "Click",
+        "detent": "Detent",
+        "confirm": "Confirm",
+        "latch": "Latch"
+      }
+    },
+    "seeAll": "All components",
+    "seeCategory": "All {count} {name}",
+    "themesLink": "Theme Studio",
+    "speedHint": "Slow down demos",
+    "reducedNote": "Reduced motion is enabled."
   },
-  "motion": {
-    "title": "One motion language, in one file",
-    "body": "Every component moves on the same few springs and curves. They live in <code>lib/ease.ts</code>, so the library feels made by one hand, and one change there reaches all of it.",
-    "body2": "Motion follows the person. A pointer animates a popup; a key opens and closes it at once. Turn on reduced motion and the movement goes, the meaning stays.",
-    "keys": "<kbd>Enter</kbd> opens at once <kbd>Esc</kbd> closes at once",
-    "curves": {
-      "popup": { "name": "Popup spring", "use": "Menus, tooltips, toasts" },
-      "glide": { "name": "Glide", "use": "Sliders and dragged handles" },
-      "accordion": { "name": "Accordion spring", "use": "Panels that open" },
-      "exit": { "name": "Popup exit", "use": "Leaving, never waits" }
+  "families": {
+    "title": "Every primitive, ready to ship.",
+    "body": "Browse {count} open-source pieces designed to sit cleanly on the same page. Pick any component to preview it live and copy its TypeScript source.",
+    "browseAll": "View full catalog",
+    "more": "+{count} more",
+    "overlays": {
+      "title": "Overlays & Menus",
+      "description": "Focus-managed dialogs, sheets, popovers, command palettes, and menus."
     },
-    "source": "Drawn from <code>lib/ease.ts</code>. The dots follow the Speed control.",
-    "again": "Run them again"
+    "forms": {
+      "title": "Forms & Inputs",
+      "description": "Precision sliders, switches, comboboxes, date pickers, OTP, and color pickers."
+    },
+    "layout": {
+      "title": "Layout & Data",
+      "description": "Animated tabs, accordions, resizable panes, trees, timelines, and waterfalls."
+    },
+    "micro": {
+      "title": "Micro-interactions",
+      "description": "Focused interactive moments—hold to confirm, rolling counters, copy & share."
+    },
+    "sounds": {
+      "title": "Web Audio Sounds",
+      "description": "Synthesized in TypeScript on demand. Zero .mp3 or .wav files to host.",
+      "link": "All {count} sounds",
+      "pads": {
+        "click": "Click",
+        "detent": "Detent",
+        "confirm": "Confirm",
+        "notify": "Notify"
+      }
+    },
+    "themes": {
+      "title": "Theme Studio",
+      "description": "Monochrome out of the box. Swap to any brand accent with one CSS token.",
+      "link": "Open Theme Studio",
+      "sampleLabel": "Deploy alerts",
+      "presets": {
+        "mono": "Mono",
+        "copper": "Copper",
+        "cobalt": "Cobalt",
+        "emerald": "Emerald"
+      }
+    }
   },
   "agents": {
-    "title": "AI agents can operate your UI, no DOM scraping",
-    "body": "Normally, browser agents and in-app copilots have to take screenshots, guess coordinates, or break on CSS selectors. Every Fader UI component exposes its label, live state, and typed actions through UI SDK automatically.",
-    "userPanel": "What users see",
+    "title": "Operable by people and AI agents.",
+    "body": "Every interactive control runs on Vercel Labs' UI SDK, exposing live state and typed actions without brittle CSS selectors. Coding agents can also browse and install directly via our MCP server and Agent Skill.",
+    "mcpLink": "MCP server",
+    "skillCmd": "npx skills add afif1400/faderui",
+    "userPanel": "UI",
     "switches": {
       "emailAlerts": "Email alerts",
       "weeklySummary": "Weekly summary"
     },
     "volume": "Alert volume",
-    "promptsLabel": "Ask an agent",
+    "promptsLabel": "Run action",
     "prompts": {
       "alertsLoud": "Turn on alerts at 80%",
       "muteAll": "Mute all emails",
       "reset": "Reset defaults"
     },
-    "logIdle": "Pick a prompt above to run real UI SDK actions on these controls.",
+    "logIdle": "Run a prompt to execute live UI SDK actions.",
     "logRunning": "Running {step}…",
-    "logDone": "Done in {count, plural, one {# step} other {# steps}}, zero CSS selectors.",
-    "logFail": "The agent step failed.",
-    "snapshot": "What the agent sees",
+    "logDone": "{count, plural, one {# step} other {# steps}}, zero CSS selectors.",
+    "logFail": "Action failed.",
+    "snapshot": "createAgent().snapshot()",
     "snapshotNote": "@ui-sdk/react/agent",
     "stateOn": "on",
     "stateOff": "off",
     "actionsLabel": "actions"
   },
   "tests": {
-    "title": "Tested before it is called done",
-    "body": "Every interactive component is verified for UI SDK agent snapshots, keyboard navigation, and axe accessibility, with popup timing and reduced-motion guarantees checked in Chromium CI.",
-    "items": {
-      "agentCoverage": { "name": "100% agent coverage", "detail": "All {count} interactive components verified in createAgent().snapshot() — zero missing" },
-      "keyboard": { "name": "Keyboard", "detail": "Tab, arrows, Enter and Escape, driven in tests" },
-      "axe": { "name": "Roles and names", "detail": "Checked with axe for every tested state" },
-      "reducedMotion": { "name": "Reduced motion", "detail": "Movement drops out, fades and color stay" },
-      "browser": { "name": "Real browser timing", "detail": "Popup timing and reduced-motion guarantees verified in Chromium CI" }
-    }
+    "agentCoverage": { "metric": "{count} / {count}", "label": "UI SDK agent snapshot coverage" },
+    "axe": { "metric": "0", "label": "Axe accessibility violations" },
+    "keyboard": { "metric": "100%", "label": "Keyboard & reduced-motion parity" },
+    "browser": { "metric": "Chromium", "label": "Popup timing verified in CI" }
   },
-  "takeHome": {
-    "title": "Take one home",
-    "body": "Nothing to install up front and no package to keep up to date. Each component is a file in your project.",
-    "pick": {
-      "title": "Pick one",
-      "body": "Slow it down here, see how it moves, then copy it from its page."
+  "own": {
+    "title": "Built to own, not lock you in.",
+    "body": "Plain React, Tailwind CSS v4, and TypeScript written straight into your repository—no runtime wrapper package, no theme overrides.",
+    "cli": {
+      "title": "Yours in one command",
+      "body": "Install any component with the shadcn CLI. Dependencies and scoped tokens come along automatically.",
+      "added": "added",
+      "copyInstall": "Copy CLI install command",
+      "footer": "MIT · Plain source · No runtime package"
     },
-    "run": {
-      "title": "Run the command",
-      "body": "The shadcn CLI fetches it from the registry, with the files it needs."
+    "motion": {
+      "title": "Restrained, consistent motion",
+      "body": "Shared curves in <code>lib/ease.ts</code>. Pointers animate smoothly; keyboard actions stay instant.",
+      "keys": "<kbd>Enter</kbd> instant <kbd>Esc</kbd> instant",
+      "popup": "Popup",
+      "glide": "Glide",
+      "exit": "Exit",
+      "replay": "Replay",
+      "playground": "Playground"
     },
-    "own": {
-      "title": "Own the file",
-      "body": "Change anything. Or let your coding agent do steps 1 and 2 through the MCP server.",
-      "added": "added"
+    "tokens": {
+      "title": "Zero-asset audio & safe tokens",
+      "body": "Opt-in synthesized sound with zero audio files, and scoped <code>--fader-accent</code> tokens that leave your shadcn palette intact.",
+      "docs": "Getting started",
+      "themes": "Themes"
     }
   },
   "card": {
     "view": "View {name}"
   },
   "faq": {
-    "title": "Questions people ask first",
+    "title": "Questions, answered.",
+    "subtitle": "What engineers ask before adding Fader UI to a codebase.",
+    "docsLink": "Read getting started",
     "free": {
-      "question": "Can I use Fader UI in paid work?",
-      "answer": "Yes. The library is under the MIT license, so you can use it and change it in commercial apps. Any copy of the source, or of a large part of it, has to keep the copyright and license notice. <link>Read the license</link>."
+      "question": "Is Fader UI free for commercial projects?",
+      "answer": "Yes. Everything in Fader UI is open source under the MIT license—no account, no license key, and no paid tiers. <link>Read the license</link>."
     },
     "install": {
-      "question": "How does a component get into my app?",
-      "answer": "Each component page shows a shadcn command, such as <code>{command}</code>. It switches between bun, npm, pnpm and yarn, and the Manual tab has the files if you would rather copy them."
+      "question": "How do components install, and do I own the code?",
+      "answer": "Run <code>{command}</code> via the shadcn CLI (bun, npm, pnpm, or yarn), or copy from the Manual tab. Plain TypeScript and Tailwind files land directly in your repo with no runtime Fader UI package."
+    },
+    "stack": {
+      "question": "Will it work with Next.js, Vite, and my existing shadcn/ui theme?",
+      "answer": "Yes. Built for React 19, Tailwind CSS v4, Next.js App Router, Vite, and TanStack Start. Fader UI scopes its tokens (<code>--fader-accent</code>, <code>ease-fader-*</code>) so it never overwrites your existing shadcn colors or <code>lib/utils.ts</code>."
+    },
+    "agents": {
+      "question": "How do AI agents interact with components at runtime?",
+      "answer": "Every interactive control sits on Vercel Labs' UI SDK, exposing structured labels, live values, and typed actions via <code>createAgent().snapshot()</code> and <code>act()</code>—no brittle DOM scraping. See the <link>agent guide</link>."
+    },
+    "mcp": {
+      "question": "Can Claude Code, Cursor, or Codex browse and install components?",
+      "answer": "Yes. Connect the free remote MCP server or install the Agent Skill with <code>npx skills add afif1400/faderui --skill faderui</code>. Every page also exposes a <code>.md</code> mirror and <code>/llms.txt</code>."
+    },
+    "audio": {
+      "question": "Do the sounds ship audio files or hurt reduced motion?",
+      "answer": "No audio files at all—every preset is synthesized on demand with the Web Audio API and stays opt-in via the <code>sound</code> prop. All transform motion automatically honors <code>prefers-reduced-motion</code>, and you can customize tokens in <link>Themes</link>."
     }
+  },
+  "closing": {
+    "title": "Own every line of your UI.",
+    "body": "{count} open-source components, micro-interactions, and sounds for React, Next.js, and Tailwind CSS.",
+    "browse": "Browse components",
+    "docs": "Getting started",
+    "github": "GitHub"
   },
   "category": {
     "others": "Other categories",

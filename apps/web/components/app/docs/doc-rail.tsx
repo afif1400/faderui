@@ -2,14 +2,13 @@
 
 import { type ReactNode, useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
-import { CopyButton } from "@/components/app/docs/copy-button";
 import { DOC_FOCUS } from "@/components/app/docs/doc-layout";
-import { installCommandText } from "@/components/app/docs/install-command";
+import { InstallLine } from "@/components/app/landing/home/install-line";
 import { cn } from "@/lib/utils";
 
 export type TocItem = { id: string; label: string };
 
-function RailCard({
+export function RailCard({
   title,
   children,
   className,
@@ -19,16 +18,18 @@ function RailCard({
   className?: string;
 }) {
   return (
-    <section className={cn("min-w-0 rounded-[18px] border border-border bg-card p-4", className)}>
-      <h2 className="mb-3 font-sans text-[13px] font-semibold text-muted-foreground">{title}</h2>
+    <section className={cn("min-w-0 rounded-2xl border border-border bg-card p-4", className)}>
+      <h2 className="mb-3 font-sans text-xs font-medium tracking-[0.02em] text-muted-foreground">
+        {title}
+      </h2>
       {children}
     </section>
   );
 }
 
 /**
- * The docs rail: the install command with a copy button and the page's
- * sections with the one in view marked.
+ * The docs rail: smart-truncated install command with one-click copy and the
+ * page's sections with the active heading highlighted.
  */
 export function DocRail({
   install,
@@ -38,19 +39,16 @@ export function DocRail({
   toc: TocItem[];
 }) {
   const t = useTranslations("Docs.rail");
-  const command = install ? installCommandText(install.slug) : null;
 
   return (
     <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-1">
-      {command ? (
+      {install ? (
         <RailCard title={t("install")}>
-          <div className="flex h-11 min-w-0 items-center gap-2 rounded-xl border border-border bg-background pr-1 pl-3">
-            <code className="min-w-0 flex-1 truncate font-mono text-xs text-muted-foreground">
-              {command}
-            </code>
-            <CopyButton text={command} />
-          </div>
-          <p className="mt-2.5 text-[12.5px] text-ink-3">{t("installNote")}</p>
+          <InstallLine
+            slug={install.slug}
+            className="h-10 gap-1.5 rounded-lg bg-background pl-2.5 text-[11px] sm:gap-1.5 sm:pl-2.5 sm:text-[11px]"
+          />
+          <p className="mt-2.5 text-xs leading-relaxed text-ink-3">{t("installNote")}</p>
         </RailCard>
       ) : null}
       {toc.length > 1 ? <OnThisPage items={toc} /> : null}
@@ -63,7 +61,7 @@ function OnThisPage({ items }: { items: TocItem[] }) {
   const [active, setActive] = useState(items[0]?.id);
 
   useEffect(() => {
-    // The section crossing a line a little above the middle of the window.
+    if (typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);
@@ -80,15 +78,15 @@ function OnThisPage({ items }: { items: TocItem[] }) {
   return (
     <nav aria-label={t("onThisPage")} className="hidden lg:block">
       <RailCard title={t("onThisPage")}>
-        <ul className="grid gap-0.5">
+        <ul className="grid gap-0.5 border-l border-border">
           {items.map((item) => (
             <li key={item.id}>
               <a
                 href={`#${item.id}`}
                 aria-current={item.id === active ? "location" : undefined}
                 className={cn(
-                  "block rounded-r-lg border-l-2 border-transparent px-2.5 py-1.5 text-[13.5px] text-ink-3 transition-colors duration-150 hover:bg-surface-2 hover:text-foreground",
-                  "aria-[current]:border-accent aria-[current]:text-foreground",
+                  "-ml-px block rounded-r-md border-l-2 border-transparent px-3 py-1.5 text-[13px] text-ink-3 transition-colors duration-150 hover:text-foreground",
+                  "aria-[current]:border-foreground aria-[current]:font-medium aria-[current]:text-foreground",
                   DOC_FOCUS,
                 )}
               >

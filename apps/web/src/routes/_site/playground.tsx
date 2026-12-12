@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
+import { SiteFooter } from "@/components/app/chrome/site-footer";
 import { Playground } from "@/components/app/playground/playground";
 import { messages } from "@/i18n/messages";
 import { getTranslations } from "@/i18n/server";
@@ -28,6 +29,7 @@ export const Route = createFileRoute("/_site/playground")({
     return (
       <PageMessages page="playground" messages={data.messages}>
         <Playground />
+        <SiteFooter />
       </PageMessages>
     );
   },

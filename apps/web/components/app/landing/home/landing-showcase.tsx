@@ -1,28 +1,28 @@
 import { SiteFooter } from "@/components/app/chrome/site-footer";
 import { AgentsAndTests } from "./agents-and-tests";
+import { BuiltToOwn } from "./built-to-own";
+import { ClosingBand } from "./closing-band";
 import { FaqList } from "./faq-list";
 import { Hero } from "./hero";
+import { LibraryFamilies } from "./library-families";
 import { LiveWall } from "./live-wall";
-import { MotionCurves } from "./motion-curves";
-import { TakeHome } from "./take-home";
 
 /**
- * The home page, top to bottom: the hero, the wall of live components with
- * its fader, agents and tests, the motion language, taking one home, and the
- * FAQ. The wall's tiles mount as they come near the screen.
+ * The home page: crisp Geist monochrome hero + live showcase, 97-item library
+ * directory, live UI SDK agent operability + spec ledger, copy-paste ownership
+ * & restrained motion strip, engineering FAQ, and quiet closing band.
  */
 export function LandingShowcase() {
   return (
     <div className="relative">
       <Hero />
-      <LiveWall className="mt-12 sm:mt-14" />
+      <LiveWall />
+      <LibraryFamilies />
       <AgentsAndTests />
-      <MotionCurves />
-      <TakeHome />
+      <BuiltToOwn />
       <FaqList />
-      <div className="mt-24 sm:mt-32">
-        <SiteFooter />
-      </div>
+      <ClosingBand />
+      <SiteFooter />
     </div>
   );
 }

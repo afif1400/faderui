@@ -5,7 +5,7 @@ export const clickSoundMeta = defineCatalogItem({
   entry: {
     slug: "click",
     name: "Click",
-    description: "Crisp synthesized button click built with a short filtered noise transient and damped sine body.",
+    description: "Crisp button click from a short filtered noise transient and damped sine body.",
     file: "lib/sounds/click.ts",
     badge: "new",
     launchedAt: "2026-12-10",

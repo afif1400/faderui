@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
 import { CodeBlock } from "@/components/app/docs/code-block";
 import { CopyPage } from "@/components/app/docs/copy-page";
-import { DocColumns, DocCrumbs, SECTION_HEADING } from "@/components/app/docs/doc-layout";
+import { DocColumns, DocCrumbs, DocTitle, SECTION_HEADING } from "@/components/app/docs/doc-layout";
 import { DocRail, type TocItem } from "@/components/app/docs/doc-rail";
 import { GuideShell } from "@/components/app/docs/guide-shell";
 import { AnchorHeading } from "@/components/app/docs/heading-anchor";
@@ -149,20 +149,16 @@ function GettingStartedContent({ data }: { data: GettingStartedPageData }) {
         ]}
       />
       <DocColumns railLabel={td("rail.label")} rail={<DocRail toc={toc} />}>
-        <header id="overview" className="scroll-mt-24">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <h1 className="font-display text-[clamp(2.5rem,5.2vw,4.25rem)] leading-[0.94] font-extrabold tracking-[-0.03em] text-balance text-foreground [font-stretch:114%]">
-              {t("header.title")}
-            </h1>
+        <DocTitle
+          title={t("header.title")}
+          summary={t("header.intro")}
+          action={
             <CopyPage
               pageUrl={`${SITE_URL}${PAGE_PATH}`}
               markdownPath={`${PAGE_PATH}.md`}
             />
-          </div>
-          <p className="mt-4 max-w-[42em] text-pretty text-[16.5px] leading-[1.6] text-muted-foreground sm:text-lg">
-            {t("header.intro")}
-          </p>
-        </header>
+          }
+        />
 
         <AnchorHeading
           id="prerequisites"
@@ -174,20 +170,20 @@ function GettingStartedContent({ data }: { data: GettingStartedPageData }) {
         <p className="mt-3 max-w-[44em] text-muted-foreground">
           {t("prerequisites.body")}
         </p>
-        <ul className="mt-5 grid gap-2.5">
+        <ul className="mt-5 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
           {PREREQ_ITEMS.map((item) => (
             <li
               key={item}
-              className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-3 rounded-[14px] border border-border bg-card px-4 py-3.5"
+              className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-3 px-4 py-3.5"
             >
-              <span className="mt-0.5 grid size-6 place-items-center rounded-lg bg-[color-mix(in_oklab,var(--success)_16%,transparent)] text-success">
-                <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />
+              <span className="mt-0.5 grid size-5.5 place-items-center rounded-md border border-border-strong bg-surface-2 text-foreground">
+                <Check aria-hidden="true" className="size-3" strokeWidth={2.5} />
               </span>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-foreground">
+                <p className="text-sm font-medium text-foreground">
                   {t(`prerequisites.${item}.label`)}
                 </p>
-                <p className="mt-0.5 text-sm text-muted-foreground">
+                <p className="mt-0.5 text-[13.5px] text-muted-foreground">
                   {t.rich(`prerequisites.${item}.detail`, { code })}
                 </p>
               </div>
@@ -315,7 +311,7 @@ function GettingStartedContent({ data }: { data: GettingStartedPageData }) {
             <Link
               key={item.href}
               href={item.href}
-              className="group flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-5 transition-[border-color,background-color] duration-150 hover:border-border-strong hover:bg-surface-2/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="group flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-5 transition-[border-color,background-color] duration-150 hover:border-border-strong hover:bg-surface-2/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <div>
                 <p className="flex items-center justify-between gap-2 text-[15px] font-semibold text-foreground">
