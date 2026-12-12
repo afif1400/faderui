@@ -1,3 +1,4 @@
+import { Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
 import { componentPath } from "@/lib/component-paths";
@@ -29,36 +30,36 @@ const EXAMPLE_FILES = [
 
 function Step({ n, title, body, children }: { n: number; title: string; body: ReactNode; children: ReactNode }) {
   return (
-    <li className="min-w-0 border-border p-5 not-last:border-b sm:p-[26px] md:not-last:border-r md:not-last:border-b-0">
-      <span
-        aria-hidden="true"
-        className="grid size-[30px] place-items-center rounded-[10px] border border-border-strong bg-surface-2 font-display text-sm font-bold text-foreground"
-      >
-        {n}
-      </span>
-      <h3 className="mt-[18px] mb-1.5 font-sans text-lg font-semibold text-foreground">{title}</h3>
-      <p className="text-[15px] text-muted-foreground">{body}</p>
-      <div className="mt-4">{children}</div>
+    <li className="flex min-w-0 flex-col border-t border-border pt-6">
+      <div className="flex items-baseline justify-between gap-4">
+        <span
+          aria-hidden="true"
+          className="font-display text-[2.25rem] leading-none tracking-[-0.03em] text-foreground/28 tabular-nums [font-variation-settings:'wdth'_102,'wght'_540]"
+        >
+          0{n}
+        </span>
+      </div>
+      <h3 className="mt-4 mb-2 font-sans text-lg font-semibold text-foreground">{title}</h3>
+      <p className="text-[14.5px] leading-relaxed text-muted-foreground">{body}</p>
+      <div className="mt-auto pt-6">{children}</div>
     </li>
   );
 }
 
-/** "Take one home": pick a component, run its command, own the file. A real sequence, so it is numbered. */
+/** "Take one home": open architectural 3-step sequence directly on the page canvas. */
 export function TakeHome() {
   const t = useTranslations("Landing.takeHome");
   return (
     <section aria-labelledby="take-home-heading" className={cn(WRAP, SECTION_GAP)}>
-      <SectionHeading id="take-home-heading" title={t("title")}>
-        {t("body")}
-      </SectionHeading>
-      <ol className="grid overflow-hidden rounded-[22px] border border-border bg-card md:grid-cols-3">
+      <SectionHeading id="take-home-heading" title={t("title")} />
+      <ol className="grid gap-8 md:grid-cols-3 md:gap-10">
         <Step n={1} title={t("pick.title")} body={t("pick.body")}>
-          <ul className="flex flex-wrap gap-1.5">
+          <ul className="grid grid-cols-3 gap-2">
             {PICKS.map((pick) => (
               <li key={pick.slug}>
                 <Link
                   href={componentPath(pick.category, pick.slug)}
-                  className="inline-flex h-8 items-center rounded-[9px] border border-border bg-background px-[11px] text-[13px] text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+                  className="inline-flex h-9 w-full items-center justify-center rounded-lg border border-border bg-card px-2.5 text-[13px] font-medium text-muted-foreground transition-colors hover:border-border-strong hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
                 >
                   {pick.name}
                 </Link>
@@ -67,14 +68,22 @@ export function TakeHome() {
           </ul>
         </Step>
         <Step n={2} title={t("run.title")} body={t("run.body")}>
-          <InstallLine slug="button" className="h-11 text-[12.5px]" />
+          <div className="flex min-h-[82px] items-center">
+            <InstallLine slug="button" className="h-11 w-full rounded-lg bg-card text-[12.5px]" />
+          </div>
         </Step>
         <Step n={3} title={t("own.title")} body={t("own.body")}>
-          <div className="rounded-xl border border-border bg-background px-3.5 py-3 font-mono text-[12.5px] leading-[1.8] text-ink-3">
+          <div className="rounded-lg border border-border bg-card px-3.5 py-2.5 font-mono text-[12px] leading-[1.85] text-ink-3">
             {EXAMPLE_FILES.map(({ dir, file }) => (
-              <p key={dir + file}>
-                {dir}
-                <span className="text-foreground">{file}</span> <span className="text-success">{t("own.added")}</span>
+              <p key={dir + file} className="flex items-center justify-between gap-2">
+                <span className="truncate">
+                  {dir}
+                  <span className="text-foreground">{file}</span>
+                </span>
+                <span className="inline-flex shrink-0 items-center gap-1 text-[11px] text-success">
+                  <Check aria-hidden="true" className="size-3" strokeWidth={2.75} />
+                  {t("own.added")}
+                </span>
               </p>
             ))}
           </div>

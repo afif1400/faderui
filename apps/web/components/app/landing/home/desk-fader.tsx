@@ -48,13 +48,20 @@ export function DeskFader() {
       ref={ref}
       className="flex min-w-0 grow basis-full flex-wrap items-center gap-x-4 gap-y-2.5 motion-reduce:hidden lg:basis-0 lg:flex-nowrap"
     >
-      <span aria-hidden="true" className="font-display text-[15px] [font-variation-settings:'wdth'_112,'wght'_700]">
-        {chrome("title")}
-      </span>
-      <SpeedPresets presets={DESK_PRESETS} className="shrink-0" />
-      <SpeedSlider large className="min-w-[8rem] flex-1 lg:max-w-[22rem]" />
-      <SpeedValue className="h-9 min-w-16 rounded-[10px] text-sm" />
-      <span className="hidden text-sm text-ink-3 2xl:block">{t("speedHint")}</span>
+      <div className="flex shrink-0 items-center gap-2">
+        <span
+          aria-hidden="true"
+          className="font-mono text-[11px] tracking-[0.08em] text-ink-3 uppercase"
+        >
+          {chrome("title")}
+        </span>
+        <SpeedValue className="h-7 min-w-11 rounded-md bg-transparent px-1 font-mono text-xs font-medium text-foreground hover:bg-surface-2" />
+      </div>
+      <SpeedSlider large className="min-w-[9rem] flex-1" />
+      <SpeedPresets
+        presets={DESK_PRESETS}
+        className="shrink-0 border-transparent bg-transparent p-0"
+      />
     </div>
   );
 }

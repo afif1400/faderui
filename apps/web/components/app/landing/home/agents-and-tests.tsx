@@ -1,10 +1,11 @@
 "use client";
 
 import { type AgentComponent, createAgent } from "@ui-sdk/react/agent";
-import { Check, Sparkles } from "lucide-react";
+import { ArrowUpRight, Check } from "lucide-react";
 import { useReducedMotion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
+import { CopyButton } from "@/components/app/docs/copy-button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import {
@@ -16,9 +17,14 @@ import {
   SliderValue,
 } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
+import { Link } from "@/lib/navigation";
 import { registry } from "@/lib/registry";
+import { MCP_ENDPOINT, SITE_URL } from "@/lib/site";
 import { cn } from "@/lib/utils";
-import { SECTION_GAP, WRAP } from "./section-heading";
+import { SECTION_GAP, SectionHeading, WRAP } from "./section-heading";
+
+/** Prompt copied by "Agent prompt" — gives coding agents the skill, registry, and MCP in one paste. */
+const AGENT_PROMPT = `Read ${SITE_URL}/skill.md (or run \`npx skills add afif1400/faderui --skill faderui\`) to find and install Fader UI components, micro-interactions, and sounds via \`npx shadcn@latest add ${SITE_URL}/r/<slug>.json\` or the MCP server at ${MCP_ENDPOINT}.`;
 
 /** Interactive controls verified in `agent-coverage.test.tsx` (all categories except synthesized sounds). */
 const INTERACTIVE_COUNT = registry
@@ -43,9 +49,7 @@ type AgentStepSpec = {
   args: [boolean] | [number];
 };
 
-const PANEL = "min-w-0";
-const H3 =
-  "font-display text-[1.625rem] leading-[1.1] tracking-[-0.01em] [font-variation-settings:'wdth'_100,'wght'_700]";
+const SPEC_KEYS = ["agentCoverage", "axe", "keyboard", "browser"] as const;
 
 /** What the bridge reports for this panel's controls: the real snapshot, scoped to them. */
 function useSnapshot(labels: string[]) {
@@ -169,27 +173,56 @@ function AgentPanel() {
     setStatus(t("logDone", { count: steps.length }));
   };
 
+  const heroT = useTranslations("Landing.hero");
   return (
-    <div className={PANEL}>
-      <h3 id="agents-heading" className={H3}>
-        {t("title")}
-      </h3>
-      <p className="mt-2.5 max-w-[38em] text-muted-foreground">{t("body")}</p>
+    <div>
+      <SectionHeading
+        id="agents-heading"
+        title={t("title")}
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            <Link
+              href="/docs/ai-agents#mcp-server"
+              className="inline-flex h-8 items-center gap-1 rounded-lg border border-border px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            >
+              <span>{t("mcpLink")}</span>
+              <ArrowUpRight aria-hidden="true" className="size-3" />
+            </Link>
+            <a
+              href="/skill.md"
+              className="inline-flex h-8 items-center rounded-lg border border-border px-2.5 font-mono text-xs text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground"
+            >
+              /skill.md
+            </a>
+            <CopyButton
+              text={AGENT_PROMPT}
+              label={heroT("copyPrompt")}
+              className="h-8 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-foreground shadow-none hover:border-border-strong hover:bg-surface-2"
+            />
+          </div>
+        }
+      >
+        {t("body")}
+      </SectionHeading>
 
-      <div className="mt-6 grid items-start gap-4 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-        <div className="min-w-0">
-          <div className="overflow-hidden rounded-2xl border border-border bg-card">
-            <div className="border-b border-border px-4 py-2.5 text-[12px] font-medium text-ink-3">
-              {t("userPanel")}
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+        <div className="grid divide-y divide-border md:grid-cols-2 md:divide-x md:divide-y-0">
+          {/* Left pane: real interactive controls */}
+          <div className="flex min-w-0 flex-col bg-background">
+            <div className="flex items-center justify-between border-b border-border bg-card px-5 py-3 text-xs">
+              <span className="font-mono text-[11px] tracking-[0.06em] text-muted-foreground uppercase">
+                {t("userPanel")}
+              </span>
+              <span className="font-mono text-[11px] text-ink-3">Switch · Slider</span>
             </div>
-            <div className="grid gap-4 p-4 sm:p-[18px]">
+            <div className="flex flex-1 flex-col justify-center gap-5 p-5 sm:p-6">
               {SWITCHES.map((key) => {
                 const label = t(`switches.${key}`);
                 return (
                   <div key={key} className="flex items-center justify-between gap-4">
                     <Label
                       htmlFor={`agent-demo-${key}`}
-                      className="text-[14.5px] font-normal text-foreground"
+                      className="text-[15px] font-normal text-foreground"
                     >
                       {label}
                     </Label>
@@ -205,7 +238,7 @@ function AgentPanel() {
                 );
               })}
 
-              <Field className="border-t border-border/70 pt-3.5">
+              <Field className="border-t border-border/70 pt-4">
                 <Slider
                   value={volume}
                   min={0}
@@ -214,11 +247,11 @@ function AgentPanel() {
                   format={(v) => `${v}%`}
                   onValueChange={(next) => setVolume(next as number)}
                 >
-                  <div className="mb-2 flex items-center justify-between gap-4">
-                    <FieldLabel className="text-[14px] font-normal text-foreground">
+                  <div className="mb-2.5 flex items-center justify-between gap-4">
+                    <FieldLabel className="text-[14.5px] font-normal text-foreground">
                       {volumeLabel}
                     </FieldLabel>
-                    <SliderValue className="text-xs font-medium tabular-nums text-muted-foreground" />
+                    <SliderValue className="font-mono text-xs font-medium text-foreground tabular-nums" />
                   </div>
                   <SliderControl>
                     <SliderTrack>
@@ -231,146 +264,147 @@ function AgentPanel() {
             </div>
           </div>
 
-          <p className="mt-4 flex items-center gap-1.5 text-[12.5px] font-medium text-ink-3">
-            <Sparkles aria-hidden="true" className="size-3.5 text-accent" />
-            {t("promptsLabel")}
-          </p>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {prompts.map((prompt) => (
-              <button
-                key={prompt.id}
-                type="button"
-                disabled={running}
-                onClick={() => runPrompt(prompt.steps)}
-                className="inline-flex h-8.5 cursor-pointer items-center rounded-lg border border-border-strong bg-surface-2 px-3 text-[13px] font-medium text-foreground transition-colors hover:bg-surface-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-60"
-              >
-                “{t(`prompts.${prompt.id}`)}”
-              </button>
-            ))}
-          </div>
-
-          <div
-            aria-live="polite"
-            className={cn(
-              "mt-3.5 rounded-xl border border-dashed border-border-strong px-3.5 py-3 text-[13px] text-muted-foreground",
-              status && "border-solid bg-card/70",
-            )}
-          >
-            <p className={cn(status && "text-foreground")}>{status ?? t("logIdle")}</p>
-            {trace.length ? (
-              <ul className="mt-2 space-y-1 font-mono text-[11.5px] text-muted-foreground">
-                {trace.map((line) => (
-                  <li key={line} className="flex items-center gap-1.5">
-                    <Check aria-hidden="true" className="size-3 shrink-0 text-success" />
-                    <span className="truncate">{line}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </div>
-        </div>
-
-        <figure className="m-0 flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-card">
-          <figcaption className="flex items-center justify-between gap-2 border-b border-border px-4 py-2.5 text-[12px]">
-            <span className="whitespace-nowrap font-medium text-ink-3">{t("snapshot")}</span>
-            <span className="truncate font-mono text-[11px] text-muted-foreground">{t("snapshotNote")}</span>
-          </figcaption>
-          <ul className="divide-y divide-border/70">
-            {(entries ?? []).map((entry) => {
-              const label = entry.label ?? entry.component;
-              const isHighlighted = activeRef === label;
-              const stateText =
-                typeof entry.checked === "boolean"
-                  ? entry.checked
-                    ? t("stateOn")
-                    : t("stateOff")
-                  : typeof entry.value === "number"
-                    ? `${entry.value}%`
-                    : String(entry.value ?? "");
-              const actions = Array.isArray(entry.actions) ? (entry.actions as string[]) : [];
-              return (
-                <li
-                  key={entry.ref ?? label}
-                  className={cn(
-                    "px-4 py-3 transition-colors",
-                    isHighlighted && "bg-accent/10",
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <span className="rounded-md bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground">
-                        {entry.component}
-                      </span>
-                      <span className="truncate text-[13.5px] font-medium text-foreground">
-                        {label}
+          {/* Right pane: live agent snapshot */}
+          <figure className="m-0 flex min-w-0 flex-col bg-background">
+            <figcaption className="flex items-center justify-between gap-2 border-b border-border bg-card px-5 py-3 text-xs">
+              <span className="font-mono text-[11px] text-foreground">{t("snapshot")}</span>
+              <span className="truncate font-mono text-[11px] text-ink-3">{t("snapshotNote")}</span>
+            </figcaption>
+            <ul className="flex-1 divide-y divide-border/70">
+              {(entries ?? []).map((entry) => {
+                const label = entry.label ?? entry.component;
+                const isHighlighted = activeRef === label;
+                const isTruthy =
+                  typeof entry.checked === "boolean"
+                    ? entry.checked
+                    : typeof entry.value === "number"
+                      ? entry.value > 0
+                      : false;
+                const stateText =
+                  typeof entry.checked === "boolean"
+                    ? entry.checked
+                      ? t("stateOn")
+                      : t("stateOff")
+                    : typeof entry.value === "number"
+                      ? `${entry.value}%`
+                      : String(entry.value ?? "");
+                const actions = Array.isArray(entry.actions) ? (entry.actions as string[]) : [];
+                return (
+                  <li
+                    key={entry.ref ?? label}
+                    className={cn(
+                      "px-5 py-3.5 transition-colors duration-150",
+                      isHighlighted && "bg-accent/10",
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-3">
+                      <div className="flex min-w-0 items-center gap-2.5">
+                        <span className="font-mono text-[11px] text-ink-3">{entry.component}</span>
+                        <span className="truncate text-sm font-medium text-foreground">
+                          {label}
+                        </span>
+                      </div>
+                      <span
+                        className={cn(
+                          "shrink-0 font-mono text-xs tabular-nums transition-colors",
+                          isTruthy ? "font-medium text-fader-accent" : "text-ink-3",
+                        )}
+                      >
+                        {stateText}
                       </span>
                     </div>
-                    <span className="shrink-0 rounded-full border border-border bg-background px-2 py-0.5 font-mono text-[11px] font-medium text-foreground tabular-nums">
-                      {stateText}
-                    </span>
-                  </div>
-                  {actions.length ? (
-                    <p className="mt-1.5 font-mono text-[11px] text-ink-3">
-                      {t("actionsLabel")}: {actions.join(", ")}
-                    </p>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        </figure>
-      </div>
-    </div>
-  );
-}
+                    {actions.length ? (
+                      <p className="mt-1 font-mono text-[11px] text-ink-3">
+                        {t("actionsLabel")}: {actions.join(", ")}
+                      </p>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </figure>
+        </div>
 
-const TESTS = ["agentCoverage", "keyboard", "axe", "reducedMotion", "browser"] as const;
+        {/* Integrated agent command bar */}
+        <div className="border-t border-border bg-card px-5 py-3.5 sm:px-6">
+          <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="mr-1 font-mono text-[11px] tracking-[0.06em] text-ink-3 uppercase">
+                {t("promptsLabel")}
+              </span>
+              {prompts.map((prompt) => (
+                <button
+                  key={prompt.id}
+                  type="button"
+                  disabled={running}
+                  onClick={() => runPrompt(prompt.steps)}
+                  className="inline-flex h-8 cursor-pointer items-center rounded-lg border border-border-strong bg-background px-3 text-[12.5px] font-medium text-foreground transition-colors hover:border-foreground/40 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent disabled:cursor-wait disabled:opacity-60"
+                >
+                  “{t(`prompts.${prompt.id}`)}”
+                </button>
+              ))}
+            </div>
 
-function TestsPanel() {
-  const t = useTranslations("Landing.tests");
-  return (
-    <div className={PANEL}>
-      <h3 className={H3}>{t("title")}</h3>
-      <p className="mt-2.5 max-w-[36em] text-muted-foreground">{t("body")}</p>
-      <ul className="mt-6 grid gap-2.5">
-        {TESTS.map((key) => (
-          <li
-            key={key}
-            className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-3 rounded-[13px] border border-border bg-card px-3.5 py-3 text-[14.5px]"
-          >
-            <span className="mt-0.5 grid size-6 place-items-center rounded-lg bg-[color-mix(in_oklab,var(--success)_16%,transparent)] text-success">
-              <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />
-            </span>
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <p className="text-foreground">{t(`items.${key}.name`)}</p>
-                {key === "agentCoverage" ? (
-                  <code className="rounded-[7px] border border-border bg-surface-2 px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
-                    agent-coverage.test.tsx
-                  </code>
-                ) : null}
-              </div>
-              <p className="text-[13px] text-ink-3">
-                {key === "agentCoverage"
-                  ? t("items.agentCoverage.detail", { count: INTERACTIVE_COUNT })
-                  : t(`items.${key}.detail`)}
+            <div aria-live="polite" className="min-w-0 text-xs text-muted-foreground">
+              <p className={cn("font-mono text-pretty", status && "text-foreground")}>
+                {status ?? t("logIdle")}
               </p>
             </div>
-          </li>
-        ))}
-      </ul>
+          </div>
+
+          {trace.length ? (
+            <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-border/70 pt-2.5 font-mono text-[11.5px] text-muted-foreground">
+              {trace.map((line) => (
+                <li key={line} className="flex items-center gap-1.5">
+                  <Check aria-hidden="true" className="size-3 shrink-0 text-success" />
+                  <span>{line}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      </div>
     </div>
   );
 }
 
-/** What an agent sees of real components on this page, beside what the library is tested for. */
+function SpecLedger() {
+  const t = useTranslations("Landing.tests");
+  return (
+    <dl className="mt-10 grid grid-cols-2 border-y border-border sm:divide-y-0 lg:grid-cols-4 lg:divide-x lg:divide-border">
+      {SPEC_KEYS.map((key, index) => (
+        <div
+          key={key}
+          className={cn(
+            "min-w-0 py-7 lg:px-7 lg:first:pl-0 lg:last:pr-0",
+            index < 2 && "border-b border-border lg:border-b-0",
+            index % 2 === 0 && "pr-6 lg:pr-7",
+            index % 2 === 1 && "border-l border-border pl-6 lg:border-l lg:pl-7",
+          )}
+        >
+          <dt className="font-display text-[clamp(1.6rem,2.6vw,2.15rem)] leading-none tracking-[-0.025em] text-foreground tabular-nums [font-variation-settings:'wdth'_102,'wght'_560]">
+            {key === "agentCoverage"
+              ? t("agentCoverage.metric", { count: INTERACTIVE_COUNT })
+              : t(`${key}.metric`)}
+          </dt>
+          <dd className="mt-2.5 text-[13.5px] leading-snug text-muted-foreground">
+            {t(`${key}.label`)}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Live UI SDK agent operability console followed by a 4-column verification spec ledger. */
 export function AgentsAndTests() {
   return (
-    <section aria-labelledby="agents-heading" className={cn(WRAP, SECTION_GAP)}>
-      <div className="grid gap-14 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
-        <AgentPanel />
-        <TestsPanel />
-      </div>
+    <section
+      aria-labelledby="agents-heading"
+      className={cn(WRAP, SECTION_GAP, "scroll-mt-20")}
+    >
+      <AgentPanel />
+      <SpecLedger />
     </section>
   );
 }

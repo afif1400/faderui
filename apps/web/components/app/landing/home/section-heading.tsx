@@ -28,12 +28,12 @@ export function SectionHeading({
       <div className="min-w-0 max-w-[46rem]">
         <Heading
           id={id}
-          className="text-balance font-display text-[clamp(2rem,3.4vw,3rem)] leading-[1.02] tracking-[-0.02em] [font-variation-settings:'wdth'_104,'wght'_740]"
+          className="text-balance font-display text-[clamp(1.75rem,2.9vw,2.45rem)] leading-[1.06] tracking-[-0.025em] [font-variation-settings:'wdth'_102,'wght'_560]"
         >
           {title}
         </Heading>
         {children ? (
-          <p className="mt-3 max-w-[40em] text-pretty text-base text-muted-foreground sm:text-[17px]">{children}</p>
+          <p className="mt-2.5 max-w-[40em] text-pretty text-[15.5px] leading-relaxed text-muted-foreground sm:text-base">{children}</p>
         ) : null}
       </div>
       {action ? <div className="min-w-0 max-w-full">{action}</div> : null}

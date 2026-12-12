@@ -20,13 +20,13 @@ type WallPick = {
   zoom?: number;
 };
 
-/** Hand-picked showcase under "All" (2 balanced rows of 3 -> 3 balanced rows of 2 spacious cards). */
+/** Hand-picked visual, low-text showcase under "All" matched to 7/5, 5/7, 7/5 spans. */
 const ALL: WallPick[] = [
-  { category: "components", slug: "segmented-control", hint: "press", stage: 360, zoom: 1 },
+  { category: "components", slug: "waterfall", hint: "press", stage: 540, zoom: 1 },
+  { category: "micro-interactions", slug: "rolling-counter", hint: "press", stage: 320, zoom: 1 },
   { category: "micro-interactions", slug: "hold-to-confirm", hint: "pressHold", stage: 340, zoom: 1 },
-  { category: "components", slug: "slider", hint: "drag", stage: 380, zoom: 1 },
-  { category: "micro-interactions", slug: "like-button", hint: "press", stage: 320, zoom: 1 },
-  { category: "components", slug: "select", hint: "press", stage: 340, zoom: 1 },
+  { category: "components", slug: "slider", hint: "drag", stage: 420, zoom: 1 },
+  { category: "components", slug: "resizable", hint: "drag", stage: 500, zoom: 1 },
   { category: "sounds", slug: "success-chime", hint: "plays", stage: 340, zoom: 1 },
 ];
 

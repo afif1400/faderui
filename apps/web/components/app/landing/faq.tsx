@@ -1,11 +1,12 @@
-import { useTranslations } from "use-intl";
 import type { ReactNode } from "react";
+import { useTranslations } from "use-intl";
+import { Link } from "@/lib/navigation";
 import { SITE_URL } from "@/lib/site";
 
-// Two questions: what most visitors ask before trying a component.
-const FAQ_IDS = ["free", "install"] as const;
+// Four core questions: licensing, copy-paste installs, agent operability, and motion/theming.
+const FAQ_IDS = ["free", "install", "agents", "motion"] as const;
 
-const linkClass = "underline underline-offset-4";
+const linkClass = "text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-accent";
 
 const code = (chunks: ReactNode) => (
   <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground [overflow-wrap:anywhere] box-decoration-clone">
@@ -32,6 +33,22 @@ export function useFaqItems() {
     install: t.rich("install.answer", {
       command: `npx shadcn@latest add ${SITE_URL}/r/button.json`,
       code,
+    }),
+    agents: t.rich("agents.answer", {
+      code,
+      link: (chunks) => (
+        <Link className={linkClass} href="/docs/ai-agents">
+          {chunks}
+        </Link>
+      ),
+    }),
+    motion: t.rich("motion.answer", {
+      code,
+      link: (chunks) => (
+        <Link className={linkClass} href="/themes">
+          {chunks}
+        </Link>
+      ),
     }),
   };
   return FAQ_IDS.map((id) => ({

@@ -1,16 +1,16 @@
 {
   "hero": {
     "headline": "<line>Animated React UI</line> <last>for people and agents.</last>",
-    "lede": "<strong>{count} agent-operable, spring-animated components, micro-interactions, and zero-dependency Web Audio sounds</strong> built on Vercel Labs' <uisdk>UI SDK</uisdk>, Motion, and Tailwind CSS. Copy the source into your app—no DOM scraping, no lock-in.",
+    "lede": "{count} open-source components, micro-interactions, and Web Audio sounds built on <uisdk>UI SDK</uisdk>, Motion, and Tailwind CSS.",
+    "stack": "React 19 · Next.js · Tailwind v4 · shadcn CLI · Claude Code · Cursor · Codex · MIT",
     "browse": "Browse components",
-    "getStarted": "Get started",
-    "copyForAgent": "Copy for your agent",
-    "agentNote": "100% agent coverage verified across all {interactiveCount} interactive controls via <code>createAgent().snapshot()</code>—plus an <link>MCP server and agent guide</link>."
+    "getStarted": "Docs",
+    "copyPrompt": "Agent prompt",
+    "agentGuideLink": "Agent guide"
   },
   "wall": {
-    "title": "Touch any of them",
-    "body": "Every tile is the working component. Hover it, press it or drag it; some play by themselves. Open one to read its code.",
-    "filterLabel": "Show components from",
+    "title": "Live showcase",
+    "filterLabel": "Filter showcase by category",
     "filters": {
       "all": "All",
       "components": "Components",
@@ -20,82 +20,79 @@
     "hints": {
       "hover": "Hover",
       "press": "Press",
-      "pressHold": "Press and hold",
+      "pressHold": "Hold",
       "drag": "Drag",
       "type": "Type",
-      "scroll": "Scroll or drag",
-      "plays": "Plays by itself",
-      "keys": "Arrow keys or a press"
+      "scroll": "Scroll",
+      "plays": "Play",
+      "keys": "Keys"
     },
-    "seeAll": "See every component",
-    "seeCategory": "See all {count} in {name}",
-    "speedHint": "Drag it. Every demo slows down.",
-    "reducedNote": "Your system asks for less motion, so these fade and do not travel."
+    "seeAll": "All components",
+    "seeCategory": "All {count} {name}",
+    "themesLink": "Theme Studio",
+    "speedHint": "Slow down every demo",
+    "reducedNote": "Reduced motion is enabled."
   },
   "motion": {
-    "title": "One motion language, in one file",
-    "body": "Every component moves on the same few springs and curves. They live in <code>lib/ease.ts</code>, so the library feels made by one hand, and one change there reaches all of it.",
-    "body2": "Motion follows the person. A pointer animates a popup; a key opens and closes it at once. Turn on reduced motion and the movement goes, the meaning stays.",
-    "keys": "<kbd>Enter</kbd> opens at once <kbd>Esc</kbd> closes at once",
+    "title": "One motion file.",
+    "body": "Every component shares the springs in <code>lib/ease.ts</code>. Pointers animate; keyboard actions stay instant.",
+    "keys": "<kbd>Enter</kbd> instant <kbd>Esc</kbd> instant",
     "curves": {
       "popup": { "name": "Popup spring", "use": "Menus, tooltips, toasts" },
-      "glide": { "name": "Glide", "use": "Sliders and dragged handles" },
-      "accordion": { "name": "Accordion spring", "use": "Panels that open" },
-      "exit": { "name": "Popup exit", "use": "Leaving, never waits" }
+      "glide": { "name": "Glide", "use": "Sliders and handles" },
+      "accordion": { "name": "Accordion", "use": "Expanding panels" },
+      "exit": { "name": "Exit", "use": "Immediate dismissal" }
     },
-    "source": "Drawn from <code>lib/ease.ts</code>. The dots follow the Speed control.",
-    "again": "Run them again"
+    "source": "<code>lib/ease.ts</code> · scales with Speed",
+    "playgroundLink": "Open Playground",
+    "again": "Replay"
   },
   "agents": {
-    "title": "AI agents can operate your UI, no DOM scraping",
-    "body": "Normally, browser agents and in-app copilots have to take screenshots, guess coordinates, or break on CSS selectors. Every Fader UI component exposes its label, live state, and typed actions through UI SDK automatically.",
-    "userPanel": "What users see",
+    "title": "Operable by agents.",
+    "body": "Every interactive control exposes live state and typed actions via UI SDK. Coding agents can also search and install directly through the built-in MCP server and Agent Skill.",
+    "mcpLink": "MCP server",
+    "skillCmd": "npx skills add afif1400/faderui",
+    "userPanel": "UI",
     "switches": {
       "emailAlerts": "Email alerts",
       "weeklySummary": "Weekly summary"
     },
     "volume": "Alert volume",
-    "promptsLabel": "Ask an agent",
+    "promptsLabel": "Run action",
     "prompts": {
       "alertsLoud": "Turn on alerts at 80%",
       "muteAll": "Mute all emails",
       "reset": "Reset defaults"
     },
-    "logIdle": "Pick a prompt above to run real UI SDK actions on these controls.",
+    "logIdle": "Run a prompt to execute live UI SDK actions.",
     "logRunning": "Running {step}…",
-    "logDone": "Done in {count, plural, one {# step} other {# steps}}, zero CSS selectors.",
-    "logFail": "The agent step failed.",
-    "snapshot": "What the agent sees",
+    "logDone": "{count, plural, one {# step} other {# steps}}, zero CSS selectors.",
+    "logFail": "Action failed.",
+    "snapshot": "createAgent().snapshot()",
     "snapshotNote": "@ui-sdk/react/agent",
     "stateOn": "on",
     "stateOff": "off",
     "actionsLabel": "actions"
   },
   "tests": {
-    "title": "Tested before it is called done",
-    "body": "Every interactive component is verified for UI SDK agent snapshots, keyboard navigation, and axe accessibility, with popup timing and reduced-motion guarantees checked in Chromium CI.",
-    "items": {
-      "agentCoverage": { "name": "100% agent coverage", "detail": "All {count} interactive components verified in createAgent().snapshot() — zero missing" },
-      "keyboard": { "name": "Keyboard", "detail": "Tab, arrows, Enter and Escape, driven in tests" },
-      "axe": { "name": "Roles and names", "detail": "Checked with axe for every tested state" },
-      "reducedMotion": { "name": "Reduced motion", "detail": "Movement drops out, fades and color stay" },
-      "browser": { "name": "Real browser timing", "detail": "Popup timing and reduced-motion guarantees verified in Chromium CI" }
-    }
+    "agentCoverage": { "metric": "{count} / {count}", "label": "UI SDK agent snapshot coverage" },
+    "axe": { "metric": "0", "label": "Axe accessibility violations" },
+    "keyboard": { "metric": "100%", "label": "Keyboard & reduced-motion parity" },
+    "browser": { "metric": "Chromium", "label": "Popup spring timing tested in CI" }
   },
   "takeHome": {
-    "title": "Take one home",
-    "body": "Nothing to install up front and no package to keep up to date. Each component is a file in your project.",
+    "title": "Own the source.",
     "pick": {
-      "title": "Pick one",
-      "body": "Slow it down here, see how it moves, then copy it from its page."
+      "title": "Pick",
+      "body": "Inspect the spring at 0.2×, then choose a component."
     },
     "run": {
-      "title": "Run the command",
-      "body": "The shadcn CLI fetches it from the registry, with the files it needs."
+      "title": "Add",
+      "body": "Fetch the file and dependencies with the shadcn CLI."
     },
     "own": {
-      "title": "Own the file",
-      "body": "Change anything. Or let your coding agent do steps 1 and 2 through the MCP server.",
+      "title": "Edit",
+      "body": "Plain React and Tailwind code inside your repository.",
       "added": "added"
     }
   },
@@ -103,14 +100,23 @@
     "view": "View {name}"
   },
   "faq": {
-    "title": "Questions people ask first",
+    "title": "Questions.",
+    "docsLink": "Getting started",
     "free": {
-      "question": "Can I use Fader UI in paid work?",
-      "answer": "Yes. The library is under the MIT license, so you can use it and change it in commercial apps. Any copy of the source, or of a large part of it, has to keep the copyright and license notice. <link>Read the license</link>."
+      "question": "Can I use Fader UI in commercial projects?",
+      "answer": "Yes. Everything is MIT-licensed. Keep the copyright and license notice in copies of the source. <link>Read the license</link>."
     },
     "install": {
-      "question": "How does a component get into my app?",
-      "answer": "Each component page shows a shadcn command, such as <code>{command}</code>. It switches between bun, npm, pnpm and yarn, and the Manual tab has the files if you would rather copy them."
+      "question": "How do components install?",
+      "answer": "Run <code>{command}</code> via the shadcn CLI (bun, npm, pnpm, or yarn), or copy the files from the Manual tab."
+    },
+    "agents": {
+      "question": "How do AI agents interact with components?",
+      "answer": "Each interactive control sits on Vercel Labs' UI SDK, exposing structured labels, live values, and typed actions through <code>createAgent().snapshot()</code> and <code>act()</code>. See the <link>agent guide</link>."
+    },
+    "motion": {
+      "question": "Does it support reduced motion and theming?",
+      "answer": "Yes. Transform animations honor <code>prefers-reduced-motion</code> while keeping opacity and color feedback. Customize tokens in <link>Themes</link>."
     }
   },
   "category": {

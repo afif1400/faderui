@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "use-intl";
 import {
@@ -45,15 +45,14 @@ function WallFilterControl({
 }
 
 /**
- * The home showcase: a clean desk bar with the Speed fader and category
- * switcher above a spacious 2-column grid of full-scale interactive cards,
- * followed by direct links to all three v1 sections.
+ * Unified Swiss hairline exhibition frame: machined Speed fader rail across the
+ * top, flush 12-column live component cells in the middle, and a single-row
+ * index strip to all three catalogs along the bottom.
  */
 export function LiveWall({ className }: { className?: string }) {
   const t = useTranslations("Landing.wall");
   const [filter, setFilter] = useState<WallFilter>("all");
   const tiles = wallTiles(registry, filter);
-  const category = filter === "all" ? null : registry.find((entry) => entry.slug === filter);
 
   return (
     <section
@@ -65,45 +64,49 @@ export function LiveWall({ className }: { className?: string }) {
         {t("title")}
       </h2>
 
-      <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-3 rounded-2xl border border-border bg-card px-4 py-3 sm:px-5 sm:py-3.5">
-        <DeskFader />
-        <WallFilterControl value={filter} onChange={setFilter} />
-      </div>
+      <div className="overflow-hidden rounded-2xl border border-border bg-border">
+        {/* Top hardware Speed rail */}
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-card/70 px-5 py-3 sm:px-6">
+          <DeskFader />
+          <span aria-hidden="true" className="hidden h-5 w-px bg-border lg:block" />
+          <WallFilterControl value={filter} onChange={setFilter} />
+        </div>
 
-      <TileFrame tiles={tiles} layout="wall" className="mt-5" />
+        {/* Flush hairline live exhibition grid */}
+        <TileFrame tiles={tiles} layout="wall" className="border-t border-border" />
 
-      <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-10 gap-y-2 text-sm">
-        <p className="max-w-[46em] text-ink-3">{t("body")}</p>
-        <Link
-          href={category ? categoryPath(category.slug) : "/components"}
-          className="inline-flex items-center gap-1.5 font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-        >
-          {category
-            ? t("seeCategory", { name: category.name, count: category.components.length })
-            : t("seeAll")}
-          <ArrowRight aria-hidden="true" className="size-3.5" />
-        </Link>
-      </div>
-
-      <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-        {registry.map((section) => (
+        {/* Single-row minimal catalog & Theme Studio index */}
+        <div className="grid grid-cols-2 gap-px border-t border-border bg-border lg:grid-cols-4">
+          {registry.map((section) => (
+            <Link
+              key={section.slug}
+              href={categoryPath(section.slug)}
+              className="group flex items-baseline justify-between gap-3 bg-card/70 px-5 py-3.5 transition-colors duration-150 hover:bg-card focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:px-6"
+            >
+              <span className="truncate text-sm font-medium text-foreground">{section.name}</span>
+              <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs text-muted-foreground tabular-nums transition-colors group-hover:text-foreground">
+                {section.components.length}
+                <ArrowUpRight
+                  aria-hidden="true"
+                  className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </span>
+            </Link>
+          ))}
           <Link
-            key={section.slug}
-            href={categoryPath(section.slug)}
-            className="group flex items-center justify-between gap-4 rounded-2xl border border-border bg-card px-5 py-4 transition-[border-color,background-color] duration-150 hover:border-border-strong hover:bg-surface-2/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            href="/themes"
+            className="group flex items-baseline justify-between gap-3 bg-card/70 px-5 py-3.5 transition-colors duration-150 hover:bg-card focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent sm:px-6"
           >
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-foreground">{section.name}</p>
-              <p className="mt-0.5 text-xs text-muted-foreground">
-                {section.components.length} installable items
-              </p>
-            </div>
-            <ArrowRight
-              aria-hidden="true"
-              className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground"
-            />
+            <span className="truncate text-sm font-medium text-foreground">{t("themesLink")}</span>
+            <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs text-muted-foreground transition-colors group-hover:text-foreground">
+              CSS
+              <ArrowUpRight
+                aria-hidden="true"
+                className="size-3.5 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+              />
+            </span>
           </Link>
-        ))}
+        </div>
       </div>
     </section>
   );

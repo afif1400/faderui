@@ -37,7 +37,7 @@ const DARK: Palette = {
   fn: "#9cc4ff",
   tag: "#7fe0c0",
   comment: "#85868b",
-  background: "#0e0f10",
+  background: "#09090b",
 };
 
 function docsTheme(name: string, type: "light" | "dark", c: Palette): ThemeRegistration {

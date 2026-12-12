@@ -7,28 +7,33 @@ import { cn } from "@/lib/utils";
 // setup, unlike `@faderui/<slug>` before the shadcn directory lists it.
 const COMMAND_PREFIX = "npx shadcn@latest add";
 const itemUrlPrefix = `${SITE_URL}/r/`;
+const displayHost = SITE_URL.replace(/^https?:\/\//, "");
 
 /** The shadcn command that adds one component. */
 export function installCommand(slug: string) {
   return `${COMMAND_PREFIX} ${itemUrlPrefix}${slug}.json`;
 }
 
-/** One install command on a line, with a copy button. Long commands cut off at the end; Copy takes all of it. */
+/** One install command on a line, keeping `/r/<slug>.json` legible even in tight columns while copying the full URL. */
 export function InstallLine({ slug, className }: { slug: string; className?: string }) {
   const command = installCommand(slug);
   return (
     <div
+      title={command}
       className={cn(
-        "flex h-12 min-w-0 items-center gap-2 rounded-xl border border-border bg-background pr-1.5 pl-3.5 font-mono text-xs sm:gap-2.5 sm:pl-4 sm:text-[13px]",
+        "@container flex h-12 min-w-0 items-center gap-2 rounded-xl border border-border bg-background pr-1.5 pl-3.5 font-mono text-xs sm:gap-2.5 sm:pl-4 sm:text-[13px]",
         className,
       )}
     >
       <span aria-hidden="true" className="select-none text-ink-3">
         $
       </span>
-      <code className="min-w-0 flex-1 truncate text-muted-foreground">
-        {COMMAND_PREFIX} {itemUrlPrefix}
-        <span className="text-foreground">{slug}</span>.json
+      <code className="flex min-w-0 flex-1 items-baseline truncate whitespace-nowrap text-muted-foreground">
+        <span className="shrink-0">{COMMAND_PREFIX}&nbsp;</span>
+        <span className="hidden text-ink-3 @[30rem]:inline">{displayHost}</span>
+        <span className="text-ink-3 @[30rem]:hidden">…</span>
+        <span className="shrink-0 text-ink-3">/r/</span>
+        <span className="shrink-0 font-medium text-foreground">{slug}.json</span>
       </code>
       <CopyButton text={command} className="shrink-0 rounded-[9px]" />
     </div>

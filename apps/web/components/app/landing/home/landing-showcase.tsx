@@ -7,20 +7,20 @@ import { MotionCurves } from "./motion-curves";
 import { TakeHome } from "./take-home";
 
 /**
- * The home page, top to bottom: the hero, the wall of live components with
- * its fader, agents and tests, the motion language, taking one home, and the
- * FAQ. The wall's tiles mount as they come near the screen.
+ * The home page: monumental typography, the tactile Speed fader + flush live
+ * component exhibition, live UI SDK agent operability + spec ledger, the
+ * motion language oscilloscope, copy-paste ownership steps, and flush FAQ.
  */
 export function LandingShowcase() {
   return (
     <div className="relative">
       <Hero />
-      <LiveWall className="mt-12 sm:mt-14" />
+      <LiveWall />
       <AgentsAndTests />
       <MotionCurves />
       <TakeHome />
       <FaqList />
-      <div className="mt-24 sm:mt-32">
+      <div className="mt-20 sm:mt-28">
         <SiteFooter />
       </div>
     </div>

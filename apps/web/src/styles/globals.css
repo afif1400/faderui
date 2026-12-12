@@ -16,17 +16,17 @@
 }
 
 :root {
-    /* Light mode. Neutral paper, apricot for actions. */
-    --background: #f4f4f1;
-    --foreground: #16171a;
-    --card: #fcfcfa;
-    --muted-foreground: #54555a;
-    --border: #dfdfda;
+    /* Light mode. Crisp gallery paper, whisper hairlines, apricot for hardware signals. */
+    --background: #f8f8f6;
+    --foreground: #111214;
+    --card: #ffffff;
+    --muted-foreground: #575960;
+    --border: rgb(17 18 20 / 0.085);
     /* Fader UI extensions (no shadcn equivalent). */
-    --border-strong: #c6c6c0;
-    --surface-2: #efefeb;
-    --surface-3: #e3e3de;
-    --ink-3: #6b6c71;
+    --border-strong: rgb(17 18 20 / 0.16);
+    --surface-2: #f1f1ee;
+    --surface-3: #e7e7e2;
+    --ink-3: #74767e;
     --sky: #2a66c8;
     /* Fader UI's brand highlight (checked, selected, active). Its own token so a
        shadcn app's --accent (a pale hover gray there) stays as it is. */
@@ -36,19 +36,19 @@
     --danger: oklch(62% 0.22 25);
     --success: #0f7a5c;
     --warning: oklch(78% 0.18 75);
-    --glass-bg: rgb(252 252 250 / 0.55);
-    --glass-border: rgb(22 23 26 / 0.08);
-    --glass-strong-bg: rgb(255 255 255 / 0.7);
-    --glass-thin-bg: rgb(255 255 255 / 0.45);
-    --gradient-bg: linear-gradient(135deg, #f4f4f1 0%, #ecece8 100%);
+    --glass-bg: rgb(255 255 255 / 0.65);
+    --glass-border: rgb(17 18 20 / 0.08);
+    --glass-strong-bg: rgb(255 255 255 / 0.78);
+    --glass-thin-bg: rgb(255 255 255 / 0.5);
+    --gradient-bg: linear-gradient(135deg, #f8f8f6 0%, #f1f1ee 100%);
     /* The fade: apricot into sky. Speed slider fill, chart lines, timelines. */
     --fade: linear-gradient(90deg, var(--fader-accent), var(--sky));
     /* shadcn semantic tokens, mapped onto the base. */
     --card-foreground: var(--foreground);
     --popover: var(--card);
     --popover-foreground: var(--foreground);
-    --primary: #16171a;
-    --primary-foreground: #f4f4f1;
+    --primary: #111214;
+    --primary-foreground: #f8f8f6;
     --secondary: var(--surface-2);
     --secondary-foreground: var(--foreground);
     --muted: var(--surface-2);
@@ -60,28 +60,28 @@
     --ring: var(--fader-accent);
 }
 
-/* Dark mode, the main theme. Semantic tokens follow the base via var(). */
+/* Dark mode, the main theme. Deep obsidian + whisper translucent hairlines. */
 .dark {
-    --background: #0e0f10;
-    --foreground: #f4f4f1;
-    --card: #17181a;
-    --muted-foreground: #b3b4b8;
-    --border: #25262a;
-    --border-strong: #3a3b40;
-    --surface-2: #202124;
-    --surface-3: #2b2c30;
-    --ink-3: #85868b;
+    --background: #09090b;
+    --foreground: #f4f4f2;
+    --card: #111113;
+    --muted-foreground: #a1a1aa;
+    --border: rgb(255 255 255 / 0.085);
+    --border-strong: rgb(255 255 255 / 0.16);
+    --surface-2: #18181b;
+    --surface-3: #222226;
+    --ink-3: #71717a;
     --sky: #9cc4ff;
     --success: #7fe0c0;
     --fader-accent: #ffad7a;
     --fader-accent-foreground: #2a1408;
-    --primary: #f4f4f1;
-    --primary-foreground: #0e0f10;
-    --glass-bg: rgb(23 24 26 / 0.55);
-    --glass-border: rgb(244 244 241 / 0.08);
-    --glass-strong-bg: rgb(23 24 26 / 0.6);
-    --glass-thin-bg: rgb(14 15 16 / 0.45);
-    --gradient-bg: linear-gradient(135deg, #0e0f10 0%, #121314 100%);
+    --primary: #f4f4f2;
+    --primary-foreground: #09090b;
+    --glass-bg: rgb(17 17 19 / 0.62);
+    --glass-border: rgb(255 255 255 / 0.085);
+    --glass-strong-bg: rgb(17 17 19 / 0.72);
+    --glass-thin-bg: rgb(9 9 11 / 0.5);
+    --gradient-bg: linear-gradient(135deg, #09090b 0%, #111113 100%);
 }
 
 @theme inline {
@@ -553,25 +553,30 @@
 .hero-headline {
     --stretch: 0;
     --stretch-range: 6;
-    /* Three lines below md. The widest is 9.2em at its widest setting, so it
-       always fits the page's 1rem gutters. */
-    font-size: min(3rem, calc((100vw - 2rem) / 9.3));
+    font-size: clamp(2.25rem, 8.6vw, 3.25rem);
     font-variation-settings:
-        "wdth" calc(104 + var(--stretch) * var(--stretch-range)),
-        "wght" 760;
+        "wdth" calc(102 + var(--stretch) * var(--stretch-range)),
+        "wght" 560;
     transition: font-variation-settings 180ms var(--ease-fader-out);
 }
 @media (min-width: 48rem) {
     .hero-headline {
-        font-size: clamp(2.375rem, 5.4vw, 4.75rem);
+        font-size: clamp(3rem, 5.2vw, 4.35rem);
     }
 }
-/* From lg the first line has room to reach width 116 without wrapping
-   (16.5em there, against a page at least 17em wide). */
 @media (min-width: 64rem) {
     .hero-headline {
-        --stretch-range: 12;
+        font-size: clamp(3.5rem, 5vw, 4.75rem);
+        --stretch-range: 10;
     }
+}
+/* Subtle acoustic hairline rings used strictly on Sound gallery tiles */
+.sound-rings {
+    background-image: repeating-radial-gradient(
+        circle at 50% 50%,
+        transparent 0 35px,
+        color-mix(in oklch, var(--foreground) 5.5%, transparent) 35px 36px
+    );
 }
 .hero-settle {
     animation: hero-settle 1100ms var(--ease-fader-out) backwards;
@@ -584,7 +589,7 @@
 }
 @keyframes hero-settle {
     from {
-        font-variation-settings: "wdth" 52, "wght" 760;
+        font-variation-settings: "wdth" 62, "wght" 560;
         opacity: 0;
         filter: blur(6px);
     }
