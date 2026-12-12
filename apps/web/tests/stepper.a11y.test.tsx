@@ -81,4 +81,36 @@ describe("Stepper", () => {
     );
     expect(refusedLocked.ok).toBe(false);
   });
+
+  test("linear mode reaches only the next step by click or agent, and marks earlier steps completed", async () => {
+    const agent = createAgent();
+    const { container } = render(<Stepper aria-label="Linear steps" steps={STEPS} linear />);
+    const nav = container.querySelector('[data-slot="stepper"]') as HTMLElement;
+    const buttons = within(nav).getAllByRole("button") as HTMLButtonElement[];
+    const items = nav.querySelectorAll('[data-slot="stepper-item"]');
+
+    // The next step is reachable, the one after it is not.
+    expect(buttons.map((button) => button.disabled)).toEqual([false, false, true]);
+
+    const entry = agent.snapshot().find((candidate) => candidate.component === "stepper");
+    if (!entry) throw new Error("Expected a stepper entry");
+    const jump = await act(() =>
+      agent.act({ steps: [{ ref: entry.ref, action: "goTo", args: ["deploy"] }] }),
+    );
+    expect(jump.ok).toBe(false);
+
+    // Clicking the next step completes the one before it and unlocks the third.
+    fireEvent.click(buttons[1] as HTMLButtonElement);
+    expect(buttons[1]?.getAttribute("aria-current")).toBe("step");
+    expect(items[0]?.getAttribute("data-status")).toBe("completed");
+    expect(buttons[2]?.disabled).toBe(false);
+
+    // The agent follows the same rule and back-fills the same way.
+    const forward = await act(() =>
+      agent.act({ steps: [{ ref: entry.ref, action: "goTo", args: ["deploy"] }] }),
+    );
+    expect(forward.ok).toBe(true);
+    expect(buttons[2]?.getAttribute("aria-current")).toBe("step");
+    expect(items[1]?.getAttribute("data-status")).toBe("completed");
+  });
 });

@@ -60,6 +60,36 @@ type StepperPrimitiveOptions = {
   onCompletedChange?: (indices: number[]) => void;
 };
 
+/**
+ * Linear mode lets you move back freely, forward to the next enabled step,
+ * or to any step whose previous step is already completed.
+ */
+function canReachStep(
+  target: number,
+  activeStep: number,
+  completedSteps: readonly number[],
+  disabledIndices: readonly number[],
+  linear: boolean,
+): boolean {
+  if (!linear || target <= activeStep) return true;
+  let nextEnabled = activeStep + 1;
+  while (disabledIndices.includes(nextEnabled)) nextEnabled += 1;
+  return target === nextEnabled || completedSteps.includes(target - 1);
+}
+
+/** Moving forward marks every enabled step before the target as completed. */
+function fillCompletedBefore(
+  target: number,
+  completedSteps: readonly number[],
+  disabledIndices: readonly number[],
+): number[] {
+  const merged = new Set(completedSteps);
+  for (let index = 0; index < target; index++) {
+    if (!disabledIndices.includes(index)) merged.add(index);
+  }
+  return Array.from(merged).sort((a, b) => a - b);
+}
+
 const stepperPrimitive = definePrimitive({
   name: "stepper",
   options: {
@@ -113,10 +143,24 @@ const stepperPrimitive = definePrimitive({
       if (opts.disabledIndices.includes(target)) {
         throw new Error(`Step ${target + 1} is disabled.`);
       }
-      if (opts.linear && target > opts.activeStep + 1) {
-        const prevCompleted = opts.completedSteps.includes(target - 1);
-        if (!prevCompleted) {
-          throw new Error(`Cannot jump to step ${target + 1} while linear mode is active.`);
+      if (
+        !canReachStep(
+          target,
+          opts.activeStep,
+          opts.completedSteps,
+          opts.disabledIndices,
+          opts.linear,
+        )
+      ) {
+        throw new Error(`Cannot jump to step ${target + 1} while linear mode is active.`);
+      }
+      if (target > opts.activeStep) {
+        const filled = fillCompletedBefore(target, opts.completedSteps, opts.disabledIndices);
+        if (filled.length !== opts.completedSteps.length) {
+          context.store.set({ activeStep: target, completedSteps: filled });
+          opts.onCompletedChange?.(filled);
+          opts.onStepChange?.(target);
+          return;
         }
       }
       context.store.set({ activeStep: target });
@@ -320,21 +364,14 @@ export function Stepper({
 
   const isStepBlocked = (index: number): boolean => {
     if (disabled || steps[index]?.disabled) return true;
-    if (!linear || index <= currentStep) return false;
-    return !completedSet.has(index - 1);
+    return !canReachStep(index, currentStep, resolvedCompleted, disabledIndices, linear);
   };
 
   const handleSelectStep = (index: number) => {
     if (isStepBlocked(index)) return;
-    if (index > currentStep && completedSteps === undefined) {
-      const filled = Array.from(
-        new Set([
-          ...resolvedCompleted,
-          ...Array.from({ length: index }, (_, idx) => idx),
-        ]),
-      ).sort((a, b) => a - b);
-      setInternalCompleted(filled);
-      onCompletedStepsChange?.(filled);
+    if (index > currentStep) {
+      const filled = fillCompletedBefore(index, resolvedCompleted, disabledIndices);
+      if (filled.length !== resolvedCompleted.length) commitCompleted(filled);
     }
     commitStep(index);
   };
