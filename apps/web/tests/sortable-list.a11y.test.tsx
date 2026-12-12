@@ -91,4 +91,20 @@ describe("SortableList", () => {
     );
     expect(refusedLocked.ok).toBe(false);
   });
+
+  test("step buttons stay focusable when an item reaches the end of the list", () => {
+    const { container, getByTestId } = render(<ControlledSortable />);
+    const scoped = within(container);
+
+    fireEvent.click(scoped.getByRole("button", { name: "Move down: Test" }));
+    expect(getByTestId("order").textContent).toBe("first,third,second");
+
+    // A natively disabled button would drop keyboard focus to the page.
+    const atEnd = scoped.getByRole("button", { name: "Move down: Test" }) as HTMLButtonElement;
+    expect(atEnd.disabled).toBe(false);
+    expect(atEnd.getAttribute("aria-disabled")).toBe("true");
+
+    fireEvent.click(atEnd);
+    expect(getByTestId("order").textContent).toBe("first,third,second");
+  });
 });

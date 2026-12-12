@@ -163,6 +163,15 @@ const sortableListPrimitive = definePrimitive({
   },
 });
 
+// At the list ends the button stays focusable (`aria-disabled`), so keyboard
+// focus is not dropped when an item reaches the first or last position.
+const STEP_BUTTON_CLASS = cn(
+  "inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-transparent text-muted-foreground transition-colors",
+  "hover:border-border hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
+  "disabled:pointer-events-none disabled:opacity-30",
+  "aria-disabled:cursor-default aria-disabled:opacity-30 aria-disabled:hover:border-transparent aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground",
+);
+
 const { Root: SortableListRoot } = createParts(sortableListPrimitive, {
   root: "div",
 });
@@ -480,6 +489,7 @@ export function SortableList<TItem extends { id: string } = SortableListItemData
   return (
     <SortableListRoot
       {...props}
+      role="group"
       aria-label={resolvedLabel}
       order={order}
       disabled={disabled}
@@ -587,19 +597,21 @@ export function SortableList<TItem extends { id: string } = SortableListItemData
                 <div className="flex shrink-0 items-center gap-1">
                   <button
                     type="button"
-                    disabled={disabled || index === 0}
+                    disabled={disabled}
+                    aria-disabled={index === 0 ? true : undefined}
                     aria-label={`${t("moveUp")}: ${label}`}
                     onClick={() => stepItem(item.id, -1)}
-                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-30"
+                    className={STEP_BUTTON_CLASS}
                   >
                     <ArrowUp className="size-3.5" aria-hidden="true" />
                   </button>
                   <button
                     type="button"
-                    disabled={disabled || index === currentItems.length - 1}
+                    disabled={disabled}
+                    aria-disabled={index === currentItems.length - 1 ? true : undefined}
                     aria-label={`${t("moveDown")}: ${label}`}
                     onClick={() => stepItem(item.id, 1)}
-                    className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-transparent text-muted-foreground transition-colors hover:border-border hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-30"
+                    className={STEP_BUTTON_CLASS}
                   >
                     <ArrowDown className="size-3.5" aria-hidden="true" />
                   </button>
