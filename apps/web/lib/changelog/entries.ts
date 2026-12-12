@@ -13,6 +13,12 @@ export const changelogEntries: ChangelogEntry[] = [
         href: "/components/data-table",
         label: "Data Table",
       },
+      {
+        type: "new",
+        text: "Added Sortable List with pointer drag, keyboard grab-and-move, Motion layout spring transitions, opt-in pick-up/drop sounds, and UI SDK agent actions.",
+        href: "/components/sortable-list",
+        label: "Sortable List",
+      },
     ],
   },
   {

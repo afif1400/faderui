@@ -88,6 +88,7 @@ const ALL_LAYOUT_SLUGS = new Set([
   "resizable",
   "scroll-area",
   "separator",
+  "sortable-list",
   "streaming-text",
   "tabs",
   "timeline",

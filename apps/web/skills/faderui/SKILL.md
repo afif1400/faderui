@@ -66,6 +66,7 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | A compact segmented pill switcher with a gliding active indicator | `segmented-control` | Use `tabs` when each option reveals its own content panel and `radio` for vertical form lists. |
 | A dropdown select menu to pick from options | `select` | Use `tabs` for switching between visible views in place. |
 | A single- or dual-thumb range slider with keyboard stepping | `slider` | Use `number-input` for exact numeric typing and `meter` for read-only threshold gauges. |
+| sortable list, drag-and-drop list, reorderable rows with keyboard support | `sortable-list` | Avoid plain `listbox` when users need to reorder items rather than pick a value. |
 | AI streaming text, token reveal, LLM response typewriter with pause and skip | `streaming-text` | Avoid unguarded setInterval typewriter effects that ignore prefers-reduced-motion. |
 | An on/off toggle switch for settings | `switch` | Use `like-button` for social favorites or `button` for one-shot actions. |
 | Animated tabs with a sliding active indicator | `tabs` | Use `select` when choosing a single form value from a compact popup list. |

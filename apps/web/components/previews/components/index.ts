@@ -61,3 +61,4 @@ export const toolCallCard = lazyPreview("components/tool-call-card", () => impor
 export const streamingText = lazyPreview("components/streaming-text", () => import("./streaming-text.preview").then((m) => m.StreamingTextPreview));
 export const artifactSplitView = lazyPreview("components/artifact-split-view", () => import("./artifact-split-view.preview").then((m) => m.ArtifactSplitViewPreview));
 export const dataTable = lazyPreview("components/data-table", () => import("./data-table.preview").then((m) => m.DataTablePreview));
+export const sortableList = lazyPreview("components/sortable-list", () => import("./sortable-list.preview").then((m) => m.SortableListPreview));

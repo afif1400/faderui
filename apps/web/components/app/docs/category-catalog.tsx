@@ -49,6 +49,7 @@ const LAYOUT_SLUGS = new Set([
   "resizable",
   "scroll-area",
   "separator",
+  "sortable-list",
   "tabs",
   "timeline",
   "toolbar",
