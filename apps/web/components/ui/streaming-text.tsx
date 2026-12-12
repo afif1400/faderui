@@ -402,7 +402,11 @@ function renderAnimatedWords(
     return (
       <motion.span
         key={`${keyPrefix}-${start}`}
-        initial={effect === "blur" ? { opacity: 0, filter: "blur(4px)" } : { opacity: 0 }}
+        initial={
+          effect === "blur"
+            ? { opacity: 0.06, filter: "blur(6px)" }
+            : { opacity: 0 }
+        }
         animate={{ opacity: 1, filter: "blur(0px)" }}
         transition={{ duration, ease: EASE_OUT }}
         className="inline"
@@ -423,13 +427,30 @@ function renderInlineSegments(
   return parseStreamingInline(text).map((seg) => {
     const segKey = `${keyPrefix}-${seg.kind}-${seg.offset}`;
     if (seg.kind === "code") {
+      if (!animate) {
+        return (
+          <code
+            key={segKey}
+            className="rounded-md border border-border/80 bg-surface-2 px-1.5 py-[1px] font-mono text-[12.5px] text-foreground"
+          >
+            {seg.value}
+          </code>
+        );
+      }
       return (
-        <code
+        <motion.code
           key={segKey}
+          initial={
+            effect === "blur"
+              ? { opacity: 0.06, filter: "blur(5px)" }
+              : { opacity: 0 }
+          }
+          animate={{ opacity: 1, filter: "blur(0px)" }}
+          transition={{ duration, ease: EASE_OUT }}
           className="rounded-md border border-border/80 bg-surface-2 px-1.5 py-[1px] font-mono text-[12.5px] text-foreground"
         >
           {seg.value}
-        </code>
+        </motion.code>
       );
     }
     if (seg.kind === "bold") {
@@ -486,7 +507,7 @@ export type StreamingTextProps = Omit<ComponentProps<"div">, "children"> & {
   instant?: boolean;
   /** Show the trailing streaming indicator while active. Default: true */
   showCursor?: boolean;
-  /** Trailing cursor style (`"line"`, `"dot"`, `"block"`, or `"none"`). Default: "line" */
+  /** Trailing cursor style (`"line"`, `"dot"`, `"block"`, or `"none"`). Default: "dot" */
   cursor?: StreamingCursor;
   /** Show optional inline progress hairline and pause/resume, skip, and replay controls. Default: false */
   showControls?: boolean;
@@ -513,7 +534,7 @@ export function StreamingText({
   intervalMs = 36,
   instant = false,
   showCursor = true,
-  cursor = "line",
+  cursor = "dot",
   showControls = false,
   onComplete,
   sound = false,
@@ -549,8 +570,8 @@ export function StreamingText({
         const progress =
           state.totalCount > 0 ? Math.min(100, (state.revealedCount / state.totalCount) * 100) : 100;
         const tokenDuration = Math.min(
-          0.42,
-          Math.max(0.12, 0.22 / Math.max(0.1, getMotionSpeed())),
+          0.6,
+          Math.max(0.18, 0.34 / Math.max(0.1, getMotionSpeed())),
         );
         const showCaret = showCursor && cursor !== "none" && !isComplete;
         const caret = showCaret ? <StreamingCaret cursor={cursor} isPaused={isPaused} /> : null;
@@ -585,7 +606,13 @@ export function StreamingText({
                       className="flex flex-col gap-1.5 pl-4.5 list-disc marker:text-ink-3"
                     >
                       {block.items.map((item, iIdx) => (
-                        <li key={item.id} className="text-foreground/95">
+                        <motion.li
+                          key={item.id}
+                          initial={animateTokens ? { opacity: 0 } : false}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: tokenDuration * 0.7, ease: EASE_OUT }}
+                          className="text-foreground/95"
+                        >
                           {renderInlineSegments(
                             item.text,
                             item.id,
@@ -594,15 +621,22 @@ export function StreamingText({
                             tokenDuration,
                           )}
                           {isLast && iIdx === block.items.length - 1 ? caret : null}
-                        </li>
+                        </motion.li>
                       ))}
                     </ul>
                   );
                 }
                 if (block.kind === "code") {
                   return (
-                    <div
+                    <motion.div
                       key={block.id}
+                      initial={
+                        animateTokens
+                          ? { opacity: 0, y: 4 }
+                          : false
+                      }
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ duration: tokenDuration * 0.85, ease: EASE_OUT }}
                       className="overflow-hidden rounded-xl border border-border bg-card/90"
                     >
                       {block.lang ? (
@@ -612,11 +646,17 @@ export function StreamingText({
                       ) : null}
                       <pre className="overflow-x-auto px-3.5 py-2.5 font-mono text-[12px] leading-[1.6] text-foreground">
                         <code>
-                          {block.code}
+                          {renderAnimatedWords(
+                            block.code,
+                            block.id,
+                            animateTokens,
+                            effect,
+                            tokenDuration,
+                          )}
                           {isLast ? caret : null}
                         </code>
                       </pre>
-                    </div>
+                    </motion.div>
                   );
                 }
                 return (
@@ -658,7 +698,9 @@ export function StreamingText({
                 <motion.span
                   key={item.id}
                   initial={
-                    effect === "blur" ? { opacity: 0, filter: "blur(4px)" } : { opacity: 0 }
+                    effect === "blur"
+                      ? { opacity: 0.06, filter: "blur(6px)" }
+                      : { opacity: 0 }
                   }
                   animate={{ opacity: 1, filter: "blur(0px)" }}
                   transition={{ duration: tokenDuration, ease: EASE_OUT }}

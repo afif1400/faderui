@@ -99,7 +99,7 @@ export function StreamingTextPreview() {
           sound
           text={SAMPLE_MARKDOWN}
           effect={effect}
-          intervalMs={42}
+          intervalMs={48}
           onComplete={() => setDone(true)}
         />
       </div>
