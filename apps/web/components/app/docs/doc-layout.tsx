@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { useTranslations } from "use-intl";
 import { AnchorHeading } from "@/components/app/docs/heading-anchor";
 import { Link } from "@/lib/navigation";
@@ -8,9 +8,17 @@ import { cn } from "@/lib/utils";
 export type Crumb = { name: string; href?: string };
 export type Neighbor = { name: string; href: string };
 
-/** Keyboard focus on the docs pages: the accent, which keeps 3:1 in both themes. */
+/** Whisper-subtle dot grid behind live preview stages, 22px apart. */
+export const STAGE_DOTS: CSSProperties = {
+  backgroundImage:
+    "radial-gradient(color-mix(in oklab, var(--foreground) 5.5%, transparent) 1px, transparent 1.2px)",
+  backgroundSize: "22px 22px",
+  backgroundPosition: "11px 11px",
+};
+
+/** Keyboard focus on the docs pages: the theme ring, which keeps 3:1 in both modes. */
 export const DOC_FOCUS =
-  "outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+  "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
 /** The control shape of the docs pages: toolbar buttons, pager links. */
 export const DOC_CONTROL = cn(
@@ -119,24 +127,30 @@ export function DocColumns({
   );
 }
 
-/** The page title in crisp Geist SemiBold, its one-line summary, and its tags. */
+/** The page title in crisp Geist SemiBold, optional top-right action, summary, and tags. */
 export function DocTitle({
   title,
   summary,
+  action,
   children,
 }: {
   title: string;
-  summary?: string | null;
+  summary?: ReactNode;
+  /** Top-right page action aligned with the title, such as CopyPage. */
+  action?: ReactNode;
   /** Tags, badges and credit lines under the summary. */
   children?: ReactNode;
 }) {
   return (
     <header id="overview" className="scroll-mt-24">
-      <h1 className="font-sans text-[clamp(2rem,4vw,3.15rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance break-words text-foreground">
-        {title}
-      </h1>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+        <h1 className="font-sans text-[clamp(2rem,4vw,3.15rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance break-words text-foreground">
+          {title}
+        </h1>
+        {action ? <div className="shrink-0 sm:pt-1">{action}</div> : null}
+      </div>
       {summary ? (
-        <p className="mt-3 max-w-[42em] text-[15.5px] leading-relaxed text-pretty text-muted-foreground sm:text-base">
+        <p className="mt-3 max-w-[44em] text-[15.5px] leading-relaxed text-pretty text-muted-foreground sm:text-base">
           {summary}
         </p>
       ) : null}

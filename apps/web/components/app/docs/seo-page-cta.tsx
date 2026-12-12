@@ -38,7 +38,7 @@ export function SeoPageCta({
   return (
     <section
       aria-labelledby="seo-page-cta"
-      className={cn("rounded-2xl border border-border p-5 sm:p-6", className)}
+      className={cn("rounded-2xl border border-border bg-card p-5 sm:p-6", className)}
     >
       <h2 id="seo-page-cta" className="text-base font-medium text-foreground">
         {t("ctaHeading")}

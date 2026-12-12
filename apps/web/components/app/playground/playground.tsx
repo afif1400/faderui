@@ -1,19 +1,17 @@
 "use client";
 
-import { SpeedQuickToggle } from "@/components/app/chrome/speed-control";
-import { ThreeColumnLayout } from "@/components/app/chrome/three-column-layout";
-
 import { RotateCw } from "lucide-react";
-import { type CSSProperties, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslations } from "use-intl";
-
-const STAGE_DOTS: CSSProperties = {
-  backgroundImage:
-    "radial-gradient(color-mix(in oklab, var(--foreground) 10%, transparent) 1px, transparent 1.2px)",
-  backgroundSize: "22px 22px",
-  backgroundPosition: "11px 11px",
-};
-import { Button } from "@/components/ui/button";
+import { SpeedQuickToggle } from "@/components/app/chrome/speed-control";
+import {
+  DOC_FOCUS,
+  DocColumns,
+  DocCrumbs,
+  DocTitle,
+  STAGE_DOTS,
+} from "@/components/app/docs/doc-layout";
+import { RailCard } from "@/components/app/docs/doc-rail";
 import {
   Select,
   SelectContent,
@@ -32,7 +30,7 @@ function ExplainPanel({ points }: { points: ExplainPoint[] }) {
   const t = useTranslations("Pages.playground");
 
   return (
-    <div className="rounded-[20px] border border-border bg-card p-5">
+    <div className="rounded-2xl border border-border bg-card p-5">
       <h3 className="text-sm font-semibold text-foreground">
         {t("howItWorks")}
       </h3>
@@ -87,6 +85,7 @@ function PresetSection({
 
 export function Playground() {
   const t = useTranslations("Pages.playground");
+  const td = useTranslations("Docs");
   // items carry translated copy, so they are built per translator
   const items = useMemo(() => PLAYGROUND_ITEMS.map((make) => make(t)), [t]);
   const [activeSlug, setActiveSlug] = useState(items[0].slug);
@@ -132,83 +131,81 @@ export function Playground() {
 
   const Preview = active.Preview;
 
-  return (
-    <ThreeColumnLayout
-      leftSidebar={
-        <nav aria-label={t("motionTypes")} className="rounded-[18px] border border-border bg-card p-3">
-          <p className="mb-2 px-2.5 text-[12px] font-semibold text-muted-foreground">
-            {t("motionTypes")}
-          </p>
-          <ul className="flex flex-col gap-0.5">
-            {items.map((it) => {
-              const isCurrent = it.slug === active.slug;
-              return (
-                <li key={it.slug}>
-                  <button
-                    type="button"
-                    aria-current={isCurrent ? "page" : undefined}
-                    onClick={() => select(it.slug)}
-                    className={cn(
-                      "w-full cursor-pointer rounded-r-md border-l-2 px-2.5 py-1.5 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                      isCurrent
-                        ? "border-foreground bg-surface-2/80 font-medium text-foreground"
-                        : "border-transparent text-ink-3 hover:bg-surface-2 hover:text-foreground",
-                    )}
-                  >
-                    {it.label}
-                  </button>
-                </li>
-              );
-            })}
-            {PLAYGROUND_SOON.length > 0 ? (
-              <li className="mt-3 px-2.5 text-[11px] font-medium uppercase tracking-wider text-ink-3">
-                {t("soon")}
-              </li>
-            ) : null}
-            {PLAYGROUND_SOON.map((it) => (
+  const rail = (
+    <nav aria-label={t("motionTypes")} className="hidden lg:block">
+      <RailCard title={t("motionTypes")}>
+        <ul className="grid gap-0.5 border-l border-border">
+          {items.map((it) => {
+            const isCurrent = it.slug === active.slug;
+            return (
               <li key={it.slug}>
-                <span className="block cursor-not-allowed rounded-lg px-2.5 py-1.5 text-sm text-muted-foreground/40">
+                <button
+                  type="button"
+                  aria-current={isCurrent ? "page" : undefined}
+                  onClick={() => select(it.slug)}
+                  className={cn(
+                    "-ml-px block w-full cursor-pointer rounded-r-md border-l-2 px-3 py-1.5 text-left text-[13px] transition-colors duration-150",
+                    isCurrent
+                      ? "border-foreground font-medium text-foreground"
+                      : "border-transparent text-ink-3 hover:text-foreground",
+                    DOC_FOCUS,
+                  )}
+                >
                   {it.label}
-                </span>
+                </button>
               </li>
-            ))}
-          </ul>
-        </nav>
-      }
-    >
-      <header className="mb-8">
-        <h1 className="font-sans text-[clamp(2rem,4vw,3.15rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance text-foreground">
-          {t("header.title")}
-        </h1>
-        <p className="mt-3 max-w-[42em] text-pretty text-[15.5px] leading-relaxed text-muted-foreground">
-          {t("header.body")}
-        </p>
-      </header>
-
-      {/* mobile type switcher */}
-      <div className="mb-6 md:hidden">
-        <Select
-          value={active.slug}
-          onValueChange={(next) => {
-            if (typeof next === "string") select(next);
-          }}
-        >
-          <SelectTrigger>
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            {items.map((it) => (
-              <SelectItem key={it.slug} value={it.slug}>
+            );
+          })}
+          {PLAYGROUND_SOON.length > 0 ? (
+            <li className="mt-3 px-3 text-[11px] font-medium uppercase tracking-wider text-ink-3">
+              {t("soon")}
+            </li>
+          ) : null}
+          {PLAYGROUND_SOON.map((it) => (
+            <li key={it.slug}>
+              <span className="block cursor-not-allowed px-3 py-1.5 text-[13px] text-muted-foreground/40">
                 {it.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      </div>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </RailCard>
+    </nav>
+  );
 
-      <div>
-        {/* main */}
-        <div className="min-w-0">
+  return (
+    <div className="site-wrap pt-6 pb-8">
+      <DocCrumbs
+        items={[
+          { name: td("component.home"), href: "/" },
+          { name: t("header.title") },
+        ]}
+      />
+      <DocColumns railLabel={t("motionTypes")} rail={rail}>
+        <DocTitle title={t("header.title")} summary={t("header.body")} />
+
+        {/* Mobile / tablet type switcher */}
+        <div className="mt-6 lg:hidden">
+          <Select
+            value={active.slug}
+            onValueChange={(next) => {
+              if (typeof next === "string") select(next);
+            }}
+          >
+            <SelectTrigger aria-label={t("motionTypes")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {items.map((it) => (
+                <SelectItem key={it.slug} value={it.slug}>
+                  {it.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="mt-8 min-w-0">
           {/* vocab: define the type for first-timers */}
           <div className="mb-5">
             <h2 className="font-sans text-xl font-semibold tracking-[-0.025em] text-foreground">
@@ -222,21 +219,23 @@ export function Playground() {
           <div className="flex flex-col gap-5">
             {/* Preview on Fader UI's studio dotted stage with Slow-mo + Replay. */}
             <div className="overflow-hidden rounded-2xl border border-border bg-card">
-              <div className="flex items-center justify-between border-b border-border px-5 py-3">
-                <span className="text-sm font-medium text-foreground">
+              <div className="flex items-center justify-between border-b border-border px-4 py-3 sm:px-5">
+                <span className="text-[13.5px] font-medium text-muted-foreground">
                   {t("preview")}
                 </span>
                 <div className="flex items-center gap-1.5">
                   <SpeedQuickToggle />
-                  <Button
-                    variant="secondary"
-                    size="sm"
+                  <button
+                    type="button"
                     onClick={replay}
-                    className="h-7 gap-1.5 px-2.5 text-xs"
+                    className={cn(
+                      "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground",
+                      DOC_FOCUS,
+                    )}
                   >
-                    <RotateCw className="size-3.5" />
+                    <RotateCw aria-hidden="true" className="size-3.5" />
                     {t("replay")}
-                  </Button>
+                  </button>
                 </div>
               </div>
               <div style={STAGE_DOTS} className="overflow-hidden px-6 py-10">
@@ -245,7 +244,7 @@ export function Playground() {
             </div>
 
             {/* Controls card */}
-            <div className="rounded-[20px] border border-border bg-card p-5">
+            <div className="rounded-2xl border border-border bg-card p-5">
               <PresetSection presets={active.presets} onApply={applyPreset} />
               <div className={cn(active.presets.length > 0 && "mt-4 border-t border-border pt-4")}>
                 <Controls
@@ -263,7 +262,7 @@ export function Playground() {
             </div>
           </div>
         </div>
-      </div>
-    </ThreeColumnLayout>
+      </DocColumns>
+    </div>
   );
 }

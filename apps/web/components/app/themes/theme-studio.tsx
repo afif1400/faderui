@@ -163,7 +163,7 @@ export function ThemeStudio() {
             </div>
           </section>
 
-          <section className="min-w-0 overflow-hidden rounded-[20px] border border-border bg-card">
+          <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
             <div className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-2">
               <h2 className="text-sm font-medium text-foreground">{t("css")}</h2>
               <CopyButton

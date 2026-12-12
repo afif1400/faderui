@@ -1,8 +1,9 @@
 "use client";
 
 import { Bell, Download } from "lucide-react";
-import { type CSSProperties, type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
+import { STAGE_DOTS } from "@/components/app/docs/doc-layout";
 import { BookmarkButton } from "@/components/micro/bookmark-button";
 import { HoldToConfirm } from "@/components/micro/hold-to-confirm";
 import { LikeButton } from "@/components/micro/like-button";
@@ -34,13 +35,6 @@ import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { createToaster, ToastRegion } from "@/components/ui/toast";
-
-const STAGE_DOTS: CSSProperties = {
-  backgroundImage:
-    "radial-gradient(color-mix(in oklab, var(--foreground) 5.5%, transparent) 1px, transparent 1.2px)",
-  backgroundSize: "22px 22px",
-  backgroundPosition: "11px 11px",
-};
 
 /** One tile: Fader UI's studio card frame, dotted stage, and label. */
 function Tile({ label, children }: { label: string; children: ReactNode }) {

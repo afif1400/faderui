@@ -22,10 +22,9 @@ type Expand = {
   replay: () => void;
 };
 
-// The 11px control shape. The visible label is the first word of the
-// accessible name, so speech input can say what it sees.
+// Unified 32px preview toolbar control shape matching SpeedQuickToggle.
 const ICON_BUTTON_CLASS =
-  "inline-flex h-[34px] min-w-[34px] shrink-0 items-center justify-center gap-1.5 rounded-[11px] border border-border bg-card px-2 text-[13px] font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent sm:px-3";
+  "inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-2 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:px-2.5";
 
 const ExpandContext = createContext<Expand | null>(null);
 
@@ -74,7 +73,7 @@ export function PreviewExpandToggle({ className, label }: { className?: string; 
       title={t("expand")}
       className={cn(ICON_BUTTON_CLASS, className)}
     >
-      <Maximize2 aria-hidden="true" className="size-4" />
+      <Maximize2 aria-hidden="true" className="size-3.5" />
       {label ? <span className="hidden sm:inline">{label}</span> : null}
     </button>
   );
@@ -95,7 +94,7 @@ export function PreviewReplayToggle({ className, label }: { className?: string; 
       title={t("replay")}
       className={cn(ICON_BUTTON_CLASS, className)}
     >
-      <RotateCcw aria-hidden="true" className="size-4" />
+      <RotateCcw aria-hidden="true" className="size-3.5" />
       {label ? <span className="hidden sm:inline">{label}</span> : null}
     </button>
   );
@@ -157,7 +156,7 @@ export function PreviewExpandStage({
             title={t("replay")}
             className={ICON_BUTTON_CLASS}
           >
-            <RotateCcw aria-hidden="true" className="size-4" />
+            <RotateCcw aria-hidden="true" className="size-3.5" />
           </button>
           <button
             ref={exitRef}
@@ -167,7 +166,7 @@ export function PreviewExpandStage({
             title={t("exitTitle")}
             className={ICON_BUTTON_CLASS}
           >
-            <Minimize2 aria-hidden="true" className="size-4" />
+            <Minimize2 aria-hidden="true" className="size-3.5" />
           </button>
         </div>
       ) : null}

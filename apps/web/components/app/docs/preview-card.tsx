@@ -1,8 +1,9 @@
 "use client";
 
-import { type CSSProperties, type ReactNode, useId, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { useTranslations } from "use-intl";
 import { SpeedQuickToggle } from "@/components/app/chrome/speed-control";
+import { STAGE_DOTS } from "@/components/app/docs/doc-layout";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import type { SourceBundle, SourceRef } from "@/lib/source-cache";
 import { cn } from "@/lib/utils";
@@ -20,14 +21,6 @@ import { CodeHtml, sourceText } from "./source/code-html";
 import { SourceBrowser } from "./source/source-browser";
 
 const TRIGGER_CLASS = "h-8 rounded-lg px-3 py-0 text-[13.5px]";
-
-// Whisper-subtle dot grid behind the demo, 22px apart.
-const STAGE_DOTS: CSSProperties = {
-  backgroundImage:
-    "radial-gradient(color-mix(in oklab, var(--foreground) 5.5%, transparent) 1px, transparent 1.2px)",
-  backgroundSize: "22px 22px",
-  backgroundPosition: "11px 11px",
-};
 
 /**
  * One demo: the live preview on a dotted stage with Replay and Expand, and

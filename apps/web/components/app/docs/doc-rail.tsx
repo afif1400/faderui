@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 
 export type TocItem = { id: string; label: string };
 
-function RailCard({
+export function RailCard({
   title,
   children,
   className,
@@ -61,6 +61,7 @@ function OnThisPage({ items }: { items: TocItem[] }) {
   const [active, setActive] = useState(items[0]?.id);
 
   useEffect(() => {
+    if (typeof IntersectionObserver === "undefined") return;
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) if (entry.isIntersecting) setActive(entry.target.id);

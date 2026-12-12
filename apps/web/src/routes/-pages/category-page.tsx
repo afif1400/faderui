@@ -5,7 +5,6 @@ import { useTranslations } from "use-intl";
 import { JsonLd, type JsonLdSchema } from "@/components/app/analytics/json-ld";
 import { CategoryCatalog } from "@/components/app/docs/category-catalog";
 import { SoundGallery } from "@/components/app/docs/sound-gallery";
-import { WRAP } from "@/components/app/landing/home/section-heading";
 import { getTranslations } from "@/i18n/server";
 import { categoryPath } from "@/lib/component-paths";
 import { isComponentNew } from "@/lib/component-status";
@@ -138,7 +137,7 @@ export function CategoryPage({ data }: { data: CategoryPageData }) {
   const all = [...newComponents, ...components];
 
   return (
-    <div className={cn(WRAP, "pt-10 pb-20 sm:pt-14 sm:pb-28")}>
+    <div className="site-wrap pt-8 pb-20 sm:pt-14 sm:pb-28">
       <JsonLd data={data.jsonLd} />
       <header>
         <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">

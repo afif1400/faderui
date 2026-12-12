@@ -19,10 +19,11 @@ import {
   useReducedMotion,
   type Variants,
 } from "motion/react";
-import { type CSSProperties, type ReactNode, useId, useState } from "react";
+import { type ReactNode, useId, useState } from "react";
 import { useTranslations } from "use-intl";
 import { CodeBlock } from "@/components/app/docs/code-block";
-import { SECTION_HEADING } from "@/components/app/docs/doc-layout";
+import { SECTION_HEADING, STAGE_DOTS } from "@/components/app/docs/doc-layout";
+import { AnchorHeading } from "@/components/app/docs/heading-anchor";
 import {
   EASE_IN_OUT,
   EASE_OUT,
@@ -31,13 +32,6 @@ import {
 import type { HighlightedCode } from "@/lib/highlight";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { cn } from "@/lib/utils";
-
-const STAGE_DOTS: CSSProperties = {
-  backgroundImage:
-    "radial-gradient(color-mix(in oklab, var(--foreground) 10%, transparent) 1px, transparent 1.2px)",
-  backgroundSize: "22px 22px",
-  backgroundPosition: "11px 11px",
-};
 
 type RecipeDemo = "press" | "icon" | "reveal" | "layout" | "swap";
 
@@ -321,9 +315,9 @@ function GuideSection({
 }) {
   return (
     <section id={id} className="scroll-mt-24">
-      <h2 className={SECTION_HEADING}>
+      <AnchorHeading section={id} headingClassName={SECTION_HEADING}>
         {title}
-      </h2>
+      </AnchorHeading>
       <p className="mt-2.5 max-w-[42em] text-sm leading-6 text-muted-foreground sm:text-[15px]">
         {description}
       </p>
@@ -723,9 +717,9 @@ function ReplayButton({
       onClick={onClick}
       whileTap={reduce ? undefined : { scale: 0.97 }}
       transition={SPRING_PRESS}
-      className="inline-flex min-h-10 items-center gap-1.5 rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground outline-none transition-colors hover:border-border-strong hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
-      <RefreshCw className="size-3" aria-hidden="true" />
+      <RefreshCw className="size-3.5" aria-hidden="true" />
       {t("replay")}
     </motion.button>
   );

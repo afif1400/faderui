@@ -7,12 +7,16 @@ import { ThreeColumnLayout } from "@/components/app/chrome/three-column-layout";
 import { categoryPath, isDocsPath } from "@/lib/component-paths";
 import { usePathname } from "@/lib/navigation";
 
-/** Galleries that read as standalone pages, so they end with the site footer. */
-const FULL_WIDTH_PAGES = new Set([categoryPath("micro-interactions"), categoryPath("sounds")]);
+/** Galleries that read as standalone pages, so they frame themselves and end with the site footer. */
+const FULL_WIDTH_PAGES = new Set([
+  categoryPath("components"),
+  categoryPath("micro-interactions"),
+  categoryPath("sounds"),
+]);
 
 /**
  * The frame around a page. Docs pages get a centred column and draw their own
- * rail where they have one. Other pages frame themselves.
+ * rail where they have one. Standalone catalog pages frame themselves.
  */
 export function SiteFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -24,9 +28,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
   if (FULL_WIDTH_PAGES.has(pathname)) {
     return (
       <>
-        <div className="site-wrap min-w-0 pt-6 pb-8">
-          <PageTransition>{children}</PageTransition>
-        </div>
+        <PageTransition>{children}</PageTransition>
         <SiteFooter />
       </>
     );

@@ -105,7 +105,7 @@ export function SpeedPresets({
             aria-pressed={active}
             onClick={() => setSiteSpeed(preset)}
             className={cn(
-              "h-7 cursor-pointer rounded-[7px] px-2 text-xs font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent",
+              "h-7 cursor-pointer rounded-[7px] px-2 text-xs font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
               active
                 ? "bg-card text-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground",
@@ -157,10 +157,10 @@ export function SpeedQuickToggle({ className }: { className?: string }) {
       title={isSlow ? t("slowMoOn") : t("slowMoOff")}
       onClick={() => setSiteSpeed(isSlow ? 1 : 0.2)}
       className={cn(
-        "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border px-2 text-xs font-medium tabular-nums transition-colors motion-reduce:hidden",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+        "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium tabular-nums transition-colors motion-reduce:hidden",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         isSlow
-          ? "border-accent/45 bg-accent/12 text-foreground"
+          ? "border-border-strong bg-surface-2 text-foreground"
           : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground",
         className,
       )}
@@ -200,7 +200,7 @@ export function SpeedControl() {
         aria-label={t("chip", { value })}
         className={cn(
           "inline-flex h-9 cursor-pointer items-center gap-2 rounded-[10px] border bg-card pr-2.5 pl-2 text-[13px] font-semibold tabular-nums text-foreground transition-colors motion-reduce:hidden",
-          "hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+          "hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
           isAdjusted ? "border-accent/50" : "border-border",
         )}
       >

@@ -5,8 +5,7 @@ import { cn } from "@/lib/utils";
 
 /**
  * The docs grid, centred in the site's width: content, with an optional
- * sticky rail on each side. Only the playground uses the left one, for its
- * own list. Without rails the content takes the width.
+ * sticky rail on each side. Without rails the content takes the full site width.
  */
 export function ThreeColumnLayout({
   leftSidebar,
