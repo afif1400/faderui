@@ -1,10 +1,9 @@
 "use client";
 
-import { useInView } from "motion/react";
-import { useRef, useState } from "react";
+import { ArrowUpRight } from "lucide-react";
+import { useState } from "react";
 import { useTranslations } from "use-intl";
 import { DocSection } from "@/components/app/docs/doc-layout";
-import { NewBadge } from "@/components/app/docs/new-badge";
 import { PreviewFit } from "@/components/app/landing/preview-fit";
 import { getPreview, previews } from "@/components/previews";
 import { componentPath } from "@/lib/component-paths";
@@ -71,7 +70,7 @@ export function RelatedSection({
  */
 export function TileGrid({ children }: { children: React.ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-[20px] border border-border bg-card">
+    <div className="overflow-hidden rounded-2xl border border-border bg-card">
       <div className="-mr-px -mb-px grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4">{children}</div>
     </div>
   );
@@ -79,40 +78,36 @@ export function TileGrid({ children }: { children: React.ReactNode }) {
 
 export function Tile({ item, live = true }: { item: RelatedItem; live?: boolean }) {
   const t = useTranslations("Landing.card");
-  const ref = useRef<HTMLElement>(null);
-  const inView = useInView(ref, { once: true, margin: "200px 0px" });
   const [hover, setHover] = useState(false);
   const Preview = live ? previewFor(item) : undefined;
 
   return (
     <article
-      ref={ref}
-      className="group/tile relative flex h-[200px] min-w-0 flex-col overflow-hidden bg-card shadow-[inset_-1px_-1px_0_var(--border)] transition-colors duration-200 hover:bg-surface-2/50 sm:h-[220px]"
+      className="group/tile relative flex h-[196px] min-w-0 flex-col overflow-hidden bg-background shadow-[inset_-1px_-1px_0_var(--border)] transition-colors duration-200 hover:bg-card sm:h-[212px]"
       onPointerEnter={() => setHover(true)}
       onPointerLeave={() => setHover(false)}
     >
       {Preview ? (
-        inView ? (
-          <PreviewFit hover={hover} maxScale={1} stageWidth={400} className="m-0 rounded-none bg-transparent p-3">
-            <Preview />
-          </PreviewFit>
-        ) : (
-          <div aria-hidden="true" className="min-h-0 flex-1" />
-        )
+        <PreviewFit hover={hover} maxScale={0.95} stageWidth={400} className="m-0 rounded-none bg-transparent p-3">
+          <Preview />
+        </PreviewFit>
       ) : (
         <p className="line-clamp-4 flex-1 px-3.5 pt-3.5 text-sm text-muted-foreground">
           {item.description}
         </p>
       )}
-      <div className="flex min-w-0 items-center justify-between gap-2 px-3.5 pt-2 pb-3 text-[13px]">
-        <span className="truncate font-semibold text-foreground">{item.name}</span>
-        {item.badge === "new" ? <NewBadge launchedAt={item.launchedAt} /> : null}
+      <div className="flex min-w-0 items-center justify-between gap-2 border-t border-border/70 px-3.5 py-2.5 text-[13px]">
+        <span className="truncate font-medium text-foreground">{item.name}</span>
+        <ArrowUpRight
+          aria-hidden="true"
+          className="size-3.5 shrink-0 text-ink-3 transition-transform duration-150 group-hover/tile:translate-x-0.5 group-hover/tile:-translate-y-0.5 group-hover/tile:text-foreground"
+        />
       </div>
       <Link
         href={item.href ?? componentPath(item.category, item.slug)}
         prefetch={false}
         aria-label={t("view", { name: item.name })}
-        className="absolute inset-0 z-20 outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-inset"
+        className="absolute inset-0 z-20 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
       />
     </article>
   );

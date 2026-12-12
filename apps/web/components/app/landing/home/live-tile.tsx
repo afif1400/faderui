@@ -75,15 +75,15 @@ export function LiveTile({
 
       <div
         className={cn(
-          "flex min-w-0 items-center justify-between gap-3 px-5 py-3.5 sm:px-6",
-          !isFlush && "border-t border-border bg-card",
+          "flex min-w-0 items-center justify-between gap-3 border-t border-border/70 px-5 py-3.5 sm:px-6",
+          !isFlush && "bg-card",
         )}
       >
         <div className="min-w-0">
           <Link
             href={tile.href}
             prefetch={false}
-            className="block truncate text-[13.5px] font-medium text-foreground outline-none after:absolute after:inset-0 after:z-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-accent"
+            className="block truncate text-[13.5px] font-medium text-foreground outline-none after:absolute after:inset-0 after:z-0 focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring"
           >
             {tile.name}
           </Link>
@@ -106,8 +106,8 @@ export function LiveTile({
 }
 
 /**
- * Flush Swiss hairline exhibition grid on the home page (`layout="wall"`)
- * and spacious card grid on category index pages (`layout="even"`).
+ * Flush architectural hairline exhibition grid used on both the home showcase
+ * (`layout="wall"`) and category index pages (`layout="even"`).
  */
 export function TileFrame({
   tiles,
@@ -124,10 +124,10 @@ export function TileFrame({
   return (
     <div
       className={cn(
-        "grid grid-cols-1",
+        "grid grid-cols-1 gap-px bg-border",
         isWall
-          ? "gap-px bg-border md:grid-cols-2 lg:grid-cols-12"
-          : "gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-3",
+          ? "md:grid-cols-2 lg:grid-cols-12"
+          : "overflow-hidden rounded-2xl border border-border md:grid-cols-2 xl:grid-cols-3",
         className,
       )}
     >
@@ -135,11 +135,11 @@ export function TileFrame({
         <LiveTile
           key={tile.key}
           tile={tile}
-          variant={isWall ? "flush" : "card"}
-          showSummary={!isWall}
+          variant="flush"
+          showSummary={false}
           className={cn(
             isWall && WALL_SPANS[index % WALL_SPANS.length],
-            roomy && "min-h-[20.5rem] sm:min-h-[21.5rem]",
+            roomy && "min-h-[19.5rem] sm:min-h-[21rem]",
           )}
         />
       ))}

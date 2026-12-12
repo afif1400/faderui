@@ -21,10 +21,10 @@ import { SourceBrowser } from "./source/source-browser";
 
 const TRIGGER_CLASS = "h-8 rounded-lg px-3 py-0 text-[13.5px]";
 
-// A dot grid behind the demo, 22px apart, in a tenth of the ink.
+// Whisper-subtle dot grid behind the demo, 22px apart.
 const STAGE_DOTS: CSSProperties = {
   backgroundImage:
-    "radial-gradient(color-mix(in oklab, var(--foreground) 10%, transparent) 1px, transparent 1.2px)",
+    "radial-gradient(color-mix(in oklab, var(--foreground) 5.5%, transparent) 1px, transparent 1.2px)",
   backgroundSize: "22px 22px",
   backgroundPosition: "11px 11px",
 };
@@ -66,11 +66,11 @@ export function PreviewCard({
 
   return (
     <PreviewExpand stageId={stageId}>
-      <div className="overflow-hidden rounded-[20px] border border-border bg-card">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card">
         <div style={STAGE_DOTS}>
-          <div className="flex items-center justify-between gap-3 px-3 pt-3 sm:pl-5">
+          <div className="flex items-center justify-between gap-3 px-4 pt-3.5 sm:pl-5">
             {title ? (
-              <h2 className="min-w-0 truncate font-sans text-[15px] font-semibold text-foreground">
+              <h2 className="min-w-0 truncate font-sans text-[13.5px] font-medium text-muted-foreground">
                 {title}
               </h2>
             ) : (

@@ -12,9 +12,9 @@ export type Neighbor = { name: string; href: string };
 export const DOC_FOCUS =
   "outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-/** The 11px control shape of the docs pages: toolbar buttons, pager links. */
+/** The control shape of the docs pages: toolbar buttons, pager links. */
 export const DOC_CONTROL = cn(
-  "inline-flex h-[34px] shrink-0 items-center gap-2 rounded-[11px] border border-border bg-card px-3 text-[13.5px] font-medium text-muted-foreground transition-colors duration-150 hover:border-border-strong hover:text-foreground",
+  "inline-flex h-8.5 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:border-border-strong hover:text-foreground",
   DOC_FOCUS,
 );
 
@@ -119,7 +119,7 @@ export function DocColumns({
   );
 }
 
-/** The page title in wide Anybody, its one-line summary, and its tags. */
+/** The page title in crisp Geist SemiBold, its one-line summary, and its tags. */
 export function DocTitle({
   title,
   summary,
@@ -132,15 +132,15 @@ export function DocTitle({
 }) {
   return (
     <header id="overview" className="scroll-mt-24">
-      <h1 className="font-display text-[clamp(2.75rem,6vw,5.5rem)] leading-[0.92] font-extrabold tracking-[-0.03em] text-balance break-words text-foreground [font-stretch:118%]">
+      <h1 className="font-sans text-[clamp(2rem,4vw,3.15rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance break-words text-foreground">
         {title}
       </h1>
       {summary ? (
-        <p className="mt-4 max-w-[38em] text-[16.5px] text-pretty text-muted-foreground sm:text-lg">
+        <p className="mt-3 max-w-[42em] text-[15.5px] leading-relaxed text-pretty text-muted-foreground sm:text-base">
           {summary}
         </p>
       ) : null}
-      {children ? <div className="mt-5 flex flex-wrap items-center gap-2">{children}</div> : null}
+      {children ? <div className="mt-4 flex flex-wrap items-center gap-2">{children}</div> : null}
     </header>
   );
 }
@@ -148,15 +148,15 @@ export function DocTitle({
 /** A small label under the title: the category, a New mark. */
 export function DocTag({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-[12.5px] text-muted-foreground">
+    <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground">
       {children}
     </span>
   );
 }
 
-/** Section heading size on the docs pages: Anybody, a little wide. */
+/** Section heading size on the docs pages: crisp tight-tracked Geist. */
 export const SECTION_HEADING =
-  "font-display text-[26px] leading-[1.05] font-bold tracking-[-0.015em] text-foreground sm:text-[30px] [font-stretch:104%]";
+  "font-sans text-[22px] leading-[1.14] font-semibold tracking-[-0.03em] text-foreground sm:text-[26px]";
 
 /** One section of a docs page, with a linkable heading. */
 export function DocSection({

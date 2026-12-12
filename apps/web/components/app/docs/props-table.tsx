@@ -69,24 +69,24 @@ export function PropsTable({
             </div>
             <div className="divide-y divide-border">
               {doc.props.map((prop) => (
-                <div key={prop.name} className={`grid grid-cols-1 gap-1.5 px-4 py-3 sm:gap-4 ${COLUMNS}`}>
-                  <code className="min-w-0 font-mono text-[13px] wrap-anywhere text-success">
+                <div key={prop.name} className={`grid grid-cols-1 gap-1.5 px-4 py-3.5 sm:gap-4 ${COLUMNS}`}>
+                  <code className="min-w-0 font-mono text-[13px] font-medium wrap-anywhere text-foreground">
                     {prop.name}
                     {prop.required ? "" : "?"}
                   </code>
-                  <div className="min-w-0 text-sm text-muted-foreground max-sm:order-2">
+                  <div className="min-w-0 text-[13.5px] leading-relaxed text-muted-foreground max-sm:order-2">
                     {prop.description ? <p>{prop.description}</p> : null}
                     {/* Most descriptions already end with their default. */}
                     {prop.defaultValue && !prop.description?.includes("Default") ? (
                       <p className="mt-1">
                         {t("default")}{" "}
-                        <code className="font-mono text-[12.5px] wrap-anywhere text-foreground">
+                        <code className="rounded bg-surface-2 px-1 py-0.5 font-mono text-[12px] wrap-anywhere text-foreground">
                           {prop.defaultValue}
                         </code>
                       </p>
                     ) : null}
                   </div>
-                  <code className="min-w-0 font-mono text-[12.5px] wrap-anywhere text-sky max-sm:order-1">
+                  <code className="min-w-0 font-mono text-[12px] wrap-anywhere text-muted-foreground max-sm:order-1">
                     {prop.type}
                   </code>
                 </div>

@@ -29,11 +29,15 @@ export function InstallLine({ slug, className }: { slug: string; className?: str
         $
       </span>
       <code className="flex min-w-0 flex-1 items-baseline truncate whitespace-nowrap text-muted-foreground">
-        <span className="shrink-0">{COMMAND_PREFIX}&nbsp;</span>
+        <span className="hidden shrink-0 @[20rem]:inline">{COMMAND_PREFIX}&nbsp;</span>
+        <span className="shrink-0 @[20rem]:hidden">shadcn add&nbsp;</span>
         <span className="hidden text-ink-3 @[30rem]:inline">{displayHost}</span>
-        <span className="text-ink-3 @[30rem]:hidden">…</span>
-        <span className="shrink-0 text-ink-3">/r/</span>
-        <span className="shrink-0 font-medium text-foreground">{slug}.json</span>
+        <span className="hidden text-ink-3 @[20rem]:inline @[30rem]:hidden">…</span>
+        <span className="hidden shrink-0 text-ink-3 @[20rem]:inline">/r/</span>
+        <span className="min-w-0 truncate font-medium text-foreground">
+          {slug}
+          <span className="hidden @[20rem]:inline">.json</span>
+        </span>
       </code>
       <CopyButton text={command} className="shrink-0 rounded-[9px]" />
     </div>

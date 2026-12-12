@@ -4,11 +4,20 @@
     "new": "New",
     "ogImageAlt": "{name} by Fader UI",
     "components": {
-      "title": "Animated React components to slow down and copy",
-      "heading": "Animated React components",
-      "description": "Animated, agent-operable React components built on UI SDK and Tailwind CSS. Slow any demo with Speed in the top bar, then take its TypeScript source into your app.",
+      "title": "Animated React components for people and agents",
+      "heading": "Components",
+      "description": "Accessible, agent-operable React components built on UI SDK and Tailwind CSS. Preview any component live and copy its TypeScript source.",
       "allLabel": "All animated components",
-      "count": "{count, plural, one {# component} other {# components}}"
+      "count": "{count, plural, one {# component} other {# components}}",
+      "filterLabel": "Filter components by family",
+      "searchPlaceholder": "Filter components…",
+      "empty": "No components match that filter.",
+      "filters": {
+        "all": "All",
+        "overlays": "Overlays & Menus",
+        "forms": "Forms & Inputs",
+        "layout": "Layout & Data"
+      }
     },
     "micro-interactions": {
       "title": "React Micro-interactions",
@@ -32,14 +41,31 @@
       "title": "UI Sound Effects for React",
       "heading": "Sounds",
       "subheading": "Short interface sounds, made in the browser as they play. Press a pad to hear one.",
-      "description": "Tactile UI sound presets for React, synthesized with Web Audio when they play, with zero audio files. Install any preset with one shadcn command.",
+      "description": "Tactile UI sound presets synthesized live in the browser with the Web Audio API—zero .mp3 or .wav files to host. Audition any pad below, then copy the install command or pass sound to any Fader UI component.",
       "allLabel": "All sounds",
       "count": "{count, plural, one {# sound} other {# sounds}}",
-      "muted": "Sounds are muted. Turn them on",
-      "keysHint": "Press any sound pad to hear it, or open a preset for its source and install command.",
+      "muted": "Sounds are muted — click to enable",
+      "keysHint": "Click any pad to hear it live.",
       "play": "Play {name}",
       "open": "Open {name} docs",
-      "code": "Code"
+      "code": "Source",
+      "copyCli": "Copy CLI",
+      "filterLabel": "Filter sounds by category",
+      "filters": {
+        "all": "All",
+        "clicks": "Clicks & Keys",
+        "toggles": "Toggles & Detents",
+        "feedback": "Feedback & Alerts",
+        "motion": "Motion & Drag"
+      },
+      "how": {
+        "zeroTitle": "Zero audio files",
+        "zeroBody": "Synthesized mathematically in TypeScript via Web Audio. Nothing to host or preload.",
+        "auditionTitle": "Audition live",
+        "auditionBody": "Press any pad below to test feel, pitch, and decay directly in your browser.",
+        "useTitle": "One hook or prop",
+        "useBody": "Call useSound(clickSound) in any handler, or pass sound to Fader UI controls."
+      }
     }
   },
   "component": {
