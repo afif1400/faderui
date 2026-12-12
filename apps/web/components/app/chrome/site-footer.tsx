@@ -87,7 +87,6 @@ export function SiteFooter() {
       id: "faderui",
       title: t("footer.columns.faderui"),
       links: [
-        { href: "/workbench", label: t("header.workbench") },
         { href: "/playground", label: t("header.playground") },
         { href: "/themes", label: t("header.themes") },
         { href: GITHUB_URL, label: t("footer.github") },

@@ -86,13 +86,12 @@ import {
   whooshSound,
 } from "@/lib/sounds";
 import { cn } from "@/lib/utils";
-import { AiAgentWorkbench } from "@/components/app/workbench/ai-agent-workbench";
 import { TileFrame } from "./live-tile";
 import { WRAP } from "./section-heading";
 import { WALL_FILTERS, type WallFilter, wallTiles } from "./wall-picks";
 
-const CATEGORY_COUNTS: Record<Exclude<WallFilter, "all" | "ai-workbench">, number> = {
-  components: findCategory("components")?.components.length ?? 60,
+const CATEGORY_COUNTS: Record<Exclude<WallFilter, "all">, number> = {
+  components: findCategory("components")?.components.length ?? 55,
   "micro-interactions": findCategory("micro-interactions")?.components.length ?? 14,
   sounds: findCategory("sounds")?.components.length ?? 28,
 };
@@ -253,7 +252,7 @@ function WallFilterControl({
             className="px-2 text-xs sm:px-3 sm:text-sm"
           >
             <span>{t(`filters.${filter}`)}</span>
-            {filter !== "all" && filter !== "ai-workbench" ? (
+            {filter !== "all" ? (
               <span className="ml-1.5 hidden font-mono text-[11px] text-ink-3 tabular-nums sm:inline">
                 {CATEGORY_COUNTS[filter]}
               </span>
@@ -896,9 +895,7 @@ export function LiveWall({ className }: { className?: string }) {
   const t = useTranslations("Landing.wall");
   const [filter, setFilter] = useState<WallFilter>("all");
   const tiles =
-    filter === "all" || filter === "ai-workbench" || filter === "sounds"
-      ? []
-      : wallTiles(registry, filter);
+    filter === "all" || filter === "sounds" ? [] : wallTiles(registry, filter);
 
   return (
     <section
@@ -934,8 +931,6 @@ export function LiveWall({ className }: { className?: string }) {
             <WaterfallShowcaseCell />
             <MicroAndAudioShowcaseCell />
           </div>
-        ) : filter === "ai-workbench" ? (
-          <AiAgentWorkbench embedded />
         ) : filter === "sounds" ? (
           <SoundsShowcaseGrid />
         ) : (

@@ -95,18 +95,3 @@ export function playgroundMarkdown() {
   ];
   return page("/playground", copy.meta.title, copy.meta.description, body);
 }
-
-/** /workbench: composite AI Agent Workbench showcase. */
-export function workbenchMarkdown() {
-  const copy = messages.Pages.workbench;
-  const body = [
-    copy.header.body,
-    "",
-    "- **Components combined:** `AiPromptInput`, `ReasoningTrace`, `ToolCallGroup` / `ToolCallCard`, `StreamingText`, `ArtifactSplitView`, `Switch`, `Slider`, `RollingCounter`, `StatusDot`, and `HoldToConfirm`.",
-    "- **Runtime operability:** The run is scripted and calls no model. Its two `createAgent().act()` steps are real: they operate mounted `@ui-sdk/react` controls, and the strip below shows live `createAgent().snapshot()` state, with no CSS selectors.",
-    "- **Synthesized sound:** Plays zero-asset Web Audio presets (`click`, `tick`, `toggle-on`, `detent`, `pop-in`, `success-chime`) on each milestone.",
-    "",
-    `Agent operability & MCP docs: ${url("/docs/ai-agents.md")}`,
-  ];
-  return page("/workbench", copy.meta.title, copy.meta.description, body);
-}
