@@ -16,7 +16,7 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
     <a href="https://ui-sdk.dev"><img src="https://img.shields.io/badge/UI%20SDK-0.1.0--beta.25-black" alt="UI SDK 0.1.0-beta.25" /></a>
-    <a href="https://faderui.pages.dev/components"><img src="https://img.shields.io/badge/catalog-97%20items-bf5520" alt="97 catalog items" /></a>
+    <a href="https://faderui.pages.dev/components"><img src="https://img.shields.io/badge/catalog-97%20items-111111" alt="97 catalog items" /></a>
     <a href="https://faderui.pages.dev/skill.md"><img src="https://img.shields.io/badge/agent%20coverage-69%2F69%20verified-16a34a" alt="69/69 agent coverage verified" /></a>
   </p>
 </div>
