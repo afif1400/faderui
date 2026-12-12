@@ -380,6 +380,7 @@ export function FloatingDock({
   return (
     <FloatingDockRoot
       {...props}
+      role="group"
       aria-label={resolvedLabel}
       activeId={currentActiveId ?? ""}
       itemIds={itemIds}
