@@ -257,6 +257,9 @@ export function InlineEdit({
 
   const startEditing = () => {
     if (disabled) return;
+    // Removing a focused input does not fire blur in every browser, so a skip
+    // left over from the last Enter or Escape must not swallow this session's blur.
+    skipNextBlurRef.current = false;
     setDraft(committedValue);
     setEditing(true);
     if (sound) playTick({ pitch: 1.04 });
@@ -299,9 +302,9 @@ export function InlineEdit({
     if (returnFocus) restoreFocusToTrigger();
   };
 
-  const handleKeyDown = (event: ReactKeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.nativeEvent.isComposing) return;
-    if (event.key === "Enter") {
+    if (event.key === "Enter" && event.target === inputRef.current) {
       event.preventDefault();
       skipNextBlurRef.current = true;
       handleCommit(draft, true);
@@ -319,6 +322,7 @@ export function InlineEdit({
   return (
     <InlineEditRoot
       {...props}
+      role="group"
       aria-label={resolvedLabel}
       value={committedValue}
       draft={draft}
@@ -337,6 +341,20 @@ export function InlineEdit({
           initial={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={swap}
+          onKeyDown={handleKeyDown}
+          onBlur={(event) => {
+            // Tab from the input to Save or Cancel stays inside the editor.
+            if (event.currentTarget.contains(event.relatedTarget)) return;
+            if (skipNextBlurRef.current) {
+              skipNextBlurRef.current = false;
+              return;
+            }
+            if (submitOnBlur) {
+              handleCommit(draft, false);
+            } else {
+              handleCancel(false);
+            }
+          }}
           className="flex w-full items-center gap-1.5"
         >
           <input
@@ -345,18 +363,6 @@ export function InlineEdit({
             disabled={disabled}
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={handleKeyDown}
-            onBlur={() => {
-              if (skipNextBlurRef.current) {
-                skipNextBlurRef.current = false;
-                return;
-              }
-              if (submitOnBlur) {
-                handleCommit(draft, false);
-              } else {
-                handleCancel(false);
-              }
-            }}
             aria-label={ariaLabel ?? t("inputLabel")}
             placeholder={resolvedPlaceholder}
             className={cn(

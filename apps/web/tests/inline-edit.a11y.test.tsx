@@ -82,4 +82,32 @@ describe("InlineEdit", () => {
     );
     expect(refusedLocked.ok).toBe(false);
   });
+
+  test("keeps Save and Cancel reachable by keyboard and commits on a later blur", () => {
+    const { container, getByTestId } = render(<ControlledInlineEdit />);
+    const scoped = within(container);
+
+    // An Enter commit must not swallow the blur of the next edit session.
+    fireEvent.click(scoped.getByRole("button", { name: /Document title/ }));
+    fireEvent.change(scoped.getByRole("textbox", { name: "Document title" }), {
+      target: { value: "First" },
+    });
+    fireEvent.keyDown(scoped.getByRole("textbox", { name: "Document title" }), { key: "Enter" });
+    expect(getByTestId("committed").textContent).toBe("First");
+
+    fireEvent.click(scoped.getByRole("button", { name: /Document title/ }));
+    const input = scoped.getByRole("textbox", { name: "Document title" });
+    fireEvent.change(input, { target: { value: "Second" } });
+
+    // Tab from the input to Save stays inside the editor.
+    const save = scoped.getByRole("button", { name: "Save edit" });
+    fireEvent.blur(input, { relatedTarget: save });
+    expect(scoped.queryByRole("textbox", { name: "Document title" })).not.toBeNull();
+    expect(getByTestId("committed").textContent).toBe("First");
+
+    // Leaving the editor commits.
+    fireEvent.blur(save, { relatedTarget: null });
+    expect(scoped.queryByRole("textbox", { name: "Document title" })).toBeNull();
+    expect(getByTestId("committed").textContent).toBe("Second");
+  });
 });
