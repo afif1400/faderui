@@ -12,7 +12,7 @@ import { Link } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { SECTION_GAP, WRAP } from "./section-heading";
 
-/** The home FAQ: the heading beside the questions, kept in view while a long answer scrolls past. */
+/** The home FAQ: sticky left heading with 6 engineering questions in a flush hairline accordion. */
 export function FaqList({ className }: { className?: string }) {
   const t = useTranslations("Landing.faq");
   const items = useFaqItems();
@@ -29,13 +29,16 @@ export function FaqList({ className }: { className?: string }) {
       <div className="md:sticky md:top-24">
         <h2
           id="faq-heading"
-          className="text-balance font-display text-[clamp(1.75rem,2.9vw,2.45rem)] leading-[1.06] tracking-[-0.025em] [font-variation-settings:'wdth'_102,'wght'_560]"
+          className="text-balance font-sans text-[clamp(1.65rem,2.75vw,2.25rem)] leading-[1.08] font-semibold tracking-[-0.035em] text-foreground"
         >
           {t("title")}
         </h2>
+        <p className="mt-2.5 max-w-[30ch] text-[15px] leading-relaxed text-muted-foreground">
+          {t("subtitle")}
+        </p>
         <Link
           href="/docs/getting-started"
-          className="mt-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+          className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {t("docsLink")}
           <ArrowRight aria-hidden="true" className="size-3.5" />
@@ -45,7 +48,7 @@ export function FaqList({ className }: { className?: string }) {
         {items.map((item) => (
           <AccordionItem key={item.id} value={item.id}>
             <AccordionHeader>
-              <AccordionTrigger className="px-1 py-5 text-[15.5px] font-semibold hover:bg-transparent hover:text-fader-accent">
+              <AccordionTrigger className="px-1 py-4.5 text-[15px] font-medium hover:bg-transparent hover:text-foreground">
                 {item.title}
               </AccordionTrigger>
             </AccordionHeader>

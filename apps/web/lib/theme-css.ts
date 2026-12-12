@@ -15,35 +15,35 @@ export const THEME_CSS = `@custom-variant dark (&:where(.dark, .dark *));
 
 :root {
     /* Base palette */
-    --background: oklch(99% 0.004 270);
-    --foreground: oklch(22% 0.075 270);
-    --card: oklch(96.5% 0.012 270);
-    --muted-foreground: oklch(50% 0.06 270);
-    --border: oklch(22% 0.075 270 / 0.08);
+    --background: #ffffff;
+    --foreground: #09090b;
+    --card: #fafafa;
+    --muted-foreground: #52525b;
+    --border: rgb(9 9 11 / 0.085);
     /* Fader UI extensions */
-    --border-strong: rgb(17 18 20 / 0.16);
-    --surface-2: #f1f1ee;
-    --surface-3: #e7e7e2;
-    --sky: #2a66c8;
-    --fader-accent: #bf5520;
+    --border-strong: rgb(9 9 11 / 0.16);
+    --surface-2: #f4f4f5;
+    --surface-3: #e4e4e7;
+    --sky: #2563eb;
+    --fader-accent: #09090b;
     --fader-accent-foreground: #ffffff;
     --neon: oklch(80% 0.22 145);
-    --danger: oklch(62% 0.22 25);
-    --success: #0f7a5c;
-    --warning: oklch(78% 0.18 75);
-    --glass-bg: oklch(99% 0.004 270 / 0.55);
-    --glass-border: oklch(22% 0.075 270 / 0.08);
-    --glass-strong-bg: rgb(255 255 255 / 0.7);
-    --glass-thin-bg: rgb(255 255 255 / 0.45);
+    --danger: oklch(57.7% 0.245 27.325);
+    --success: #15803d;
+    --warning: oklch(72% 0.17 75);
+    --glass-bg: rgb(255 255 255 / 0.72);
+    --glass-border: rgb(9 9 11 / 0.085);
+    --glass-strong-bg: rgb(255 255 255 / 0.85);
+    --glass-thin-bg: rgb(255 255 255 / 0.55);
     /* shadcn semantic tokens */
     --card-foreground: var(--foreground);
-    --popover: var(--card);
+    --popover: #ffffff;
     --popover-foreground: var(--foreground);
-    --primary: oklch(22% 0.075 270);
-    --primary-foreground: oklch(99% 0.004 270);
-    --secondary: var(--card);
+    --primary: #09090b;
+    --primary-foreground: #ffffff;
+    --secondary: var(--surface-2);
     --secondary-foreground: var(--foreground);
-    --muted: var(--card);
+    --muted: var(--surface-2);
     --accent: var(--fader-accent);
     --accent-foreground: var(--fader-accent-foreground);
     --destructive: var(--danger);
@@ -52,24 +52,25 @@ export const THEME_CSS = `@custom-variant dark (&:where(.dark, .dark *));
 }
 
 .dark {
-    --background: oklch(17% 0.03 270);
-    --foreground: oklch(96% 0.01 270);
-    --card: oklch(21% 0.035 270);
-    --muted-foreground: oklch(68% 0.04 270);
+    --background: #09090b;
+    --foreground: #f4f4f5;
+    --card: #111113;
+    --muted-foreground: #a1a1aa;
     --border: rgb(255 255 255 / 0.085);
     --border-strong: rgb(255 255 255 / 0.16);
     --surface-2: #18181b;
-    --surface-3: #222226;
-    --sky: #9cc4ff;
-    --success: #7fe0c0;
-    --fader-accent: #ffad7a;
-    --fader-accent-foreground: #2a1408;
-    --primary: oklch(96% 0.01 270);
-    --primary-foreground: oklch(17% 0.03 270);
-    --glass-bg: oklch(21% 0.035 270 / 0.55);
-    --glass-border: oklch(96% 0.01 270 / 0.08);
-    --glass-strong-bg: oklch(21% 0.035 270 / 0.6);
-    --glass-thin-bg: oklch(17% 0.03 270 / 0.45);
+    --surface-3: #242429;
+    --sky: #60a5fa;
+    --success: #4ade80;
+    --fader-accent: #fafafa;
+    --fader-accent-foreground: #09090b;
+    --popover: #111113;
+    --primary: #fafafa;
+    --primary-foreground: #09090b;
+    --glass-bg: rgb(17 17 19 / 0.68);
+    --glass-border: rgb(255 255 255 / 0.085);
+    --glass-strong-bg: rgb(17 17 19 / 0.8);
+    --glass-thin-bg: rgb(9 9 11 / 0.55);
 }
 
 @theme inline {

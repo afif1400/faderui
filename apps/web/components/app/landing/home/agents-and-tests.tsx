@@ -294,7 +294,7 @@ function AgentPanel() {
                     key={entry.ref ?? label}
                     className={cn(
                       "px-5 py-3.5 transition-colors duration-150",
-                      isHighlighted && "bg-accent/10",
+                      isHighlighted && "bg-surface-2",
                     )}
                   >
                     <div className="flex items-center justify-between gap-3">
@@ -307,7 +307,7 @@ function AgentPanel() {
                       <span
                         className={cn(
                           "shrink-0 font-mono text-xs tabular-nums transition-colors",
-                          isTruthy ? "font-medium text-fader-accent" : "text-ink-3",
+                          isTruthy ? "font-medium text-foreground" : "text-ink-3",
                         )}
                       >
                         {stateText}
@@ -382,7 +382,7 @@ function SpecLedger() {
             index % 2 === 1 && "border-l border-border pl-6 lg:border-l lg:pl-7",
           )}
         >
-          <dt className="font-display text-[clamp(1.6rem,2.6vw,2.15rem)] leading-none tracking-[-0.025em] text-foreground tabular-nums [font-variation-settings:'wdth'_102,'wght'_560]">
+          <dt className="font-sans text-[clamp(1.6rem,2.5vw,2.1rem)] leading-none font-semibold tracking-[-0.035em] text-foreground tabular-nums">
             {key === "agentCoverage"
               ? t("agentCoverage.metric", { count: INTERACTIVE_COUNT })
               : t(`${key}.metric`)}

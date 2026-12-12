@@ -3,10 +3,11 @@ import { useTranslations } from "use-intl";
 import { Link } from "@/lib/navigation";
 import { SITE_URL } from "@/lib/site";
 
-// Four core questions: licensing, copy-paste installs, agent operability, and motion/theming.
-const FAQ_IDS = ["free", "install", "agents", "motion"] as const;
+// Six engineering questions covering license, ownership, stack compatibility, runtime agents, MCP, and audio/motion.
+const FAQ_IDS = ["free", "install", "stack", "agents", "mcp", "audio"] as const;
 
-const linkClass = "text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-accent";
+const linkClass =
+  "text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground";
 
 const code = (chunks: ReactNode) => (
   <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground [overflow-wrap:anywhere] box-decoration-clone">
@@ -31,9 +32,10 @@ export function useFaqItems() {
       ),
     }),
     install: t.rich("install.answer", {
-      command: `npx shadcn@latest add ${SITE_URL}/r/button.json`,
+      command: `npx shadcn@latest add ${SITE_URL}/r/slider.json`,
       code,
     }),
+    stack: t.rich("stack.answer", { code }),
     agents: t.rich("agents.answer", {
       code,
       link: (chunks) => (
@@ -42,7 +44,8 @@ export function useFaqItems() {
         </Link>
       ),
     }),
-    motion: t.rich("motion.answer", {
+    mcp: t.rich("mcp.answer", { code }),
+    audio: t.rich("audio.answer", {
       code,
       link: (chunks) => (
         <Link className={linkClass} href="/themes">

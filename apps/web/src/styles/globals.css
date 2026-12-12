@@ -1,54 +1,54 @@
 @import "@ui-sdk/core/layer.css";
 @import "tailwindcss";
-@import "@fontsource-variable/onest";
-@import "@fontsource-variable/anybody/wdth.css";
-@import "@fontsource/fragment-mono";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-    --font-ui: "Onest Variable";
-    --font-head: "Anybody Variable";
-    --font-code: "Fragment Mono";
+    --font-ui: "Geist Variable";
+    --font-head: "Geist Variable";
+    --font-code: "Geist Mono Variable";
     /* The page's side margin and the content's widest measure. */
     --gutter: clamp(16px, 4vw, 48px);
     --site-max: 1296px;
 }
 
 :root {
-    /* Light mode. Crisp gallery paper, whisper hairlines, apricot for hardware signals. */
-    --background: #f8f8f6;
-    --foreground: #111214;
-    --card: #ffffff;
-    --muted-foreground: #575960;
-    --border: rgb(17 18 20 / 0.085);
+    /* Light mode: crisp pure monochrome gallery canvas, whisper hairlines. */
+    --background: #ffffff;
+    --foreground: #09090b;
+    --card: #fafafa;
+    --muted-foreground: #52525b;
+    --border: rgb(9 9 11 / 0.085);
     /* Fader UI extensions (no shadcn equivalent). */
-    --border-strong: rgb(17 18 20 / 0.16);
-    --surface-2: #f1f1ee;
-    --surface-3: #e7e7e2;
-    --ink-3: #74767e;
-    --sky: #2a66c8;
-    /* Fader UI's brand highlight (checked, selected, active). Its own token so a
-       shadcn app's --accent (a pale hover gray there) stays as it is. */
-    --fader-accent: #bf5520;
+    --border-strong: rgb(9 9 11 / 0.16);
+    --surface-2: #f4f4f5;
+    --surface-3: #e4e4e7;
+    --ink-3: #71717a;
+    --sky: #2563eb;
+    /* Fader UI's active control token (checked, selected, active). Monochrome
+       by default so components drop cleanly into any product; Theme Studio
+       overrides this single token for branded palettes. */
+    --fader-accent: #09090b;
     --fader-accent-foreground: #ffffff;
     --neon: oklch(80% 0.22 145);
-    --danger: oklch(62% 0.22 25);
-    --success: #0f7a5c;
-    --warning: oklch(78% 0.18 75);
-    --glass-bg: rgb(255 255 255 / 0.65);
-    --glass-border: rgb(17 18 20 / 0.08);
-    --glass-strong-bg: rgb(255 255 255 / 0.78);
-    --glass-thin-bg: rgb(255 255 255 / 0.5);
-    --gradient-bg: linear-gradient(135deg, #f8f8f6 0%, #f1f1ee 100%);
-    /* The fade: apricot into sky. Speed slider fill, chart lines, timelines. */
-    --fade: linear-gradient(90deg, var(--fader-accent), var(--sky));
+    --danger: oklch(57.7% 0.245 27.325);
+    --success: #15803d;
+    --warning: oklch(72% 0.17 75);
+    --glass-bg: rgb(255 255 255 / 0.72);
+    --glass-border: rgb(9 9 11 / 0.085);
+    --glass-strong-bg: rgb(255 255 255 / 0.85);
+    --glass-thin-bg: rgb(255 255 255 / 0.55);
+    --gradient-bg: linear-gradient(135deg, #ffffff 0%, #f4f4f5 100%);
+    /* Tonal fade for fader rails and sliders. */
+    --fade: linear-gradient(90deg, #09090b, #52525b);
     /* shadcn semantic tokens, mapped onto the base. */
     --card-foreground: var(--foreground);
-    --popover: var(--card);
+    --popover: #ffffff;
     --popover-foreground: var(--foreground);
-    --primary: #111214;
-    --primary-foreground: #f8f8f6;
+    --primary: #09090b;
+    --primary-foreground: #ffffff;
     --secondary: var(--surface-2);
     --secondary-foreground: var(--foreground);
     --muted: var(--surface-2);
@@ -56,31 +56,32 @@
     --accent-foreground: var(--fader-accent-foreground);
     --destructive: var(--danger);
     --input: var(--border);
-    /* Focus rings are apricot: 3:1 or more against the page in both themes. */
     --ring: var(--fader-accent);
 }
 
-/* Dark mode, the main theme. Deep obsidian + whisper translucent hairlines. */
+/* Dark mode, the main theme: deep obsidian + whisper translucent hairlines. */
 .dark {
     --background: #09090b;
-    --foreground: #f4f4f2;
+    --foreground: #f4f4f5;
     --card: #111113;
     --muted-foreground: #a1a1aa;
     --border: rgb(255 255 255 / 0.085);
     --border-strong: rgb(255 255 255 / 0.16);
     --surface-2: #18181b;
-    --surface-3: #222226;
+    --surface-3: #242429;
     --ink-3: #71717a;
-    --sky: #9cc4ff;
-    --success: #7fe0c0;
-    --fader-accent: #ffad7a;
-    --fader-accent-foreground: #2a1408;
-    --primary: #f4f4f2;
+    --sky: #60a5fa;
+    --success: #4ade80;
+    --fader-accent: #fafafa;
+    --fader-accent-foreground: #09090b;
+    --popover: #111113;
+    --primary: #fafafa;
     --primary-foreground: #09090b;
-    --glass-bg: rgb(17 17 19 / 0.62);
+    --fade: linear-gradient(90deg, #fafafa, #71717a);
+    --glass-bg: rgb(17 17 19 / 0.68);
     --glass-border: rgb(255 255 255 / 0.085);
-    --glass-strong-bg: rgb(17 17 19 / 0.72);
-    --glass-thin-bg: rgb(9 9 11 / 0.5);
+    --glass-strong-bg: rgb(17 17 19 / 0.8);
+    --glass-thin-bg: rgb(9 9 11 / 0.55);
     --gradient-bg: linear-gradient(135deg, #09090b 0%, #111113 100%);
 }
 
@@ -299,13 +300,11 @@
     h2,
     h3 {
         font-family: var(--font-display);
-        /* Anybody a touch wide: the width axis is the face's voice. */
-        font-stretch: 104%;
-        letter-spacing: -0.015em;
+        letter-spacing: -0.03em;
         text-wrap: balance;
     }
     ::selection {
-        background: color-mix(in oklch, var(--accent) 30%, transparent);
+        background: color-mix(in oklch, var(--foreground) 16%, transparent);
         color: var(--foreground);
     }
     /* One focus ring for every control; a component's own ring wins. */
@@ -548,26 +547,21 @@
 }
 
 /* ── Home page (components/app/landing) ──────────────────────────────────
-   The hero headline settles once on load: each line from condensed Anybody
-   to its set width, a beat apart. Reduced motion shows it set. */
+   Clean Geist display headline with subtle entrance fade. */
 .hero-headline {
-    --stretch: 0;
-    --stretch-range: 6;
-    font-size: clamp(2.25rem, 8.6vw, 3.25rem);
-    font-variation-settings:
-        "wdth" calc(102 + var(--stretch) * var(--stretch-range)),
-        "wght" 560;
-    transition: font-variation-settings 180ms var(--ease-fader-out);
+    font-size: clamp(2.35rem, 8.4vw, 3.25rem);
+    font-weight: 600;
+    line-height: 1.03;
+    letter-spacing: -0.045em;
 }
 @media (min-width: 48rem) {
     .hero-headline {
-        font-size: clamp(3rem, 5.2vw, 4.35rem);
+        font-size: clamp(3rem, 5vw, 3.85rem);
     }
 }
 @media (min-width: 64rem) {
     .hero-headline {
-        font-size: clamp(3.5rem, 5vw, 4.75rem);
-        --stretch-range: 10;
+        font-size: clamp(3.35rem, 4.4vw, 4.15rem);
     }
 }
 /* Subtle acoustic hairline rings used strictly on Sound gallery tiles */
@@ -575,45 +569,26 @@
     background-image: repeating-radial-gradient(
         circle at 50% 50%,
         transparent 0 35px,
-        color-mix(in oklch, var(--foreground) 5.5%, transparent) 35px 36px
+        color-mix(in oklch, var(--foreground) 4.5%, transparent) 35px 36px
     );
 }
 .hero-settle {
-    animation: hero-settle 1100ms var(--ease-fader-out) backwards;
+    animation: hero-settle 560ms var(--ease-fader-out) backwards;
 }
 .hero-settle:nth-child(2) {
-    animation-delay: 90ms;
+    animation-delay: 65ms;
 }
 .hero-settle:nth-child(3) {
-    animation-delay: 180ms;
+    animation-delay: 130ms;
 }
 @keyframes hero-settle {
     from {
-        font-variation-settings: "wdth" 62, "wght" 560;
         opacity: 0;
-        filter: blur(6px);
+        transform: translateY(8px);
     }
 }
 @media (prefers-reduced-motion: reduce) {
     .hero-settle {
         animation: none;
     }
-}
-
-/* The Speed control has two homes. On the home page it sits on the wall's
-   desk, so the top bar's copy stays away until the desk's has scrolled off
-   (components/app/landing/home/desk-fader.tsx sets data-desk-fader). */
-[data-home-speed] {
-    opacity: 0;
-    visibility: hidden;
-    transition:
-        opacity 200ms var(--ease-fader-out),
-        visibility 0s 200ms;
-}
-html[data-desk-fader="out"] [data-home-speed] {
-    opacity: 1;
-    visibility: visible;
-    transition:
-        opacity 200ms var(--ease-fader-out),
-        visibility 0s;
 }

@@ -80,7 +80,7 @@
     "pages": "Pages"
   },
   "footer": {
-    "description": "Animated, agent-operable React components powered by UI SDK, kept in your project as source. Slow any demo down before you take it.",
+    "description": "Open-source animated React components, micro-interactions, and Web Audio sounds built on UI SDK and Tailwind CSS.",
     "columns": {
       "library": "Library",
       "learn": "Learn",

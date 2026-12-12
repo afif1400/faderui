@@ -40,7 +40,7 @@ const SliderStyleContext = createContext<SliderStyleContextValue>({
 
 const INDICATOR_VARIANT_CLASSES: Record<SliderVariant, string> = {
   accent: "bg-fader-accent",
-  fade: "bg-linear-to-r from-fader-accent to-sky",
+  fade: "bg-linear-to-r from-fader-accent to-fader-accent/55",
   primary: "bg-primary",
 };
 
@@ -170,8 +170,8 @@ export function SliderTrack({ className, ...props }: SliderTrackProps) {
       className={cn(
         "relative w-full grow overflow-visible rounded-full bg-surface-3 shadow-inner",
         size === "sm"
-          ? "h-1.5 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5"
-          : "h-2 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-2",
+          ? "h-1 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1"
+          : "h-1.5 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5",
         className,
       )}
     />
@@ -206,14 +206,14 @@ export function SliderThumb({ className, ...props }: SliderThumbProps) {
     <UiSliderThumb
       {...props}
       className={cn(
-        "block cursor-grab rounded-full border-2 bg-card shadow-sm",
+        "block cursor-grab rounded-full border-2 bg-background shadow-sm",
         "transition-[box-shadow,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:scale-108 data-[dragging]:cursor-grabbing data-[dragging]:scale-112 data-[dragging]:shadow-md",
         "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
         "data-[disabled]:cursor-not-allowed data-[disabled]:hover:scale-100",
         "motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:data-[dragging]:scale-100",
         THUMB_BORDER_CLASSES[variant],
-        size === "sm" ? "size-4" : "size-5",
+        size === "sm" ? "size-3.5" : "size-4",
         className,
       )}
     />

@@ -1,28 +1,28 @@
 import { SiteFooter } from "@/components/app/chrome/site-footer";
 import { AgentsAndTests } from "./agents-and-tests";
+import { BuiltToOwn } from "./built-to-own";
+import { ClosingBand } from "./closing-band";
 import { FaqList } from "./faq-list";
 import { Hero } from "./hero";
+import { LibraryFamilies } from "./library-families";
 import { LiveWall } from "./live-wall";
-import { MotionCurves } from "./motion-curves";
-import { TakeHome } from "./take-home";
 
 /**
- * The home page: monumental typography, the tactile Speed fader + flush live
- * component exhibition, live UI SDK agent operability + spec ledger, the
- * motion language oscilloscope, copy-paste ownership steps, and flush FAQ.
+ * The home page: crisp Geist monochrome hero + live showcase, 97-item library
+ * directory, live UI SDK agent operability + spec ledger, copy-paste ownership
+ * & restrained motion strip, engineering FAQ, and quiet closing band.
  */
 export function LandingShowcase() {
   return (
     <div className="relative">
       <Hero />
       <LiveWall />
+      <LibraryFamilies />
       <AgentsAndTests />
-      <MotionCurves />
-      <TakeHome />
+      <BuiltToOwn />
       <FaqList />
-      <div className="mt-20 sm:mt-28">
-        <SiteFooter />
-      </div>
+      <ClosingBand />
+      <SiteFooter />
     </div>
   );
 }

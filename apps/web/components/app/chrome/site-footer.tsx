@@ -103,7 +103,7 @@ export function SiteFooter() {
       <div className="site-wrap grid grid-cols-2 gap-x-8 gap-y-10 pt-10 pb-14 md:grid-cols-4 lg:grid-cols-[1.6fr_repeat(4,minmax(0,1fr))]">
         {/* Brand: its own row until the columns fit beside it. */}
         <div className="col-span-2 max-w-sm md:col-span-4 lg:col-span-1">
-          <Link prefetch={false} href="/" aria-label={t("header.home")} className="inline-flex rounded-md text-[21px] text-foreground">
+          <Link prefetch={false} href="/" aria-label={t("header.home")} className="inline-flex rounded-md text-[18px] text-foreground">
             <BrandMark />
           </Link>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">{t("footer.description")}</p>
