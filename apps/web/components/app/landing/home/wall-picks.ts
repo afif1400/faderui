@@ -35,9 +35,9 @@ const BY_CATEGORY: Record<Exclude<WallFilter, "all">, WallPick[]> = {
   components: [
     { category: "components", slug: "segmented-control", hint: "press", stage: 360, zoom: 1 },
     { category: "components", slug: "slider", hint: "drag", stage: 380, zoom: 1 },
-    { category: "components", slug: "dialog", hint: "press", stage: 340, zoom: 1 },
+    { category: "components", slug: "otp-input", hint: "type", stage: 360, zoom: 1 },
     { category: "components", slug: "select", hint: "press", stage: 340, zoom: 1 },
-    { category: "components", slug: "tabs", hint: "keys", stage: 420, zoom: 1 },
+    { category: "components", slug: "tabs", hint: "keys", stage: 400, zoom: 1 },
     { category: "components", slug: "rating", hint: "hover", stage: 340, zoom: 1 },
   ],
   "micro-interactions": [

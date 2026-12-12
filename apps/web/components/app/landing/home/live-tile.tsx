@@ -10,16 +10,6 @@ import { Link } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import type { WallTile } from "./wall-picks";
 
-/** Asymmetric 12-column exhibition spans for the 6-cell home wall (7/5, 5/7, 7/5). */
-const WALL_SPANS = [
-  "lg:col-span-7",
-  "lg:col-span-5",
-  "lg:col-span-5",
-  "lg:col-span-7",
-  "lg:col-span-7",
-  "lg:col-span-5",
-] as const;
-
 /**
  * Quiet gallery cell: pure background stage rendering the real component at 1:1
  * scale with minimal chrome — component name, whisper interaction hint, and link.
@@ -28,11 +18,13 @@ export function LiveTile({
   tile,
   variant = "card",
   showSummary = false,
+  compact = false,
   className,
 }: {
   tile: WallTile;
   variant?: "flush" | "card";
   showSummary?: boolean;
+  compact?: boolean;
   className?: string;
 }) {
   const t = useTranslations("Landing.wall");
@@ -47,14 +39,17 @@ export function LiveTile({
       className={cn(
         "group/tile relative flex min-w-0 flex-col overflow-hidden transition-colors duration-200",
         isFlush
-          ? "min-h-[19.5rem] bg-background hover:bg-card/65 sm:min-h-[21.5rem]"
+          ? compact
+            ? "min-h-[12.5rem] bg-background hover:bg-card/65 sm:min-h-[13.5rem]"
+            : "min-h-[16rem] bg-background hover:bg-card/65 sm:min-h-[17.5rem]"
           : "min-h-[19rem] rounded-2xl border border-border bg-card hover:border-border-strong sm:min-h-[20.5rem]",
         className,
       )}
     >
       <div
         className={cn(
-          "relative z-[1] flex min-h-0 flex-1 items-center justify-center px-6 pt-8 pb-4 sm:px-8",
+          "relative z-[1] flex min-h-0 flex-1 items-center justify-center",
+          compact ? "px-5 py-6 sm:px-6" : "px-6 pt-8 pb-4 sm:px-8",
           tile.category === "sounds" && "sound-rings",
           !isFlush && "bg-background/60",
         )}
@@ -113,11 +108,13 @@ export function TileFrame({
   tiles,
   layout = "even",
   roomy = false,
+  compact = false,
   className,
 }: {
   tiles: WallTile[];
   layout?: "wall" | "even";
   roomy?: boolean;
+  compact?: boolean;
   className?: string;
 }) {
   const isWall = layout === "wall";
@@ -126,21 +123,19 @@ export function TileFrame({
       className={cn(
         "grid grid-cols-1 gap-px bg-border",
         isWall
-          ? "md:grid-cols-2 lg:grid-cols-12"
+          ? "md:grid-cols-2 lg:grid-cols-3"
           : "overflow-hidden rounded-2xl border border-border md:grid-cols-2 xl:grid-cols-3",
         className,
       )}
     >
-      {tiles.map((tile, index) => (
+      {tiles.map((tile) => (
         <LiveTile
           key={tile.key}
           tile={tile}
           variant="flush"
           showSummary={false}
-          className={cn(
-            isWall && WALL_SPANS[index % WALL_SPANS.length],
-            roomy && "min-h-[19.5rem] sm:min-h-[21rem]",
-          )}
+          compact={compact}
+          className={cn(roomy && "min-h-[19.5rem] sm:min-h-[21rem]")}
         />
       ))}
     </div>

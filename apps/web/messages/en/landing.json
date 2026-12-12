@@ -43,26 +43,85 @@
         "agentGuide": "Agent operability guide",
         "ran": "Ran {label}"
       },
-      "controls": {
-        "title": "Switch & Slider",
-        "meta": "Drag or invoke",
-        "panelTitle": "Workspace alerts",
-        "badge": "UI SDK live",
-        "email": "Email notifications",
-        "emailSub": "Send deploys and alerts",
-        "digest": "Weekly digest",
-        "digestSub": "Summary every Monday",
-        "threshold": "Confidence threshold",
-        "synced": "synced"
+      "release": {
+        "title": "Switch, Slider & Hold",
+        "meta": "Press & hold",
+        "panelTitle": "Release controls",
+        "previews": "Preview deployments",
+        "previewsSub": "Build PR branches automatically",
+        "canary": "Canary routing",
+        "canarySub": "Shift traffic gradually",
+        "traffic": "Canary traffic",
+        "holdLabel": "Hold to publish",
+        "published": "Published {version}"
       },
-      "counterAudio": {
-        "title": "Counter & Web Audio",
-        "meta": "0 audio files",
+      "calendar": {
+        "title": "Calendar",
+        "meta": "Range + Keyboard",
+        "panelTitle": "Schedule",
+        "days": "{count}d",
+        "selectHint": "Pick range"
+      },
+      "waterfall": {
+        "title": "Waterfall & Counter",
+        "meta": "Expand spans",
+        "panelTitle": "Request trace",
+        "traceLabel": "Studio request trace",
+        "spanCol": "Span",
+        "durationCol": "Duration",
+        "timelineCol": "Timeline",
+        "full": "Full",
+        "firstHalf": "0–500 ms",
+        "secondHalf": "400–900 ms"
+      },
+      "microAudio": {
+        "title": "Interactions & Audio",
+        "meta": "28 sounds",
+        "microHeading": "Micro-interactions",
+        "audioHeading": "Web Audio",
+        "audioMeta": "0 audio files",
+        "muted": "Unmute",
+        "copyLabel": "@faderui/button",
         "click": "Click",
         "detent": "Detent",
         "confirm": "Confirm",
-        "latch": "Latch"
+        "latch": "Latch",
+        "popIn": "Pop in",
+        "notify": "Notify"
       }
+    },
+    "soundboard": {
+      "note": "Synthesized live in TypeScript · 0 audio files",
+      "mutedNote": "Site sound is muted — tap any pad to unmute and listen.",
+      "browseAll": "Browse all {count} sounds",
+      "pitch": "1.25×",
+      "pitchAria": "Play {name} at higher pitch",
+      "inspectAria": "Inspect {name} sound source",
+      "roles": {
+        "clicks": "Clicks",
+        "toggles": "Toggles",
+        "feedback": "Feedback",
+        "motion": "Motion"
+      },
+      "items": {
+        "click": { "name": "Click", "note": "Crisp filtered noise transient" },
+        "sharp-click": { "name": "Sharp Click", "note": "Tight high-Q tactile snap" },
+        "tick": { "name": "Tick", "note": "Fine mechanical stepper tick" },
+        "detent": { "name": "Detent", "note": "Subtle scroll-stop notch" },
+        "latch": { "name": "Latch", "note": "Positive lock engagement" },
+        "snap": { "name": "Snap", "note": "Magnetic alignment click" },
+        "toggle-on": { "name": "Toggle On", "note": "Rising switch throw" },
+        "confirm": { "name": "Confirm", "note": "Dual-tone completion tap" },
+        "success-chime": { "name": "Success Chime", "note": "Harmonic success triad" },
+        "notify": { "name": "Notify", "note": "Soft ambient alert ping" },
+        "pop-in": { "name": "Pop In", "note": "Spring surface reveal" },
+        "whoosh": { "name": "Whoosh", "note": "Filtered gesture sweep" }
+      }
+    },
+    "footer": {
+      "showing": "Showing {shown} of {total}",
+      "browseComponents": "Browse all {count} components",
+      "browseMicro": "Browse all {count} micro-interactions"
     },
     "seeAll": "All components",
     "seeCategory": "All {count} {name}",
