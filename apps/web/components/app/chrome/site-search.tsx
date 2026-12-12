@@ -23,6 +23,7 @@ import { cn } from "@/lib/utils";
 const PAGES = [
   { slug: "home", name: "sidebar.home", href: "/" },
   { slug: "getting-started", name: "docsPages.gettingStarted", href: "/docs/getting-started" },
+  { slug: "workbench", name: "header.workbench", href: "/workbench" },
   { slug: "playground", name: "header.playground", href: "/playground" },
   { slug: "themes", name: "header.themes", href: "/themes" },
   { slug: "theme", name: "docsPages.themeSetup", href: "/docs/theme" },

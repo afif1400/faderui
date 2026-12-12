@@ -652,5 +652,19 @@
       }
     },
     "motionTypes": "Motion types"
+  },
+  "workbench": {
+    "meta": {
+      "title": "AI Agent Workbench",
+      "description": "A scripted agent run on real controls: the steps are written in advance, and the createAgent().act() calls from Vercel Labs' UI SDK move the mounted Switch and Slider.",
+      "ogDescription": "A scripted agent run that operates real UI SDK controls, with spring motion and synthesized sound."
+    },
+    "header": {
+      "eyebrow": "Live showcase",
+      "title": "AI Agent Workbench",
+      "body": "A scripted agent run on real controls. The reasoning steps and the reply are written in advance and no model is called. The two createAgent().act() calls are real: they flip the mounted Switch and move the Slider through @ui-sdk/react, with no CSS selectors. Sounds are synthesized with Web Audio.",
+      "agentGuide": "Agent guide",
+      "browseComponents": "Browse components"
+    }
   }
 }
