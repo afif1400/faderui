@@ -55,6 +55,7 @@ export function sitemap(): SitemapEntry[] {
     { url: `${SITE}/docs/motion-patterns`, lastModified: "2026-07-09", changeFrequency: "monthly", priority: 0.7 },
     { url: `${SITE}/docs/theme`, lastModified: "2026-11-24", changeFrequency: "monthly", priority: 0.6 },
     { url: `${SITE}/themes`, lastModified: "2026-11-24", changeFrequency: "monthly", priority: 0.7 },
+    { url: `${SITE}/workbench`, lastModified: "2026-12-12", changeFrequency: "weekly", priority: 0.8 },
     { url: `${SITE}/playground`, lastModified: "2026-11-27", changeFrequency: "monthly", priority: 0.5 },
   ];
   const feedPages: SitemapEntry[] = [

@@ -9,6 +9,12 @@ export const changelogEntries: ChangelogEntry[] = [
     items: [
       {
         type: "new",
+        text: "Added the AI Agent Workbench (/workbench and a homepage showcase tab): a scripted agent run where real UI SDK createAgent().act() calls operate a mounted Switch and Slider, with Motion springs and synthesized Web Audio.",
+        href: "/workbench",
+        label: "AI Workbench",
+      },
+      {
+        type: "new",
         text: "Added five AI & agent-native UI SDK components: AI Prompt Input, Reasoning Trace, Tool Call Card, Streaming Text, and Artifact Split View.",
         href: "/components/ai-prompt-input",
         label: "AI Prompt Input",
