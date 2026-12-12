@@ -55,3 +55,8 @@ export const carousel = lazyPreview("components/carousel", () => import("./carou
 export const fileInput = lazyPreview("components/file-input", () => import("./file-input.preview").then((m) => m.FileInputPreview));
 export const imageCropper = lazyPreview("components/image-cropper", () => import("./image-cropper.preview").then((m) => m.ImageCropperPreview));
 export const waterfall = lazyPreview("components/waterfall", () => import("./waterfall.preview").then((m) => m.WaterfallPreview));
+export const aiPromptInput = lazyPreview("components/ai-prompt-input", () => import("./ai-prompt-input.preview").then((m) => m.AiPromptInputPreview));
+export const reasoningTrace = lazyPreview("components/reasoning-trace", () => import("./reasoning-trace.preview").then((m) => m.ReasoningTracePreview));
+export const toolCallCard = lazyPreview("components/tool-call-card", () => import("./tool-call-card.preview").then((m) => m.ToolCallCardPreview));
+export const streamingText = lazyPreview("components/streaming-text", () => import("./streaming-text.preview").then((m) => m.StreamingTextPreview));
+export const artifactSplitView = lazyPreview("components/artifact-split-view", () => import("./artifact-split-view.preview").then((m) => m.ArtifactSplitViewPreview));

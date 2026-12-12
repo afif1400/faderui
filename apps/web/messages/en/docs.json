@@ -15,6 +15,7 @@
       "empty": "No components match that filter.",
       "filters": {
         "all": "All",
+        "ai": "AI & Agents",
         "overlays": "Overlays & Menus",
         "forms": "Forms & Inputs",
         "layout": "Layout & Data"

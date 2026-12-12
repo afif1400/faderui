@@ -54,3 +54,8 @@ export { carouselMeta } from "./carousel";
 export { fileInputMeta } from "./file-input";
 export { imageCropperMeta } from "./image-cropper";
 export { waterfallMeta } from "./waterfall";
+export { aiPromptInputMeta } from "./ai-prompt-input";
+export { reasoningTraceMeta } from "./reasoning-trace";
+export { toolCallCardMeta } from "./tool-call-card";
+export { streamingTextMeta } from "./streaming-text";
+export { artifactSplitViewMeta } from "./artifact-split-view";

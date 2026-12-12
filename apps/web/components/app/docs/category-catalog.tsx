@@ -11,7 +11,15 @@ import {
 } from "@/components/ui/segmented-control";
 import type { ComponentEntry } from "@/lib/registry";
 
-type ComponentFamily = "all" | "overlays" | "forms" | "layout";
+type ComponentFamily = "all" | "ai" | "overlays" | "forms" | "layout";
+
+const AI_SLUGS = new Set([
+  "ai-prompt-input",
+  "artifact-split-view",
+  "reasoning-trace",
+  "streaming-text",
+  "tool-call-card",
+]);
 
 const OVERLAY_SLUGS = new Set([
   "alert-dialog",
@@ -48,12 +56,13 @@ const LAYOUT_SLUGS = new Set([
 ]);
 
 function familyOf(slug: string): Exclude<ComponentFamily, "all"> {
+  if (AI_SLUGS.has(slug)) return "ai";
   if (OVERLAY_SLUGS.has(slug)) return "overlays";
   if (LAYOUT_SLUGS.has(slug)) return "layout";
   return "forms";
 }
 
-const FAMILIES: readonly ComponentFamily[] = ["all", "overlays", "forms", "layout"];
+const FAMILIES: readonly ComponentFamily[] = ["all", "ai", "overlays", "forms", "layout"];
 
 /**
  * Filterable catalog grid for `/components` and `/micro-interactions`.
@@ -75,6 +84,7 @@ export function CategoryCatalog({
   const counts = useMemo(() => {
     const out: Record<ComponentFamily, number> = {
       all: components.length,
+      ai: 0,
       overlays: 0,
       forms: 0,
       layout: 0,
