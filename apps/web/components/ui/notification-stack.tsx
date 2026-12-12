@@ -9,6 +9,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   useMemo,
+  useRef,
   useState,
 } from "react";
 import { EASE_OUT } from "@/lib/ease";
@@ -234,6 +235,39 @@ export function NotificationStack({
 
   const [announcement, setAnnouncement] = useState("");
 
+  const headingRef = useRef<HTMLDivElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  // Several controls unmount when used (a dismissed card, "+N more", Clear all).
+  // When one of them held focus, move focus to the nearest control that remains,
+  // so keyboard and screen reader users are not dropped back to the page top.
+  // Agent-driven changes never held focus here, so they do not move it.
+  const hasFocusWithin = () => {
+    const activeElement = document.activeElement;
+    return (
+      activeElement instanceof HTMLElement &&
+      (listRef.current?.contains(activeElement) ||
+        headingRef.current?.parentElement?.contains(activeElement)) === true
+    );
+  };
+
+  const moveFocus = (pick: () => HTMLElement | null | undefined) => {
+    if (!hasFocusWithin()) return;
+    requestAnimationFrame(() => {
+      (pick() ?? headingRef.current)?.focus();
+    });
+  };
+
+  const dismissButtonFor = (id: string | undefined) => {
+    if (id === undefined) return null;
+    const cards = Array.from(
+      listRef.current?.querySelectorAll<HTMLElement>("[data-notification-id]") ?? [],
+    );
+    const card = cards.find((entry) => entry.getAttribute("data-notification-id") === id);
+    return card?.querySelector<HTMLElement>("[data-notification-dismiss]") ?? null;
+  };
+
   const notificationIds = useMemo(() => items.map((item) => item.id), [items]);
   const visibleCollapsedCount = Math.min(items.length, Math.max(1, maxStacked));
   const stackedPaddingBottom =
@@ -246,11 +280,27 @@ export function NotificationStack({
     if (expanded === undefined) setInternalExpanded(next);
     onExpandedChange?.(next);
     if (sound) playTick({ pitch: next ? 1.08 : 0.92 });
+    // Expanding unmounts "+N more"; collapsing unmounts every card but the front one.
+    const activeElement = document.activeElement;
+    if (activeElement instanceof HTMLElement && listRef.current?.contains(activeElement)) {
+      const cardId = activeElement
+        .closest("[data-notification-id]")
+        ?.getAttribute("data-notification-id");
+      const unmounts = next
+        ? activeElement.hasAttribute("data-notification-more")
+        : cardId !== items[0]?.id;
+      if (unmounts) moveFocus(() => toggleRef.current);
+    }
   };
 
   const handleDismiss = (id: string) => {
     if (disabled) return;
-    const removed = items.find((item) => item.id === id);
+    const removedIndex = items.findIndex((item) => item.id === id);
+    const removed = items[removedIndex];
+    const neighbour = items[removedIndex + 1] ?? items[removedIndex - 1];
+    if (document.activeElement === dismissButtonFor(id)) {
+      moveFocus(() => dismissButtonFor(neighbour?.id));
+    }
     if (notifications === undefined) {
       setInternalItems((prev) => prev.filter((item) => item.id !== id));
     }
@@ -266,6 +316,7 @@ export function NotificationStack({
 
   const handleClearAll = () => {
     if (disabled || items.length === 0) return;
+    moveFocus(() => headingRef.current);
     if (notifications === undefined) {
       setInternalItems([]);
     }
@@ -273,7 +324,7 @@ export function NotificationStack({
       setInternalExpanded(false);
     }
     onClearAll?.();
-    onExpandedChange?.(false);
+    if (isExpanded) onExpandedChange?.(false);
     if (sound) playDismiss({ pitch: 0.88 });
     setAnnouncement(t("clearedAnnouncement"));
   };
@@ -309,7 +360,11 @@ export function NotificationStack({
       </div>
 
       <div className="flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+        <div
+          ref={headingRef}
+          tabIndex={-1}
+          className="flex min-w-0 items-center gap-1.5 rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:gap-2"
+        >
           <Bell
             aria-hidden="true"
             className="size-4 shrink-0 text-muted-foreground"
@@ -325,6 +380,7 @@ export function NotificationStack({
         <div className="flex shrink-0 items-center gap-1">
           {items.length > 1 ? (
             <button
+              ref={toggleRef}
               type="button"
               disabled={disabled}
               aria-expanded={isExpanded}
@@ -385,11 +441,9 @@ export function NotificationStack({
         </motion.div>
       ) : (
         <div
+          ref={listRef}
           style={{ marginBottom: stackedPaddingBottom }}
-          className={cn(
-            "relative w-full transition-[margin] duration-200 motion-reduce:transition-none",
-            isExpanded ? "flex flex-col gap-2" : "block",
-          )}
+          className={cn("relative w-full", isExpanded ? "flex flex-col gap-2" : "block")}
         >
           <AnimatePresence initial={false} mode="popLayout">
             {items.map((item, index) => {
@@ -440,6 +494,7 @@ export function NotificationStack({
                       <button
                         type="button"
                         disabled={disabled}
+                        data-notification-more=""
                         onClick={() => commitExpanded(true)}
                         className="mt-2 inline-flex h-8 cursor-pointer items-center rounded-md border border-border bg-surface-2/75 px-2.5 font-mono text-xs text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
                       >
@@ -452,6 +507,7 @@ export function NotificationStack({
                     <button
                       type="button"
                       disabled={disabled}
+                      data-notification-dismiss=""
                       aria-label={`${t("dismiss")}: ${item.title}`}
                       onClick={() => handleDismiss(item.id)}
                       className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40"
@@ -468,6 +524,7 @@ export function NotificationStack({
                   layout={!reduced}
                   aria-hidden={!isExpanded && !isFront ? true : undefined}
                   data-slot="notification-stack-item"
+                  data-notification-id={item.id}
                   data-stacked={!isExpanded && !isFront ? "" : undefined}
                   initial={
                     reduced ? { opacity: 0 } : { opacity: 0, y: -8, scale: 0.96 }

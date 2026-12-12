@@ -102,4 +102,41 @@ describe("NotificationStack", () => {
     );
     expect(refusedLocked.ok).toBe(false);
   });
+
+  test("moves focus to a remaining control when the focused one unmounts", async () => {
+    const { container } = render(<ControlledStack />);
+    const scoped = within(container.querySelector('[data-slot="notification-stack"]') as HTMLElement);
+    const nextFrame = () =>
+      act(async () => {
+        await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+      });
+
+    // "+N more" unmounts when the stack expands.
+    const more = scoped.getByRole("button", { name: /more in stack/ });
+    more.focus();
+    fireEvent.click(more);
+    await nextFrame();
+    expect(document.activeElement).toBe(
+      scoped.getByRole("button", { name: "Collapse notifications" }),
+    );
+
+    // A dismissed card hands focus to the next card.
+    const dismissSecond = scoped.getByRole("button", {
+      name: "Dismiss notification: Checks passed",
+    });
+    dismissSecond.focus();
+    fireEvent.click(dismissSecond);
+    await nextFrame();
+    expect(document.activeElement).toBe(
+      scoped.getByRole("button", { name: "Dismiss notification: Registry synced" }),
+    );
+
+    // Clear all removes every control but the heading.
+    const clearAll = scoped.getByRole("button", { name: "Clear all" });
+    clearAll.focus();
+    fireEvent.click(clearAll);
+    await nextFrame();
+    expect(document.activeElement?.textContent).toContain("Notifications");
+    expect(document.activeElement).not.toBe(document.body);
+  });
 });
