@@ -272,7 +272,7 @@ export type RelatedComponent = {
  * generic words such as "animated" or "component" can provide.
  */
 const RELATED_FAMILIES: readonly (readonly string[])[] = [
-  ["button", "switch", "input", "select", "checkbox", "radio", "slider", "toggle"],
+  ["button", "switch", "input", "inline-edit", "select", "checkbox", "radio", "slider", "toggle"],
   ["tabs", "segmented-control", "navigation-menu", "menubar", "pagination", "toolbar"],
   ["dialog", "alert-dialog", "drawer", "popover", "hover-card", "tooltip", "toast"],
   ["menu", "trigger-menu", "command", "combobox", "autocomplete", "listbox"],

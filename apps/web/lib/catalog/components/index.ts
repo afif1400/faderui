@@ -62,3 +62,4 @@ export { artifactSplitViewMeta } from "./artifact-split-view";
 export { dataTableMeta } from "./data-table";
 export { sortableListMeta } from "./sortable-list";
 export { stepperMeta } from "./stepper";
+export { inlineEditMeta } from "./inline-edit";

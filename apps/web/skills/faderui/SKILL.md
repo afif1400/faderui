@@ -60,6 +60,7 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | A modal dialog for focused tasks or forms | `dialog` | Use `toast` for non-blocking status notifications. |
 | A slide-over sheet or draggable bottom drawer | `drawer` | Use `dialog` for centered modal forms. |
 | An interactive image cropper with zoom, rotation, aspect ratio, and export helper | `image-cropper` | Use `file-input` for file selection and drag-and-drop uploads. |
+| inline edit, click-to-edit heading or title, rename text in place | `inline-edit` | Avoid bare `input` when a heading or label should read like static text until clicked. |
 | A dropdown action menu or right-click context menu | `menu` | Use `select` for choosing a form value and `menubar` for desktop menu bars. |
 | An interactive floating panel anchored to a button | `popover` | Use `tooltip` for short non-interactive hints and `hover-card` for read-only hover previews. |
 | AI thinking indicator, chain-of-thought disclosure, reasoning steps | `reasoning-trace` | Avoid plain `collapsible` or `accordion` when displaying timed AI thinking steps. |

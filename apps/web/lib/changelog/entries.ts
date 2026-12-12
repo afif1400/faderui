@@ -25,6 +25,12 @@ export const changelogEntries: ChangelogEntry[] = [
         href: "/components/stepper",
         label: "Stepper",
       },
+      {
+        type: "new",
+        text: "Added Inline Edit for click-to-edit headings and fields with Enter commit, instant Escape cancel, opt-in confirm/dismiss sounds, and UI SDK agent actions.",
+        href: "/components/inline-edit",
+        label: "Inline Edit",
+      },
     ],
   },
   {
