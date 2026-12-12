@@ -277,7 +277,7 @@ const RELATED_FAMILIES: readonly (readonly string[])[] = [
   ["dialog", "alert-dialog", "drawer", "popover", "hover-card", "tooltip", "toast"],
   ["menu", "trigger-menu", "command", "combobox", "autocomplete", "listbox"],
   ["calendar", "date-input", "date-picker", "time-input", "color-picker"],
-  ["accordion", "collapsible", "scroll-area", "resizable", "separator", "tree"],
+  ["accordion", "collapsible", "scroll-area", "resizable", "separator", "tree", "data-table"],
   ["progress", "meter", "timeline", "avatar", "image-cropper", "file-input", "carousel", "waterfall"],
   ["ai-prompt-input", "reasoning-trace", "tool-call-card", "streaming-text", "artifact-split-view"],
 ];

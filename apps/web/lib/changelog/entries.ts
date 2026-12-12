@@ -2,6 +2,20 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    date: "2026-12-13",
+    title: "Wave 2 interactive workflow components",
+    summary:
+      "Added interactive data, workflow, inline editing, dock, and notification primitives built on @ui-sdk/core and Motion.",
+    items: [
+      {
+        type: "new",
+        text: "Added Data Table with column sorting, search filtering, row selection, a column visibility popover, keyboard focus, opt-in sound, and UI SDK agent actions.",
+        href: "/components/data-table",
+        label: "Data Table",
+      },
+    ],
+  },
+  {
     date: "2026-12-12",
     title: "Monochrome Geist system and AI & agent-native components",
     summary:

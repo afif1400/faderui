@@ -60,3 +60,4 @@ export const reasoningTrace = lazyPreview("components/reasoning-trace", () => im
 export const toolCallCard = lazyPreview("components/tool-call-card", () => import("./tool-call-card.preview").then((m) => m.ToolCallCardPreview));
 export const streamingText = lazyPreview("components/streaming-text", () => import("./streaming-text.preview").then((m) => m.StreamingTextPreview));
 export const artifactSplitView = lazyPreview("components/artifact-split-view", () => import("./artifact-split-view.preview").then((m) => m.ArtifactSplitViewPreview));
+export const dataTable = lazyPreview("components/data-table", () => import("./data-table.preview").then((m) => m.DataTablePreview));

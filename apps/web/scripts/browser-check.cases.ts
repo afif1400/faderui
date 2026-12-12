@@ -196,4 +196,16 @@ export const cases: BrowserCase[] = [
     openKey: "Enter",
     appClose: '[data-harness="combobox"] [data-harness-case="app-close"]',
   },
+  {
+    name: "data-table",
+    path: "/dev/harness",
+    scope: '[data-harness="data-table"] [data-harness-case="interactive"]',
+    trigger: 'button[data-slot="popover-trigger"]',
+    popup: '[data-slot="popover-content"]',
+    exitMs: 140,
+    marginMs: 40,
+    escape: "instant",
+    reopen: "gate",
+    openKey: "Enter",
+  },
 ];

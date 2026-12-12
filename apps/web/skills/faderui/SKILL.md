@@ -55,6 +55,7 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | A color picker with 2D color area, hue/alpha sliders, and swatches | `color-picker` | Use `slider` for generic numeric ranges. |
 | A searchable single- or multi-select dropdown with chips | `combobox` | Use `select` for short fixed option lists without typing and `autocomplete` for freeform text. |
 | A searchable command palette or quick-jump launcher | `command`, `dialog` | Use `combobox` for form option selection and `autocomplete` for freeform text suggestions. |
+| data table, sortable table, filterable table with row selection and column visibility | `data-table` | Avoid hand-rolling raw HTML `<table>` when you need sorting, filtering, selection, and agent actions. |
 | A date or date-range picker with a popup calendar | `date-picker` | Use `date-input` for keyboard-only segmented entry and `calendar` for an inline always-visible calendar. |
 | A modal dialog for focused tasks or forms | `dialog` | Use `toast` for non-blocking status notifications. |
 | A slide-over sheet or draggable bottom drawer | `drawer` | Use `dialog` for centered modal forms. |
