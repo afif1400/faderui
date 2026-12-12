@@ -4,7 +4,7 @@ import { definePrimitive } from "@ui-sdk/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import { FastForward, Pause, Play, RotateCcw } from "lucide-react";
 import { motion } from "motion/react";
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { EASE_OUT } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
@@ -49,7 +49,7 @@ type StreamingPrimitiveOptions = {
 function tokenize(text: string, unit: StreamingUnit): string[] {
   if (!text) return [];
   if (unit === "char") return Array.from(text);
-  return text.match(/\S+\s*|\s+/g) ?? [text];
+  return text.match(/\S+[ \t]*|\n+|[ \t]+/g) ?? [text];
 }
 
 const streamingTextPrimitive = definePrimitive({
@@ -120,6 +120,24 @@ const streamingTextPrimitive = definePrimitive({
     context.onDestroy(() => {
       destroyed = true;
       clearTimer();
+    });
+
+    const unsubscribe = context.store.subscribe(() => {
+      if (destroyed) return;
+      const next = context.store.get();
+      if (
+        !context.options().instant &&
+        next.status === "complete" &&
+        next.totalCount > next.revealedCount
+      ) {
+        context.store.set({ status: "streaming" });
+        scheduleNext();
+      } else if (next.status === "streaming" && timer === undefined) {
+        scheduleNext();
+      }
+    });
+    context.onDestroy(() => {
+      unsubscribe();
     });
 
     if (context.store.get().status === "streaming") {
@@ -227,9 +245,237 @@ const {
   skip: "button",
 });
 
+type MarkdownBlock =
+  | { id: string; kind: "paragraph"; text: string }
+  | { id: string; kind: "heading"; text: string }
+  | { id: string; kind: "list"; items: { id: string; text: string }[] }
+  | { id: string; kind: "code"; lang: string; code: string };
+
+function parseStreamingMarkdown(source: string): MarkdownBlock[] {
+  const lines = source.split("\n");
+  const blocks: MarkdownBlock[] = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i] ?? "";
+
+    if (line.trimStart().startsWith("```")) {
+      const lang = line.trim().slice(3).trim();
+      const startLine = i;
+      const codeLines: string[] = [];
+      i += 1;
+      while (i < lines.length && !(lines[i] ?? "").trimStart().startsWith("```")) {
+        codeLines.push(lines[i] ?? "");
+        i += 1;
+      }
+      if (i < lines.length) i += 1;
+      blocks.push({
+        id: `code-${startLine}`,
+        kind: "code",
+        lang,
+        code: codeLines.join("\n"),
+      });
+      continue;
+    }
+
+    if (!line.trim()) {
+      i += 1;
+      continue;
+    }
+
+    const headingMatch = line.match(/^#{1,3}\s+(.*)$/);
+    if (headingMatch) {
+      blocks.push({
+        id: `h-${i}`,
+        kind: "heading",
+        text: headingMatch[1] ?? "",
+      });
+      i += 1;
+      continue;
+    }
+
+    if (/^[-*]\s+/.test(line.trimStart())) {
+      const startLine = i;
+      const items: { id: string; text: string }[] = [];
+      while (i < lines.length && /^[-*]\s+/.test((lines[i] ?? "").trimStart())) {
+        items.push({
+          id: `li-${i}`,
+          text: (lines[i] ?? "").trimStart().replace(/^[-*]\s+/, ""),
+        });
+        i += 1;
+      }
+      blocks.push({ id: `ul-${startLine}`, kind: "list", items });
+      continue;
+    }
+
+    const startLine = i;
+    const paraLines: string[] = [];
+    while (
+      i < lines.length &&
+      (lines[i] ?? "").trim() !== "" &&
+      !(lines[i] ?? "").trimStart().startsWith("```") &&
+      !/^#{1,3}\s+/.test(lines[i] ?? "") &&
+      !/^[-*]\s+/.test((lines[i] ?? "").trimStart())
+    ) {
+      paraLines.push(lines[i] ?? "");
+      i += 1;
+    }
+    blocks.push({
+      id: `p-${startLine}`,
+      kind: "paragraph",
+      text: paraLines.join(" "),
+    });
+  }
+
+  return blocks;
+}
+
+type InlineSegment =
+  | { kind: "text"; value: string; offset: number }
+  | { kind: "bold"; value: string; offset: number }
+  | { kind: "code"; value: string; offset: number };
+
+function parseStreamingInline(text: string): InlineSegment[] {
+  const segments: InlineSegment[] = [];
+  let i = 0;
+  let plainStart = 0;
+
+  const flushPlain = (end: number) => {
+    if (end > plainStart) {
+      segments.push({ kind: "text", value: text.slice(plainStart, end), offset: plainStart });
+    }
+  };
+
+  while (i < text.length) {
+    if (text[i] === "`") {
+      flushPlain(i);
+      const close = text.indexOf("`", i + 1);
+      if (close === -1) {
+        const inner = text.slice(i + 1);
+        if (inner) segments.push({ kind: "code", value: inner, offset: i });
+        plainStart = text.length;
+        break;
+      }
+      const inner = text.slice(i + 1, close);
+      if (inner) segments.push({ kind: "code", value: inner, offset: i });
+      i = close + 1;
+      plainStart = i;
+      continue;
+    }
+
+    if (text[i] === "*" && text[i + 1] === "*") {
+      flushPlain(i);
+      const close = text.indexOf("**", i + 2);
+      if (close === -1) {
+        const inner = text.slice(i + 2);
+        if (inner) segments.push({ kind: "bold", value: inner, offset: i });
+        plainStart = text.length;
+        break;
+      }
+      const inner = text.slice(i + 2, close);
+      if (inner) segments.push({ kind: "bold", value: inner, offset: i });
+      i = close + 2;
+      plainStart = i;
+      continue;
+    }
+
+    i += 1;
+  }
+
+  flushPlain(text.length);
+  return segments;
+}
+
+function renderAnimatedWords(
+  text: string,
+  keyPrefix: string,
+  animate: boolean,
+  effect: StreamingEffect,
+  duration: number,
+): ReactNode {
+  if (!animate) return text;
+  const words = text.match(/\S+\s*|\s+/g) ?? [text];
+  let offset = 0;
+  return words.map((word) => {
+    const start = offset;
+    offset += word.length;
+    return (
+      <motion.span
+        key={`${keyPrefix}-${start}`}
+        initial={effect === "blur" ? { opacity: 0, filter: "blur(4px)" } : { opacity: 0 }}
+        animate={{ opacity: 1, filter: "blur(0px)" }}
+        transition={{ duration, ease: EASE_OUT }}
+        className="inline"
+      >
+        {word}
+      </motion.span>
+    );
+  });
+}
+
+function renderInlineSegments(
+  text: string,
+  keyPrefix: string,
+  animate: boolean,
+  effect: StreamingEffect,
+  duration: number,
+): ReactNode[] {
+  return parseStreamingInline(text).map((seg) => {
+    const segKey = `${keyPrefix}-${seg.kind}-${seg.offset}`;
+    if (seg.kind === "code") {
+      return (
+        <code
+          key={segKey}
+          className="rounded-md border border-border/80 bg-surface-2 px-1.5 py-[1px] font-mono text-[12.5px] text-foreground"
+        >
+          {seg.value}
+        </code>
+      );
+    }
+    if (seg.kind === "bold") {
+      return (
+        <strong key={segKey} className="font-semibold text-foreground">
+          {renderAnimatedWords(seg.value, segKey, animate, effect, duration)}
+        </strong>
+      );
+    }
+    return (
+      <span key={segKey}>
+        {renderAnimatedWords(seg.value, segKey, animate, effect, duration)}
+      </span>
+    );
+  });
+}
+
+function StreamingCaret({
+  cursor,
+  isPaused,
+}: {
+  cursor: Exclude<StreamingCursor, "none">;
+  isPaused: boolean;
+}) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cn(
+        "inline-block align-baseline",
+        cursor === "line" &&
+          "ml-0.5 h-[1.05em] w-[2px] translate-y-[0.14em] rounded-full bg-foreground/80",
+        cursor === "dot" &&
+          "ml-1 size-1.5 -translate-y-[0.06em] rounded-full bg-foreground/85",
+        cursor === "block" &&
+          "ml-0.5 h-[1em] w-[0.45em] translate-y-[0.12em] rounded-[2px] bg-fader-accent",
+        !isPaused && "animate-pulse motion-reduce:animate-none",
+      )}
+    />
+  );
+}
+
 export type StreamingTextProps = Omit<ComponentProps<"div">, "children"> & {
-  /** Full text string revealed progressively over time. */
+  /** Full text or Markdown string revealed progressively over time. */
   text: string;
+  /** Parse streaming-safe Markdown (paragraphs, bold, inline code, lists, fenced code). Default: true */
+  markdown?: boolean;
   /** Reveal unit per tick (`"word"` or `"char"`). Default: "word" */
   unit?: StreamingUnit;
   /** Per-token entrance animation (`"blur"`, `"fade"`, or `"none"`). Default: "blur" */
@@ -242,7 +488,7 @@ export type StreamingTextProps = Omit<ComponentProps<"div">, "children"> & {
   showCursor?: boolean;
   /** Trailing cursor style (`"line"`, `"dot"`, `"block"`, or `"none"`). Default: "line" */
   cursor?: StreamingCursor;
-  /** Show inline progress hairline and pause/resume, skip, and replay controls. Default: false */
+  /** Show optional inline progress hairline and pause/resume, skip, and replay controls. Default: false */
   showControls?: boolean;
   /** Callback invoked when the full text has finished revealing. */
   onComplete?: () => void;
@@ -255,12 +501,13 @@ export type StreamingTextProps = Omit<ComponentProps<"div">, "children"> & {
 const CHAR_ANIMATED_WINDOW = 14;
 
 /**
- * Progressive token/word streaming text with GPU-composited blur-in / fade-in arrival,
- * Speed-fader-aware pacing, reduced-motion instant fallback, optional playback controls,
- * and native UI SDK agent actions.
+ * Production-ready streaming Markdown and text renderer with zero-flicker incomplete
+ * syntax handling, GPU-composited blur-in / fade-in token arrival, Speed-fader pacing,
+ * reduced-motion instant fallback, and native UI SDK agent actions.
  */
 export function StreamingText({
   text,
+  markdown = true,
   unit = "word",
   effect = "blur",
   intervalMs = 36,
@@ -298,63 +545,136 @@ export function StreamingText({
       {(state) => {
         const isComplete = state.status === "complete";
         const isPaused = state.status === "paused";
+        const visibleText = tokens.slice(0, state.revealedCount).join("");
         const progress =
           state.totalCount > 0 ? Math.min(100, (state.revealedCount / state.totalCount) * 100) : 100;
-        const tokenDuration = Math.min(0.45, Math.max(0.12, 0.22 / Math.max(0.1, getMotionSpeed())));
+        const tokenDuration = Math.min(
+          0.42,
+          Math.max(0.12, 0.22 / Math.max(0.1, getMotionSpeed())),
+        );
         const showCaret = showCursor && cursor !== "none" && !isComplete;
+        const caret = showCaret ? <StreamingCaret cursor={cursor} isPaused={isPaused} /> : null;
 
-        let settledText = "";
-        let animatedSlice: string[] = [];
-        let sliceOffset = 0;
+        let body: ReactNode;
 
-        if (!animateTokens) {
-          settledText = tokens.slice(0, state.revealedCount).join("");
-        } else if (unit === "char") {
-          sliceOffset = Math.max(0, state.revealedCount - CHAR_ANIMATED_WINDOW);
-          settledText = tokens.slice(0, sliceOffset).join("");
-          animatedSlice = tokens.slice(sliceOffset, state.revealedCount);
+        if (markdown) {
+          const blocks = parseStreamingMarkdown(visibleText);
+          body = (
+            <div className="flex flex-col gap-3 text-[14px] leading-[1.7] text-foreground">
+              {blocks.length === 0 && caret ? <p>{caret}</p> : null}
+              {blocks.map((block, bIdx) => {
+                const isLast = bIdx === blocks.length - 1;
+                if (block.kind === "heading") {
+                  return (
+                    <h4 key={block.id} className="text-[14.5px] font-semibold tracking-tight text-foreground">
+                      {renderInlineSegments(
+                        block.text,
+                        block.id,
+                        animateTokens,
+                        effect,
+                        tokenDuration,
+                      )}
+                      {isLast ? caret : null}
+                    </h4>
+                  );
+                }
+                if (block.kind === "list") {
+                  return (
+                    <ul
+                      key={block.id}
+                      className="flex flex-col gap-1.5 pl-4.5 list-disc marker:text-ink-3"
+                    >
+                      {block.items.map((item, iIdx) => (
+                        <li key={item.id} className="text-foreground/95">
+                          {renderInlineSegments(
+                            item.text,
+                            item.id,
+                            animateTokens,
+                            effect,
+                            tokenDuration,
+                          )}
+                          {isLast && iIdx === block.items.length - 1 ? caret : null}
+                        </li>
+                      ))}
+                    </ul>
+                  );
+                }
+                if (block.kind === "code") {
+                  return (
+                    <div
+                      key={block.id}
+                      className="overflow-hidden rounded-xl border border-border bg-card/90"
+                    >
+                      {block.lang ? (
+                        <div className="border-b border-border/70 bg-surface-2/40 px-3 py-1 font-mono text-[10.5px] text-ink-3">
+                          {block.lang}
+                        </div>
+                      ) : null}
+                      <pre className="overflow-x-auto px-3.5 py-2.5 font-mono text-[12px] leading-[1.6] text-foreground">
+                        <code>
+                          {block.code}
+                          {isLast ? caret : null}
+                        </code>
+                      </pre>
+                    </div>
+                  );
+                }
+                return (
+                  <p key={block.id}>
+                    {renderInlineSegments(
+                      block.text,
+                      block.id,
+                      animateTokens,
+                      effect,
+                      tokenDuration,
+                    )}
+                    {isLast ? caret : null}
+                  </p>
+                );
+              })}
+            </div>
+          );
         } else {
-          animatedSlice = tokens.slice(0, state.revealedCount);
+          let settledText = "";
+          const animatedItems: { id: string; value: string }[] = [];
+
+          if (!animateTokens) {
+            settledText = visibleText;
+          } else {
+            const startIdx =
+              unit === "char" ? Math.max(0, state.revealedCount - CHAR_ANIMATED_WINDOW) : 0;
+            if (startIdx > 0) {
+              settledText = tokens.slice(0, startIdx).join("");
+            }
+            for (let i = startIdx; i < state.revealedCount; i += 1) {
+              animatedItems.push({ id: `${unit}-${i}`, value: tokens[i] ?? "" });
+            }
+          }
+
+          body = (
+            <div className="text-[14px] leading-[1.7] text-foreground whitespace-pre-wrap">
+              {settledText ? <span>{settledText}</span> : null}
+              {animatedItems.map((item) => (
+                <motion.span
+                  key={item.id}
+                  initial={
+                    effect === "blur" ? { opacity: 0, filter: "blur(4px)" } : { opacity: 0 }
+                  }
+                  animate={{ opacity: 1, filter: "blur(0px)" }}
+                  transition={{ duration: tokenDuration, ease: EASE_OUT }}
+                  className="inline"
+                >
+                  {item.value}
+                </motion.span>
+              ))}
+              {caret}
+            </div>
+          );
         }
 
         return (
           <>
-            <div className="min-h-[4.5rem] text-[14px] leading-[1.68] text-foreground whitespace-pre-wrap">
-              {settledText ? <span>{settledText}</span> : null}
-              {animatedSlice.map((token, idx) => {
-                const tokenKey = `${unit}-${sliceOffset + idx}`;
-                return (
-                  <motion.span
-                    key={tokenKey}
-                    initial={
-                      effect === "blur"
-                        ? { opacity: 0, filter: "blur(4px)" }
-                        : { opacity: 0 }
-                    }
-                    animate={{ opacity: 1, filter: "blur(0px)" }}
-                    transition={{ duration: tokenDuration, ease: EASE_OUT }}
-                    className="inline"
-                  >
-                    {token}
-                  </motion.span>
-                );
-              })}
-              {showCaret ? (
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "inline-block align-baseline",
-                    cursor === "line" &&
-                      "ml-0.5 h-[1.05em] w-[2px] translate-y-[0.14em] rounded-full bg-foreground/85",
-                    cursor === "dot" &&
-                      "ml-1 size-2 -translate-y-[0.06em] rounded-full bg-foreground/85",
-                    cursor === "block" &&
-                      "ml-0.5 h-[1em] w-[0.45em] translate-y-[0.12em] rounded-[2px] bg-fader-accent",
-                    !isPaused && "animate-pulse motion-reduce:animate-none",
-                  )}
-                />
-              ) : null}
-            </div>
+            {body}
 
             <span className="sr-only" aria-live="polite">
               {isComplete

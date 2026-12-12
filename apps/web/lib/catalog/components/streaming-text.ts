@@ -6,19 +6,19 @@ export const streamingTextMeta = defineCatalogItem({
     slug: "streaming-text",
     name: "Streaming Text",
     description:
-      "Progressive token and word streaming reveal with reduced-motion instant fallback, Speed fader scaling, optional playback controls, and UI SDK agent actions.",
+      "Streaming Markdown and token reveal with zero-flicker incomplete syntax handling, blur-in arrival, Speed fader pacing, reduced-motion fallback, and UI SDK agent actions.",
     file: "components/ui/streaming-text.tsx",
     badge: "new",
     launchedAt: "2026-12-12",
     keywords: [
       "streaming text",
-      "typewriter",
+      "streaming markdown",
       "token reveal",
       "ai response stream",
       "llm streaming ui",
     ],
   },
-  summary: "Progressive word/char streaming text with reduced-motion and agent controls.",
+  summary: "Streaming Markdown & token reveal with blur-in motion and agent actions.",
   seo: {
     title: "Streaming Text",
     description:

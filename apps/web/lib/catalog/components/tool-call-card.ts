@@ -6,19 +6,19 @@ export const toolCallCardMeta = defineCatalogItem({
     slug: "tool-call-card",
     name: "Tool Call Card",
     description:
-      "Expandable AI tool invocation inspector built on UI SDK Collapsible and Tabs with status pills, execution latency, and copyable Arguments and Result JSON views.",
+      "Compact expandable AI tool execution trace built on UI SDK Collapsible and Tabs with ToolCallGroup stacking, target chips, latency readouts, and syntax-tinted JSON.",
     file: "components/ui/tool-call-card.tsx",
     badge: "new",
     launchedAt: "2026-12-12",
     keywords: [
       "tool call card",
+      "tool call group",
       "mcp tool call",
       "function call ui",
       "ai tool inspector",
-      "json payload card",
     ],
   },
-  summary: "Expandable AI tool call card with status pill, latency, and Args/Result tabs.",
+  summary: "Compact stackable AI tool call trace with latency and syntax-tinted JSON.",
   seo: {
     title: "Tool Call Card",
     description:

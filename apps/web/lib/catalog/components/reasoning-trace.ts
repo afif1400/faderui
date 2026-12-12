@@ -6,7 +6,7 @@ export const reasoningTraceMeta = defineCatalogItem({
     slug: "reasoning-trace",
     name: "Reasoning Trace",
     description:
-      "Collapsible AI chain-of-thought and step trace built on UI SDK Collapsible with live thinking state, elapsed duration, vertical step rail, and opt-in sound.",
+      "Weightless collapsible AI reasoning disclosure built on UI SDK Collapsible with sweeping thinking shimmer, soft-masked vertical hairline rail, and optional auto-collapse.",
     file: "components/ui/reasoning-trace.tsx",
     badge: "new",
     launchedAt: "2026-12-12",
@@ -18,7 +18,7 @@ export const reasoningTraceMeta = defineCatalogItem({
       "agent trace",
     ],
   },
-  summary: "Collapsible AI reasoning trace with thinking state, timings, and spring motion.",
+  summary: "Weightless AI reasoning disclosure with thinking shimmer and hairline rail.",
   seo: {
     title: "Reasoning Trace",
     description:

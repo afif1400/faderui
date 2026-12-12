@@ -1,6 +1,6 @@
 "use client";
 
-import { Sparkles } from "lucide-react";
+import { Check, Copy, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import {
   SegmentedControl,
@@ -9,70 +9,98 @@ import {
 import {
   StreamingText,
   type StreamingEffect,
-  type StreamingUnit,
 } from "@/components/ui/streaming-text";
+import { useSound } from "@/lib/sound";
+import { confirmSound } from "@/lib/sounds/confirm";
 
-const SAMPLE_RESPONSE =
-  "Installed switch.tsx and scoped Fader UI theme tokens into your repository. Every interactive control registers with createAgent() so keyboard users and AI agents share the exact same state machine.";
+const SAMPLE_MARKDOWN = `Installed \`switch.tsx\` and scoped **Fader UI** theme tokens into your project.
 
-type DemoMode = "blur" | "fade" | "char";
+- Exposes typed actions to \`createAgent()\` without CSS selectors
+- Honors \`prefers-reduced-motion\` and the global Speed fader
 
-const MODE_CONFIG: Record<
-  DemoMode,
-  { effect: StreamingEffect; unit: StreamingUnit; intervalMs: number }
-> = {
-  blur: { effect: "blur", unit: "word", intervalMs: 55 },
-  fade: { effect: "fade", unit: "word", intervalMs: 48 },
-  char: { effect: "fade", unit: "char", intervalMs: 18 },
-};
+\`\`\`tsx
+<Switch defaultChecked sound />
+\`\`\``;
 
 export function StreamingTextPreview() {
-  const [mode, setMode] = useState<DemoMode>("blur");
-  const config = MODE_CONFIG[mode];
+  const [effect, setEffect] = useState<StreamingEffect>("blur");
+  const [runId, setRunId] = useState(0);
+  const [done, setDone] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const playConfirm = useSound(confirmSound, { enabled: true });
+
+  const replay = (nextEffect?: StreamingEffect) => {
+    if (nextEffect) setEffect(nextEffect);
+    setDone(false);
+    setRunId((n) => n + 1);
+  };
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard?.writeText(SAMPLE_MARKDOWN);
+    } catch {
+      // Clipboard unavailable in restricted contexts.
+    }
+    setCopied(true);
+    playConfirm();
+    setTimeout(() => setCopied(false), 1600);
+  };
 
   return (
-    <div className="flex w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs">
-      <div className="flex items-center justify-between gap-2 border-b border-border/80 bg-surface-2/35 px-4 py-2.5">
-        <div className="flex items-center gap-2">
-          <span
-            aria-hidden="true"
-            className="flex size-5 items-center justify-center rounded-md border border-border bg-card text-foreground"
-          >
-            <Sparkles className="size-3" />
-          </span>
-          <span className="text-xs font-medium text-foreground">Fader Agent</span>
-        </div>
-
+    <div className="flex w-full max-w-lg flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
         <SegmentedControl
           size="sm"
           sound
-          aria-label="Streaming reveal effect"
-          value={mode}
+          aria-label="Streaming arrival effect"
+          value={effect}
           onValueChange={(next) => {
-            if (next) setMode(next as DemoMode);
+            if (next) replay(next as StreamingEffect);
           }}
+          className="rounded-lg p-0.5"
         >
-          <SegmentedControlItem value="blur" className="h-6 px-2 text-[11px]">
+          <SegmentedControlItem value="blur" className="h-6 px-2.5 text-[11px]">
             Blur-in
           </SegmentedControlItem>
-          <SegmentedControlItem value="fade" className="h-6 px-2 text-[11px]">
+          <SegmentedControlItem value="fade" className="h-6 px-2.5 text-[11px]">
             Fade
           </SegmentedControlItem>
-          <SegmentedControlItem value="char" className="h-6 px-2 text-[11px]">
-            Char
-          </SegmentedControlItem>
         </SegmentedControl>
+
+        <div className="flex items-center gap-1">
+          {done ? (
+            <button
+              type="button"
+              onClick={() => void handleCopy()}
+              className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-ink-3 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            >
+              {copied ? (
+                <Check className="size-3 text-success" aria-hidden="true" />
+              ) : (
+                <Copy className="size-3" aria-hidden="true" />
+              )}
+              <span>{copied ? "Copied" : "Copy"}</span>
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => replay()}
+            className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-ink-3 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <RotateCcw className="size-3" aria-hidden="true" />
+            <span>Replay</span>
+          </button>
+        </div>
       </div>
 
-      <div className="p-4">
+      <div className="min-h-[11.5rem]">
         <StreamingText
-          key={mode}
+          key={`${effect}-${runId}`}
           sound
-          showControls
-          text={SAMPLE_RESPONSE}
-          effect={config.effect}
-          unit={config.unit}
-          intervalMs={config.intervalMs}
+          text={SAMPLE_MARKDOWN}
+          effect={effect}
+          intervalMs={42}
+          onComplete={() => setDone(true)}
         />
       </div>
     </div>

@@ -11,8 +11,14 @@ import {
   TabsPanel as UiTabsPanel,
   TabsTab as UiTabsTab,
 } from "@ui-sdk/react/tabs";
-import { AlertCircle, Check, ChevronDown, Copy, Loader2, Terminal } from "lucide-react";
-import { type ComponentProps, type ReactNode, useState } from "react";
+import { AlertCircle, Check, ChevronRight, Copy, Loader2 } from "lucide-react";
+import {
+  type ComponentProps,
+  createContext,
+  type ReactNode,
+  useContext,
+  useState,
+} from "react";
 import { useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { clickSound } from "@/lib/sounds/click";
@@ -25,7 +31,7 @@ export const toolCallCardMessages = {
   pending: "Queued",
   running: "Running",
   success: "Done",
-  error: "Error",
+  error: "Failed",
   argsTab: "Arguments",
   resultTab: "Result",
   payloadTabsLabel: "Tool payload views",
@@ -38,14 +44,39 @@ export const toolCallCardMessages = {
 /** Execution lifecycle status of an AI tool call. */
 export type ToolCallStatus = "pending" | "running" | "success" | "error";
 
+const ToolCallGroupContext = createContext(false);
+
+export type ToolCallGroupProps = ComponentProps<"div">;
+
+/**
+ * Hairline-divided container that stacks sequential `ToolCallCard` rows into a single
+ * compact agent execution trace (Cursor / Claude Code style).
+ */
+export function ToolCallGroup({ className, children, ...props }: ToolCallGroupProps) {
+  return (
+    <ToolCallGroupContext.Provider value={true}>
+      <div
+        {...props}
+        data-slot="tool-call-group"
+        className={cn(
+          "flex w-full flex-col divide-y divide-border/80 overflow-hidden rounded-xl border border-border bg-card/90 shadow-xs",
+          className,
+        )}
+      >
+        {children}
+      </div>
+    </ToolCallGroupContext.Provider>
+  );
+}
+
 export type ToolCallCardProps = Omit<ComponentProps<typeof UiCollapsible>, "children"> & {
   /** Monospace identifier of the invoked tool (e.g., `get_component_docs`). */
   toolName: string;
-  /** Optional concise summary shown beside the tool name. */
+  /** Optional target path, symbol, or concise result summary shown inline beside the tool name. */
   summary?: string;
-  /** Lifecycle status controlling the status pill and indicator. Default: "success" */
+  /** Lifecycle status controlling the leading status indicator and shimmer state. Default: "success" */
   status?: ToolCallStatus;
-  /** Execution duration in milliseconds displayed in the header. */
+  /** Execution duration in milliseconds displayed on the right of the row. */
   durationMs?: number;
   /** Structured arguments object or serialized string shown in the Arguments tab. */
   args?: unknown;
@@ -60,6 +91,9 @@ export type ToolCallCardProps = Omit<ComponentProps<typeof UiCollapsible>, "chil
   /** Localized accessible and visible label overrides. */
   labels?: Partial<typeof toolCallCardMessages>;
 };
+
+const SHIMMER_TEXT_CLASS =
+  "bg-[linear-gradient(110deg,var(--muted-foreground)_35%,var(--foreground)_50%,var(--muted-foreground)_65%)] bg-[length:200%_100%] bg-clip-text text-transparent animate-shimmer motion-reduce:animate-none motion-reduce:bg-none motion-reduce:text-foreground";
 
 function formatPayload(value: unknown): string {
   if (value === undefined) return "";
@@ -88,9 +122,7 @@ function highlightJson(source: string): ReactNode[] {
       nodes.push(source.slice(cursor, start));
     }
 
-    let cls = "text-foreground";
     if (match[2]) {
-      // Property key including trailing colon
       const colonIdx = raw.lastIndexOf(":");
       const keyPart = raw.slice(0, colonIdx);
       const restPart = raw.slice(colonIdx);
@@ -108,6 +140,7 @@ function highlightJson(source: string): ReactNode[] {
       continue;
     }
 
+    let cls = "text-foreground";
     if (raw.startsWith('"')) {
       cls = "text-foreground";
     } else if (raw === "true" || raw === "false" || raw === "null" || /^-?\d/.test(raw)) {
@@ -133,9 +166,10 @@ function highlightJson(source: string): ReactNode[] {
 }
 
 /**
- * Expandable AI tool invocation inspector built on `@ui-sdk/react/collapsible` and
- * `@ui-sdk/react/tabs`. Displays tool name, refined monochrome status badge, latency,
- * and flush syntax-highlighted Arguments / Result JSON tabs with full UI SDK agent control.
+ * Compact expandable AI tool execution row built on `@ui-sdk/react/collapsible` and
+ * `@ui-sdk/react/tabs`. Pairs a low-chrome scannable trace row (leading status cue,
+ * monospace tool name, inline target chip, tabular latency) with a recessed syntax-tinted
+ * Arguments / Result inspector. Stack multiple rows seamlessly inside `ToolCallGroup`.
  */
 export function ToolCallCard({
   toolName,
@@ -154,6 +188,7 @@ export function ToolCallCard({
   className,
   ...props
 }: ToolCallCardProps) {
+  const inGroup = useContext(ToolCallGroupContext);
   const t = useMessages("tool-call-card", toolCallCardMessages, labels);
   const playTick = useSound(tickSound, { enabled: sound });
   const playClick = useSound(clickSound, { enabled: sound });
@@ -191,14 +226,15 @@ export function ToolCallCard({
       data-slot="tool-call-card"
       data-status={status}
       className={cn(
-        "flex w-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xs",
+        "flex w-full flex-col",
+        !inGroup && "overflow-hidden rounded-xl border border-border bg-card/90 shadow-xs",
         "data-[disabled]:opacity-60",
         className,
       )}
     >
       <UiCollapsibleTrigger
         className={cn(
-          "group/tool flex w-full cursor-pointer select-none items-center justify-between gap-3 px-3 py-2.5 text-left text-xs",
+          "group/tool flex w-full cursor-pointer select-none items-center justify-between gap-3 px-3.5 py-2.5 text-left text-xs",
           "transition-[background-color,color] duration-150 ease-[var(--ease-fader-out)]",
           "hover:bg-surface-2/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
         )}
@@ -206,53 +242,60 @@ export function ToolCallCard({
         <span className="flex min-w-0 flex-1 items-center gap-2.5">
           <span
             aria-hidden="true"
-            className="flex size-6 shrink-0 items-center justify-center rounded-md border border-border bg-surface-2/80 text-muted-foreground transition-colors group-hover/tool:text-foreground"
+            className="flex size-4 shrink-0 items-center justify-center"
           >
-            <Terminal className="size-3.5" />
+            {status === "running" ? (
+              <Loader2 className="size-3.5 animate-spin text-foreground motion-reduce:animate-none" />
+            ) : status === "success" ? (
+              <Check className="size-3.5 stroke-[2.25] text-success" />
+            ) : status === "error" ? (
+              <AlertCircle className="size-3.5 text-destructive" />
+            ) : (
+              <span className="size-1.5 rounded-full bg-border-strong" />
+            )}
           </span>
-          <span className="flex min-w-0 items-baseline gap-2">
-            <span className="truncate font-mono text-[12.5px] font-medium text-foreground">
-              {toolName}
+
+          <span
+            className={cn(
+              "truncate font-mono text-[12px] font-medium",
+              status === "running"
+                ? SHIMMER_TEXT_CLASS
+                : status === "pending"
+                  ? "text-muted-foreground"
+                  : "text-foreground",
+            )}
+          >
+            {toolName}
+          </span>
+
+          {summary ? (
+            <span className="hidden max-w-[14rem] truncate rounded-md bg-surface-2/90 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground sm:inline">
+              {summary}
             </span>
-            {summary ? (
-              <span className="hidden truncate text-xs text-ink-3 sm:inline">{summary}</span>
-            ) : null}
-          </span>
+          ) : null}
         </span>
 
         <span className="flex shrink-0 items-center gap-2">
-          {durationMs !== undefined ? (
+          {status === "error" ? (
+            <span className="font-mono text-[11px] font-medium text-destructive">
+              {t("error")}
+            </span>
+          ) : status === "running" ? (
+            <span className="font-mono text-[11px] text-muted-foreground">{t("running")}</span>
+          ) : status === "pending" ? (
+            <span className="font-mono text-[11px] text-ink-3">{t("pending")}</span>
+          ) : durationMs !== undefined ? (
             <span className="font-mono text-[11px] text-ink-3 tabular-nums">
               {Math.round(durationMs)}ms
             </span>
           ) : null}
-          <span
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-2/85 px-2 py-0.5 text-[11px] font-medium",
-              status === "error" ? "border-destructive/30 bg-destructive/10 text-destructive" : "text-muted-foreground",
-              status === "running" && "text-foreground",
-            )}
-          >
-            {status === "running" ? (
-              <Loader2
-                className="size-2.5 animate-spin text-foreground motion-reduce:animate-none"
-                aria-hidden="true"
-              />
-            ) : status === "success" ? (
-              <Check className="size-2.5 stroke-[2.5] text-success" aria-hidden="true" />
-            ) : status === "error" ? (
-              <AlertCircle className="size-2.5 text-destructive" aria-hidden="true" />
-            ) : (
-              <span className="size-1.5 rounded-full bg-ink-3" aria-hidden="true" />
-            )}
-            <span>{t(status)}</span>
-          </span>
-          <ChevronDown
+
+          <ChevronRight
             aria-hidden="true"
             className={cn(
-              "size-3.5 shrink-0 text-ink-3",
-              "transition-[rotate,color] duration-[var(--accordion-spring-duration)] ease-[var(--accordion-spring)]",
-              "group-hover/tool:text-foreground group-data-[open]/tool:rotate-180 group-data-[open]/tool:text-foreground",
+              "size-3.5 shrink-0 text-ink-3 opacity-70",
+              "transition-[rotate,color,opacity] duration-[var(--accordion-spring-duration)] ease-[var(--accordion-spring)]",
+              "group-hover/tool:text-foreground group-hover/tool:opacity-100 group-data-[open]/tool:rotate-90 group-data-[open]/tool:text-foreground group-data-[open]/tool:opacity-100",
               "motion-reduce:transition-none",
             )}
           />
@@ -261,7 +304,7 @@ export function ToolCallCard({
 
       <UiCollapsiblePanel
         className={cn(
-          "h-(--collapsible-panel-height) overflow-hidden border-t border-border opacity-100",
+          "h-(--collapsible-panel-height) overflow-hidden border-t border-border/75 bg-background/70 opacity-100",
           "transition-[height,opacity] duration-[var(--accordion-spring-duration)] ease-[var(--accordion-spring)]",
           "data-starting-style:h-0 data-starting-style:border-t-transparent data-starting-style:opacity-0",
           "data-ending-style:h-0 data-ending-style:opacity-0 data-ending-style:duration-[var(--accordion-exit-ms)] data-ending-style:ease-[var(--ease-fader-out)]",
@@ -277,7 +320,7 @@ export function ToolCallCard({
           }}
           className="flex flex-col"
         >
-          <div className="flex items-center justify-between gap-2 border-b border-border/70 bg-surface-2/35 px-3">
+          <div className="flex items-center justify-between gap-2 border-b border-border/60 px-3">
             <UiTabsList
               aria-label={t("payloadTabsLabel")}
               className="inline-flex items-center gap-1"
@@ -285,7 +328,7 @@ export function ToolCallCard({
               <UiTabsTab
                 value="args"
                 className={cn(
-                  "relative cursor-pointer px-2.5 py-2 text-xs font-medium text-muted-foreground transition-colors",
+                  "relative cursor-pointer px-2 py-1.5 text-[11.5px] font-medium text-muted-foreground transition-colors",
                   "hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                   "data-[selected]:text-foreground",
                   "after:absolute after:right-2 after:bottom-0 after:left-2 after:h-[1.5px] after:rounded-full after:bg-transparent after:transition-colors",
@@ -297,7 +340,7 @@ export function ToolCallCard({
               <UiTabsTab
                 value="result"
                 className={cn(
-                  "relative cursor-pointer px-2.5 py-2 text-xs font-medium text-muted-foreground transition-colors",
+                  "relative cursor-pointer px-2 py-1.5 text-[11.5px] font-medium text-muted-foreground transition-colors",
                   "hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                   "data-[selected]:text-foreground",
                   "after:absolute after:right-2 after:bottom-0 after:left-2 after:h-[1.5px] after:rounded-full after:bg-transparent after:transition-colors",
@@ -312,7 +355,7 @@ export function ToolCallCard({
               type="button"
               aria-label={copied ? t("copied") : t("copyPayload")}
               onClick={() => void handleCopy()}
-              className="inline-flex h-6 cursor-pointer items-center gap-1.5 rounded-md px-2 font-mono text-[11px] text-ink-3 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-1.5 font-mono text-[11px] text-ink-3 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
               {copied ? (
                 <Check className="size-3 text-success" aria-hidden="true" />
@@ -324,18 +367,18 @@ export function ToolCallCard({
           </div>
 
           <UiTabsPanel value="args" className="focus:outline-none">
-            <pre className="max-h-56 overflow-auto bg-background/75 px-4 py-3 font-mono text-xs leading-[1.65] text-foreground">
+            <pre className="max-h-48 overflow-auto px-3.5 py-2.5 font-mono text-[11.5px] leading-[1.6] text-foreground">
               <code>{argsText ? highlightJson(argsText) : t("emptyPayload")}</code>
             </pre>
           </UiTabsPanel>
 
           <UiTabsPanel value="result" className="focus:outline-none">
             {status === "error" && error ? (
-              <div className="border-l-2 border-destructive bg-destructive/5 px-4 py-3 font-mono text-xs leading-relaxed text-destructive">
+              <div className="border-l-2 border-destructive bg-destructive/5 px-3.5 py-2.5 font-mono text-[11.5px] leading-relaxed text-destructive">
                 {error}
               </div>
             ) : (
-              <pre className="max-h-56 overflow-auto bg-background/75 px-4 py-3 font-mono text-xs leading-[1.65] text-foreground">
+              <pre className="max-h-48 overflow-auto px-3.5 py-2.5 font-mono text-[11.5px] leading-[1.6] text-foreground">
                 <code>{resultText ? highlightJson(resultText) : t("emptyPayload")}</code>
               </pre>
             )}
