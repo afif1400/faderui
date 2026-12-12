@@ -208,4 +208,16 @@ export const cases: BrowserCase[] = [
     reopen: "gate",
     openKey: "Enter",
   },
+  {
+    name: "floating-dock",
+    path: "/dev/harness",
+    scope: '[data-harness="floating-dock"] [data-harness-case="interactive"]',
+    trigger: 'button[data-dock-item="explore"]',
+    popup: '[data-slot="tooltip-content"][data-dock-tooltip]',
+    openWith: "hover",
+    exitMs: 120,
+    marginMs: 50,
+    escape: "instant",
+    reopen: "gate",
+  },
 ];

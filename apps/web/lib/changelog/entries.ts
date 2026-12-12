@@ -31,6 +31,12 @@ export const changelogEntries: ChangelogEntry[] = [
         href: "/components/inline-edit",
         label: "Inline Edit",
       },
+      {
+        type: "new",
+        text: "Added Floating Dock with pointer spring magnification, Tooltip labels, roving keyboard focus, reduced-motion safety, opt-in sound, and UI SDK agent actions.",
+        href: "/components/floating-dock",
+        label: "Floating Dock",
+      },
     ],
   },
   {

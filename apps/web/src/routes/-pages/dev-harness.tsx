@@ -62,6 +62,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Field, FieldControl, FieldLabel } from "@/components/ui/field";
+import { FloatingDock, type FloatingDockItem } from "@/components/ui/floating-dock";
 import {
   type ImageCrop,
   ImageCropper,
@@ -201,6 +202,12 @@ const HARNESS_TABLE_COLUMNS: DataTableColumn<(typeof HARNESS_TABLE_ROWS)[number]
   { id: "service", header: "Service", hideable: false },
   { id: "region", header: "Region" },
   { id: "latency", header: "Latency", align: "right" },
+];
+
+const HARNESS_DOCK_ITEMS: FloatingDockItem[] = [
+  { id: "explore", label: "Explore", icon: <span aria-hidden="true">E</span> },
+  { id: "search", label: "Search", icon: <span aria-hidden="true">S</span> },
+  { id: "inbox", label: "Inbox", icon: <span aria-hidden="true">I</span> },
 ];
 
 const HARNESS_WATERFALL_TRACE: WaterfallData = [
@@ -922,6 +929,16 @@ export function DevHarnessPage() {
             data={HARNESS_TABLE_ROWS}
             getRowId={(row) => row.id}
             getRowLabel={(row) => row.service}
+          />
+        </div>
+      </section>
+
+      <section data-harness="floating-dock" className="flex items-center gap-6 pt-6">
+        <div data-harness-case="interactive">
+          <FloatingDock
+            aria-label="Harness dock"
+            items={HARNESS_DOCK_ITEMS}
+            defaultActiveId="explore"
           />
         </div>
       </section>

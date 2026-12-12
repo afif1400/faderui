@@ -42,6 +42,7 @@ const LAYOUT_SLUGS = new Set([
   "carousel",
   "collapsible",
   "data-table",
+  "floating-dock",
   "image-cropper",
   "meter",
   "pagination",
