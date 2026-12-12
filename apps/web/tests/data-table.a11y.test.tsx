@@ -115,4 +115,33 @@ describe("DataTable", () => {
     );
     expect(refusedLocked.ok).toBe(false);
   });
+
+  test("agent selectAll only selects rows that pass the current filter", async () => {
+    const agent = createAgent();
+    const { container } = render(
+      <DataTable
+        caption="Deployments"
+        columns={COLUMNS}
+        data={ROWS}
+        getRowId={(r) => r.id}
+        getRowLabel={(r) => r.name}
+      />,
+    );
+    const table = container.querySelector('[data-slot="data-table"]') as HTMLElement;
+    const entry = agent.snapshot().find((candidate) => candidate.component === "data-table");
+    if (!entry) throw new Error("Expected a data-table entry");
+
+    for (const step of [
+      { action: "filter", args: ["edge"] },
+      { action: "selectAll", args: [] },
+      { action: "filter", args: [""] },
+    ]) {
+      const result = await act(() => agent.act({ steps: [{ ref: entry.ref, ...step }] }));
+      expect(result.ok).toBe(true);
+    }
+
+    const rows = Array.from(table.querySelectorAll("tbody tr"));
+    expect(rows.length).toBe(ROWS.length);
+    expect(rows.filter((row) => row.hasAttribute("data-selected")).length).toBe(1);
+  });
 });

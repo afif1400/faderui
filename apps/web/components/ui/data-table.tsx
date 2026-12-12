@@ -111,6 +111,7 @@ type DataTablePrimitiveOptions = {
   sortableColumnIds: string[];
   hideableColumnIds: string[];
   rowIds: string[];
+  visibleRowIds: string[];
   selectable: boolean;
   disabled: boolean;
 };
@@ -142,6 +143,7 @@ const dataTablePrimitive = definePrimitive({
     sortableColumnIds: "value",
     hideableColumnIds: "value",
     rowIds: "value",
+    visibleRowIds: "value",
     selectable: "boolean",
     disabled: "boolean",
   },
@@ -269,14 +271,15 @@ const dataTablePrimitive = definePrimitive({
         throw new Error("Row selection is disabled on this data table.");
       }
       const current = opts.selectedRows ?? context.store.get().selectedRows;
-      const allSelected =
-        opts.rowIds.length > 0 && opts.rowIds.every((id) => current.includes(id));
+      // Same scope as the header checkbox: only rows that pass the current filter.
+      const visible = opts.visibleRowIds;
+      const allSelected = visible.length > 0 && visible.every((id) => current.includes(id));
       const shouldSelect = selected === undefined ? !allSelected : Boolean(selected);
       if (shouldSelect) {
-        const merged = Array.from(new Set([...current, ...opts.rowIds]));
+        const merged = Array.from(new Set([...current, ...visible]));
         applySelected(merged);
       } else {
-        const visibleSet = new Set(opts.rowIds);
+        const visibleSet = new Set(visible);
         applySelected(current.filter((id) => !visibleSet.has(id)));
       }
     };
@@ -695,6 +698,7 @@ export function DataTable<TData>({
   return (
     <DataTableRoot
       {...props}
+      role="group"
       aria-label={resolvedTableLabel}
       sort={activeSort}
       filter={activeFilter}
@@ -704,6 +708,7 @@ export function DataTable<TData>({
       sortableColumnIds={sortableColumnIds}
       hideableColumnIds={hideableColumnIds}
       rowIds={allRowIds}
+      visibleRowIds={visibleRowIds}
       selectable={selectable}
       disabled={disabled}
       onSortChange={commitSort}
@@ -1065,6 +1070,10 @@ export function DataTable<TData>({
                 onClick={() => {
                   commitSelected([]);
                   if (sound) playClick({ pitch: 0.88 });
+                  // This bar unmounts with the selection; keep focus inside the table.
+                  scrollerRef.current
+                    ?.querySelector<HTMLElement>('thead [role="checkbox"]')
+                    ?.focus();
                 }}
                 className="inline-flex h-8 cursor-pointer items-center rounded-md border border-border bg-card px-2.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
               >
