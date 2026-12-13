@@ -3,9 +3,9 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 export const changelogEntries: ChangelogEntry[] = [
   {
     date: "2026-12-13",
-    title: "Wave 2 interactive workflow components",
+    title: "Wave 2 workflow components and wave 3 micro-interactions",
     summary:
-      "Added interactive data, workflow, inline editing, dock, and notification primitives built on @ui-sdk/core and Motion.",
+      "Added interactive data, workflow, inline editing, dock, and notification primitives, plus studio-grade micro-interactions, built on @ui-sdk/core and Motion.",
     items: [
       {
         type: "new",
@@ -42,6 +42,42 @@ export const changelogEntries: ChangelogEntry[] = [
         text: "Added Notification Stack with layered collapse, spring fan-out, single-item dismiss, clear-all, Escape collapse, opt-in sound, and UI SDK agent actions.",
         href: "/components/notification-stack",
         label: "Notification Stack",
+      },
+      {
+        type: "new",
+        text: "Added Scrub Number, a drag-to-scrub number field with Shift coarse and Alt fine steps, spinbutton keyboard stepping, notch and detent ticks, and UI SDK agent actions.",
+        href: "/micro-interactions/scrub-number",
+        label: "Scrub Number",
+      },
+      {
+        type: "new",
+        text: "Added Morph Button, a status button that springs its width and icon from idle to loading to success or error, announces each state, plays opt-in confirm and error sounds, and exposes UI SDK agent actions.",
+        href: "/micro-interactions/morph-button",
+        label: "Morph Button",
+      },
+      {
+        type: "new",
+        text: "Added Diff Slider, a before and after comparison with a draggable handle, arrow-key stepping, a tactile snap detent at the centre, opt-in sound, and UI SDK agent actions.",
+        href: "/micro-interactions/diff-slider",
+        label: "Diff Slider",
+      },
+      {
+        type: "new",
+        text: "Added Shortcut Recorder, a key-chord capture field with animated monochrome keycaps, a clear button, a conflict state, recording that Tab always leaves, opt-in sound, and UI SDK agent actions.",
+        href: "/micro-interactions/shortcut-recorder",
+        label: "Shortcut Recorder",
+      },
+      {
+        type: "new",
+        text: "Added Audio Meter, a minimal monochrome level meter with segmented bars or an oscilloscope line, a held peak marker, a latching clip indicator, and a UI SDK agent action, driven by levels you pass in with no microphone access.",
+        href: "/micro-interactions/audio-meter",
+        label: "Audio Meter",
+      },
+      {
+        type: "new",
+        text: "Added Marquee Strip, a restrained infinite ticker that pauses on hover, on focus within, and with its pause button, lays out statically under reduced motion, and exposes UI SDK agent actions.",
+        href: "/micro-interactions/marquee-strip",
+        label: "Marquee Strip",
       },
     ],
   },

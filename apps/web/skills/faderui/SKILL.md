@@ -79,10 +79,16 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | A brief hover or focus hint with an optional shortcut | `tooltip` | Use `popover` for interactive controls inside a popup. |
 | A hierarchical file or outline tree with expand/collapse and selection | `tree` | Use `listbox` for flat lists and `menu` for transient action popups. |
 | A nested request trace or performance span waterfall chart | `waterfall` | Use `timeline` for chronological activity feeds and status steps. |
+| An audio level meter, VU meter, or oscilloscope readout | `audio-meter` | Use `meter` for a static gauge such as storage used, and `progress` for task progress. |
 | A copy-to-clipboard button with checkmark feedback | `copy-button` | Use `button` for general actions. |
+| A before and after comparison slider for images or UI | `diff-slider` | Use `slider` for picking a numeric value and `resizable` for adjustable panes. |
 | A compact search icon button that morphs into an inline search field | `expandable-search` | Use `command` for full modal quick-jump search palettes. |
 | An inline press-and-hold confirmation button with progress fill | `hold-to-confirm` | Use `alert-dialog` when the user needs to read a detailed warning before confirming. |
 | An animated heart or favorite toggle button | `like-button` | Use `switch` for binary settings. |
+| A scrolling marquee or ticker strip of short status items | `marquee-strip` | Use `carousel` for slides people page through and `toast` for one-off notifications. |
+| A submit or save button that morphs through loading, success, and error states | `morph-button` | Use `button` for a plain action and `hold-to-confirm` for destructive confirmations. |
+| A drag-to-scrub number field for an inspector or studio panel | `scrub-number` | Use `number-input` for a typed field with plus and minus buttons and `slider` for a visible track. |
+| A field that records a keyboard shortcut or hotkey chord | `shortcut-recorder` | Use `input` for free text and `command` for running commands by keyboard. |
 | A crisp synthesized UI button click sound with zero audio files | `click` | Use `tick` for slider detents and `snap` for toggles or checkboxes. |
 | A bright two-note Web Audio success chime for completed tasks | `success-chime` | Use `confirm` for subtle single confirmations and `notify` for neutral alerts. |
 
