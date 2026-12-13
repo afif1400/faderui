@@ -46,7 +46,7 @@
 | Section | Count | Highlights |
 | --- | ---: | --- |
 | [**Components**](https://faderui.pages.dev/components) | **66** | Full `@ui-sdk/react` primitive suite — inputs, selection &amp; toggles, dialogs, drawers, popovers, menus, command palette, autocomplete, combobox, date/time/color pickers, image cropper, tree, timeline, waterfall, resizable, toast, and more |
-| [**Micro-interactions**](https://faderui.pages.dev/micro-interactions) | **14** | Copy Button, Copy Badge, Like Button, Bookmark Button, Hold to Confirm, Expandable Search, Share Bar, Rolling Counter, Reaction Pill, Magnetic Button, Disclosure Chevron, Save Indicator, Status Dot, Spotlight Card |
+| [**Micro-interactions**](https://faderui.pages.dev/micro-interactions) | **20** | Copy Button, Copy Badge, Like Button, Bookmark Button, Hold to Confirm, Expandable Search, Share Bar, Rolling Counter, Reaction Pill, Magnetic Button, Disclosure Chevron, Save Indicator, Status Dot, Spotlight Card, Scrub Number, Morph Button, Diff Slider, Shortcut Recorder, Audio Meter, Marquee Strip |
 | [**Sounds**](https://faderui.pages.dev/sounds) | **28** | Pure Web Audio presets across clicks, ticks, detents, toggles, confirmations, alerts, transitions, and drag feedback |
 | **Tooling &amp; Docs** | — | Live docs, Theme Studio, Playground, `/skill.md`, `/llms.txt`, WebMCP, and a free stateless Streamable HTTP MCP server |
 
@@ -147,7 +147,7 @@ bun run --cwd apps/web check:browser -- --engine chromium --strict
 
 - **[UI SDK](https://ui-sdk.dev)** by Vercel Labs (`@ui-sdk/react`, `@ui-sdk/core`): accessible primitives and the `createAgent()` runtime bridge every Fader UI component builds on.
 - **[Motion](https://motion.dev)** for spring and layout animations, and the browser **Web Audio API** for synthesized tactile sounds.
-- **[beUI](https://github.com/starc007/ui-components)** (MIT, commit `8b9aa9b`): Fader UI started from beUI for its inherited docs site shell, Theme Studio, Playground, static registry tooling, and MCP server. All 66 components, 14 micro-interactions, and 28 sounds are written as new files per [ADR 0003](docs/adr/0003-origin-credit-and-pro-plumbing.md). Copyright notices live in [LICENSE](LICENSE) and [apps/web/LICENSE](apps/web/LICENSE).
+- **[beUI](https://github.com/starc007/ui-components)** (MIT, commit `8b9aa9b`): Fader UI started from beUI for its inherited docs site shell, Theme Studio, Playground, static registry tooling, and MCP server. All 66 components, 20 micro-interactions, and 28 sounds are written as new files per [ADR 0003](docs/adr/0003-origin-credit-and-pro-plumbing.md). Copyright notices live in [LICENSE](LICENSE) and [apps/web/LICENSE](apps/web/LICENSE).
 - The repository keeps inactive Pro delivery scaffolding inherited from upstream, switched off unless `PRO_REGISTRY_URL`, `PRO_API_URL`, and `OAUTH_KV` are all set; everything shipped in Fader UI v1 is free and MIT licensed.
 
 ### Third-party assets
