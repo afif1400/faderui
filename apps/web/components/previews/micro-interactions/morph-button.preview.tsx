@@ -6,7 +6,8 @@ const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, 
 
 export function MorphButtonPreview() {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-3">
+    // One fixed slot per button, so a morph never pushes its neighbour.
+    <div className="grid grid-cols-1 justify-items-center gap-3 sm:grid-cols-[8rem_10.5rem]">
       <MorphButton sound onAction={() => wait(1100)} />
       <MorphButton
         sound

@@ -20,7 +20,7 @@ export const morphButtonMeta = defineCatalogItem({
   },
   about: {
     overview:
-      "A focused UI SDK primitive runs the async action once, holds a non-reentrant loading state, settles on success or error, and returns to idle on a timer, while a Motion layout spring morphs the surface between a pill and a circle.",
+      "A focused UI SDK primitive runs the async action once, holds a non-reentrant loading state, settles on success or error, and returns to idle on a timer, while a Motion spring morphs the button's real width between a pill and a circle, so anything beside it moves with it.",
     useWhen: [
       "Save, publish, deploy, and submit actions whose outcome should show in place.",
       "Forms where a separate toast for every result would be noise.",

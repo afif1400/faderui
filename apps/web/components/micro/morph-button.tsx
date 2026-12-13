@@ -299,7 +299,7 @@ export function MorphButton({
           else playError();
         }}
         className={cn(
-          "group/morph relative inline-flex h-10 shrink-0 cursor-pointer select-none items-center justify-center rounded-full text-sm font-medium outline-none",
+          "group/morph relative inline-flex h-10 shrink-0 cursor-pointer select-none items-center justify-center rounded-full text-sm font-medium",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
           "aria-disabled:cursor-default data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
           className,
