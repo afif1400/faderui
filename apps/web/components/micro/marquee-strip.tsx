@@ -4,7 +4,7 @@ import { type ChangeDetails, createChange, definePrimitive } from "@ui-sdk/core"
 import { createParts } from "@ui-sdk/react/primitive";
 import { Pause, Play } from "lucide-react";
 import { MotionConfigContext, useAnimate, useReducedMotion } from "motion/react";
-import { type ComponentProps, type ReactNode, useContext, useEffect, useRef } from "react";
+import { type ComponentProps, type ReactNode, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
@@ -124,30 +124,69 @@ type TrackProps = {
   children: ReactNode;
 };
 
-/** The moving part: two copies side by side, the second hidden and inert. */
+/** Most hidden copies the track adds to fill a wide strip with short content. */
+const MAX_FILL_COPIES = 48;
+
+/**
+ * The moving part: the items, then hidden and inert copies of them. One copy
+ * is enough for a seamless loop when the items are wider than the strip;
+ * shorter content gets as many copies as it takes to fill the strip, so the
+ * loop never shows an empty stretch.
+ */
 function MarqueeTrack({ running, speed, direction, gap, children }: TrackProps) {
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const copyRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<ReturnType<typeof animate> | null>(null);
   const runningRef = useRef(running);
   runningRef.current = running;
+  // Width of one copy of the items and of the window they scroll through.
+  const [size, setSize] = useState({ copy: 0, view: 0 });
+
+  useLayoutEffect(() => {
+    const copy = copyRef.current;
+    const view = scope.current?.parentElement;
+    if (!copy || !view) return;
+    const measure = () =>
+      setSize((previous) => {
+        const next = { copy: copy.offsetWidth, view: view.clientWidth };
+        return previous.copy === next.copy && previous.view === next.view ? previous : next;
+      });
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(copy);
+    observer.observe(view);
+    return () => observer.disconnect();
+  }, [scope]);
+
+  const fillCopies = size.copy > 0 ? Math.min(MAX_FILL_COPIES, Math.max(1, Math.ceil(size.view / size.copy))) : 1;
 
   useEffect(() => {
-    const width = copyRef.current?.offsetWidth ?? 0;
-    // One copy's width at `speed` px/s; 30 s when there is no layout to measure.
-    const duration = width > 0 ? width / Math.max(1, speed) : 30;
+    // One copy's width at `speed` px/s. With no layout to measure (a test DOM,
+    // a hidden tab) the track is two copies wide and moves half of itself.
+    const duration = size.copy > 0 ? size.copy / Math.max(1, speed) : 30;
+    const [start, end] = size.copy > 0 ? ["0px", `${-size.copy}px`] : ["0%", "-50%"];
+    // A new size restarts the loop; pick it up where the old one was.
+    const previous = controlsRef.current;
+    const progress = previous && previous.duration > 0 ? (previous.time % previous.duration) / previous.duration : 0;
+    previous?.stop();
     const controls = animate(
       scope.current,
-      { x: direction === "left" ? ["0%", "-50%"] : ["-50%", "0%"] },
+      { x: direction === "left" ? [start, end] : [end, start] },
       { duration, ease: "linear", repeat: Number.POSITIVE_INFINITY },
     );
+    if (progress > 0) controls.time = progress * duration;
     controlsRef.current = controls;
     if (!runningRef.current) controls.pause();
-    return () => {
-      controls.stop();
+  }, [animate, scope, speed, direction, size.copy]);
+
+  useEffect(
+    () => () => {
+      controlsRef.current?.stop();
       controlsRef.current = null;
-    };
-  }, [animate, scope, speed, direction]);
+    },
+    [],
+  );
 
   useEffect(() => {
     const controls = controlsRef.current;
@@ -161,9 +200,18 @@ function MarqueeTrack({ running, speed, direction, gap, children }: TrackProps) 
       <div ref={copyRef} className="flex shrink-0 items-center" style={{ gap, paddingRight: gap }}>
         {children}
       </div>
-      <div className="flex shrink-0 items-center" style={{ gap, paddingRight: gap }} aria-hidden="true" inert>
-        {children}
-      </div>
+      {Array.from({ length: fillCopies }, (_, i) => (
+        <div
+          // biome-ignore lint/suspicious/noArrayIndexKey: copies are identical and only grow or shrink at the end.
+          key={i}
+          className="flex shrink-0 items-center"
+          style={{ gap, paddingRight: gap }}
+          aria-hidden="true"
+          inert
+        >
+          {children}
+        </div>
+      ))}
     </div>
   );
 }
@@ -207,8 +255,13 @@ export function MarqueeStrip({
   const hoverCapable = useHoverCapable();
   const osReduced = Boolean(useReducedMotion());
   const { reducedMotion } = useContext(MotionConfigContext);
+  // A server cannot know the motion preference, so the first render is always
+  // the moving strip, the same as the server's. The static list takes over
+  // before the first paint, and hydration never has to rebuild the tree.
+  const [mounted, setMounted] = useState(false);
+  useLayoutEffect(() => setMounted(true), []);
   // Reduced motion from the system, or forced by a MotionConfig around the strip.
-  const still = osReduced || reducedMotion === "always";
+  const still = mounted && (osReduced || reducedMotion === "always");
 
   return (
     <MarqueeRoot

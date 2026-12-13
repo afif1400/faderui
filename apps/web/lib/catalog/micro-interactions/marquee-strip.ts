@@ -20,7 +20,7 @@ export const marqueeStripMeta = defineCatalogItem({
   },
   about: {
     overview:
-      "Scrolls two copies of the items with one linear Motion animation on the transform, so the Speed fader slows it like any other motion. The second copy is aria-hidden and inert, so assistive technology and the Tab order see each item once.",
+      "Scrolls the items and hidden copies of them with one linear Motion animation on the transform, so the Speed fader slows it like any other motion. One copy is enough when the items are wider than the strip; shorter content gets as many as it takes to fill it, so the loop never shows a gap. Every copy is aria-hidden and inert, so assistive technology and the Tab order see each item once.",
     useWhen: [
       "Status lines, release notes, or short announcements that are nice to see but never required reading.",
       "Landing strips of short text items where a static row would overflow.",
