@@ -45,7 +45,7 @@ export const shortcutRecorderMessages = {
 export type ShortcutChord = string[];
 
 /** What a person just did, for the opt-in sounds. */
-type ShortcutFeedback = "set" | "refused";
+type ShortcutFeedback = "key" | "set" | "refused";
 
 /** Why a chord was not accepted. */
 type ShortcutIssue = { kind: "modifier" | "conflict"; chord: ShortcutChord } | null;
@@ -138,6 +138,8 @@ const shortcutRecorderPrimitive = definePrimitive({
   api: (context) => {
     const change = createChange(context);
     let committedAt = 0;
+    let releaseKeys: (() => void) | undefined;
+    context.onDestroy(() => releaseKeys?.());
 
     // The rules every chord meets, from the keyboard or an agent: one key
     // plus Ctrl, Alt or Meta (a function key may stand alone), and not one
@@ -156,13 +158,63 @@ const shortcutRecorderPrimitive = definePrimitive({
       if (context.options().disabled) throw new Error("Shortcut recorder is disabled.");
     };
 
-    const accept = (chord: ShortcutChord, reason: "keyboard" | "input", event?: Event) => {
-      change("value", chord, { reason, event });
+    const endRecording = () => {
+      releaseKeys?.();
+      releaseKeys = undefined;
       context.store.set({ recording: false, draft: [], issue: null });
     };
 
+    const accept = (chord: ShortcutChord, reason: "keyboard" | "input", event?: Event) => {
+      change("value", chord, { reason, event });
+      endRecording();
+    };
+
     const stopRecording = () => {
-      if (context.store.get().recording) context.store.set({ recording: false, draft: [], issue: null });
+      if (context.store.get().recording) endRecording();
+    };
+
+    const keydown = (event: KeyboardEvent) => {
+      if (!context.store.get().recording) return;
+      // Tab and Shift+Tab leave the field as usual; recording just ends.
+      if (event.key === "Tab") {
+        stopRecording();
+        return;
+      }
+      // The field owns every other key while it records, so a chord the app
+      // already listens for (such as Cmd+K) is captured here and not run.
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (event.key === "Escape") {
+        stopRecording();
+        return;
+      }
+      const { onFeedback } = context.options();
+      if (!event.repeat) onFeedback?.("key");
+      const mods = modifiersOf(event);
+      if (MODIFIER_SET.has(event.key)) {
+        context.store.set({ draft: mods, issue: null });
+        return;
+      }
+      if (event.repeat) return;
+      const chord = parseChord([...mods, keyFromEvent(event)]);
+      const issue = check(chord);
+      if (issue) {
+        context.store.set({ draft: chord, issue });
+        onFeedback?.("refused");
+        return;
+      }
+      committedAt = Date.now();
+      accept(chord, "keyboard", event);
+      onFeedback?.("set");
+    };
+
+    // Recording listens at the window in the capture phase, the first stop
+    // for every key, so page-level shortcut listeners never see the chord.
+    const startRecording = () => {
+      releaseKeys?.();
+      window.addEventListener("keydown", keydown, true);
+      releaseKeys = () => window.removeEventListener("keydown", keydown, true);
+      context.store.set({ recording: true, draft: [], issue: null });
     };
 
     return {
@@ -199,39 +251,9 @@ const shortcutRecorderPrimitive = definePrimitive({
         // A key that completed a chord can also click the button; skip that click.
         if (event instanceof MouseEvent && event.detail === 0 && Date.now() - committedAt < 400) return;
         if (context.store.get().recording) stopRecording();
-        else context.store.set({ recording: true, draft: [], issue: null });
+        else startRecording();
       },
       stopRecording,
-      keydown: (event: KeyboardEvent) => {
-        if (!context.store.get().recording) return;
-        // Tab and Shift+Tab leave the field as usual; recording just ends.
-        if (event.key === "Tab") {
-          stopRecording();
-          return;
-        }
-        event.preventDefault();
-        if (event.key === "Escape") {
-          stopRecording();
-          return;
-        }
-        const mods = modifiersOf(event);
-        if (MODIFIER_SET.has(event.key)) {
-          context.store.set({ draft: mods, issue: null });
-          return;
-        }
-        if (event.repeat) return;
-        const chord = parseChord([...mods, keyFromEvent(event)]);
-        const { onFeedback } = context.options();
-        const issue = check(chord);
-        if (issue) {
-          context.store.set({ draft: chord, issue });
-          onFeedback?.("refused");
-          return;
-        }
-        committedAt = Date.now();
-        accept(chord, "keyboard", event);
-        onFeedback?.("set");
-      },
       keyup: (event: KeyboardEvent) => {
         if (!context.store.get().recording || !MODIFIER_SET.has(event.key)) return;
         if (context.store.get().issue) return;
@@ -266,7 +288,6 @@ const shortcutRecorderPrimitive = definePrimitive({
       }),
       press: ({ api }, event) => api.toggleRecording(event),
       on: {
-        keydown: (event, { api }) => api.keydown(event as KeyboardEvent),
         keyup: (event, { api }) => api.keyup(event as KeyboardEvent),
         blur: (_event, { api }) => api.stopRecording(),
       },
@@ -386,14 +407,10 @@ export function ShortcutRecorder({
       }}
       onFeedback={(feedback) => {
         if (!sound) return;
-        if (feedback === "set") playConfirm();
+        // A tap for each key while recording, before the chord settles.
+        if (feedback === "key") playKey({ volume: 0.6 });
+        else if (feedback === "set") playConfirm();
         else playError();
-      }}
-      onKeyDownCapture={(event) => {
-        // A tap for each held key while recording, before the chord settles.
-        if (sound && event.target instanceof HTMLElement && event.target.hasAttribute("data-recording")) {
-          if (!event.repeat && event.key !== "Tab" && event.key !== "Escape") playKey({ volume: 0.6 });
-        }
       }}
       className={cn("flex w-full max-w-72 flex-col gap-1.5 text-sm", className)}
     >

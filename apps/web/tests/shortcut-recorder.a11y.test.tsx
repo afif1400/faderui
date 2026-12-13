@@ -29,6 +29,14 @@ describe("ShortcutRecorder", () => {
     expect(container.textContent).toContain("Add Ctrl, Alt, or Cmd to the key");
     expect(recorder.hasAttribute("data-recording")).toBe(true);
 
+    // Keys pressed while recording stay in the field: a page-level shortcut
+    // listener must not run for a chord that is being captured.
+    const heard: string[] = [];
+    const onPageKey = (event: KeyboardEvent) => heard.push(event.key);
+    document.addEventListener("keydown", onPageKey);
+    fireEvent.keyDown(recorder, { key: "j", code: "KeyJ" });
+    expect(heard).toEqual([]);
+
     // A taken chord shows the conflict state and is not saved.
     fireEvent.keyDown(recorder, { key: "k", code: "KeyK", metaKey: true });
     expect(container.textContent).toContain("Cmd + K is already in use");
@@ -55,6 +63,11 @@ describe("ShortcutRecorder", () => {
     expect(tab).toBe(true);
     expect(recorder.hasAttribute("data-recording")).toBe(false);
     expect(values).toEqual([["Control", "Shift", "K"]]);
+
+    // Tab reaches the page, and so does every key once recording has ended.
+    fireEvent.keyDown(recorder, { key: "j", code: "KeyJ" });
+    expect(heard).toEqual(["Tab", "j"]);
+    document.removeEventListener("keydown", onPageKey);
   });
 
   test("clear keeps focus in the field, and agent actions share the chord rules", async () => {
