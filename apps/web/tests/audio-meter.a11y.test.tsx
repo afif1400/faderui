@@ -41,6 +41,16 @@ describe("AudioMeter", () => {
     expect(meter.getAttribute("aria-valuetext")).toBe("30%, peak 30%");
   });
 
+  test("the held peak falls back when the level stays steady", async () => {
+    const { getByRole, rerender } = render(<AudioMeter label="Master" level={0.8} peakHoldMs={30} />);
+    const meter = getByRole("meter", { name: "Master" });
+    // The signal drops to silence and then sends nothing new.
+    rerender(<AudioMeter label="Master" level={0} peakHoldMs={30} />);
+    expect(meter.getAttribute("aria-valuetext")).toBe("0%, peak 80%");
+    await act(() => new Promise((resolve) => setTimeout(resolve, 90)));
+    expect(meter.getAttribute("aria-valuetext")).toBe("0%, peak 0%");
+  });
+
   test("scope variant renders a line, and the agent resets the clip only after one", async () => {
     const agent = createAgent();
     const { container, getByRole, rerender } = render(

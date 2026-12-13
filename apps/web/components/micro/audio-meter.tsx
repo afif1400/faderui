@@ -173,6 +173,15 @@ export function AudioMeter({
     if (safeLevel >= clipAt) setClipped(true);
   }, [safeLevel, clipAt, peakHoldMs]);
 
+  // A steady or silent signal sends no new level, so the held peak needs its
+  // own timer to fall back once the hold time is over.
+  useEffect(() => {
+    if (peak <= safeLevel) return;
+    const wait = Math.max(0, peakHoldMs - (performance.now() - peakAtRef.current));
+    const timer = setTimeout(() => setPeak(safeLevel), wait);
+    return () => clearTimeout(timer);
+  }, [peak, safeLevel, peakHoldMs]);
+
   const count = Math.max(4, Math.round(segments));
   const lit = Math.round(Math.min(1, safeLevel) * count);
   const peakIndex = Math.min(count, Math.round(Math.min(1, peak) * count)) - 1;
