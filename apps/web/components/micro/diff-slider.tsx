@@ -23,6 +23,9 @@ export const diffSliderMessages = {
 /** The centre, where the handle stops with a detent. */
 const CENTRE = 50;
 
+/** Closest the knob's centre gets to an edge: half the knob plus its focus ring. */
+const KNOB_INSET = 21;
+
 type DiffReason = "drag" | "keyboard" | "input";
 
 type DiffPrimitiveOptions = {
@@ -303,18 +306,28 @@ export function DiffSlider({
               style={{ transform: `translateX(${state.value}%)`, ...glide }}
             >
               <span aria-hidden="true" className="absolute inset-y-0 left-0 w-px -translate-x-1/2 bg-foreground/70" />
-              <DiffHandle
-                aria-label={t("handle")}
-                className={cn(
-                  "pointer-events-auto absolute top-1/2 left-0 inline-flex size-8 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border border-border-strong bg-card text-foreground shadow-sm",
-                  "transition-[scale,background-color] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
-                  "group-data-[dragging]:scale-95 motion-reduce:scale-100",
-                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                  "aria-disabled:cursor-not-allowed",
-                )}
+              {/* The line goes all the way to the edge; the knob stops short of
+                  it so the frame never cuts the knob or its focus ring. */}
+              <span
+                className="absolute inset-y-0"
+                style={{
+                  left: `calc(clamp(${KNOB_INSET}px, ${state.value}%, 100% - ${KNOB_INSET}px) - ${state.value}%)`,
+                  transition: animate ? "left var(--spring-swap-duration, 200ms) var(--spring-swap, ease-out)" : undefined,
+                }}
               >
-                <ChevronsLeftRight className="size-4" aria-hidden="true" />
-              </DiffHandle>
+                <DiffHandle
+                  aria-label={t("handle")}
+                  className={cn(
+                    "pointer-events-auto absolute top-1/2 left-0 inline-flex size-8 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border border-border-strong bg-card text-foreground shadow-sm",
+                    "transition-[scale,background-color] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
+                    "group-data-[dragging]:scale-95 motion-reduce:scale-100",
+                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    "aria-disabled:cursor-not-allowed",
+                  )}
+                >
+                  <ChevronsLeftRight className="size-4" aria-hidden="true" />
+                </DiffHandle>
+              </span>
             </div>
           </>
         );
