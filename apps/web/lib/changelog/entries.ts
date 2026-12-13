@@ -67,6 +67,12 @@ export const changelogEntries: ChangelogEntry[] = [
         href: "/micro-interactions/shortcut-recorder",
         label: "Shortcut Recorder",
       },
+      {
+        type: "new",
+        text: "Added Audio Meter, a minimal monochrome level meter with segmented bars or an oscilloscope line, a held peak marker, a latching clip indicator, and a UI SDK agent action, driven by levels you pass in with no microphone access.",
+        href: "/micro-interactions/audio-meter",
+        label: "Audio Meter",
+      },
     ],
   },
   {

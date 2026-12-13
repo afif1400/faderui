@@ -79,6 +79,7 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | A brief hover or focus hint with an optional shortcut | `tooltip` | Use `popover` for interactive controls inside a popup. |
 | A hierarchical file or outline tree with expand/collapse and selection | `tree` | Use `listbox` for flat lists and `menu` for transient action popups. |
 | A nested request trace or performance span waterfall chart | `waterfall` | Use `timeline` for chronological activity feeds and status steps. |
+| An audio level meter, VU meter, or oscilloscope readout | `audio-meter` | Use `meter` for a static gauge such as storage used, and `progress` for task progress. |
 | A copy-to-clipboard button with checkmark feedback | `copy-button` | Use `button` for general actions. |
 | A before and after comparison slider for images or UI | `diff-slider` | Use `slider` for picking a numeric value and `resizable` for adjustable panes. |
 | A compact search icon button that morphs into an inline search field | `expandable-search` | Use `command` for full modal quick-jump search palettes. |

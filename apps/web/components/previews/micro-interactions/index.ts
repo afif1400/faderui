@@ -1,5 +1,6 @@
 // One-line preview exports only (merged with .gitattributes merge=union).
 import { lazyPreview } from "../lazy";
+export const audioMeter = lazyPreview("micro-interactions/audio-meter", () => import("./audio-meter.preview").then((m) => m.AudioMeterPreview));
 export const bookmarkButton = lazyPreview("micro-interactions/bookmark-button", () => import("./bookmark-button.preview").then((m) => m.BookmarkButtonPreview));
 export const copyBadge = lazyPreview("micro-interactions/copy-badge", () => import("./copy-badge.preview").then((m) => m.CopyBadgePreview));
 export const copyButton = lazyPreview("micro-interactions/copy-button", () => import("./copy-button.preview").then((m) => m.CopyButtonPreview));

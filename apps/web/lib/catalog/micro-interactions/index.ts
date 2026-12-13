@@ -1,4 +1,5 @@
 // One-line exports only (merged with .gitattributes merge=union).
+export { audioMeterMeta } from "./audio-meter";
 export { bookmarkButtonMeta } from "./bookmark-button";
 export { copyBadgeMeta } from "./copy-badge";
 export { copyButtonMeta } from "./copy-button";
