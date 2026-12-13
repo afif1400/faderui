@@ -61,6 +61,12 @@ export const changelogEntries: ChangelogEntry[] = [
         href: "/micro-interactions/diff-slider",
         label: "Diff Slider",
       },
+      {
+        type: "new",
+        text: "Added Shortcut Recorder, a key-chord capture field with animated monochrome keycaps, a clear button, a conflict state, recording that Tab always leaves, opt-in sound, and UI SDK agent actions.",
+        href: "/micro-interactions/shortcut-recorder",
+        label: "Shortcut Recorder",
+      },
     ],
   },
   {

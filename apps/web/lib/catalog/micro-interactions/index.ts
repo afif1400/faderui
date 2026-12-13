@@ -14,5 +14,6 @@ export { rollingCounterMeta } from "./rolling-counter";
 export { saveIndicatorMeta } from "./save-indicator";
 export { scrubNumberMeta } from "./scrub-number";
 export { shareBarMeta } from "./share-bar";
+export { shortcutRecorderMeta } from "./shortcut-recorder";
 export { spotlightCardMeta } from "./spotlight-card";
 export { statusDotMeta } from "./status-dot";

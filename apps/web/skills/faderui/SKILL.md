@@ -86,6 +86,7 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | An animated heart or favorite toggle button | `like-button` | Use `switch` for binary settings. |
 | A submit or save button that morphs through loading, success, and error states | `morph-button` | Use `button` for a plain action and `hold-to-confirm` for destructive confirmations. |
 | A drag-to-scrub number field for an inspector or studio panel | `scrub-number` | Use `number-input` for a typed field with plus and minus buttons and `slider` for a visible track. |
+| A field that records a keyboard shortcut or hotkey chord | `shortcut-recorder` | Use `input` for free text and `command` for running commands by keyboard. |
 | A crisp synthesized UI button click sound with zero audio files | `click` | Use `tick` for slider detents and `snap` for toggles or checkboxes. |
 | A bright two-note Web Audio success chime for completed tasks | `success-chime` | Use `confirm` for subtle single confirmations and `notify` for neutral alerts. |
 

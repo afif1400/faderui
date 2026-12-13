@@ -1,0 +1,99 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { createAgent } from "@ui-sdk/react/agent";
+import { axe } from "jest-axe";
+import { ShortcutRecorder } from "@/components/micro/shortcut-recorder";
+
+afterEach(cleanup);
+
+describe("ShortcutRecorder", () => {
+  test("records a chord by keyboard, refuses conflicts, and lets Escape and Tab leave", async () => {
+    const values: string[][] = [];
+    const { container, getByRole } = render(
+      <ShortcutRecorder label="Command palette" conflicts={["Meta+K"]} onValueChange={(v) => values.push(v)} />,
+    );
+
+    expect((await axe(container)).violations).toEqual([]);
+    expect(getByRole("group", { name: "Command palette" })).toBeDefined();
+    const recorder = getByRole("button", { name: /No shortcut/ });
+    recorder.focus();
+
+    // Enter starts recording; the hint says how to leave.
+    fireEvent.click(recorder, { detail: 0 });
+    expect(recorder.hasAttribute("data-recording")).toBe(true);
+    expect(container.textContent).toContain("Esc to cancel, Tab to leave");
+    expect((await axe(container)).violations).toEqual([]);
+
+    // A bare letter needs a modifier and keeps recording.
+    fireEvent.keyDown(recorder, { key: "k", code: "KeyK" });
+    expect(container.textContent).toContain("Add Ctrl, Alt, or Cmd to the key");
+    expect(recorder.hasAttribute("data-recording")).toBe(true);
+
+    // A taken chord shows the conflict state and is not saved.
+    fireEvent.keyDown(recorder, { key: "k", code: "KeyK", metaKey: true });
+    expect(container.textContent).toContain("Cmd + K is already in use");
+    expect(values).toEqual([]);
+
+    // A free chord is saved and announced.
+    fireEvent.keyDown(recorder, { key: "Control", code: "ControlLeft", ctrlKey: true });
+    fireEvent.keyDown(recorder, { key: "K", code: "KeyK", ctrlKey: true, shiftKey: true });
+    expect(values).toEqual([["Control", "Shift", "K"]]);
+    expect(recorder.hasAttribute("data-recording")).toBe(false);
+    expect(recorder.getAttribute("aria-label")).toBe("Shortcut Ctrl + Shift + K. Press to record a new one.");
+    expect(container.querySelector("[data-shortcut-status]")?.textContent).toBe("Shortcut set to Ctrl + Shift + K");
+
+    // Escape cancels a new recording without changing the value.
+    fireEvent.click(recorder, { detail: 1 });
+    expect(recorder.hasAttribute("data-recording")).toBe(true);
+    const escapeAllowed = fireEvent.keyDown(recorder, { key: "Escape", code: "Escape" });
+    expect(escapeAllowed).toBe(false);
+    expect(recorder.hasAttribute("data-recording")).toBe(false);
+
+    // Tab is never captured: its default (moving focus) still happens.
+    fireEvent.click(recorder, { detail: 1 });
+    const tab = fireEvent.keyDown(recorder, { key: "Tab", code: "Tab", shiftKey: true });
+    expect(tab).toBe(true);
+    expect(recorder.hasAttribute("data-recording")).toBe(false);
+    expect(values).toEqual([["Control", "Shift", "K"]]);
+  });
+
+  test("clear keeps focus in the field, and agent actions share the chord rules", async () => {
+    const agent = createAgent();
+    const { getByRole } = render(
+      <div>
+        <ShortcutRecorder label="Search" defaultValue={["Control", "K"]} conflicts={["Control+P"]} />
+        <ShortcutRecorder label="Locked" defaultValue={["Alt", "L"]} disabled />
+      </div>,
+    );
+
+    const clear = getByRole("group", { name: "Search" }).querySelector("button[aria-label='Clear shortcut']") as HTMLElement;
+    clear.focus();
+    fireEvent.click(clear);
+    const recorder = getByRole("button", { name: /No shortcut/ });
+    expect(document.activeElement).toBe(recorder);
+    expect(clear.getAttribute("aria-disabled")).toBe("true");
+
+    const emptyClear = await act(() => agent.act({ steps: [{ ref: "Search", action: "clear" }] }));
+    expect(emptyClear.ok).toBe(false);
+
+    const bare = await act(() => agent.act({ steps: [{ ref: "Search", action: "setValue", args: ["k"] }] }));
+    expect(bare.ok).toBe(false);
+    const taken = await act(() => agent.act({ steps: [{ ref: "Search", action: "setValue", args: ["ctrl+p"] }] }));
+    expect(taken.ok).toBe(false);
+
+    const set = await act(() => agent.act({ steps: [{ ref: "Search", action: "setValue", args: ["cmd+shift+f"] }] }));
+    expect(set.ok).toBe(true);
+    expect(recorder.getAttribute("aria-label")).toBe("Shortcut Shift + Cmd + F. Press to record a new one.");
+
+    const cleared = await act(() => agent.act({ steps: [{ ref: "Search", action: "clear" }] }));
+    expect(cleared.ok).toBe(true);
+    expect(getByRole("group", { name: "Search" }).querySelector("kbd")).toBe(null);
+
+    const refused = await act(() => agent.act({ steps: [{ ref: "Locked", action: "clear" }] }));
+    expect(refused.ok).toBe(false);
+    const lockedRecorder = getByRole("button", { name: /Shortcut Alt \+ L/ });
+    expect(lockedRecorder.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(lockedRecorder);
+    expect(lockedRecorder.hasAttribute("data-recording")).toBe(false);
+  });
+});
