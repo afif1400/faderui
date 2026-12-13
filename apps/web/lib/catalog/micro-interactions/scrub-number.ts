@@ -20,7 +20,7 @@ export const scrubNumberMeta = defineCatalogItem({
   },
   about: {
     overview:
-      "A focused UI SDK primitive follows the pointer with bindDrag and pointer lock, turns horizontal travel into steps on a fine grid, and shares one change path with the arrow keys and agent actions.",
+      "A focused UI SDK primitive follows the pointer with bindDrag and pointer lock, turns horizontal travel into steps on a fine grid, and shares one change path with the arrow keys and agent actions. A field with both a min and a max shows a fill for its place in the range; a field without them shows a ruler that slides one tick for each step.",
     useWhen: [
       "Dense inspector panels in design, audio, and video tools where values are tuned by feel.",
       "Numeric settings that benefit from both quick coarse sweeps and precise fine adjustments.",
