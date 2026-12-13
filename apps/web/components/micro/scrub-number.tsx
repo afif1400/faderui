@@ -78,6 +78,8 @@ const scrubNumberPrimitive = definePrimitive({
     value: settle(options.value ?? options.defaultValue ?? options.min ?? 0, options),
     disabled: Boolean(options.disabled),
     dragging: false,
+    // True while focus came from a press, so a mouse drag shows no focus ring.
+    pressed: false,
   }),
   sync: (options: ScrubPrimitiveOptions) => ({
     disabled: Boolean(options.disabled),
@@ -144,7 +146,15 @@ const scrubNumberPrimitive = definePrimitive({
       increment: () => commit(stepFrom(1, "step"), "input"),
       /** Moves one plain step down. */
       decrement: () => commit(stepFrom(-1, "step"), "input"),
+      /** Focus left: the next focus decides again whether to show the ring. */
+      blur: () => {
+        if (context.store.get().pressed) context.store.set({ pressed: false });
+      },
       keydown: (event: KeyboardEvent) => {
+        // A key outside a drag means the keyboard is in use, so the ring is
+        // back. Shift and Alt held during a drag are only step modifiers.
+        const state = context.store.get();
+        if (state.pressed && !state.dragging) context.store.set({ pressed: false });
         if (context.options().disabled) return;
         const move = stepFromKey(event);
         if (!move) return;
@@ -162,6 +172,7 @@ const scrubNumberPrimitive = definePrimitive({
       pointerdown: (event: PointerEvent, el: HTMLElement) => {
         if (event.button !== 0 || context.options().disabled) return;
         event.preventDefault();
+        context.store.set({ pressed: true });
         el.focus();
         stopDrag?.();
         const startValue = context.store.get().value;
@@ -210,9 +221,11 @@ const scrubNumberPrimitive = definePrimitive({
         ...api.aria(state.value),
         "aria-disabled": state.disabled ? "true" : undefined,
         "data-dragging": state.dragging ? "" : undefined,
+        "data-pressed": state.pressed ? "" : undefined,
         "data-disabled": state.disabled ? "" : undefined,
       }),
       on: {
+        focusout: (_event, { api }) => api.blur(),
         keydown: (event, { api }) => api.keydown(event as KeyboardEvent),
         pointerdown: (event, { api, el }) => {
           if (el) api.pointerdown(event as PointerEvent, el as HTMLElement);
@@ -327,10 +340,12 @@ export function ScrubNumber({
         unit ? t("valueTextUnit", { value: format(num), unit }) : t("valueText", { value: format(num) })
       }
       className={cn(
-        "group/scrub relative inline-flex h-9 w-full max-w-64 cursor-ew-resize touch-none select-none items-center justify-between gap-3 overflow-hidden rounded-lg border border-border bg-card px-3 text-sm shadow-xs",
+        "group/scrub relative isolate inline-flex h-9 w-full max-w-64 cursor-ew-resize touch-none select-none items-center justify-between gap-3 overflow-hidden rounded-lg border border-border bg-card px-3 text-sm shadow-xs",
         "transition-[background-color,border-color] duration-150",
         "hover:border-border-strong data-[dragging]:border-border-strong data-[dragging]:bg-surface-2",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        // The ring is for the keyboard: a press that takes focus shows none,
+        // here or from a page-wide focus rule.
+        "data-[pressed]:outline-none [&:focus-visible:not([data-pressed])]:outline-2 [&:focus-visible:not([data-pressed])]:outline-offset-2 [&:focus-visible:not([data-pressed])]:outline-ring",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
         className,
       )}
@@ -353,13 +368,13 @@ export function ScrubNumber({
             {bounded ? (
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-left bg-foreground/45"
+                className="pointer-events-none absolute inset-0 -z-10 origin-left border-b-2 border-foreground/55 bg-foreground/[0.07] group-data-[dragging]/scrub:border-foreground/80"
                 style={{ transform: `scaleX(${fraction})` }}
               />
             ) : (
               <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1 overflow-hidden">
                 <span
-                  className="absolute inset-y-0 -left-3 -right-3 text-foreground/20 group-data-[dragging]/scrub:text-foreground/40"
+                  className="absolute inset-y-0 -left-3 -right-3 text-foreground/30 group-data-[dragging]/scrub:text-foreground/60"
                   style={{
                     backgroundImage: `repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px ${TICK_GAP}px)`,
                     transform: reduced ? undefined : `translateX(${rulerShift}px)`,

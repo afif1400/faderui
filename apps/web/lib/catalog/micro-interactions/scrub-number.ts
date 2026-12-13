@@ -26,7 +26,7 @@ export const scrubNumberMeta = defineCatalogItem({
       "Numeric settings that benefit from both quick coarse sweeps and precise fine adjustments.",
     ],
     accessibility:
-      "Renders a labelled spinbutton with aria-valuenow, optional aria-valuemin and aria-valuemax, a localized aria-valuetext with the unit, and a description of the drag and modifier keys. Arrow keys step, Shift and Page Up or Page Down take the coarse step, Alt takes the fine step, and Home and End jump to the bounds when they exist.",
+      "Renders a labelled spinbutton with aria-valuenow, optional aria-valuemin and aria-valuemax, a localized aria-valuetext with the unit, and a description of the drag and modifier keys. Arrow keys step, Shift and Page Up or Page Down take the coarse step, Alt takes the fine step, and Home and End jump to the bounds when they exist. The focus ring shows for the keyboard and stays off during a mouse drag.",
     faq: [
       {
         question: "What do Shift and Alt do while scrubbing?",

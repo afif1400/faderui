@@ -81,4 +81,25 @@ describe("ScrubNumber", () => {
     expect(refused.ok).toBe(false);
     expect(locked.getAttribute("aria-valuenow")).toBe("4");
   });
+
+  test("a press takes focus without the focus ring flag; a key or a blur brings it back", () => {
+    const { getByRole } = render(<ScrubNumber label="Opacity" min={0} max={100} defaultValue={50} />);
+    const field = getByRole("spinbutton", { name: "Opacity" });
+    expect(field.hasAttribute("data-pressed")).toBe(false);
+
+    fireEvent.pointerDown(field, { button: 0, pointerId: 1, clientX: 10, clientY: 10 });
+    expect(document.activeElement).toBe(field);
+    expect(field.hasAttribute("data-pressed")).toBe(true);
+    fireEvent.pointerUp(field, { button: 0, pointerId: 1, clientX: 10, clientY: 10 });
+    expect(field.hasAttribute("data-pressed")).toBe(true);
+
+    fireEvent.keyDown(field, { key: "ArrowUp" });
+    expect(field.hasAttribute("data-pressed")).toBe(false);
+
+    fireEvent.pointerDown(field, { button: 0, pointerId: 2, clientX: 10, clientY: 10 });
+    fireEvent.pointerUp(field, { button: 0, pointerId: 2, clientX: 10, clientY: 10 });
+    expect(field.hasAttribute("data-pressed")).toBe(true);
+    fireEvent.focusOut(field);
+    expect(field.hasAttribute("data-pressed")).toBe(false);
+  });
 });
