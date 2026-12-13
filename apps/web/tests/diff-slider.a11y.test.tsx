@@ -75,4 +75,31 @@ describe("DiffSlider", () => {
     expect(refused.ok).toBe(false);
     expect(locked.getAttribute("aria-valuenow")).toBe("50");
   });
+
+  test("a press hides the focus ring flag until a key, and a tag hides when its side is covered", () => {
+    const { container, getByRole, getByText } = render(
+      <DiffSlider before={<Before />} after={<After />} defaultValue={50} />,
+    );
+    const root = container.querySelector('[data-slot="diff-slider"]') as HTMLElement;
+    const handle = getByRole("slider", { name: "Comparison position" });
+    const beforeTag = getByText("Before");
+    const afterTag = getByText("After");
+    expect(beforeTag.className).not.toContain("opacity-0");
+    expect(afterTag.className).not.toContain("opacity-0");
+
+    fireEvent.pointerDown(root, { button: 0, pointerId: 1, clientX: 0, clientY: 0 });
+    expect(document.activeElement).toBe(handle);
+    expect(handle.hasAttribute("data-pressed")).toBe(true);
+    fireEvent.pointerUp(root, { button: 0, pointerId: 1, clientX: 0, clientY: 0 });
+
+    fireEvent.keyDown(handle, { key: "Home" });
+    expect(handle.hasAttribute("data-pressed")).toBe(false);
+    expect(handle.getAttribute("aria-valuenow")).toBe("0");
+    expect(beforeTag.className).toContain("opacity-0");
+    expect(afterTag.className).not.toContain("opacity-0");
+
+    fireEvent.keyDown(handle, { key: "End" });
+    expect(beforeTag.className).not.toContain("opacity-0");
+    expect(afterTag.className).toContain("opacity-0");
+  });
 });

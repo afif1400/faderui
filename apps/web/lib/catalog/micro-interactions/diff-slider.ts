@@ -26,7 +26,7 @@ export const diffSliderMeta = defineCatalogItem({
       "Visual diffs in review tools where people scrub between two versions.",
     ],
     accessibility:
-      "The handle is a labelled slider with aria-valuenow from 0 to 100 and a localized aria-valuetext that names both sides. Arrow keys step, Shift and Page Up or Page Down move ten, Home and End show one side, and a step that would cross the centre stops on it. The compared content is hidden from assistive technology, so give the root an aria-label that describes it.",
+      "The handle is a labelled slider with aria-valuenow from 0 to 100 and a localized aria-valuetext that names both sides. Arrow keys step, Shift and Page Up or Page Down move ten, Home and End show one side, and a step that would cross the centre stops on it. The compared content is hidden from assistive technology, so give the root an aria-label that describes it. The focus ring shows for the keyboard and stays off during a mouse or touch drag, and each corner tag fades out when its own side is almost covered.",
     faq: [
       {
         question: "Can I compare any content, not only images?",

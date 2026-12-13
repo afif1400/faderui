@@ -4,7 +4,7 @@ import { bindDrag, type ChangeDetails, createChange, definePrimitive } from "@ui
 import { stepFromKey } from "@ui-sdk/core/number";
 import { createParts } from "@ui-sdk/react/primitive";
 import { ChevronsLeftRight } from "lucide-react";
-import type { ComponentProps, CSSProperties, ReactNode } from "react";
+import { type ComponentProps, type CSSProperties, type ReactNode, useRef } from "react";
 import { useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
@@ -22,6 +22,11 @@ export const diffSliderMessages = {
 
 /** The centre, where the handle stops with a detent. */
 const CENTRE = 50;
+
+/** A corner tag hides when its side is narrower than this share of the width. */
+const TAG_HIDE_AT = 12;
+const TAG_CLASS =
+  "pointer-events-none absolute top-2 rounded-md border border-border bg-card/85 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground backdrop-blur-sm transition-opacity duration-150 motion-reduce:transition-none";
 
 /** Closest the knob's centre gets to an edge: half the knob plus its focus ring. */
 const KNOB_INSET = 21;
@@ -58,6 +63,8 @@ const diffSliderPrimitive = definePrimitive({
     value: clampShare(options.value ?? options.defaultValue ?? CENTRE),
     disabled: Boolean(options.disabled),
     dragging: false,
+    // True while focus came from a press, so a mouse drag shows no focus ring.
+    pressed: false,
   }),
   sync: (options: DiffPrimitiveOptions) => ({
     disabled: Boolean(options.disabled),
@@ -109,7 +116,14 @@ const diffSliderPrimitive = definePrimitive({
       /** Moves the handle back to the centre. */
       reset: () => commit(CENTRE, "input"),
       valueText: (value: number) => context.options().valueText?.(value),
+      /** Focus left: the next focus decides again whether to show the ring. */
+      blur: () => {
+        if (context.store.get().pressed) context.store.set({ pressed: false });
+      },
       keydown: (event: KeyboardEvent) => {
+        // A key outside a drag means the keyboard is in use, so the ring is back.
+        const state = context.store.get();
+        if (state.pressed && !state.dragging) context.store.set({ pressed: false });
         if (context.options().disabled) return;
         const move = stepFromKey(event, { orientation: "horizontal" });
         if (!move) return;
@@ -128,6 +142,7 @@ const diffSliderPrimitive = definePrimitive({
       pointerdown: (event: PointerEvent, root: HTMLElement) => {
         if (event.button !== 0 || context.options().disabled) return;
         event.preventDefault();
+        context.store.set({ pressed: true });
         root.querySelector<HTMLElement>("[data-diff-handle]")?.focus();
         commit(fromPointer(event.clientX, root), "drag", event);
         stopDrag?.();
@@ -171,8 +186,10 @@ const diffSliderPrimitive = definePrimitive({
         "aria-orientation": "horizontal",
         "aria-disabled": state.disabled ? "true" : undefined,
         "data-diff-handle": "",
+        "data-pressed": state.pressed ? "" : undefined,
       }),
       on: {
+        focusout: (_event, { api }) => api.blur(),
         keydown: (event, { api }) => api.keydown(event as KeyboardEvent),
       },
     }),
@@ -235,6 +252,7 @@ export function DiffSlider({
   const { reduced } = useMotionPresets();
   const playDetent = useSound(detentSound, { enabled: sound });
   const playNotch = useSound(notchSound, { enabled: sound, volume: 0.5 });
+  const lastNotchRef = useRef(0);
 
   return (
     <DiffRoot
@@ -247,8 +265,15 @@ export function DiffSlider({
       onValueChange={onValueChange}
       onTick={(tick) => {
         if (!sound) return;
-        if (tick === "detent") playDetent();
-        else playNotch();
+        if (tick === "detent") {
+          playDetent();
+          return;
+        }
+        // A fast drag fires many notches a frame; one every 28 ms stays crisp.
+        const now = performance.now();
+        if (now - lastNotchRef.current < 28) return;
+        lastNotchRef.current = now;
+        playNotch();
       }}
       valueText={(share) =>
         t("valueText", {
@@ -287,15 +312,17 @@ export function DiffSlider({
             </div>
             {showLabels ? (
               <>
+                {/* A tag fades out once its own side is almost covered, so it
+                    never names the other picture. */}
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-2 left-2 rounded-md border border-border bg-card/85 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground backdrop-blur-sm"
+                  className={cn(TAG_CLASS, "left-2", state.value < TAG_HIDE_AT && "opacity-0")}
                 >
                   {t("before")}
                 </span>
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-2 right-2 rounded-md border border-border bg-card/85 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground backdrop-blur-sm"
+                  className={cn(TAG_CLASS, "right-2", state.value > 100 - TAG_HIDE_AT && "opacity-0")}
                 >
                   {t("after")}
                 </span>
@@ -321,7 +348,9 @@ export function DiffSlider({
                     "pointer-events-auto absolute top-1/2 left-0 inline-flex size-8 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center rounded-full border border-border-strong bg-card text-foreground shadow-sm",
                     "transition-[scale,background-color] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                     "group-data-[dragging]:scale-95 motion-reduce:scale-100",
-                    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                    // The ring is for the keyboard: a press that takes focus shows none,
+                    // here or from a page-wide focus rule.
+                    "data-[pressed]:outline-none [&:focus-visible:not([data-pressed])]:outline-2 [&:focus-visible:not([data-pressed])]:outline-offset-2 [&:focus-visible:not([data-pressed])]:outline-ring",
                     "aria-disabled:cursor-not-allowed",
                   )}
                 >

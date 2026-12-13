@@ -4,7 +4,7 @@ import { DiffSlider } from "@/components/micro/diff-slider";
 
 function Wireframe() {
   return (
-    <div className="flex size-full flex-col gap-2 bg-surface-2 p-5">
+    <div className="flex size-full flex-col gap-2 bg-surface-2 p-5 pt-11">
       <div className="h-3 w-1/3 rounded border border-dashed border-muted-foreground/50" />
       <div className="flex flex-1 gap-2">
         <div className="flex-1 rounded-md border border-dashed border-muted-foreground/50" />
@@ -20,7 +20,7 @@ function Wireframe() {
 
 function Rendered() {
   return (
-    <div className="flex size-full flex-col gap-2 bg-card p-5">
+    <div className="flex size-full flex-col gap-2 bg-card p-5 pt-11">
       <div className="h-3 w-1/3 rounded bg-foreground/80" />
       <div className="flex flex-1 gap-2">
         <div className="flex-1 rounded-md bg-linear-to-br from-foreground/15 to-foreground/5" />
