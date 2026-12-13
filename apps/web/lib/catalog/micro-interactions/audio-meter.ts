@@ -26,7 +26,7 @@ export const audioMeterMeta = defineCatalogItem({
       "Status surfaces where a calm live signal shows that audio is flowing.",
     ],
     accessibility:
-      "Renders a labelled meter with aria-valuenow from 0 to 100 and a localized aria-valuetext with the held peak and clip state. The clip indicator is a button that stays focusable, uses aria-disabled until the signal clips, and a polite live region announces a clip once. Bars only change opacity, and transitions turn off under reduced motion.",
+      "Renders a labelled meter with aria-valuenow from 0 to 100 and a localized aria-valuetext with the held peak and clip state. The clip indicator is a button that stays focusable, uses aria-disabled until the signal clips, and a polite live region announces a clip once. The last 15% of the bars are an outlined danger zone that fills solid when the level reaches it. Bars only change opacity and fill, and transitions turn off under reduced motion.",
     faq: [
       {
         question: "Does AudioMeter listen to the microphone or to Fader UI sounds?",

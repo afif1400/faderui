@@ -250,10 +250,20 @@ export function AudioMeter({
                       key={i}
                       data-lit={i < lit ? "" : undefined}
                       data-peak={i === peakIndex && i >= lit ? "" : undefined}
+                      data-hot={i >= hotFrom ? "" : undefined}
                       className={cn(
-                        "min-w-0 flex-1 rounded-[2px] bg-foreground transition-opacity duration-75 motion-reduce:transition-none",
-                        i < lit ? (i >= hotFrom ? "opacity-100" : "opacity-80") : i >= hotFrom ? "opacity-20" : "opacity-10",
-                        i === peakIndex && i >= lit && "opacity-60",
+                        "min-w-0 flex-1 rounded-[2px] transition-[opacity,background-color] duration-75 motion-reduce:transition-none",
+                        // The last segments are the danger zone: outlined at
+                        // rest, solid at full strength once the level is in it.
+                        i < lit
+                          ? i >= hotFrom
+                            ? "bg-foreground opacity-100"
+                            : "bg-foreground opacity-60"
+                          : i === peakIndex
+                            ? "bg-foreground opacity-90"
+                            : i >= hotFrom
+                              ? "bg-foreground/5 inset-ring inset-ring-foreground/45"
+                              : "bg-foreground opacity-10",
                       )}
                     />
                   ))}

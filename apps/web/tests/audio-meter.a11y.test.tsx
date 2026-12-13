@@ -15,6 +15,8 @@ describe("AudioMeter", () => {
     expect(meter.getAttribute("aria-valuenow")).toBe("25");
     expect(meter.getAttribute("aria-valuetext")).toBe("25%, peak 25%");
     expect(container.querySelectorAll("[data-lit]").length).toBe(6);
+    // The last 15% of the segments are marked as the danger zone.
+    expect(container.querySelectorAll("[data-hot]").length).toBe(4);
 
     rerender(<AudioMeter label="Master" level={0.75} />);
     rerender(<AudioMeter label="Master" level={0.5} />);

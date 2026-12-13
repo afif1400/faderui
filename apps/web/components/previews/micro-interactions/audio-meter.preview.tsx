@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { AudioMeter } from "@/components/micro/audio-meter";
 import { Button } from "@/components/ui/button";
 
-// A made-up signal for the demo: a slow swell with a little jitter. The meter
-// itself only reads the level and samples it is given; it never opens a mic.
+// A made-up signal for the demo: a slow swell with a little jitter, and a few
+// layered tones under a moving envelope for the scope. The meter itself only
+// reads the level and samples it is given; it never opens a mic.
 function useDemoSignal(running: boolean) {
   const [level, setLevel] = useState(0);
   const [samples, setSamples] = useState<number[]>([]);
@@ -25,7 +26,15 @@ function useDemoSignal(running: boolean) {
       const spike = spikeRef.current > now ? 1.08 : 0;
       const next = Math.max(spike, Math.min(0.98, swell + (Math.random() - 0.5) * 0.08));
       setLevel(next);
-      setSamples(Array.from({ length: 64 }, (_, i) => Math.sin(i * 0.55 + t * 9) * next * (0.7 + 0.3 * Math.sin(i * 0.13 + t))));
+      setSamples(
+        Array.from({ length: 128 }, (_, i) => {
+          const x = i / 127;
+          const tone = 0.6 * Math.sin(x * 21 + t * 9) + 0.26 * Math.sin(x * 47 - t * 13) + 0.14 * Math.sin(x * 71 + t * 23);
+          const envelope = 0.5 + 0.5 * Math.sin(x * 5 - t * 2.3);
+          // A little gain, so the line reads well in a 24 px tall scope.
+          return tone * envelope * Math.min(1, next * 1.6);
+        }),
+      );
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
