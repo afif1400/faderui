@@ -55,6 +55,12 @@ export const changelogEntries: ChangelogEntry[] = [
         href: "/micro-interactions/morph-button",
         label: "Morph Button",
       },
+      {
+        type: "new",
+        text: "Added Diff Slider, a before and after comparison with a draggable handle, arrow-key stepping, a tactile snap detent at the centre, opt-in sound, and UI SDK agent actions.",
+        href: "/micro-interactions/diff-slider",
+        label: "Diff Slider",
+      },
     ],
   },
   {

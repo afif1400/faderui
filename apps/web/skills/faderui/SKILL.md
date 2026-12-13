@@ -80,6 +80,7 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | A hierarchical file or outline tree with expand/collapse and selection | `tree` | Use `listbox` for flat lists and `menu` for transient action popups. |
 | A nested request trace or performance span waterfall chart | `waterfall` | Use `timeline` for chronological activity feeds and status steps. |
 | A copy-to-clipboard button with checkmark feedback | `copy-button` | Use `button` for general actions. |
+| A before and after comparison slider for images or UI | `diff-slider` | Use `slider` for picking a numeric value and `resizable` for adjustable panes. |
 | A compact search icon button that morphs into an inline search field | `expandable-search` | Use `command` for full modal quick-jump search palettes. |
 | An inline press-and-hold confirmation button with progress fill | `hold-to-confirm` | Use `alert-dialog` when the user needs to read a detailed warning before confirming. |
 | An animated heart or favorite toggle button | `like-button` | Use `switch` for binary settings. |

@@ -3,6 +3,7 @@ import { lazyPreview } from "../lazy";
 export const bookmarkButton = lazyPreview("micro-interactions/bookmark-button", () => import("./bookmark-button.preview").then((m) => m.BookmarkButtonPreview));
 export const copyBadge = lazyPreview("micro-interactions/copy-badge", () => import("./copy-badge.preview").then((m) => m.CopyBadgePreview));
 export const copyButton = lazyPreview("micro-interactions/copy-button", () => import("./copy-button.preview").then((m) => m.CopyButtonPreview));
+export const diffSlider = lazyPreview("micro-interactions/diff-slider", () => import("./diff-slider.preview").then((m) => m.DiffSliderPreview));
 export const disclosureChevron = lazyPreview("micro-interactions/disclosure-chevron", () => import("./disclosure-chevron.preview").then((m) => m.DisclosureChevronPreview));
 export const expandableSearch = lazyPreview("micro-interactions/expandable-search", () => import("./expandable-search.preview").then((m) => m.ExpandableSearchPreview));
 export const holdToConfirm = lazyPreview("micro-interactions/hold-to-confirm", () => import("./hold-to-confirm.preview").then((m) => m.HoldToConfirmPreview));

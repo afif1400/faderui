@@ -2,6 +2,7 @@
 export { bookmarkButtonMeta } from "./bookmark-button";
 export { copyBadgeMeta } from "./copy-badge";
 export { copyButtonMeta } from "./copy-button";
+export { diffSliderMeta } from "./diff-slider";
 export { disclosureChevronMeta } from "./disclosure-chevron";
 export { expandableSearchMeta } from "./expandable-search";
 export { holdToConfirmMeta } from "./hold-to-confirm";
