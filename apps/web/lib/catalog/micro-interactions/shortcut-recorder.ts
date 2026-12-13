@@ -26,7 +26,7 @@ export const shortcutRecorderMeta = defineCatalogItem({
       "Command palettes and editors that let people choose their own hotkeys.",
     ],
     accessibility:
-      "Recording starts only on a press of the field. While it listens, Escape cancels and Tab or Shift+Tab end recording and move focus as usual, so the field never traps the keyboard; the visible hint says so. The clear button stays focusable when there is nothing to clear and hands focus back to the field after clearing. Saved chords, clears, and conflicts are announced in a polite live region.",
+      "Recording starts only on a press of the field. While it listens, Escape cancels and Tab or Shift+Tab end recording and move focus as usual, so the field never traps the keyboard; the visible hint says so. Every other key is captured by the field while it listens, so a shortcut the page already uses is recorded and not run. The clear button stays focusable when there is nothing to clear and hands focus back to the field after clearing. Saved chords, clears, and conflicts are announced in a polite live region.",
     faq: [
       {
         question: "How do I mark shortcuts the app already uses?",
