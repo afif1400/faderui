@@ -7,6 +7,7 @@ export { expandableSearchMeta } from "./expandable-search";
 export { holdToConfirmMeta } from "./hold-to-confirm";
 export { likeButtonMeta } from "./like-button";
 export { magneticButtonMeta } from "./magnetic-button";
+export { morphButtonMeta } from "./morph-button";
 export { reactionPillMeta } from "./reaction-pill";
 export { rollingCounterMeta } from "./rolling-counter";
 export { saveIndicatorMeta } from "./save-indicator";

@@ -8,6 +8,7 @@ export const expandableSearch = lazyPreview("micro-interactions/expandable-searc
 export const holdToConfirm = lazyPreview("micro-interactions/hold-to-confirm", () => import("./hold-to-confirm.preview").then((m) => m.HoldToConfirmPreview));
 export const likeButton = lazyPreview("micro-interactions/like-button", () => import("./like-button.preview").then((m) => m.LikeButtonPreview));
 export const magneticButton = lazyPreview("micro-interactions/magnetic-button", () => import("./magnetic-button.preview").then((m) => m.MagneticButtonPreview));
+export const morphButton = lazyPreview("micro-interactions/morph-button", () => import("./morph-button.preview").then((m) => m.MorphButtonPreview));
 export const reactionPill = lazyPreview("micro-interactions/reaction-pill", () => import("./reaction-pill.preview").then((m) => m.ReactionPillPreview));
 export const rollingCounter = lazyPreview("micro-interactions/rolling-counter", () => import("./rolling-counter.preview").then((m) => m.RollingCounterPreview));
 export const saveIndicator = lazyPreview("micro-interactions/save-indicator", () => import("./save-indicator.preview").then((m) => m.SaveIndicatorPreview));

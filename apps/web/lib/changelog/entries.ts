@@ -49,6 +49,12 @@ export const changelogEntries: ChangelogEntry[] = [
         href: "/micro-interactions/scrub-number",
         label: "Scrub Number",
       },
+      {
+        type: "new",
+        text: "Added Morph Button, a status button that springs its width and icon from idle to loading to success or error, announces each state, plays opt-in confirm and error sounds, and exposes UI SDK agent actions.",
+        href: "/micro-interactions/morph-button",
+        label: "Morph Button",
+      },
     ],
   },
   {
