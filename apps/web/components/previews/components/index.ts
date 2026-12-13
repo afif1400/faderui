@@ -60,3 +60,9 @@ export const reasoningTrace = lazyPreview("components/reasoning-trace", () => im
 export const toolCallCard = lazyPreview("components/tool-call-card", () => import("./tool-call-card.preview").then((m) => m.ToolCallCardPreview));
 export const streamingText = lazyPreview("components/streaming-text", () => import("./streaming-text.preview").then((m) => m.StreamingTextPreview));
 export const artifactSplitView = lazyPreview("components/artifact-split-view", () => import("./artifact-split-view.preview").then((m) => m.ArtifactSplitViewPreview));
+export const dataTable = lazyPreview("components/data-table", () => import("./data-table.preview").then((m) => m.DataTablePreview));
+export const sortableList = lazyPreview("components/sortable-list", () => import("./sortable-list.preview").then((m) => m.SortableListPreview));
+export const stepper = lazyPreview("components/stepper", () => import("./stepper.preview").then((m) => m.StepperPreview));
+export const inlineEdit = lazyPreview("components/inline-edit", () => import("./inline-edit.preview").then((m) => m.InlineEditPreview));
+export const floatingDock = lazyPreview("components/floating-dock", () => import("./floating-dock.preview").then((m) => m.FloatingDockPreview));
+export const notificationStack = lazyPreview("components/notification-stack", () => import("./notification-stack.preview").then((m) => m.NotificationStackPreview));

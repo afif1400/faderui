@@ -43,6 +43,7 @@ import {
   ComboboxList,
   ComboboxTrigger,
 } from "@/components/ui/combobox";
+import { DataTable, type DataTableColumn } from "@/components/ui/data-table";
 import {
   DatePicker,
   DatePickerContent,
@@ -61,6 +62,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Field, FieldControl, FieldLabel } from "@/components/ui/field";
+import { FloatingDock, type FloatingDockItem } from "@/components/ui/floating-dock";
 import {
   type ImageCrop,
   ImageCropper,
@@ -190,6 +192,23 @@ const HARNESS_CROPPER_IMAGE = `data:image/svg+xml,${encodeURIComponent(
 )}`;
 
 const HARNESS_CAROUSEL_SLIDES = ["Slide 1", "Slide 2", "Slide 3", "Slide 4"] as const;
+
+const HARNESS_TABLE_ROWS = [
+  { id: "r1", service: "edge-router", region: "iad1", latency: 14 },
+  { id: "r2", service: "auth-gateway", region: "fra1", latency: 28 },
+];
+
+const HARNESS_TABLE_COLUMNS: DataTableColumn<(typeof HARNESS_TABLE_ROWS)[number]>[] = [
+  { id: "service", header: "Service", hideable: false },
+  { id: "region", header: "Region" },
+  { id: "latency", header: "Latency", align: "right" },
+];
+
+const HARNESS_DOCK_ITEMS: FloatingDockItem[] = [
+  { id: "explore", label: "Explore", icon: <span aria-hidden="true">E</span> },
+  { id: "search", label: "Search", icon: <span aria-hidden="true">S</span> },
+  { id: "inbox", label: "Inbox", icon: <span aria-hidden="true">I</span> },
+];
 
 const HARNESS_WATERFALL_TRACE: WaterfallData = [
   {
@@ -901,6 +920,28 @@ export function DevHarnessPage() {
       <HarnessImageCropperSection />
       <HarnessCarouselSection />
       <HarnessWaterfallSection />
+
+      <section data-harness="data-table" className="flex max-w-2xl flex-col gap-3">
+        <div data-harness-case="interactive">
+          <DataTable
+            caption="Harness table"
+            columns={HARNESS_TABLE_COLUMNS}
+            data={HARNESS_TABLE_ROWS}
+            getRowId={(row) => row.id}
+            getRowLabel={(row) => row.service}
+          />
+        </div>
+      </section>
+
+      <section data-harness="floating-dock" className="flex items-center gap-6 pt-6">
+        <div data-harness-case="interactive">
+          <FloatingDock
+            aria-label="Harness dock"
+            items={HARNESS_DOCK_ITEMS}
+            defaultActiveId="explore"
+          />
+        </div>
+      </section>
 
       <section data-harness="autocomplete" className="flex items-end gap-6">
         <div data-harness-case="interactive" className="w-60">

@@ -55,16 +55,22 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | A color picker with 2D color area, hue/alpha sliders, and swatches | `color-picker` | Use `slider` for generic numeric ranges. |
 | A searchable single- or multi-select dropdown with chips | `combobox` | Use `select` for short fixed option lists without typing and `autocomplete` for freeform text. |
 | A searchable command palette or quick-jump launcher | `command`, `dialog` | Use `combobox` for form option selection and `autocomplete` for freeform text suggestions. |
+| data table, sortable table, filterable table with row selection and column visibility | `data-table` | Avoid hand-rolling raw HTML `<table>` when you need sorting, filtering, selection, and agent actions. |
 | A date or date-range picker with a popup calendar | `date-picker` | Use `date-input` for keyboard-only segmented entry and `calendar` for an inline always-visible calendar. |
 | A modal dialog for focused tasks or forms | `dialog` | Use `toast` for non-blocking status notifications. |
 | A slide-over sheet or draggable bottom drawer | `drawer` | Use `dialog` for centered modal forms. |
+| floating dock, macOS-style magnified action bar, icon toolbar with tooltips | `floating-dock` | Avoid `toolbar` or `menubar` when you want a floating icon dock with pointer spring magnification. |
 | An interactive image cropper with zoom, rotation, aspect ratio, and export helper | `image-cropper` | Use `file-input` for file selection and drag-and-drop uploads. |
+| inline edit, click-to-edit heading or title, rename text in place | `inline-edit` | Avoid bare `input` when a heading or label should read like static text until clicked. |
 | A dropdown action menu or right-click context menu | `menu` | Use `select` for choosing a form value and `menubar` for desktop menu bars. |
+| notification stack, expandable notification tray, stacked alerts with clear all | `notification-stack` | Avoid `toast` when notifications should persist in an expandable stacked tray instead of auto-dismissing. |
 | An interactive floating panel anchored to a button | `popover` | Use `tooltip` for short non-interactive hints and `hover-card` for read-only hover previews. |
 | AI thinking indicator, chain-of-thought disclosure, reasoning steps | `reasoning-trace` | Avoid plain `collapsible` or `accordion` when displaying timed AI thinking steps. |
 | A compact segmented pill switcher with a gliding active indicator | `segmented-control` | Use `tabs` when each option reveals its own content panel and `radio` for vertical form lists. |
 | A dropdown select menu to pick from options | `select` | Use `tabs` for switching between visible views in place. |
 | A single- or dual-thumb range slider with keyboard stepping | `slider` | Use `number-input` for exact numeric typing and `meter` for read-only threshold gauges. |
+| sortable list, drag-and-drop list, reorderable rows with keyboard support | `sortable-list` | Avoid plain `listbox` when users need to reorder items rather than pick a value. |
+| stepper, multi-step wizard bar, horizontal or vertical workflow steps | `stepper` | Avoid `progress` or `timeline` when users need clickable workflow steps with completion state. |
 | AI streaming text, token reveal, LLM response typewriter with pause and skip | `streaming-text` | Avoid unguarded setInterval typewriter effects that ignore prefers-reduced-motion. |
 | An on/off toggle switch for settings | `switch` | Use `like-button` for social favorites or `button` for one-shot actions. |
 | Animated tabs with a sliding active indicator | `tabs` | Use `select` when choosing a single form value from a compact popup list. |

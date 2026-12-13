@@ -2,6 +2,50 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    date: "2026-12-13",
+    title: "Wave 2 interactive workflow components",
+    summary:
+      "Added interactive data, workflow, inline editing, dock, and notification primitives built on @ui-sdk/core and Motion.",
+    items: [
+      {
+        type: "new",
+        text: "Added Data Table with column sorting, search filtering, row selection, a column visibility popover, keyboard focus, opt-in sound, and UI SDK agent actions.",
+        href: "/components/data-table",
+        label: "Data Table",
+      },
+      {
+        type: "new",
+        text: "Added Sortable List with pointer drag, keyboard grab-and-move, Motion layout spring transitions, opt-in pick-up/drop sounds, and UI SDK agent actions.",
+        href: "/components/sortable-list",
+        label: "Sortable List",
+      },
+      {
+        type: "new",
+        text: "Added Stepper with horizontal and vertical orientations, a spring progress rail, step completion state, keyboard navigation, opt-in sound, and UI SDK agent actions.",
+        href: "/components/stepper",
+        label: "Stepper",
+      },
+      {
+        type: "new",
+        text: "Added Inline Edit for click-to-edit headings and fields with Enter commit, instant Escape cancel, opt-in confirm/dismiss sounds, and UI SDK agent actions.",
+        href: "/components/inline-edit",
+        label: "Inline Edit",
+      },
+      {
+        type: "new",
+        text: "Added Floating Dock with pointer spring magnification, Tooltip labels, roving keyboard focus, reduced-motion safety, opt-in sound, and UI SDK agent actions.",
+        href: "/components/floating-dock",
+        label: "Floating Dock",
+      },
+      {
+        type: "new",
+        text: "Added Notification Stack with layered collapse, spring fan-out, single-item dismiss, clear-all, Escape collapse, opt-in sound, and UI SDK agent actions.",
+        href: "/components/notification-stack",
+        label: "Notification Stack",
+      },
+    ],
+  },
+  {
     date: "2026-12-12",
     title: "Monochrome Geist system and AI & agent-native components",
     summary:

@@ -1,0 +1,110 @@
+import { afterEach, describe, expect, test } from "bun:test";
+import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
+import { createAgent } from "@ui-sdk/react/agent";
+import { axe } from "jest-axe";
+import { useState } from "react";
+import { SortableList, type SortableListItemData } from "@/components/ui/sortable-list";
+
+afterEach(cleanup);
+
+const ITEMS: SortableListItemData[] = [
+  { id: "first", label: "Lint", description: "Check types and rules" },
+  { id: "second", label: "Test", description: "Run accessibility suite" },
+  { id: "third", label: "Build", description: "Prerender static pages" },
+];
+
+function ControlledSortable() {
+  const [items, setItems] = useState(ITEMS);
+  return (
+    <div>
+      <SortableList aria-label="Pipeline steps" items={items} onReorder={setItems} />
+      <output data-testid="order">{items.map((item) => item.id).join(",")}</output>
+    </div>
+  );
+}
+
+describe("SortableList", () => {
+  test("passes axe, supports keyboard grab/move/cancel/drop, and works via UI SDK agent", async () => {
+    const agent = createAgent();
+    const { container, getByTestId } = render(
+      <div>
+        <ControlledSortable />
+        <SortableList aria-label="Locked steps" disabled defaultItems={ITEMS} />
+      </div>,
+    );
+
+    expect((await axe(container)).violations).toEqual([]);
+
+    const lists = container.querySelectorAll('[data-slot="sortable-list"]');
+    const primary = lists[0] as HTMLElement;
+    const scoped = within(primary);
+
+    // Keyboard grab, move down, drop
+    const lintHandle = scoped.getByRole("button", { name: "Reorder Lint" });
+    fireEvent.keyDown(lintHandle, { key: " " });
+    expect(lintHandle.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.keyDown(lintHandle, { key: "ArrowDown" });
+    expect(getByTestId("order").textContent).toBe("second,first,third");
+    fireEvent.keyDown(lintHandle, { key: "Enter" });
+    expect(lintHandle.getAttribute("aria-pressed")).toBe("false");
+
+    // Keyboard grab, move down, Escape restores order
+    fireEvent.keyDown(lintHandle, { key: "Enter" });
+    fireEvent.keyDown(lintHandle, { key: "ArrowDown" });
+    expect(getByTestId("order").textContent).toBe("second,third,first");
+    fireEvent.keyDown(lintHandle, { key: "Escape" });
+    expect(getByTestId("order").textContent).toBe("second,first,third");
+
+    // Agent actions
+    const snap = agent.snapshot();
+    const entries = snap.filter(
+      (entry) => entry.component === "sortable-list" && !("offPage" in entry && entry.offPage),
+    );
+    expect(entries.length).toBe(2);
+
+    const active = entries[0];
+    const locked = entries[1];
+    if (!active || !locked) throw new Error("Expected two sortable-list entries");
+    expect(active.actions).toContain("reorder");
+    expect(active.actions).toContain("moveUp");
+    expect(active.actions).toContain("moveDown");
+
+    const reorderRes = await act(() =>
+      agent.act({ steps: [{ ref: active.ref, action: "reorder", args: ["third", 0] }] }),
+    );
+    expect(reorderRes.ok).toBe(true);
+    expect(getByTestId("order").textContent).toBe("third,second,first");
+
+    const moveDownRes = await act(() =>
+      agent.act({ steps: [{ ref: active.ref, action: "moveDown", args: ["third"] }] }),
+    );
+    expect(moveDownRes.ok).toBe(true);
+    expect(getByTestId("order").textContent).toBe("second,third,first");
+
+    const badIndex = await act(() =>
+      agent.act({ steps: [{ ref: active.ref, action: "reorder", args: ["third", 99] }] }),
+    );
+    expect(badIndex.ok).toBe(false);
+
+    const refusedLocked = await act(() =>
+      agent.act({ steps: [{ ref: locked.ref, action: "moveDown", args: ["first"] }] }),
+    );
+    expect(refusedLocked.ok).toBe(false);
+  });
+
+  test("step buttons stay focusable when an item reaches the end of the list", () => {
+    const { container, getByTestId } = render(<ControlledSortable />);
+    const scoped = within(container);
+
+    fireEvent.click(scoped.getByRole("button", { name: "Move down: Test" }));
+    expect(getByTestId("order").textContent).toBe("first,third,second");
+
+    // A natively disabled button would drop keyboard focus to the page.
+    const atEnd = scoped.getByRole("button", { name: "Move down: Test" }) as HTMLButtonElement;
+    expect(atEnd.disabled).toBe(false);
+    expect(atEnd.getAttribute("aria-disabled")).toBe("true");
+
+    fireEvent.click(atEnd);
+    expect(getByTestId("order").textContent).toBe("first,third,second");
+  });
+});

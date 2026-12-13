@@ -272,13 +272,13 @@ export type RelatedComponent = {
  * generic words such as "animated" or "component" can provide.
  */
 const RELATED_FAMILIES: readonly (readonly string[])[] = [
-  ["button", "switch", "input", "select", "checkbox", "radio", "slider", "toggle"],
-  ["tabs", "segmented-control", "navigation-menu", "menubar", "pagination", "toolbar"],
-  ["dialog", "alert-dialog", "drawer", "popover", "hover-card", "tooltip", "toast"],
+  ["button", "switch", "input", "inline-edit", "select", "checkbox", "radio", "slider", "toggle"],
+  ["tabs", "segmented-control", "navigation-menu", "menubar", "pagination", "toolbar", "floating-dock"],
+  ["dialog", "alert-dialog", "drawer", "popover", "hover-card", "tooltip", "toast", "notification-stack"],
   ["menu", "trigger-menu", "command", "combobox", "autocomplete", "listbox"],
   ["calendar", "date-input", "date-picker", "time-input", "color-picker"],
-  ["accordion", "collapsible", "scroll-area", "resizable", "separator", "tree"],
-  ["progress", "meter", "timeline", "avatar", "image-cropper", "file-input", "carousel", "waterfall"],
+  ["accordion", "collapsible", "scroll-area", "resizable", "separator", "tree", "data-table", "sortable-list"],
+  ["progress", "meter", "timeline", "stepper", "avatar", "image-cropper", "file-input", "carousel", "waterfall"],
   ["ai-prompt-input", "reasoning-trace", "tool-call-card", "streaming-text", "artifact-split-view"],
 ];
 
