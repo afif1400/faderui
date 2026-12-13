@@ -61,8 +61,8 @@ export function ogCards(): Card[] {
 
   return [
     card(undefined, undefined, {
-      title: "faderui",
-      description: "Animated components. Ready to make yours.",
+      title: "Fader UI",
+      description: "Animated React UI with motion, micro-interactions, and Web Audio.",
       label: "Motion components",
       command: `npx shadcn@latest add ${SITE_URL}/r/<slug>.json`,
     }),
