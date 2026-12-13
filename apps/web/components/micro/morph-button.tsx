@@ -175,10 +175,16 @@ const morphButtonPrimitive = definePrimitive({
 
 const { Root: MorphRoot } = createParts(morphButtonPrimitive, { root: "button" });
 
+/** One state's icon and label, centred in the pill whatever the pill's width is. */
+const FACE_CLASS =
+  "absolute top-1/2 left-1/2 inline-flex w-max -translate-x-1/2 -translate-y-1/2 items-center gap-2 whitespace-nowrap";
+
 type MorphPillProps = {
   compact: boolean;
   transition: Transition;
   className?: string;
+  /** The current face, drawn unseen: it alone decides the width. */
+  sizer: ReactNode;
   children: ReactNode;
 };
 
@@ -187,7 +193,7 @@ type MorphPillProps = {
  * button's own box, its focus ring, and anything beside it follow the morph
  * instead of jumping to the new size while the pill is still catching up.
  */
-function MorphPill({ compact, transition, className, children }: MorphPillProps) {
+function MorphPill({ compact, transition, className, sizer, children }: MorphPillProps) {
   const contentRef = useRef<HTMLSpanElement>(null);
   const [width, setWidth] = useState<number>();
 
@@ -219,12 +225,16 @@ function MorphPill({ compact, transition, className, children }: MorphPillProps)
       <span
         ref={contentRef}
         className={cn(
-          "relative inline-flex h-full shrink-0 items-center justify-center gap-2",
+          "invisible inline-flex h-full shrink-0 items-center justify-center gap-2 whitespace-nowrap",
           compact ? "w-[calc(2.5rem-2px)]" : "w-max px-4",
         )}
       >
-        {children}
+        {compact ? null : sizer}
       </span>
+      {/* The faces that are seen. Each one sits in the middle of the pill, so a
+          label on its way out is clipped evenly on both sides while the pill
+          shrinks, and is never pushed against one edge or over the spinner. */}
+      <span className="absolute inset-0">{children}</span>
     </motion.span>
   );
 }
@@ -280,6 +290,23 @@ export function MorphButton({
         exit: { opacity: 0, scale: 0.6, filter: "blur(3px)" },
       };
 
+  const face = (status: MorphButtonStatus): ReactNode =>
+    status === "loading" ? (
+      <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
+    ) : status === "success" ? (
+      <>
+        <Check className="size-4" aria-hidden="true" />
+        <span>{t("success")}</span>
+      </>
+    ) : status === "error" ? (
+      <>
+        <RotateCcw className="size-4" aria-hidden="true" />
+        <span>{t("error")}</span>
+      </>
+    ) : (
+      (children ?? t("action"))
+    );
+
   return (
     <>
       <MorphRoot
@@ -315,9 +342,12 @@ export function MorphButton({
             <MorphPill
               compact={state.status === "loading"}
               transition={morph}
+              sizer={face(state.status)}
               className={cn(
                 "relative inline-flex h-10 items-center justify-center overflow-hidden border shadow-xs",
-                "transition-[background-color,border-color,color] duration-200",
+                // The text colour changes at once: fading it with the background
+                // passes through a moment where both are the same grey.
+                "transition-[background-color,border-color] duration-200",
                 state.status === "error"
                   ? "border-destructive/40 bg-destructive/10 text-destructive"
                   : state.status === "success"
@@ -326,26 +356,10 @@ export function MorphButton({
                 hoverCapable && state.status === "idle" && !state.disabled && "group-hover/morph:bg-primary/90",
               )}
             >
-              <AnimatePresence mode="popLayout" initial={false}>
-                {state.status === "loading" ? (
-                  <motion.span key="loading" {...iconMotion} transition={swap} className="inline-flex items-center">
-                    <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />
-                  </motion.span>
-                ) : state.status === "success" ? (
-                  <motion.span key="success" {...iconMotion} transition={swap} className="inline-flex items-center gap-2">
-                    <Check className="size-4" aria-hidden="true" />
-                    <span className="whitespace-nowrap">{t("success")}</span>
-                  </motion.span>
-                ) : state.status === "error" ? (
-                  <motion.span key="error" {...iconMotion} transition={swap} className="inline-flex items-center gap-2">
-                    <RotateCcw className="size-4" aria-hidden="true" />
-                    <span className="whitespace-nowrap">{t("error")}</span>
-                  </motion.span>
-                ) : (
-                  <motion.span key="idle" {...iconMotion} transition={swap} className="inline-flex items-center gap-2 whitespace-nowrap">
-                    {children ?? t("action")}
-                  </motion.span>
-                )}
+              <AnimatePresence initial={false}>
+                <motion.span key={state.status} {...iconMotion} transition={swap} className={FACE_CLASS}>
+                  {face(state.status)}
+                </motion.span>
               </AnimatePresence>
             </MorphPill>
           </>

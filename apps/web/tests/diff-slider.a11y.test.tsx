@@ -102,4 +102,21 @@ describe("DiffSlider", () => {
     expect(beforeTag.className).not.toContain("opacity-0");
     expect(afterTag.className).toContain("opacity-0");
   });
+
+  test("the line, the reveal and the knob read one position, so a glide keeps the knob on the line", () => {
+    const { container, getByRole } = render(<DiffSlider before={<Before />} after={<After />} defaultValue={30} />);
+    const handle = getByRole("slider", { name: "Comparison position" });
+    const stage = container.querySelector('[data-slot="diff-slider"]')?.firstElementChild as HTMLElement;
+    expect(stage.style.getPropertyValue("--diff-position")).toBe("30");
+
+    // The knob's shift is a clamp of the same number, on transform, never on `left`.
+    const knobShift = handle.parentElement as HTMLElement;
+    expect(knobShift.style.transform).toContain("clamp(21px, calc(var(--diff-position) * 1%)");
+    expect(knobShift.style.left).toBe("");
+    expect(knobShift.style.transition).toBe("");
+    expect((knobShift.parentElement as HTMLElement).style.transform).toBe("translateX(calc(var(--diff-position) * 1%))");
+
+    fireEvent.keyDown(handle, { key: "End" });
+    expect(stage.style.getPropertyValue("--diff-position")).toBe("100");
+  });
 });
