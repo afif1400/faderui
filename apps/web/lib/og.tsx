@@ -991,12 +991,12 @@ function labelDotColor(label: string) {
 
 /** Formats install commands cleanly so the slug stays prominent and fits on one line. */
 function splitCommand(command: string): { prefix: string; highlight: string } {
-  const stripped = command.replace(/https?:\/\//, "");
-  const lastSlash = stripped.lastIndexOf("/");
-  if (lastSlash === -1) return { prefix: "", highlight: stripped };
+  // The command stays whole, scheme included, so it runs as printed.
+  const lastSlash = command.lastIndexOf("/");
+  if (lastSlash === -1) return { prefix: "", highlight: command };
   return {
-    prefix: stripped.slice(0, lastSlash + 1),
-    highlight: stripped.slice(lastSlash + 1),
+    prefix: command.slice(0, lastSlash + 1),
+    highlight: command.slice(lastSlash + 1),
   };
 }
 
@@ -1327,7 +1327,7 @@ export function ogImage({
             <div
               style={{
                 display: "flex",
-                fontSize: 14.5,
+                fontSize: 13.5,
                 fontWeight: 500,
                 color: MUTED,
                 whiteSpace: "nowrap",
@@ -1338,7 +1338,7 @@ export function ogImage({
             <div
               style={{
                 display: "flex",
-                fontSize: 14.5,
+                fontSize: 13.5,
                 fontWeight: 500,
                 color: FG,
                 whiteSpace: "nowrap",
