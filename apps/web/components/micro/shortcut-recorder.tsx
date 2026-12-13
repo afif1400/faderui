@@ -442,11 +442,14 @@ export function ShortcutRecorder({
                   // Grows when a long chord wraps in a narrow field, so no keycap is cut.
                   "relative inline-flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-1 overflow-hidden rounded-lg border border-border bg-card px-2.5 py-[7px] text-left shadow-xs",
                   "transition-[background-color,border-color,box-shadow] duration-150",
-                  hoverCapable && "hover:border-border-strong",
-                  "data-[recording]:border-foreground/60 data-[recording]:bg-surface-2",
+                  "data-[recording]:bg-surface-2",
+                  // A refused chord owns the border: the recording and hover
+                  // borders are more specific and would hide it.
+                  state.issue
+                    ? "border-destructive/70"
+                    : cn(hoverCapable && "hover:border-border-strong", "data-[recording]:border-foreground/60"),
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   "aria-disabled:cursor-not-allowed aria-disabled:opacity-45",
-                  state.issue && "border-destructive/50",
                 )}
               >
                 {shown.length ? (

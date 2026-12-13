@@ -41,12 +41,16 @@ describe("ShortcutRecorder", () => {
     fireEvent.keyDown(recorder, { key: "k", code: "KeyK", metaKey: true });
     expect(container.textContent).toContain("Cmd + K is already in use");
     expect(values).toEqual([]);
+    // The error border stands alone: the recording border would hide it.
+    expect(recorder.className).toContain("border-destructive/70");
+    expect(recorder.className).not.toContain("data-[recording]:border-foreground/60");
 
     // A free chord is saved and announced.
     fireEvent.keyDown(recorder, { key: "Control", code: "ControlLeft", ctrlKey: true });
     fireEvent.keyDown(recorder, { key: "K", code: "KeyK", ctrlKey: true, shiftKey: true });
     expect(values).toEqual([["Control", "Shift", "K"]]);
     expect(recorder.hasAttribute("data-recording")).toBe(false);
+    expect(recorder.className).not.toContain("border-destructive");
     expect(recorder.getAttribute("aria-label")).toBe("Shortcut Ctrl + Shift + K. Press to record a new one.");
     expect(container.querySelector("[data-shortcut-status]")?.textContent).toBe("Shortcut set to Ctrl + Shift + K");
 
