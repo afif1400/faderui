@@ -74,8 +74,12 @@ const marqueeStripPrimitive = definePrimitive({
         "data-still": state.still ? "" : undefined,
         "data-held": state.held ? "" : undefined,
       }),
+    }),
+    viewport: slot({
+      attrs: () => ({ "data-marquee-viewport": "" }),
       on: {
-        // Hover and focus anywhere inside hold the strip still for reading.
+        // Hover and focus on the items hold the strip still for reading. The
+        // pause button sits outside, so pressing Play starts the scroll at once.
         pointerenter: (event, { api }) => {
           if ((event as PointerEvent).pointerType !== "touch") api.hold(true);
         },
@@ -102,8 +106,13 @@ const marqueeStripPrimitive = definePrimitive({
   },
 });
 
-const { Root: MarqueeRoot, Toggle: MarqueeToggle } = createParts(marqueeStripPrimitive, {
+const {
+  Root: MarqueeRoot,
+  Viewport: MarqueeViewport,
+  Toggle: MarqueeToggle,
+} = createParts(marqueeStripPrimitive, {
   root: "div",
+  viewport: "div",
   toggle: "button",
 });
 
@@ -218,14 +227,11 @@ export function MarqueeStrip({
           </div>
         ) : (
           <>
-            <div
-              className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]"
-              data-marquee-viewport=""
-            >
+            <MarqueeViewport className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
               <MarqueeTrack running={!state.paused && !state.held} speed={speed} direction={direction} gap={gap}>
                 {children}
               </MarqueeTrack>
-            </div>
+            </MarqueeViewport>
             <MarqueeToggle
               aria-label={state.paused ? t("play") : t("pause")}
               className={cn(

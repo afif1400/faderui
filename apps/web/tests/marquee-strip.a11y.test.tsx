@@ -64,9 +64,10 @@ describe("MarqueeStrip", () => {
       expect(copy?.getAttribute("aria-hidden")).toBe("true");
       const link = getByRole("link", { name: "Changelog" });
 
-      fireEvent.pointerEnter(root, { pointerType: "mouse" });
+      const viewport = root.querySelector("[data-marquee-viewport]") as HTMLElement;
+      fireEvent.pointerEnter(viewport, { pointerType: "mouse" });
       expect(root.hasAttribute("data-held")).toBe(true);
-      fireEvent.pointerLeave(root, { pointerType: "mouse" });
+      fireEvent.pointerLeave(viewport, { pointerType: "mouse" });
       expect(root.hasAttribute("data-held")).toBe(false);
 
       fireEvent.focusIn(link);
@@ -76,6 +77,11 @@ describe("MarqueeStrip", () => {
 
       const toggle = getByRole("button", { name: "Pause ticker" });
       act(() => toggle.focus());
+      fireEvent.focusIn(toggle);
+      fireEvent.pointerEnter(toggle, { pointerType: "mouse" });
+      // The button is outside the held area: focusing or hovering it must not
+      // hold the strip, or pressing Play would appear to do nothing.
+      expect(root.hasAttribute("data-held")).toBe(false);
       fireEvent.click(toggle);
       expect(root.hasAttribute("data-paused")).toBe(true);
       expect(document.activeElement).toBe(toggle);
