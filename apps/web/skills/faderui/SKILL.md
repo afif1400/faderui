@@ -85,6 +85,7 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | A compact search icon button that morphs into an inline search field | `expandable-search` | Use `command` for full modal quick-jump search palettes. |
 | An inline press-and-hold confirmation button with progress fill | `hold-to-confirm` | Use `alert-dialog` when the user needs to read a detailed warning before confirming. |
 | An animated heart or favorite toggle button | `like-button` | Use `switch` for binary settings. |
+| A scrolling marquee or ticker strip of short status items | `marquee-strip` | Use `carousel` for slides people page through and `toast` for one-off notifications. |
 | A submit or save button that morphs through loading, success, and error states | `morph-button` | Use `button` for a plain action and `hold-to-confirm` for destructive confirmations. |
 | A drag-to-scrub number field for an inspector or studio panel | `scrub-number` | Use `number-input` for a typed field with plus and minus buttons and `slider` for a visible track. |
 | A field that records a keyboard shortcut or hotkey chord | `shortcut-recorder` | Use `input` for free text and `command` for running commands by keyboard. |

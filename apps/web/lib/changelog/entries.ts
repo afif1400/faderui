@@ -73,6 +73,12 @@ export const changelogEntries: ChangelogEntry[] = [
         href: "/micro-interactions/audio-meter",
         label: "Audio Meter",
       },
+      {
+        type: "new",
+        text: "Added Marquee Strip, a restrained infinite ticker that pauses on hover, on focus within, and with its pause button, lays out statically under reduced motion, and exposes UI SDK agent actions.",
+        href: "/micro-interactions/marquee-strip",
+        label: "Marquee Strip",
+      },
     ],
   },
   {
