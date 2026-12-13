@@ -36,6 +36,17 @@ describe("MorphButton", () => {
     const button = getByRole("button", { name: "Publish" });
     button.focus();
 
+    // Every face is centred in the pill and an unseen copy sets the width, so
+    // a label on its way out is never pushed to one edge.
+    const pill = button.querySelector('span[aria-hidden="true"]') as HTMLElement;
+    expect((pill.firstElementChild as HTMLElement).className).toContain("invisible");
+    expect(pill.firstElementChild?.textContent).toBe("Publish");
+    const face = pill.lastElementChild?.firstElementChild as HTMLElement;
+    expect(face.textContent).toBe("Publish");
+    expect(face.className).toContain("left-1/2");
+    expect(face.className).toContain("-translate-x-1/2");
+    expect(pill.className).not.toContain("transition-[background-color,border-color,color]");
+
     fireEvent.click(button);
     expect(button.getAttribute("data-status")).toBe("loading");
     expect(button.getAttribute("aria-disabled")).toBe("true");
