@@ -4,7 +4,7 @@ import { bindDrag, type ChangeDetails, createChange, definePrimitive } from "@ui
 import { stepFromKey } from "@ui-sdk/core/number";
 import { createParts } from "@ui-sdk/react/primitive";
 import { ChevronsLeftRight } from "lucide-react";
-import { type ComponentProps, type CSSProperties, type ReactNode, useRef } from "react";
+import { type ComponentProps, type CSSProperties, type ReactNode, useEffect, useRef } from "react";
 import { useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
@@ -30,6 +30,26 @@ const TAG_CLASS =
 
 /** Closest the knob's centre gets to an edge: half the knob plus its focus ring. */
 const KNOB_INSET = 21;
+
+/**
+ * The position as one CSS number. The reveal, the line and the knob all read
+ * it, so a glide moves them together and the knob never leaves the line.
+ */
+const POSITION_VAR = "--diff-position";
+const POSITION = `calc(var(${POSITION_VAR}) * 1%)`;
+
+/**
+ * Registers the position as a number, so a transition can animate it. A
+ * browser without `CSS.registerProperty` still moves, just without the glide.
+ */
+function registerPosition() {
+  if (typeof CSS === "undefined" || typeof CSS.registerProperty !== "function") return;
+  try {
+    CSS.registerProperty({ name: POSITION_VAR, syntax: "<number>", inherits: true, initialValue: "50" });
+  } catch {
+    // Already registered by another slider on the page.
+  }
+}
 
 type DiffReason = "drag" | "keyboard" | "input";
 
@@ -253,6 +273,7 @@ export function DiffSlider({
   const playDetent = useSound(detentSound, { enabled: sound });
   const playNotch = useSound(notchSound, { enabled: sound, volume: 0.5 });
   const lastNotchRef = useRef(0);
+  useEffect(registerPosition, []);
 
   return (
     <DiffRoot
@@ -293,20 +314,23 @@ export function DiffSlider({
         // Transform only: the before layer slides in from the left while its
         // content slides the other way, so the picture itself never moves.
         const animate = !state.dragging && !reduced;
-        const glide: CSSProperties = animate
-          ? { transition: "transform var(--spring-swap-duration, 200ms) var(--spring-swap, ease-out)" }
-          : {};
+        const position = {
+          [POSITION_VAR]: state.value,
+          transition: animate
+            ? `${POSITION_VAR} var(--spring-swap-duration, 200ms) var(--spring-swap, ease-out)`
+            : undefined,
+        } as CSSProperties;
         return (
-          <>
+          <div className="absolute inset-0" style={position}>
             <div className="absolute inset-0" aria-hidden="true">
               {after}
             </div>
             <div
               className="absolute inset-0 overflow-hidden"
               aria-hidden="true"
-              style={{ transform: `translateX(${state.value - 100}%)`, ...glide }}
+              style={{ transform: `translateX(calc(${POSITION} - 100%))` }}
             >
-              <div className="absolute inset-0" style={{ transform: `translateX(${100 - state.value}%)`, ...glide }}>
+              <div className="absolute inset-0" style={{ transform: `translateX(calc(100% - ${POSITION}))` }}>
                 {before}
               </div>
             </div>
@@ -328,18 +352,15 @@ export function DiffSlider({
                 </span>
               </>
             ) : null}
-            <div
-              className="pointer-events-none absolute inset-0"
-              style={{ transform: `translateX(${state.value}%)`, ...glide }}
-            >
+            <div className="pointer-events-none absolute inset-0" style={{ transform: `translateX(${POSITION})` }}>
               <span aria-hidden="true" className="absolute inset-y-0 left-0 w-px -translate-x-1/2 bg-foreground/70" />
               {/* The line goes all the way to the edge; the knob stops short of
-                  it so the frame never cuts the knob or its focus ring. */}
+                  it so the frame never cuts the knob or its focus ring. The
+                  shift is worked out from the same number on every frame. */}
               <span
-                className="absolute inset-y-0"
+                className="absolute inset-0"
                 style={{
-                  left: `calc(clamp(${KNOB_INSET}px, ${state.value}%, 100% - ${KNOB_INSET}px) - ${state.value}%)`,
-                  transition: animate ? "left var(--spring-swap-duration, 200ms) var(--spring-swap, ease-out)" : undefined,
+                  transform: `translateX(calc(clamp(${KNOB_INSET}px, ${POSITION}, 100% - ${KNOB_INSET}px) - ${POSITION}))`,
                 }}
               >
                 <DiffHandle
@@ -358,7 +379,7 @@ export function DiffSlider({
                 </DiffHandle>
               </span>
             </div>
-          </>
+          </div>
         );
       }}
     </DiffRoot>
