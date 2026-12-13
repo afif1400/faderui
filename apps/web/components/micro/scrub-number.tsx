@@ -271,8 +271,11 @@ export type ScrubNumberProps = Omit<ComponentProps<"div">, "onChange" | "default
   labels?: Partial<typeof scrubNumberMessages>;
 };
 
-/** Gap between ruler ticks in CSS pixels. */
+/** Gap between ruler ticks in CSS pixels; one plain step slides the ruler by one gap. */
 const TICK_GAP = 6;
+/** Every nth ruler tick is a tall one, so a step is seen as the tall ticks moving. */
+const MAJOR_EVERY = 5;
+const RULER_PERIOD = TICK_GAP * MAJOR_EVERY;
 
 /**
  * Studio-style drag-to-scrub number field with Shift coarse and Alt fine
@@ -353,7 +356,9 @@ export function ScrubNumber({
       {(state) => {
         const formatted = format(state.value);
         const fraction = bounded ? (state.value - (min as number)) / ((max as number) - (min as number)) : 0;
-        const rulerShift = -(((state.value / step) * TICK_GAP) % (TICK_GAP * 2));
+        // Always between -RULER_PERIOD and 0, for negative values too.
+        const rulerTravel = ((state.value / step) * TICK_GAP) % RULER_PERIOD;
+        const rulerShift = -((rulerTravel + RULER_PERIOD) % RULER_PERIOD);
         return (
           <>
             {label ? (
@@ -372,11 +377,20 @@ export function ScrubNumber({
                 style={{ transform: `scaleX(${fraction})` }}
               />
             ) : (
-              <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1 overflow-hidden">
+              // No range to fill, so a ruler slides under the value: short
+              // ticks one step apart and a tall tick every fifth.
+              <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-0 h-1.5 overflow-hidden">
                 <span
-                  className="absolute inset-y-0 -left-3 -right-3 text-foreground/30 group-data-[dragging]/scrub:text-foreground/60"
+                  className="absolute inset-y-0 left-0 text-foreground/55 group-data-[dragging]/scrub:text-foreground/90"
                   style={{
-                    backgroundImage: `repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px ${TICK_GAP}px)`,
+                    right: -RULER_PERIOD,
+                    backgroundImage: [
+                      `repeating-linear-gradient(to right, currentColor 0 1px, transparent 1px ${RULER_PERIOD}px)`,
+                      `repeating-linear-gradient(to right, color-mix(in oklab, currentColor 50%, transparent) 0 1px, transparent 1px ${TICK_GAP}px)`,
+                    ].join(", "),
+                    backgroundSize: "100% 100%, 100% 50%",
+                    backgroundPosition: "0 0, 0 100%",
+                    backgroundRepeat: "no-repeat",
                     transform: reduced ? undefined : `translateX(${rulerShift}px)`,
                   }}
                 />
