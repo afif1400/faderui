@@ -3,8 +3,8 @@
 import { definePrimitive } from "@ui-sdk/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import { Check, Loader2, RotateCcw } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import { type ComponentProps, type ReactNode, useId, useState } from "react";
+import { AnimatePresence, motion, type Transition } from "motion/react";
+import { type ComponentProps, type ReactNode, useId, useLayoutEffect, useRef, useState } from "react";
 import { SPRING_MORPH } from "@/lib/ease";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
@@ -175,6 +175,60 @@ const morphButtonPrimitive = definePrimitive({
 
 const { Root: MorphRoot } = createParts(morphButtonPrimitive, { root: "button" });
 
+type MorphPillProps = {
+  compact: boolean;
+  transition: Transition;
+  className?: string;
+  children: ReactNode;
+};
+
+/**
+ * The visible pill. It animates its real width to fit the content, so the
+ * button's own box, its focus ring, and anything beside it follow the morph
+ * instead of jumping to the new size while the pill is still catching up.
+ */
+function MorphPill({ compact, transition, className, children }: MorphPillProps) {
+  const contentRef = useRef<HTMLSpanElement>(null);
+  const [width, setWidth] = useState<number>();
+
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    const pill = content?.parentElement;
+    if (!content || !pill) return;
+    const measure = () => {
+      const next = content.offsetWidth + (pill.offsetWidth - pill.clientWidth);
+      // No layout to measure (a test DOM, a hidden tab): keep the natural width.
+      if (content.offsetWidth > 0) setWidth(next);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(content);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <motion.span
+      aria-hidden="true"
+      initial={false}
+      animate={width === undefined ? undefined : { width }}
+      transition={transition}
+      style={{ borderRadius: 999 }}
+      className={className}
+    >
+      <span
+        ref={contentRef}
+        className={cn(
+          "relative inline-flex h-full shrink-0 items-center justify-center gap-2",
+          compact ? "w-[calc(2.5rem-2px)]" : "w-max px-4",
+        )}
+      >
+        {children}
+      </span>
+    </motion.span>
+  );
+}
+
 export type MorphButtonProps = Omit<ComponentProps<"button">, "onChange" | "disabled"> & {
   /** Work to run on press; return a Promise to hold the loading state until it settles. A rejection shows the error state. */
   onAction?: () => void | Promise<void>;
@@ -258,15 +312,12 @@ export function MorphButton({
             <span id={nameId} className="sr-only">
               {state.status === "idle" ? (children ?? t("action")) : t(state.status)}
             </span>
-            <motion.span
-              aria-hidden="true"
-              layout={!reduced}
+            <MorphPill
+              compact={state.status === "loading"}
               transition={morph}
-              style={{ borderRadius: 999 }}
               className={cn(
-                "relative inline-flex h-10 items-center justify-center gap-2 overflow-hidden border shadow-xs",
+                "relative inline-flex h-10 items-center justify-center overflow-hidden border shadow-xs",
                 "transition-[background-color,border-color,color] duration-200",
-                state.status === "loading" ? "w-10 px-0" : "px-4",
                 state.status === "error"
                   ? "border-destructive/40 bg-destructive/10 text-destructive"
                   : state.status === "success"
@@ -296,7 +347,7 @@ export function MorphButton({
                   </motion.span>
                 )}
               </AnimatePresence>
-            </motion.span>
+            </MorphPill>
           </>
         )}
       </MorphRoot>
