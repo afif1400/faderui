@@ -11,6 +11,7 @@ export const magneticButton = lazyPreview("micro-interactions/magnetic-button", 
 export const reactionPill = lazyPreview("micro-interactions/reaction-pill", () => import("./reaction-pill.preview").then((m) => m.ReactionPillPreview));
 export const rollingCounter = lazyPreview("micro-interactions/rolling-counter", () => import("./rolling-counter.preview").then((m) => m.RollingCounterPreview));
 export const saveIndicator = lazyPreview("micro-interactions/save-indicator", () => import("./save-indicator.preview").then((m) => m.SaveIndicatorPreview));
+export const scrubNumber = lazyPreview("micro-interactions/scrub-number", () => import("./scrub-number.preview").then((m) => m.ScrubNumberPreview));
 export const shareBar = lazyPreview("micro-interactions/share-bar", () => import("./share-bar.preview").then((m) => m.ShareBarPreview));
 export const spotlightCard = lazyPreview("micro-interactions/spotlight-card", () => import("./spotlight-card.preview").then((m) => m.SpotlightCardPreview));
 export const statusDot = lazyPreview("micro-interactions/status-dot", () => import("./status-dot.preview").then((m) => m.StatusDotPreview));

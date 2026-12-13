@@ -83,6 +83,7 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | A compact search icon button that morphs into an inline search field | `expandable-search` | Use `command` for full modal quick-jump search palettes. |
 | An inline press-and-hold confirmation button with progress fill | `hold-to-confirm` | Use `alert-dialog` when the user needs to read a detailed warning before confirming. |
 | An animated heart or favorite toggle button | `like-button` | Use `switch` for binary settings. |
+| A drag-to-scrub number field for an inspector or studio panel | `scrub-number` | Use `number-input` for a typed field with plus and minus buttons and `slider` for a visible track. |
 | A crisp synthesized UI button click sound with zero audio files | `click` | Use `tick` for slider detents and `snap` for toggles or checkboxes. |
 | A bright two-note Web Audio success chime for completed tasks | `success-chime` | Use `confirm` for subtle single confirmations and `notify` for neutral alerts. |
 

@@ -3,9 +3,9 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 export const changelogEntries: ChangelogEntry[] = [
   {
     date: "2026-12-13",
-    title: "Wave 2 interactive workflow components",
+    title: "Wave 2 workflow components and wave 3 micro-interactions",
     summary:
-      "Added interactive data, workflow, inline editing, dock, and notification primitives built on @ui-sdk/core and Motion.",
+      "Added interactive data, workflow, inline editing, dock, and notification primitives, plus studio-grade micro-interactions, built on @ui-sdk/core and Motion.",
     items: [
       {
         type: "new",
@@ -42,6 +42,12 @@ export const changelogEntries: ChangelogEntry[] = [
         text: "Added Notification Stack with layered collapse, spring fan-out, single-item dismiss, clear-all, Escape collapse, opt-in sound, and UI SDK agent actions.",
         href: "/components/notification-stack",
         label: "Notification Stack",
+      },
+      {
+        type: "new",
+        text: "Added Scrub Number, a drag-to-scrub number field with Shift coarse and Alt fine steps, spinbutton keyboard stepping, notch and detent ticks, and UI SDK agent actions.",
+        href: "/micro-interactions/scrub-number",
+        label: "Scrub Number",
       },
     ],
   },

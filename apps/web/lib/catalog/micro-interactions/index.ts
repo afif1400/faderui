@@ -10,6 +10,7 @@ export { magneticButtonMeta } from "./magnetic-button";
 export { reactionPillMeta } from "./reaction-pill";
 export { rollingCounterMeta } from "./rolling-counter";
 export { saveIndicatorMeta } from "./save-indicator";
+export { scrubNumberMeta } from "./scrub-number";
 export { shareBarMeta } from "./share-bar";
 export { spotlightCardMeta } from "./spotlight-card";
 export { statusDotMeta } from "./status-dot";
