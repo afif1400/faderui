@@ -434,12 +434,13 @@ export function ShortcutRecorder({
                 {label}
               </span>
             ) : null}
-            <div className="flex items-center gap-1.5">
+            <div className="flex items-start gap-1.5">
               <RecorderButton
                 aria-label={recorderName}
                 aria-describedby={hintId}
                 className={cn(
-                  "relative inline-flex h-10 min-w-0 flex-1 cursor-pointer items-center gap-1 overflow-hidden rounded-lg border border-border bg-card px-2.5 text-left shadow-xs",
+                  // Grows when a long chord wraps in a narrow field, so no keycap is cut.
+                  "relative inline-flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-1 overflow-hidden rounded-lg border border-border bg-card px-2.5 py-[7px] text-left shadow-xs",
                   "transition-[background-color,border-color,box-shadow] duration-150",
                   hoverCapable && "hover:border-border-strong",
                   "data-[recording]:border-foreground/60 data-[recording]:bg-surface-2",
