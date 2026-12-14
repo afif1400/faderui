@@ -156,7 +156,9 @@ export function CopyBadge({
       }}
       aria-label={ariaLabel ?? t("copy", { value: display })}
       className={cn(
-        "inline-flex h-7 max-w-full shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-md border px-2 font-mono text-xs text-foreground",
+        // Exception to the control shape rule: a control with no size prop is
+        // md, but this chip sits inline in text and tables, so it takes sm.
+        "inline-flex h-8 max-w-full shrink-0 cursor-pointer select-none items-center gap-1.5 rounded-lg border px-3 font-mono text-xs text-foreground",
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "active:scale-(--press-scale) motion-reduce:active:scale-100",
         "data-[copied]:border-success/50 data-[copied]:bg-success/10",

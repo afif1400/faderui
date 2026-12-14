@@ -132,7 +132,13 @@ export function LikeButton({
         onLikedChange?.(next);
       }}
       className={cn(
-        "group/like relative inline-flex h-9 shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-border bg-card px-3.5 text-sm font-medium text-foreground shadow-xs",
+        "group/like relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-lg border border-border bg-card text-sm font-medium text-foreground shadow-xs",
+        // With a count it is a text button; without one it is a square icon
+        // button, and on touch screens it keeps the 46 px wide hit area it had
+        // before it became square.
+        typeof count === "number"
+          ? "h-9 px-4"
+          : "size-9 px-0 any-pointer-coarse:before:absolute any-pointer-coarse:before:inset-y-0 any-pointer-coarse:before:-inset-x-1.5",
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "data-[liked]:border-fader-accent/55 data-[liked]:bg-fader-accent/10 data-[liked]:text-fader-accent",
         hoverCapable && "hover:border-border-strong hover:bg-surface-2 data-[liked]:hover:bg-fader-accent/15",
