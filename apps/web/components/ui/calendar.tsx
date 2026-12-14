@@ -216,7 +216,7 @@ export function CalendarPrevious({
       {...props}
       aria-label={ariaLabel ?? t("previousMonth")}
       className={cn(
-        "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-muted-foreground outline-none",
+        "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-muted-foreground outline-none",
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -250,7 +250,7 @@ export function CalendarNext({
       {...props}
       aria-label={ariaLabel ?? t("nextMonth")}
       className={cn(
-        "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-background text-muted-foreground outline-none",
+        "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-muted-foreground outline-none",
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -282,8 +282,10 @@ export function CalendarMonthSelect({
     <UiCalendarMonthSelect
       {...props}
       aria-label={ariaLabel ?? t("monthSelect")}
+      // A pill like the other controls. The browser draws a native select's arrow a few px
+      // from the end whatever the padding, so the end padding only sets the gap before it.
       className={cn(
-        "h-8 cursor-pointer rounded-lg border border-border bg-background px-2 text-xs font-medium text-foreground outline-none",
+        "h-8 cursor-pointer rounded-full border border-border bg-background ps-3.5 pe-2 text-xs font-medium text-foreground outline-none",
         "transition-[border-color,box-shadow] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
@@ -312,8 +314,9 @@ export function CalendarYearSelect({
     <UiCalendarYearSelect
       {...props}
       aria-label={ariaLabel ?? t("yearSelect")}
+      // Shaped like CalendarMonthSelect, whose comment explains the native arrow.
       className={cn(
-        "h-8 cursor-pointer rounded-lg border border-border bg-background px-2 text-xs font-medium text-foreground tabular-nums outline-none",
+        "h-8 cursor-pointer rounded-full border border-border bg-background ps-3.5 pe-2 text-xs font-medium text-foreground tabular-nums outline-none",
         "transition-[border-color,box-shadow] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",

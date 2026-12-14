@@ -41,10 +41,12 @@ export const timeInputMessages = {
 
 export type TimeInputSize = "sm" | "md" | "lg";
 
+// Each segment adds 2 px of its own padding, so the root pads 2 px less than Input and the
+// first digit lines up with an Input's text, clear of the pill's curve.
 const ROOT_SIZE_CLASSES: Record<TimeInputSize, string> = {
-  sm: "h-8 px-2 text-xs rounded-lg",
-  md: "h-9 px-2.5 text-sm rounded-lg",
-  lg: "h-11 px-3 text-sm rounded-xl",
+  sm: "h-8 px-3 text-xs rounded-full",
+  md: "h-9 px-3.5 text-sm rounded-full",
+  lg: "h-11 px-4.5 text-sm rounded-full",
 };
 
 type TimeInputSegmentKey = keyof typeof timeInputMessages;
