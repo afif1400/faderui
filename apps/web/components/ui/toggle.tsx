@@ -7,7 +7,14 @@ import {
   ToggleGroup as UiToggleGroup,
   ToggleIcon as UiToggleIcon,
 } from "@ui-sdk/react/toggle";
-import { type ComponentProps, createContext, useContext } from "react";
+import {
+  Children,
+  type ComponentProps,
+  createContext,
+  isValidElement,
+  type ReactNode,
+  useContext,
+} from "react";
 import { useSound } from "@/lib/sound";
 import { clickSound } from "@/lib/sounds/click";
 import { cn } from "@/lib/utils";
@@ -37,10 +44,27 @@ const VARIANT_CLASSES: Record<ToggleVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ToggleSize, string> = {
-  sm: "h-8 min-w-8 gap-1.5 rounded-lg px-2.5 text-xs",
-  md: "h-9 min-w-9 gap-1.5 rounded-lg px-3 text-sm",
-  lg: "h-11 min-w-11 gap-2 rounded-xl px-3.5 text-sm",
+  sm: "h-8 min-w-8 gap-1.5 rounded-full px-3.5 text-xs",
+  md: "h-9 min-w-9 gap-1.5 rounded-full px-4 text-sm",
+  lg: "h-11 min-w-11 gap-2 rounded-full px-5 text-sm",
 };
+
+const ICON_SIZE_CLASSES: Record<ToggleSize, string> = {
+  sm: "size-8 rounded-full px-0",
+  md: "size-9 rounded-full px-0",
+  lg: "size-11 rounded-full px-0",
+};
+
+// A toggle whose only content is one `ToggleIcon` (or a bare `<svg>`) is icon-only, so it
+// renders as a circle; anything else, including a render function, keeps the text padding.
+function isIconOnly(children: unknown): boolean {
+  if (children == null || typeof children === "function") return false;
+  const nodes = Children.toArray(children as ReactNode);
+  const only = nodes[0];
+  return (
+    nodes.length === 1 && isValidElement(only) && (only.type === ToggleIcon || only.type === "svg")
+  );
+}
 
 export type ToggleProps = ComponentProps<typeof UiToggle> & {
   /** Visual surface style for unpressed and pressed states. Default: "default" */
@@ -85,7 +109,7 @@ export function Toggle({
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "disabled:cursor-not-allowed disabled:opacity-45 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
         VARIANT_CLASSES[resolvedVariant],
-        SIZE_CLASSES[resolvedSize],
+        isIconOnly(props.children) ? ICON_SIZE_CLASSES[resolvedSize] : SIZE_CLASSES[resolvedSize],
         className,
       )}
     />
@@ -140,11 +164,14 @@ export function ToggleGroup<T extends string = string>({
           if (details.canceled) return;
           if (sound) playClick();
         }}
-        // The tray is a container, so it sits outside the control size scale: each Toggle
-        // inside keeps its own scale height, as it must when the tray is removed in a Toolbar.
+        // The tray sits outside the control size scale: each Toggle inside keeps its own scale
+        // height, as it must when the tray is removed in a Toolbar. The tray is a pill around
+        // pill toggles. Upright, a full pill would round to half the tray's width and cut the
+        // first and last toggles, so it takes rounded-3xl, close to the 21 to 27 px radius that
+        // stays concentric with the toggles 5 px inside.
         className={cn(
-          "inline-flex shrink-0 items-center gap-1 rounded-xl border border-border bg-surface-2 p-1",
-          "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
+          "inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-surface-2 p-1",
+          "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[orientation=vertical]:rounded-3xl",
           "data-[disabled]:opacity-50",
           className,
         )}
