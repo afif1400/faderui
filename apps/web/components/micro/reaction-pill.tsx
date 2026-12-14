@@ -137,7 +137,7 @@ export function ReactionPill({
       className={cn(
         // Exception to the control shape rule: a control with no size prop is
         // md, but a reaction chip is compact by design, so it takes sm.
-        "inline-flex h-8 shrink-0 cursor-pointer select-none items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground shadow-xs",
+        "inline-flex h-8 shrink-0 cursor-pointer select-none items-center justify-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground shadow-xs",
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "data-[reacted]:border-fader-accent/55 data-[reacted]:bg-fader-accent/10 data-[reacted]:text-fader-accent",
         hoverCapable && "hover:border-border-strong hover:bg-surface-2 data-[reacted]:hover:bg-fader-accent/15",

@@ -269,11 +269,11 @@ export function ShareBar({
                 animate={{ opacity: 1, scale: 1 }}
                 exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.9 }}
                 transition={reduced ? swap : SPRING_MORPH}
-                className="inline-flex h-9 origin-left items-center gap-1 rounded-lg border border-border bg-card px-1 text-sm shadow-xs"
+                className="inline-flex h-9 origin-left items-center gap-1 rounded-full border border-border bg-card px-1 text-sm shadow-xs"
               >
                 <ShareCopy
                   className={cn(
-                    "inline-flex h-7 cursor-pointer select-none items-center gap-1.5 rounded-md px-2.5 text-xs font-medium text-foreground",
+                    "inline-flex h-7 cursor-pointer select-none items-center gap-1.5 rounded-full px-3 text-xs font-medium text-foreground",
                     "transition-[background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                     hoverCapable && "hover:bg-surface-2",
                     "active:scale-(--press-scale) motion-reduce:active:scale-100",
@@ -319,7 +319,9 @@ export function ShareBar({
                     rel={action.href.startsWith("mailto:") ? undefined : "noopener noreferrer"}
                     aria-label={action.label}
                     className={cn(
-                      "inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs font-medium text-muted-foreground",
+                      "inline-flex h-7 items-center justify-center gap-1 rounded-full text-xs font-medium text-muted-foreground",
+                      // An icon-only action is a circle; one with a label is a pill.
+                      action.id === "email" ? "w-7" : "px-3",
                       "transition-[background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                       hoverCapable && "hover:bg-surface-2 hover:text-foreground",
                       "active:scale-(--press-scale) motion-reduce:active:scale-100",
@@ -336,7 +338,7 @@ export function ShareBar({
                 <ShareClose
                   aria-label={t("close")}
                   className={cn(
-                    "inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground",
+                    "inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground",
                     "transition-[background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                     hoverCapable && "hover:bg-surface-2 hover:text-foreground",
                     "active:scale-(--press-scale) motion-reduce:active:scale-100",
@@ -358,7 +360,7 @@ export function ShareBar({
               >
                 <ShareTrigger
                   className={cn(
-                    "inline-flex h-9 shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground shadow-xs",
+                    "inline-flex h-9 shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground shadow-xs",
                     "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                     hoverCapable && "hover:border-border-strong hover:bg-surface-2",
                     "active:scale-(--press-scale) motion-reduce:active:scale-100",

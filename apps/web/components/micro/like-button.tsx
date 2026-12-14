@@ -132,10 +132,10 @@ export function LikeButton({
         onLikedChange?.(next);
       }}
       className={cn(
-        "group/like relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-lg border border-border bg-card text-sm font-medium text-foreground shadow-xs",
-        // With a count it is a text button; without one it is a square icon
-        // button, and on touch screens it keeps the 46 px wide hit area it had
-        // before it became square.
+        "group/like relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-border bg-card text-sm font-medium text-foreground shadow-xs",
+        // With a count it is a pill; without one it is a circle, and on touch
+        // screens it keeps the 46 px wide hit area it had before it became
+        // 36 px wide.
         typeof count === "number"
           ? "h-9 px-4"
           : "size-9 px-0 any-pointer-coarse:before:absolute any-pointer-coarse:before:inset-y-0 any-pointer-coarse:before:-inset-x-1.5",
