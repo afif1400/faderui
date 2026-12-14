@@ -20,9 +20,9 @@ export const STAGE_DOTS: CSSProperties = {
 export const DOC_FOCUS =
   "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
 
-/** The control shape of the docs pages: toolbar buttons, pager links. */
+/** The control shape of the docs pages: toolbar buttons, pager links. A 36 px pill. */
 export const DOC_CONTROL = cn(
-  "inline-flex h-8.5 shrink-0 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:border-border-strong hover:text-foreground",
+  "inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-border bg-card px-4 text-[13px] font-medium text-muted-foreground transition-colors duration-150 hover:border-border-strong hover:text-foreground",
   DOC_FOCUS,
 );
 
@@ -78,7 +78,7 @@ export function DocCrumbs({
               href={prev.href}
               rel="prev"
               aria-label={tp("previousNamed", { name: prev.name })}
-              className={DOC_CONTROL}
+              className={cn(DOC_CONTROL, "max-sm:w-9 max-sm:px-0")}
             >
               <ChevronLeft aria-hidden="true" className="size-3.5" />
               <span className="hidden max-w-48 truncate sm:inline">{prev.name}</span>
@@ -89,7 +89,7 @@ export function DocCrumbs({
               href={next.href}
               rel="next"
               aria-label={tp("nextNamed", { name: next.name })}
-              className={DOC_CONTROL}
+              className={cn(DOC_CONTROL, "max-sm:w-9 max-sm:px-0")}
             >
               <span className="hidden max-w-48 truncate sm:inline">{next.name}</span>
               <ChevronRight aria-hidden="true" className="size-3.5" />
@@ -162,7 +162,7 @@ export function DocTitle({
 /** A small label under the title: the category, a New mark. */
 export function DocTag({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-flex h-7 items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground">
+    <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-medium text-muted-foreground">
       {children}
     </span>
   );

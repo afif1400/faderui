@@ -30,7 +30,7 @@ export function NewBadge({
   return (
     <span
       className={cn(
-        "inline-flex h-5 shrink-0 items-center rounded-md border border-border-strong bg-surface-2 px-1.5 text-[10.5px] leading-none font-medium text-foreground",
+        "inline-flex h-5 shrink-0 items-center rounded-full border border-border-strong bg-surface-2 px-2 text-[10.5px] leading-none font-medium text-foreground",
         className,
       )}
     >

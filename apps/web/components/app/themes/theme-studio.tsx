@@ -156,7 +156,7 @@ export function ThemeStudio() {
                 type="button"
                 onClick={() => setChoice(DEFAULT_THEME)}
                 disabled={choice.color === DEFAULT_THEME.color && choice.base === DEFAULT_THEME.base}
-                className="inline-flex h-8 items-center rounded-lg border border-border px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:border-transparent disabled:text-ink-3"
+                className="inline-flex h-8 items-center rounded-full border border-border px-3.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:border-transparent disabled:text-ink-3"
               >
                 {t("reset")}
               </button>

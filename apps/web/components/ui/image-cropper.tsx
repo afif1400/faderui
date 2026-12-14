@@ -261,7 +261,10 @@ export function ImageCropperZoom({
 }
 
 const CONTROL_BUTTON_CLASS =
-  "inline-flex h-8 shrink-0 cursor-pointer select-none items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-foreground shadow-xs transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)] hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45";
+  "inline-flex h-8 shrink-0 cursor-pointer select-none items-center justify-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground shadow-xs transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)] hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45";
+
+// The default icon-only buttons are circles, like the Button `icon` size.
+const ICON_ONLY_CLASS = "w-8 px-0";
 
 export type ImageCropperRotateProps = ComponentProps<typeof UiImageCropperRotate>;
 
@@ -278,7 +281,7 @@ export function ImageCropperRotate({
     <UiImageCropperRotate
       {...props}
       aria-label={ariaLabel ?? (children === undefined ? t("rotateLabel") : undefined)}
-      className={cn(CONTROL_BUTTON_CLASS, className)}
+      className={cn(CONTROL_BUTTON_CLASS, children === undefined && ICON_ONLY_CLASS, className)}
     >
       {children ?? <RotateCw aria-hidden="true" className="size-3.5" />}
     </UiImageCropperRotate>
@@ -307,7 +310,7 @@ export function ImageCropperFlip({
           ? t(direction === "vertical" ? "flipVerticalLabel" : "flipHorizontalLabel")
           : undefined)
       }
-      className={cn(CONTROL_BUTTON_CLASS, className)}
+      className={cn(CONTROL_BUTTON_CLASS, children === undefined && ICON_ONLY_CLASS, className)}
     >
       {children ??
         (direction === "vertical" ? (

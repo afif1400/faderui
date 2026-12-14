@@ -162,8 +162,8 @@ const TRIGGER_VARIANT_CLASSES: Record<FileInputTriggerVariant, string> = {
 };
 
 const TRIGGER_SIZE_CLASSES: Record<FileInputTriggerSize, string> = {
-  sm: "h-8 gap-1.5 rounded-lg px-3 text-xs",
-  md: "h-9 gap-2 rounded-lg px-4 text-sm",
+  sm: "h-8 gap-1.5 rounded-full px-3.5 text-xs",
+  md: "h-9 gap-2 rounded-full px-4 text-sm",
 };
 
 export type FileInputTriggerProps = ComponentProps<typeof UiFileInputTrigger> & {
@@ -279,7 +279,7 @@ export function FileInputItemRemove({
       {...props}
       aria-label={ariaLabel ?? (fileName ? t("removeFile", { name: fileName }) : undefined)}
       className={cn(
-        "ml-auto inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground",
+        "ml-auto inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground",
         "transition-[background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale)",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

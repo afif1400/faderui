@@ -111,9 +111,9 @@ export const autocompleteMessages = {
 export type AutocompleteSize = "sm" | "md" | "lg";
 
 const INPUT_SIZE_CLASSES: Record<AutocompleteSize, string> = {
-  sm: "h-8 px-2.5 text-xs rounded-lg",
-  md: "h-9 px-3 text-sm rounded-lg",
-  lg: "h-11 px-3.5 text-sm rounded-xl",
+  sm: "h-8 px-3.5 text-xs rounded-full",
+  md: "h-9 px-4 text-sm rounded-full",
+  lg: "h-11 px-5 text-sm rounded-full",
 };
 
 type AutocompleteContextValue = {
@@ -277,7 +277,7 @@ export function AutocompleteTrigger({
       {...props}
       aria-label={ariaLabel ?? t("toggle")}
       className={cn(
-        "group/trigger inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-xs outline-none",
+        "group/trigger inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs outline-none",
         "transition-[border-color,background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -324,7 +324,7 @@ export function AutocompleteClear({
       {...props}
       aria-label={ariaLabel ?? t("clear")}
       className={cn(
-        "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none",
+        "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none",
         "transition-[color,background-color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",

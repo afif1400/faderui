@@ -18,9 +18,18 @@ export const inputMessages = {
 };
 
 const INPUT_SIZE_CLASSES: Record<InputSize, string> = {
-  sm: "h-8 px-2.5 text-xs rounded-lg",
-  md: "h-9 px-3 text-sm rounded-lg",
-  lg: "h-11 px-3.5 text-sm rounded-xl",
+  sm: "h-8 px-3.5 text-xs rounded-full",
+  md: "h-9 px-4 text-sm rounded-full",
+  lg: "h-11 px-5 text-sm rounded-full",
+};
+
+// The group's start padding keeps prefix text and icons as far from the pill's curve as an
+// Input's own text. When the last part is InputClear, the end padding shrinks so the 24 px
+// clear circle sits concentric with the pill's rounded end.
+const GROUP_SIZE_CLASSES: Record<InputSize, string> = {
+  sm: "h-8 rounded-full ps-3.5 pe-3.5 text-xs has-[>[data-slot=input-clear]:last-child]:pe-0.75",
+  md: "h-9 rounded-full ps-4 pe-4 text-sm has-[>[data-slot=input-clear]:last-child]:pe-1.25",
+  lg: "h-11 rounded-full ps-5 pe-5 text-sm has-[>[data-slot=input-clear]:last-child]:pe-2.25",
 };
 
 export interface InputProps extends Omit<ComponentProps<typeof UiInput>, "size"> {
@@ -60,14 +69,12 @@ export function InputGroup({ size = "md", className, ...props }: InputGroupProps
     <UiInputGroup
       {...props}
       className={cn(
-        "flex w-full items-center gap-1.5 border border-border bg-card px-2.5 text-sm text-foreground shadow-xs",
+        "flex w-full items-center gap-1.5 border border-border bg-card text-sm text-foreground shadow-xs",
         "transition-[border-color,box-shadow] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25",
         "has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:focus-within:ring-destructive/25",
         "has-[input:disabled]:cursor-not-allowed has-[input:disabled]:bg-surface-2 has-[input:disabled]:opacity-55",
-        size === "sm" && "h-8 rounded-lg text-xs",
-        size === "md" && "h-9 rounded-lg text-sm",
-        size === "lg" && "h-11 rounded-xl text-sm",
+        GROUP_SIZE_CLASSES[size],
         className,
       )}
     />
@@ -94,7 +101,7 @@ export function InputClear({
       {...props}
       aria-label={ariaLabel ?? t("clear")}
       className={cn(
-        "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground",
+        "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground",
         "transition-[color,background-color,scale,opacity] duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",

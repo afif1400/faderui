@@ -117,7 +117,7 @@ export function DialogTrigger({ className, ...props }: DialogTriggerProps) {
         props.render
           ? className
           : cn(
-              "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-lg border border-border bg-card px-4 text-sm font-medium text-foreground shadow-xs",
+              "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground shadow-xs",
               "transition-[background-color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
               "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -173,7 +173,7 @@ export function DialogContent({
         <UiDialogClose
           aria-label={t("close")}
           className={cn(
-            "absolute top-3.5 right-3.5 inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground",
+            "absolute top-3.5 right-3.5 inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground",
             "transition-[color,background-color,scale] duration-150 ease-[var(--ease-fader-out)]",
             "hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
             "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -273,7 +273,7 @@ export function DialogClose({
     <UiDialogClose
       {...props}
       className={cn(
-        "inline-flex h-9 cursor-pointer select-none items-center justify-center rounded-lg border px-4 text-sm font-medium",
+        "inline-flex h-9 cursor-pointer select-none items-center justify-center rounded-full border px-4 text-sm font-medium",
         "transition-[background-color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

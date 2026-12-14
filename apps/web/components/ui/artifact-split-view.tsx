@@ -270,13 +270,13 @@ export function ArtifactSplitView({
               value={versionId}
               defaultValue={versionId === undefined ? (defaultVersionId ?? fallbackVersionId) : undefined}
               onValueChange={handleVersionChange}
-              className="rounded-lg p-0.5"
+              className="rounded-full p-0.5"
             >
               {versions.map((ver) => (
                 <SegmentedControlItem
                   key={ver.id}
                   value={ver.id}
-                  className="h-6 px-2 font-mono text-[11px]"
+                  className="h-6.5 rounded-full px-2.5 font-mono text-[11px]"
                 >
                   {ver.label}
                 </SegmentedControlItem>
@@ -291,17 +291,17 @@ export function ArtifactSplitView({
             value={mode}
             defaultValue={mode === undefined ? defaultMode : undefined}
             onValueChange={handleModeChange}
-            className="rounded-lg p-0.5"
+            className="rounded-full p-0.5"
           >
-            <SegmentedControlItem value="split" className="h-6 gap-1 px-2 text-[11px]">
+            <SegmentedControlItem value="split" className="h-6.5 gap-1 rounded-full px-2.5 text-[11px]">
               <Columns2 className="size-3" aria-hidden="true" />
               <span>{t("split")}</span>
             </SegmentedControlItem>
-            <SegmentedControlItem value="preview" className="h-6 gap-1 px-2 text-[11px]">
+            <SegmentedControlItem value="preview" className="h-6.5 gap-1 rounded-full px-2.5 text-[11px]">
               <Eye className="size-3" aria-hidden="true" />
               <span>{t("preview")}</span>
             </SegmentedControlItem>
-            <SegmentedControlItem value="code" className="h-6 gap-1 px-2 text-[11px]">
+            <SegmentedControlItem value="code" className="h-6.5 gap-1 rounded-full px-2.5 text-[11px]">
               <Code2 className="size-3" aria-hidden="true" />
               <span>{t("code")}</span>
             </SegmentedControlItem>
@@ -311,7 +311,7 @@ export function ArtifactSplitView({
             type="button"
             aria-label={copied ? t("copied") : t("copyCode")}
             onClick={() => void handleCopy()}
-            className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-2 font-mono text-[11px] text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 font-mono text-[11px] text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             {copied ? (
               <Check className="size-3 text-success" aria-hidden="true" />

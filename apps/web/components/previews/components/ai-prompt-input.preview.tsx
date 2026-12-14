@@ -83,7 +83,7 @@ export function AiPromptInputPreview() {
                 playTick({ pitch: reasoning ? 0.92 : 1.08 });
               }}
               className={cn(
-                "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors",
+                "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                 reasoning
                   ? "border-border-strong bg-surface-2 text-foreground"
@@ -101,7 +101,7 @@ export function AiPromptInputPreview() {
                 playTick({ pitch: webSearch ? 0.92 : 1.08 });
               }}
               className={cn(
-                "inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-medium transition-colors",
+                "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition-colors",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                 webSearch
                   ? "border-border-strong bg-surface-2 text-foreground"
@@ -122,7 +122,7 @@ export function AiPromptInputPreview() {
             type="button"
             disabled={status === "streaming"}
             onClick={() => handleSubmit(prompt)}
-            className="inline-flex h-7 cursor-pointer items-center rounded-full border border-border bg-background/80 px-2.5 text-[11.5px] text-muted-foreground transition-colors hover:border-border-strong hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
+            className="inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-background/80 px-3.5 text-xs text-muted-foreground transition-colors hover:border-border-strong hover:bg-card hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
           >
             {prompt}
           </button>

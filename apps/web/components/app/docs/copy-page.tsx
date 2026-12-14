@@ -87,14 +87,14 @@ export function CopyPage({
 
   return (
     <div className="hidden shrink-0 whitespace-nowrap sm:block">
-      <div className="inline-flex rounded-[11px] border border-border bg-card">
+      <div className="inline-flex rounded-full border border-border bg-card">
         <button
           type="button"
           onClick={copyMarkdown}
           disabled={copyState === "copying"}
           aria-busy={copyState === "copying"}
           aria-label={copyAriaLabel}
-          className="inline-flex min-h-10 items-center gap-2 rounded-l-[10px] pr-3 pl-4 text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-wait sm:min-h-[26px] sm:px-2.5 sm:text-[12.5px]"
+          className="inline-flex min-h-10 items-center gap-2 rounded-l-full pr-3 pl-4 text-sm font-medium text-muted-foreground outline-none transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-accent disabled:cursor-wait sm:min-h-7.5 sm:pr-2.5 sm:pl-3 sm:text-[12.5px]"
         >
           {copyState === "copying" ? (
             <LoaderCircle className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden="true" />
@@ -114,7 +114,7 @@ export function CopyPage({
               <button
                 type="button"
                 aria-label={t("moreActions")}
-                className="inline-flex min-h-10 w-11 items-center justify-center rounded-r-[10px] text-muted-foreground outline-none transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-accent sm:min-h-[26px] sm:w-7"
+                className="inline-flex min-h-10 w-11 items-center justify-center rounded-r-full text-muted-foreground outline-none transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:relative focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-accent sm:min-h-7.5 sm:w-8"
               >
                 <ChevronDown
                   className={cn("h-3.5 w-3.5 transition-transform", open && "rotate-180")}

@@ -24,10 +24,10 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {
-  sm: "h-8 gap-1.5 rounded-lg px-3 text-xs",
-  md: "h-9 gap-2 rounded-lg px-4 text-sm",
-  lg: "h-11 gap-2 rounded-xl px-5 text-sm",
-  icon: "size-9 rounded-lg p-0",
+  sm: "h-8 gap-1.5 rounded-full px-3.5 text-xs",
+  md: "h-9 gap-2 rounded-full px-4 text-sm",
+  lg: "h-11 gap-2 rounded-full px-5 text-sm",
+  icon: "size-9 rounded-full p-0",
 };
 
 export type ButtonProps = ComponentProps<typeof UiButton> & {

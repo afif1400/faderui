@@ -2,6 +2,20 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    date: "2026-12-15",
+    title: "One control shape and size",
+    summary:
+      "Every button, toggle, trigger and single-line field is now a full pill on one height scale: 32, 36 or 44 px.",
+    items: [
+      {
+        type: "improved",
+        text: "Gave buttons, toggles, triggers and single-line inputs across the components and micro-interactions the same pill shape, made icon-only controls circles, and moved 40 and 48 px controls onto the 32, 36 and 44 px scale. Text areas and fields that wrap use 16 px corners.",
+        href: "/components/button",
+        label: "Button",
+      },
+    ],
+  },
+  {
     date: "2026-12-13",
     title: "Wave 2 workflow components and wave 3 micro-interactions",
     summary:

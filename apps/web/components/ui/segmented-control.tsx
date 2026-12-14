@@ -14,10 +14,14 @@ export type SegmentedControlSize = "sm" | "md" | "lg";
 
 const SegmentedControlSizeContext = createContext<SegmentedControlSize>("md");
 
+// The tray is the control, so its outer height follows the shared control scale: 32 / 36 /
+// 44 px. A 1px border and 1px padding leave each segment 4px shorter than the tray. Tray,
+// segments, and indicator are all pills, so their ends stay concentric. Segment padding keeps
+// the first and last labels 14 / 16 / 20 px from the tray's outer edge.
 const ITEM_SIZE_CLASSES: Record<SegmentedControlSize, string> = {
-  sm: "h-7 px-2.5 text-xs",
-  md: "h-8 px-3 text-sm",
-  lg: "h-9 px-4 text-sm",
+  sm: "h-7 rounded-full px-3 text-xs",
+  md: "h-8 rounded-full px-3.5 text-sm",
+  lg: "h-10 rounded-full px-4.5 text-sm",
 };
 
 export type SegmentedControlProps<T extends string = string> = Omit<
@@ -62,9 +66,11 @@ export function SegmentedControl<T extends string = string>({
           if (details.canceled) return;
           if (sound) playTick();
         }}
+        // Upright, a full pill would round to half the tray's width and cut the first and last
+        // segments, so a vertical tray takes rounded-2xl, which stays outside the segments' ends.
         className={cn(
-          "relative isolate inline-flex shrink-0 items-center gap-0.5 rounded-xl border border-border bg-surface-2 p-1",
-          "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
+          "relative isolate inline-flex shrink-0 items-center gap-0.5 rounded-full border border-border bg-surface-2 p-px",
+          "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[orientation=vertical]:rounded-2xl",
           "data-[disabled]:opacity-50",
           className,
         )}
@@ -90,7 +96,7 @@ export function SegmentedControlItem({ className, ...props }: SegmentedControlIt
     <UiSegmentedControlItem
       {...props}
       className={cn(
-        "relative z-10 inline-flex cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-lg font-medium text-muted-foreground",
+        "relative z-10 inline-flex cursor-pointer select-none items-center justify-center gap-1.5 whitespace-nowrap font-medium text-muted-foreground",
         "transition-[color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:text-foreground data-[checked]:text-foreground",
         "active:scale-(--press-scale) motion-reduce:active:scale-100",
@@ -114,7 +120,7 @@ export function SegmentedControlIndicator({
     <UiSegmentedControlIndicator
       {...props}
       className={cn(
-        "pointer-events-none absolute top-0 left-0 z-0 rounded-lg border border-border/80 bg-card shadow-xs opacity-0 data-[visible]:opacity-100",
+        "pointer-events-none absolute top-0 left-0 z-0 rounded-full border border-border/80 bg-card shadow-xs opacity-0 data-[visible]:opacity-100",
         "[translate:var(--segmented-control-indicator-left,0px)_var(--segmented-control-indicator-top,0px)]",
         "[width:var(--segmented-control-indicator-width,0px)] [height:var(--segmented-control-indicator-height,0px)]",
         "transition-[translate,width,height,opacity] duration-[var(--spring-layout-duration)] ease-[var(--spring-layout)]",

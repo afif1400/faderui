@@ -195,7 +195,7 @@ export function TriggerMenuInput({
     <UiTriggerMenuInput
       {...props}
       className={cn(
-        "min-h-20 w-full min-w-0 resize-y rounded-lg border border-border bg-card px-3 py-2 text-sm leading-5 text-foreground shadow-xs outline-none",
+        "min-h-20 w-full min-w-0 resize-y rounded-2xl border border-border bg-card px-3 py-2 text-sm leading-5 text-foreground shadow-xs outline-none",
         "placeholder:text-muted-foreground/75",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",

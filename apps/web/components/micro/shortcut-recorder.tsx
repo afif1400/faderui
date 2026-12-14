@@ -439,8 +439,17 @@ export function ShortcutRecorder({
                 aria-label={recorderName}
                 aria-describedby={hintId}
                 className={cn(
-                  // Grows when a long chord wraps in a narrow field, so no keycap is cut.
-                  "relative inline-flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-1 overflow-hidden rounded-lg border border-border bg-card px-2.5 py-[7px] text-left shadow-xs",
+                  // Grows when a long chord wraps in a narrow field, so no keycap
+                  // is cut. Because it can wrap it is always 16 px, not a pill: a
+                  // pill would cut keycaps on a second line, and changing shape
+                  // while keys arrive would make the field jump.
+                  "relative inline-flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-2xl border border-border bg-card py-[5px] text-left shadow-xs",
+                  // Text starts 16 px in to clear the curve; keycaps sit nearer,
+                  // like chips in a tray.
+                  shown.length ? "px-2.5" : "pr-2.5 pl-4",
+                  // On touch screens the hit area keeps the 40 px it had
+                  // before the field moved to the 36 px scale.
+                  "any-pointer-coarse:before:absolute any-pointer-coarse:before:inset-x-0 any-pointer-coarse:before:-inset-y-0.75",
                   "transition-[background-color,border-color,box-shadow] duration-150",
                   "data-[recording]:bg-surface-2",
                   // A refused chord owns the border: the recording and hover
@@ -453,7 +462,7 @@ export function ShortcutRecorder({
                 )}
               >
                 {shown.length ? (
-                  <span aria-hidden="true" className="flex min-w-0 flex-wrap items-center gap-1">
+                  <span aria-hidden="true" className="flex min-w-0 flex-wrap items-center gap-1 overflow-hidden">
                     {caps(shown, state.recording && !state.issue)}
                   </span>
                 ) : (
@@ -471,7 +480,9 @@ export function ShortcutRecorder({
               <RecorderClear
                 aria-label={t("clear")}
                 className={cn(
-                  "inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-muted-foreground",
+                  "relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground",
+                  // On touch screens the hit area keeps the 40 px it had.
+                  "any-pointer-coarse:before:absolute any-pointer-coarse:before:-inset-0.75",
                   "transition-[background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                   hoverCapable && "hover:bg-surface-2 hover:text-foreground",
                   "active:scale-(--press-scale) motion-reduce:active:scale-100",

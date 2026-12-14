@@ -248,7 +248,7 @@ function DockItemSlot({
             onKeyDown={onKeyDown}
             onClick={onActivate}
             className={cn(
-              "inline-flex size-10 cursor-pointer items-center justify-center rounded-xl border p-0 text-muted-foreground shadow-none",
+              "inline-flex size-11 cursor-pointer items-center justify-center rounded-full border p-0 text-muted-foreground shadow-none",
               "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
               "active:scale-(--press-scale) motion-reduce:active:scale-100",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -401,7 +401,7 @@ export function FloatingDock({
             mouseX.set(Number.POSITIVE_INFINITY);
           }}
           className={cn(
-            "inline-flex max-w-full items-end gap-1.5 rounded-2xl border border-border-strong/75 bg-card/95 px-2.5 pt-2 pb-1.5 backdrop-blur-md sm:gap-2.5 sm:px-3",
+            "inline-flex max-w-full items-end gap-1.5 rounded-full border border-border-strong/75 bg-card/95 px-3 pt-2 pb-1.5 backdrop-blur-md sm:gap-2.5 sm:px-3.5",
             "shadow-[0_1px_0_0_rgb(255_255_255/0.05)_inset,0_16px_36px_-18px_rgb(0_0_0/0.32)]",
             "dark:shadow-[0_1px_0_0_rgb(255_255_255/0.06)_inset,0_18px_40px_-16px_rgb(0_0_0/0.85)]",
           )}

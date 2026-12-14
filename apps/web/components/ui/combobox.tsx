@@ -134,9 +134,9 @@ export const comboboxMessages = {
 export type ComboboxSize = "sm" | "md" | "lg";
 
 const INPUT_SIZE_CLASSES: Record<ComboboxSize, string> = {
-  sm: "h-8 px-2.5 text-xs rounded-lg",
-  md: "h-9 px-3 text-sm rounded-lg",
-  lg: "h-11 px-3.5 text-sm rounded-xl",
+  sm: "h-8 px-3.5 text-xs rounded-full",
+  md: "h-9 px-4 text-sm rounded-full",
+  lg: "h-11 px-5 text-sm rounded-full",
 };
 
 type ComboboxContextValue = {
@@ -295,7 +295,10 @@ export function ComboboxInput({
         "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",
         "data-[readonly]:bg-surface-2/60",
         INPUT_SIZE_CLASSES[size],
-        "in-[[data-slot=combobox-chips]]:h-7 in-[[data-slot=combobox-chips]]:min-w-24 in-[[data-slot=combobox-chips]]:flex-1 in-[[data-slot=combobox-chips]]:border-0 in-[[data-slot=combobox-chips]]:bg-transparent in-[[data-slot=combobox-chips]]:px-1 in-[[data-slot=combobox-chips]]:shadow-none in-[[data-slot=combobox-chips]]:focus-visible:ring-0",
+        "in-[[data-slot=combobox-chips]]:h-7 in-[[data-slot=combobox-chips]]:min-w-24 in-[[data-slot=combobox-chips]]:flex-1 in-[[data-slot=combobox-chips]]:rounded-none in-[[data-slot=combobox-chips]]:border-0 in-[[data-slot=combobox-chips]]:bg-transparent in-[[data-slot=combobox-chips]]:px-1 in-[[data-slot=combobox-chips]]:shadow-none in-[[data-slot=combobox-chips]]:focus-visible:ring-0",
+        // With no chips before it, the input's text starts as far from the field's edge as a
+        // standalone input's text does.
+        "in-[[data-slot=combobox-chips]]:first:ps-2.5",
         className,
       )}
     />
@@ -323,7 +326,7 @@ export function ComboboxTrigger({
       {...props}
       aria-label={ariaLabel ?? t("toggle")}
       className={cn(
-        "group/trigger inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-xs outline-none",
+        "group/trigger inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs outline-none",
         "transition-[border-color,background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -370,7 +373,7 @@ export function ComboboxClear({
       {...props}
       aria-label={ariaLabel ?? t("clear")}
       className={cn(
-        "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground outline-none",
+        "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none",
         "transition-[color,background-color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
@@ -390,8 +393,10 @@ export function ComboboxChips({ className, ...props }: ComboboxChipsProps) {
   return (
     <UiComboboxChips
       {...props}
+      // Chips wrap onto more lines, so the field is never a pill: rounded-2xl stays close to
+      // the pill inputs beside it on one line and still reads well when it grows.
       className={cn(
-        "flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-lg border border-border bg-card px-2 py-1 text-sm text-foreground shadow-xs",
+        "flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-2xl border border-border bg-card px-1.5 py-1 text-sm text-foreground shadow-xs",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25",
         "has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:focus-within:ring-destructive/25",
@@ -433,7 +438,9 @@ export function ComboboxChip<T = string>({
     <UiComboboxChip<T>
       {...(props as ComponentProps<typeof UiComboboxChip<T>>)}
       className={cn(
-        "inline-flex select-none items-center gap-1 rounded-md border border-border bg-surface-2 px-1.5 py-0.5 text-xs font-medium leading-4 text-foreground",
+        "inline-flex select-none items-center gap-1 rounded-full border border-border bg-surface-2 px-2 py-0.5 text-xs font-medium leading-4 text-foreground",
+        // A trailing remove circle sits concentric with the chip's rounded end.
+        "has-[>[data-slot=combobox-chip-remove]:last-child]:pe-0.5",
         "transition-[border-color,background-color,opacity] duration-150 ease-[var(--ease-fader-out)]",
         "focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25",
         "data-[disabled]:opacity-55",
@@ -484,7 +491,7 @@ export function ComboboxChipRemove({
       {...props}
       aria-label={ariaLabel ?? defaultLabel}
       className={cn(
-        "inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground outline-none",
+        "inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none",
         "transition-[color,background-color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-3 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
@@ -505,7 +512,7 @@ export function ComboboxChipsOverflow({ className, ...props }: ComboboxChipsOver
     <UiComboboxChipsOverflow
       {...props}
       className={cn(
-        "inline-flex items-center rounded-md border border-border bg-surface-2 px-1.5 py-0.5 text-xs font-medium text-muted-foreground tabular-nums",
+        "inline-flex items-center rounded-full border border-border bg-surface-2 px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums",
         className,
       )}
     />

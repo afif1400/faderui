@@ -280,7 +280,10 @@ export function HoldToConfirm({
       }}
       onCancel={onCancel}
       className={cn(
-        "relative inline-flex h-10 shrink-0 cursor-pointer select-none items-center justify-center gap-2 overflow-hidden rounded-lg border px-4 text-sm font-medium shadow-xs",
+        "relative inline-flex h-9 shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium shadow-xs",
+        // On touch screens the hit area stays the 40 px it was before the
+        // button moved to the 36 px scale.
+        "any-pointer-coarse:before:absolute any-pointer-coarse:before:inset-x-0 any-pointer-coarse:before:-inset-y-0.75",
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "data-[holding]:scale-(--press-scale) motion-reduce:data-[holding]:scale-100",
         "data-[confirmed]:border-success/50 data-[confirmed]:bg-success/10 data-[confirmed]:text-success",
@@ -298,22 +301,25 @@ export function HoldToConfirm({
     >
       {(state) => (
         <>
-          <motion.span
-            aria-hidden="true"
-            initial={false}
-            animate={{ scaleX: state.confirmed || state.holding ? 1 : 0 }}
-            transition={
-              state.holding
-                ? { duration: durationMs / 1000, ease: "linear" }
-                : reduced
-                  ? { duration: 0.08, ease: EASE_OUT }
-                  : { duration: 0.2, ease: EASE_OUT }
-            }
-            className={cn(
-              "pointer-events-none absolute inset-0 origin-left",
-              state.confirmed ? "bg-success/15" : FILL_CLASSES[variant],
-            )}
-          />
+          {/* The fill is clipped here, not by the button, so the button's
+              touch hit area can reach past its edge. */}
+          <span aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]">
+            <motion.span
+              initial={false}
+              animate={{ scaleX: state.confirmed || state.holding ? 1 : 0 }}
+              transition={
+                state.holding
+                  ? { duration: durationMs / 1000, ease: "linear" }
+                  : reduced
+                    ? { duration: 0.08, ease: EASE_OUT }
+                    : { duration: 0.2, ease: EASE_OUT }
+              }
+              className={cn(
+                "absolute inset-0 origin-left",
+                state.confirmed ? "bg-success/15" : FILL_CLASSES[variant],
+              )}
+            />
+          </span>
           <span className="relative z-10 inline-flex items-center gap-2">
             <AnimatePresence mode="popLayout" initial={false}>
               {state.pending ? (

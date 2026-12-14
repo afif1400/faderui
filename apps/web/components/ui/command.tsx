@@ -351,7 +351,7 @@ export function CommandShortcut({ className, ...props }: CommandShortcutProps) {
     <UiCommandShortcut
       {...props}
       className={cn(
-        "ml-auto rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground",
+        "ml-auto rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] leading-3.5 text-muted-foreground",
         className,
       )}
     />

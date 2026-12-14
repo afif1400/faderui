@@ -73,7 +73,7 @@ function PresetSection({
             key={p.name}
             type="button"
             onClick={() => onApply(p.values)}
-            className="cursor-pointer rounded-lg border border-border bg-background px-2.5 py-1 font-mono text-xs text-foreground transition-colors hover:border-border-strong hover:bg-surface-2"
+            className="inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-background px-3.5 font-mono text-xs text-foreground transition-colors hover:border-border-strong hover:bg-surface-2"
           >
             {p.name}
           </button>
@@ -229,7 +229,7 @@ export function Playground() {
                     type="button"
                     onClick={replay}
                     className={cn(
-                      "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground",
+                      "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground",
                       DOC_FOCUS,
                     )}
                   >

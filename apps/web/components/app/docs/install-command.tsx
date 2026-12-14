@@ -67,11 +67,7 @@ export function InstallCommand({
         <Tabs value={pm} onValueChange={(next) => next && setPm(next as PM)}>
           <TabsList className="gap-0.5 border-0 bg-transparent p-0">
             {PMS.map((p) => (
-              <TabsTab
-                key={p}
-                value={p}
-                className="h-7 rounded-lg px-2.5 text-xs font-medium"
-              >
+              <TabsTab key={p} value={p} className="text-xs">
                 {p}
               </TabsTab>
             ))}

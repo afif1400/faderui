@@ -111,7 +111,7 @@ export function FieldControl({ className, ...props }: FieldControlProps) {
     <UiFieldControl
       {...props}
       className={cn(
-        "h-9 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground outline-none",
+        "h-9 w-full rounded-full border border-border bg-card px-4 text-sm text-foreground outline-none",
         "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
         className,
       )}

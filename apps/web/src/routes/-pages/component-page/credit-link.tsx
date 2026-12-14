@@ -15,7 +15,7 @@ export function CreditLink({ credit, className }: { credit: ComponentCredit; cla
       target="_blank"
       rel="noreferrer noopener"
       className={cn(
-        "group -ml-1 inline-flex items-center gap-2 rounded-lg py-1 pr-2.5 pl-1 text-sm text-muted-foreground transition-colors duration-150 hover:bg-foreground/[0.06] hover:text-foreground",
+        "group -ml-1 inline-flex items-center gap-2 rounded-full py-1 pr-3 pl-1 text-sm text-muted-foreground transition-colors duration-150 hover:bg-foreground/[0.06] hover:text-foreground",
         FOCUS_RING,
         className,
       )}

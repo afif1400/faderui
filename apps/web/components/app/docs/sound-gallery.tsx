@@ -261,7 +261,7 @@ export function SoundGallery({ components }: { components: ComponentEntry[] }) {
                     text={cli}
                     label={t("copyCli")}
                     ariaLabel={t("copyCliFor", { name: item.name })}
-                    className="h-7 rounded-md border border-border bg-card px-2 text-[11px] font-medium text-muted-foreground shadow-none hover:border-border-strong hover:text-foreground"
+                    className="h-7 border border-border bg-card px-3 text-[11px] font-medium text-muted-foreground shadow-none hover:border-border-strong hover:text-foreground"
                   />
                 </div>
                 <Link

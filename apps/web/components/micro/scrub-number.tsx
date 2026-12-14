@@ -343,7 +343,7 @@ export function ScrubNumber({
         unit ? t("valueTextUnit", { value: format(num), unit }) : t("valueText", { value: format(num) })
       }
       className={cn(
-        "group/scrub relative isolate inline-flex h-9 w-full max-w-64 cursor-ew-resize touch-none select-none items-center justify-between gap-3 overflow-hidden rounded-lg border border-border bg-card px-3 text-sm shadow-xs",
+        "group/scrub relative isolate inline-flex h-9 w-full max-w-64 cursor-ew-resize touch-none select-none items-center justify-between gap-3 overflow-hidden rounded-full border border-border bg-card px-4 text-sm shadow-xs",
         "transition-[background-color,border-color] duration-150",
         "hover:border-border-strong data-[dragging]:border-border-strong data-[dragging]:bg-surface-2",
         // The ring is for the keyboard: a press that takes focus shows none,

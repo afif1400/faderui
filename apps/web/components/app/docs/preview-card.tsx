@@ -20,7 +20,7 @@ import {
 import { CodeHtml, sourceText } from "./source/code-html";
 import { SourceBrowser } from "./source/source-browser";
 
-const TRIGGER_CLASS = "h-8 rounded-lg px-3 py-0 text-[13.5px]";
+const TRIGGER_CLASS = "h-8 py-0 text-[13.5px]";
 
 /**
  * One demo: the live preview on a dotted stage with Replay and Expand, and

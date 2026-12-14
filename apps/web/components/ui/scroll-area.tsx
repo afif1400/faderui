@@ -197,7 +197,7 @@ export function ScrollAreaScrollToEnd({
     <UiScrollAreaScrollToEnd
       {...props}
       className={cn(
-        "absolute bottom-3 left-1/2 z-20 inline-flex -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground shadow-sm",
+        "absolute bottom-3 left-1/2 z-20 inline-flex h-8 -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground shadow-sm",
         "opacity-0 scale-95 transition-[opacity,scale,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "data-[visible]:opacity-100 data-[visible]:scale-100",
         "hover:bg-surface-2 active:scale-(--press-scale)",
