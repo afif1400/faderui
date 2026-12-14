@@ -440,7 +440,10 @@ export function ShortcutRecorder({
                 aria-describedby={hintId}
                 className={cn(
                   // Grows when a long chord wraps in a narrow field, so no keycap is cut.
-                  "relative inline-flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-1 overflow-hidden rounded-lg border border-border bg-card px-2.5 py-[7px] text-left shadow-xs",
+                  "relative inline-flex min-h-9 min-w-0 flex-1 cursor-pointer items-center gap-1 rounded-lg border border-border bg-card px-2.5 py-[5px] text-left shadow-xs",
+                  // On touch screens the hit area keeps the 40 px it had
+                  // before the field moved to the 36 px scale.
+                  "any-pointer-coarse:before:absolute any-pointer-coarse:before:inset-x-0 any-pointer-coarse:before:-inset-y-0.75",
                   "transition-[background-color,border-color,box-shadow] duration-150",
                   "data-[recording]:bg-surface-2",
                   // A refused chord owns the border: the recording and hover
@@ -453,7 +456,7 @@ export function ShortcutRecorder({
                 )}
               >
                 {shown.length ? (
-                  <span aria-hidden="true" className="flex min-w-0 flex-wrap items-center gap-1">
+                  <span aria-hidden="true" className="flex min-w-0 flex-wrap items-center gap-1 overflow-hidden">
                     {caps(shown, state.recording && !state.issue)}
                   </span>
                 ) : (
@@ -471,7 +474,9 @@ export function ShortcutRecorder({
               <RecorderClear
                 aria-label={t("clear")}
                 className={cn(
-                  "inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-muted-foreground",
+                  "relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-muted-foreground",
+                  // On touch screens the hit area keeps the 40 px it had.
+                  "any-pointer-coarse:before:absolute any-pointer-coarse:before:-inset-0.75",
                   "transition-[background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                   hoverCapable && "hover:bg-surface-2 hover:text-foreground",
                   "active:scale-(--press-scale) motion-reduce:active:scale-100",

@@ -226,7 +226,7 @@ function MorphPill({ compact, transition, className, sizer, children }: MorphPil
         ref={contentRef}
         className={cn(
           "invisible inline-flex h-full shrink-0 items-center justify-center gap-2 whitespace-nowrap",
-          compact ? "w-[calc(2.5rem-2px)]" : "w-max px-4",
+          compact ? "w-[calc(2.25rem-2px)]" : "w-max px-4",
         )}
       >
         {compact ? null : sizer}
@@ -326,7 +326,11 @@ export function MorphButton({
           else playError();
         }}
         className={cn(
-          "group/morph relative inline-flex h-10 shrink-0 cursor-pointer select-none items-center justify-center rounded-full text-sm font-medium",
+          // Exception to the control shape rule: the button stays a pill,
+          // because its morph is pill to circle and back. Height follows the
+          // 36 px scale; on touch screens the hit area keeps the 40 px it had.
+          "group/morph relative inline-flex h-9 shrink-0 cursor-pointer select-none items-center justify-center rounded-full text-sm font-medium",
+          "any-pointer-coarse:before:absolute any-pointer-coarse:before:-inset-0.5",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
           "aria-disabled:cursor-default data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
           className,
@@ -344,7 +348,7 @@ export function MorphButton({
               transition={morph}
               sizer={face(state.status)}
               className={cn(
-                "relative inline-flex h-10 items-center justify-center overflow-hidden border shadow-xs",
+                "relative inline-flex h-9 items-center justify-center overflow-hidden border shadow-xs",
                 // The text colour changes at once: fading it with the background
                 // passes through a moment where both are the same grey.
                 "transition-[background-color,border-color] duration-200",
