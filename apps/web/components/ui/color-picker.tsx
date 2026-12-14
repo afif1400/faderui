@@ -374,7 +374,7 @@ export function ColorPickerInput({
       {...props}
       aria-label={ariaLabel ?? t("colorInput")}
       className={cn(
-        "h-8 w-full min-w-0 rounded-lg border border-border bg-card px-2.5 font-mono text-xs text-foreground tabular-nums shadow-xs outline-none",
+        "h-8 w-full min-w-0 rounded-full border border-border bg-card px-3.5 font-mono text-xs text-foreground tabular-nums shadow-xs outline-none",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
         "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",
@@ -412,7 +412,7 @@ export function ColorPickerChannelInput({
       channel={channel}
       aria-label={ariaLabel ?? t(channel)}
       className={cn(
-        "h-8 w-16 min-w-0 rounded-lg border border-border bg-card px-2 text-center font-mono text-xs text-foreground tabular-nums shadow-xs outline-none",
+        "h-8 w-16 min-w-0 rounded-full border border-border bg-card px-2 text-center font-mono text-xs text-foreground tabular-nums shadow-xs outline-none",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
         "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",
@@ -497,7 +497,7 @@ export function ColorPickerEyeDropper({
       {...props}
       aria-label={ariaLabel ?? t("eyeDropper")}
       className={cn(
-        "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-xs outline-none",
+        "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs outline-none",
         "transition-[border-color,background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -537,9 +537,16 @@ export function ColorPickerTrigger({
     <PopoverTrigger
       {...props}
       aria-label={ariaLabel ?? (children === undefined ? t("trigger") : undefined)}
-      className={cn("h-9 gap-2 px-2.5", className)}
+      // On its own the swatch is the trigger's icon, so the trigger is a circle and the swatch
+      // a round dot inside it. With a label, the start padding sets a leading swatch dot
+      // concentric with the pill's rounded end and the label ends clear of the other end.
+      className={cn(
+        "rounded-full",
+        children === undefined ? "size-9 p-0" : "h-9 gap-2 ps-2 pe-4",
+        className,
+      )}
     >
-      {children ?? <ColorPickerSwatch className="size-5 rounded-sm" />}
+      {children ?? <ColorPickerSwatch className="size-5 rounded-full" />}
     </PopoverTrigger>
   );
 }

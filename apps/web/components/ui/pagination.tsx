@@ -52,7 +52,7 @@ type PaginationMessagesContextValue = Partial<typeof paginationMessages> | undef
 const PaginationMessagesContext = createContext<PaginationMessagesContextValue>(undefined);
 
 const CONTROL_BASE = cn(
-  "inline-flex h-9 min-w-9 cursor-pointer select-none items-center justify-center gap-1.5 rounded-lg border border-transparent px-2.5 text-sm font-medium text-foreground no-underline",
+  "inline-flex h-9 min-w-9 cursor-pointer select-none items-center justify-center gap-1.5 rounded-full border border-transparent px-2.5 text-sm font-medium text-foreground no-underline",
   "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
   "hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -132,9 +132,11 @@ export function PaginationLink({ className, ...props }: PaginationLinkProps) {
   return (
     <UiPaginationLink
       {...props}
+      // A page number works like an icon: 8 px side padding keeps one and two digit pages
+      // inside the 36 px circle, where the text-button padding would stretch them into pills.
       className={cn(
         CONTROL_BASE,
-        "tabular-nums",
+        "px-2 tabular-nums",
         "data-[current]:border-fader-accent data-[current]:bg-fader-accent data-[current]:text-fader-accent-foreground data-[current]:shadow-xs data-[current]:hover:bg-fader-accent",
         className,
       )}
@@ -165,7 +167,7 @@ export function PaginationPrevious({
     <UiPaginationPrevious
       {...props}
       aria-label={ariaLabel ?? (iconOnly && children === undefined ? t("previous") : undefined)}
-      className={cn(CONTROL_BASE, iconOnly ? "px-0" : "px-3", className)}
+      className={cn(CONTROL_BASE, iconOnly ? "px-0" : "px-4", className)}
     >
       {children ?? (
         <>
@@ -200,7 +202,7 @@ export function PaginationNext({
     <UiPaginationNext
       {...props}
       aria-label={ariaLabel ?? (iconOnly && children === undefined ? t("next") : undefined)}
-      className={cn(CONTROL_BASE, iconOnly ? "px-0" : "px-3", className)}
+      className={cn(CONTROL_BASE, iconOnly ? "px-0" : "px-4", className)}
     >
       {children ?? (
         <>
