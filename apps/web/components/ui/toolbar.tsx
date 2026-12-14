@@ -31,7 +31,8 @@ export function Toolbar({ className, ...props }: ToolbarProps) {
     <UiToolbar
       {...props}
       className={cn(
-        "inline-flex flex-wrap items-center gap-1 rounded-xl border border-border bg-card p-1 text-card-foreground shadow-xs",
+        // On one 42 px row the 24 px curve is a full pill; it stays inside wrapped or vertical rows, where a pill would clip the end items.
+        "inline-flex flex-wrap items-center gap-1 rounded-3xl border border-border bg-card p-1 text-card-foreground shadow-xs",
         "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
         "data-[disabled]:opacity-55",
         className,
@@ -81,7 +82,9 @@ export function ToolbarButton({
     <UiToolbarButton
       {...props}
       className={cn(
-        "inline-flex h-8 min-w-8 cursor-pointer select-none items-center justify-center gap-1.5 rounded-lg border px-2.5 text-sm font-medium whitespace-nowrap",
+        "inline-flex h-8 min-w-8 cursor-pointer select-none items-center justify-center gap-1.5 rounded-full border px-3.5 text-sm font-medium whitespace-nowrap",
+        // A labelled button holding only an icon is a circle.
+        "[&[aria-label]:has(>svg:only-child)]:w-8 [&[aria-label]:has(>svg:only-child)]:px-0",
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -102,7 +105,7 @@ export function ToolbarLink({ className, ...props }: ToolbarLinkProps) {
     <UiToolbarLink
       {...props}
       className={cn(
-        "inline-flex h-8 cursor-pointer select-none items-center justify-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-muted-foreground no-underline whitespace-nowrap",
+        "inline-flex h-8 cursor-pointer select-none items-center justify-center gap-1.5 rounded-full px-3.5 text-sm font-medium text-muted-foreground no-underline whitespace-nowrap",
         "transition-[background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -121,7 +124,7 @@ export function ToolbarInput({ className, ...props }: ToolbarInputProps) {
     <UiToolbarInput
       {...props}
       className={cn(
-        "h-8 w-36 min-w-0 rounded-lg border border-border bg-background px-2.5 text-sm text-foreground outline-none",
+        "h-8 w-36 min-w-0 rounded-full border border-border bg-background px-3.5 text-sm text-foreground outline-none",
         "placeholder:text-muted-foreground/75",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",

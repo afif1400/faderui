@@ -76,7 +76,9 @@ export function TabsList({
       className={cn(
         "relative inline-flex shrink-0 items-center",
         "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
-        variant === "pill" && "rounded-xl border border-border bg-surface-2 p-1 gap-0.5",
+        // A tall pill would clip the first and last tabs, so a vertical pill list uses a 24 px curve.
+        variant === "pill" &&
+          "rounded-full border border-border bg-surface-2 p-1 gap-0.5 data-[orientation=vertical]:rounded-3xl",
         variant === "underline" &&
           "border-b border-border gap-1 data-[orientation=vertical]:border-b-0 data-[orientation=vertical]:border-r",
         className,
@@ -107,7 +109,7 @@ export function TabsTab({ className, ...props }: TabsTabProps) {
         "hover:text-foreground data-[selected]:text-foreground",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40",
-        variant === "pill" ? "h-8 rounded-lg px-3 text-sm" : "h-9 px-3 text-sm",
+        variant === "pill" ? "h-8 rounded-full px-3.5 text-sm" : "h-9 px-3 text-sm",
         className,
       )}
     />
@@ -128,7 +130,7 @@ export function TabsIndicator({ className, ...props }: TabsIndicatorProps) {
         "transition-[translate,width,height,opacity] duration-[var(--spring-layout-duration)] ease-[var(--spring-layout)]",
         "data-[activation-direction=none]:transition-none motion-reduce:transition-none",
         variant === "pill" &&
-          "left-0 top-0 rounded-lg border border-border/80 bg-card shadow-xs [translate:var(--active-tab-left,0px)_var(--active-tab-top,0px)] [width:var(--active-tab-width,0px)] [height:var(--active-tab-height,0px)]",
+          "left-0 top-0 rounded-full border border-border/80 bg-card shadow-xs [translate:var(--active-tab-left,0px)_var(--active-tab-top,0px)] [width:var(--active-tab-width,0px)] [height:var(--active-tab-height,0px)]",
         variant === "underline" &&
           "left-0 bottom-[-1px] h-0.5 rounded-full bg-fader-accent [translate:var(--active-tab-left,0px)_0] [width:var(--active-tab-width,0px)] data-[orientation=vertical]:bottom-auto data-[orientation=vertical]:left-auto data-[orientation=vertical]:top-0 data-[orientation=vertical]:right-[-1px] data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:[translate:0_var(--active-tab-top,0px)] data-[orientation=vertical]:[height:var(--active-tab-height,0px)]",
         className,

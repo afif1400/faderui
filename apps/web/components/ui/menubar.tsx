@@ -62,8 +62,9 @@ export function Menubar({ className, ...props }: MenubarProps) {
     <UiMenubar
       {...props}
       className={cn(
-        "inline-flex items-center gap-0.5 rounded-xl border border-border bg-card p-1 text-card-foreground shadow-xs",
-        "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
+        "inline-flex items-center gap-0.5 rounded-full border border-border bg-card p-1 text-card-foreground shadow-xs",
+        // A tall pill would clip the first and last items, so a vertical bar uses a 24 px curve.
+        "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[orientation=vertical]:rounded-3xl",
         "data-[disabled]:opacity-50",
         className,
       )}
