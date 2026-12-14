@@ -139,7 +139,13 @@ export function DisclosureChevron({
       }}
       aria-label={ariaLabel ?? (children ? undefined : t("toggle"))}
       className={cn(
-        "inline-flex h-9 shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-lg border px-3 text-sm font-medium text-foreground",
+        "inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-lg border text-sm font-medium text-foreground",
+        // With a label it is a text button; without one it is a square icon
+        // button, and on touch screens it keeps the 42 px wide hit area it had
+        // before it became square.
+        children
+          ? "h-9 px-4"
+          : "relative size-9 px-0 any-pointer-coarse:before:absolute any-pointer-coarse:before:inset-y-0 any-pointer-coarse:before:-inset-x-1",
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

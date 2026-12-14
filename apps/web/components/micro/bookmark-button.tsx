@@ -156,7 +156,7 @@ export function BookmarkButton({
         children
           ? size === "sm"
             ? "h-8 rounded-lg px-3 text-xs"
-            : "h-9 rounded-lg px-3.5 text-sm"
+            : "h-9 rounded-lg px-4 text-sm"
           : size === "sm"
             ? "size-8 rounded-lg"
             : "size-9 rounded-lg",
