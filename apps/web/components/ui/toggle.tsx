@@ -39,7 +39,7 @@ const VARIANT_CLASSES: Record<ToggleVariant, string> = {
 const SIZE_CLASSES: Record<ToggleSize, string> = {
   sm: "h-8 min-w-8 gap-1.5 rounded-lg px-2.5 text-xs",
   md: "h-9 min-w-9 gap-1.5 rounded-lg px-3 text-sm",
-  lg: "h-10 min-w-10 gap-2 rounded-xl px-3.5 text-sm",
+  lg: "h-11 min-w-11 gap-2 rounded-xl px-3.5 text-sm",
 };
 
 export type ToggleProps = ComponentProps<typeof UiToggle> & {
@@ -140,6 +140,8 @@ export function ToggleGroup<T extends string = string>({
           if (details.canceled) return;
           if (sound) playClick();
         }}
+        // The tray is a container, so it sits outside the control size scale: each Toggle
+        // inside keeps its own scale height, as it must when the tray is removed in a Toolbar.
         className={cn(
           "inline-flex shrink-0 items-center gap-1 rounded-xl border border-border bg-surface-2 p-1",
           "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
