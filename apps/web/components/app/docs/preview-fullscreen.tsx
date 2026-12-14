@@ -22,9 +22,14 @@ type Expand = {
   replay: () => void;
 };
 
-// Unified 32px preview toolbar control shape matching SpeedQuickToggle.
-const ICON_BUTTON_CLASS =
-  "inline-flex h-8 min-w-8 shrink-0 items-center justify-center gap-1.5 rounded-lg border border-border bg-card px-2 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:px-2.5";
+// The preview toolbar's 32 px control, matching SpeedQuickToggle: a circle while only
+// the icon shows, a pill once its label shows from the sm breakpoint.
+const TOOL_CLASS =
+  "inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-full border border-border bg-card text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background";
+// From sm up these were 36 px wide; on touch screens the circle keeps that hit area.
+const ICON_ONLY_CLASS =
+  "relative w-8 sm:any-pointer-coarse:before:absolute sm:any-pointer-coarse:before:-inset-x-0.75 sm:any-pointer-coarse:before:-inset-y-px";
+const LABELLED_CLASS = "w-8 sm:w-auto sm:px-3.5";
 
 const ExpandContext = createContext<Expand | null>(null);
 
@@ -71,7 +76,7 @@ export function PreviewExpandToggle({ className, label }: { className?: string; 
       aria-expanded={expanded}
       aria-controls={stageId}
       title={t("expand")}
-      className={cn(ICON_BUTTON_CLASS, className)}
+      className={cn(TOOL_CLASS, label ? LABELLED_CLASS : ICON_ONLY_CLASS, className)}
     >
       <Maximize2 aria-hidden="true" className="size-3.5" />
       {label ? <span className="hidden sm:inline">{label}</span> : null}
@@ -92,7 +97,7 @@ export function PreviewReplayToggle({ className, label }: { className?: string; 
       onClick={replay}
       aria-label={t("replay")}
       title={t("replay")}
-      className={cn(ICON_BUTTON_CLASS, className)}
+      className={cn(TOOL_CLASS, label ? LABELLED_CLASS : ICON_ONLY_CLASS, className)}
     >
       <RotateCcw aria-hidden="true" className="size-3.5" />
       {label ? <span className="hidden sm:inline">{label}</span> : null}
@@ -154,7 +159,7 @@ export function PreviewExpandStage({
             onClick={replay}
             aria-label={t("replay")}
             title={t("replay")}
-            className={ICON_BUTTON_CLASS}
+            className={cn(TOOL_CLASS, ICON_ONLY_CLASS)}
           >
             <RotateCcw aria-hidden="true" className="size-3.5" />
           </button>
@@ -164,7 +169,7 @@ export function PreviewExpandStage({
             onClick={() => setExpanded(false)}
             aria-label={t("exit")}
             title={t("exitTitle")}
-            className={ICON_BUTTON_CLASS}
+            className={cn(TOOL_CLASS, ICON_ONLY_CLASS)}
           >
             <Minimize2 aria-hidden="true" className="size-3.5" />
           </button>

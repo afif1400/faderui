@@ -49,7 +49,7 @@ export function ExpandableCode({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={() => setExpanded(true)}
-            className="rounded-[11px] border border-border bg-card px-4 py-1.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            className="inline-flex h-8 items-center rounded-full border border-border bg-card px-4 text-xs font-medium text-foreground transition-colors hover:border-border-strong focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             {t("expandCode")}
           </button>

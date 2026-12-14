@@ -49,10 +49,7 @@ export function CopyButton({
       aria-label={
         copied ? t("copied") : ariaLabel ?? (label ? undefined : t("copy"))
       }
-      className={cn(
-        "rounded-[11px] text-muted-foreground hover:text-foreground",
-        className,
-      )}
+      className={cn("text-muted-foreground hover:text-foreground", className)}
     >
       <IconSwap value={copied ? "check" : "copy"} className="h-3.5 w-3.5">
         {copied
