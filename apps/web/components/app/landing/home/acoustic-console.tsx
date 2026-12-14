@@ -351,7 +351,7 @@ export function AcousticConsole() {
             </div>
 
             {/* Integrated tactile micro-interaction rail */}
-            <div className="fader-well-muted mt-4 flex flex-col justify-between gap-4 rounded-2xl px-4 py-4 sm:px-5 lg:flex-row lg:items-center">
+            <div className="fader-well-muted mt-4 flex flex-col justify-between gap-4 rounded-2xl p-3 sm:p-4 lg:flex-row lg:items-center">
               <div className="min-w-0">
                 <p className="text-[13px] font-medium text-foreground">{t("microRailTitle")}</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">{t("microRailHint")}</p>

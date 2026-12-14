@@ -180,7 +180,7 @@ function AgentBridgeWorkbench() {
   };
 
   return (
-    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+    <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
       {/* Left column: editorial heading, MCP/Skill actions, and live prompt runner */}
       <div className="min-w-0 lg:col-span-5">
         <p className="mb-2.5 font-mono text-[11.5px] font-medium tracking-[0.12em] text-[var(--home-accent-ink)] uppercase">

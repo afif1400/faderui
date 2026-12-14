@@ -79,11 +79,11 @@ function BentoCard({
   return (
     <article
       className={cn(
-        "fader-chassis group/bento flex min-w-0 flex-col overflow-hidden rounded-[20px]",
+        "fader-chassis group/bento flex min-w-0 flex-col overflow-hidden rounded-[22px]",
         className,
       )}
     >
-      <div className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-border/80 bg-[var(--home-chassis-bar)] px-4 sm:px-5">
+      <div className="flex h-12 shrink-0 items-center justify-between gap-3 border-b border-border/80 bg-[var(--home-chassis-bar)] px-4 sm:px-5">
         <Link
           href={href}
           prefetch={false}

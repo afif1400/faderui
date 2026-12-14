@@ -143,7 +143,7 @@ function OwnershipAndTokensPanel() {
         </h3>
         <p className="mt-1.5 text-[14px] leading-relaxed text-muted-foreground">{t("body")}</p>
 
-        <div className="fader-well mt-5 flex flex-col gap-3 rounded-2xl p-3.5 sm:p-4">
+        <div className="fader-well mt-5 flex flex-col gap-3 rounded-2xl p-3 sm:p-4">
           <InstallLine
             slug="slider"
             copyAriaLabel={t("copyInstall")}
@@ -169,7 +169,7 @@ function OwnershipAndTokensPanel() {
         {/* Interactive scoped --fader-accent preview backed by ColorPicker, RadioGroup, and Progress */}
         <div
           style={tokenStyle}
-          className="fader-well-muted mt-4 flex flex-col gap-3.5 rounded-2xl p-3.5 sm:p-4"
+          className="fader-well-muted mt-4 flex flex-col gap-3.5 rounded-2xl p-3 sm:p-4"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <code className="font-mono text-[11.5px] text-muted-foreground">
@@ -282,7 +282,7 @@ function MotionLanguagePanel() {
       ref={ref}
       className="fader-chassis flex min-w-0 flex-col justify-between rounded-[22px] p-5 sm:p-7 lg:col-span-6"
     >
-      <div>
+      <div className="flex flex-1 flex-col">
         <h3 className="font-sans text-[17px] font-semibold tracking-[-0.025em] text-foreground">
           {t("title")}
         </h3>
@@ -291,11 +291,11 @@ function MotionLanguagePanel() {
         </p>
 
         {/* Illuminated curve tracks */}
-        <ul className="fader-well mt-5 divide-y divide-border/75 rounded-2xl">
+        <ul className="fader-well mt-5 flex flex-1 flex-col divide-y divide-border/75 rounded-2xl">
           {MINI_CURVES.map((curve, idx) => (
             <li
               key={curve.key}
-              className="grid grid-cols-[4rem_minmax(0,1fr)_5.5rem] items-center gap-3.5 px-4 py-3.5 sm:grid-cols-[4.5rem_minmax(0,1fr)_6.25rem]"
+              className="grid flex-1 grid-cols-[4rem_minmax(0,1fr)_5.5rem] items-center gap-3.5 px-4 py-3.5 sm:grid-cols-[4.5rem_minmax(0,1fr)_6.25rem]"
             >
               <svg
                 viewBox="0 0 64 28"
@@ -347,7 +347,7 @@ function MotionLanguagePanel() {
 
         {/* Tactile global Speed fader right inside the bench */}
         {reduce ? null : (
-          <div className="fader-well-muted mt-4 rounded-2xl px-4 py-3.5">
+          <div className="fader-well-muted mt-4 rounded-2xl p-3 sm:p-4">
             <div className="mb-1.5 flex items-center justify-between gap-3">
               <span className="font-mono text-[11px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
                 {t("speedLabel")}

@@ -225,7 +225,7 @@ function WaterfallAtlasCard() {
 
   return (
     <article className="fader-chassis group/card flex min-w-0 flex-col overflow-hidden rounded-[22px] lg:col-span-7">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 bg-[var(--home-chassis-bar)] px-5 py-3">
+      <div className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border/80 bg-[var(--home-chassis-bar)] px-5 py-2 sm:h-12 sm:py-0">
         <div className="flex items-center gap-2.5">
           <span className="text-[13px] font-medium text-foreground">{t("panelTitle")}</span>
           <span className="inline-flex h-6 items-center rounded-full border border-border bg-background/90 px-2.5">
@@ -272,7 +272,7 @@ function WaterfallAtlasCard() {
       </div>
 
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-        <div className="fader-well flex-1 overflow-x-auto rounded-2xl p-1.5">
+        <div className="fader-well flex-1 overflow-x-auto rounded-2xl p-3 sm:p-4">
           <Waterfall
             aria-label={t("traceLabel")}
             items={TRACE_ITEMS}
@@ -282,24 +282,27 @@ function WaterfallAtlasCard() {
             onExpandedChange={setExpanded}
             format={TRACE_FORMAT}
             sound
-            className="min-w-[23.5rem] flex-1 border-0 bg-transparent shadow-none sm:min-w-[28rem]"
+            className="flex-1 border-0 bg-transparent shadow-none sm:min-w-[28rem]"
           >
-            <WaterfallHeaderRow className="bg-card/55">
+            {/* Below `sm` the Duration column is dropped so the timeline fits the well without sideways scrolling. */}
+            <WaterfallHeaderRow className="bg-card/55 max-sm:[grid-template-columns:8.5rem_minmax(0,1fr)]">
               <WaterfallColumnHeader>{t("spanCol")}</WaterfallColumnHeader>
-              <WaterfallColumnHeader>{t("durationCol")}</WaterfallColumnHeader>
+              <WaterfallColumnHeader className="max-sm:hidden">
+                {t("durationCol")}
+              </WaterfallColumnHeader>
               <WaterfallColumnHeader aria-label={t("timelineCol")}>
-                <WaterfallAxis maxTicks={4} />
+                <WaterfallAxis maxTicks={4} className="max-sm:[&>*:nth-child(even)]:hidden" />
                 <WaterfallMark time={550}>FCP</WaterfallMark>
               </WaterfallColumnHeader>
             </WaterfallHeaderRow>
 
             {rows.map(({ item }) => (
-              <WaterfallRow key={item.value} value={item.value}>
+              <WaterfallRow key={item.value} value={item.value} className="max-sm:[grid-template-columns:8.5rem_minmax(0,1fr)]">
                 <WaterfallRowHeader>
                   {item.children?.length ? <WaterfallIndicator /> : null}
                   <span className="truncate">{item.label}</span>
                 </WaterfallRowHeader>
-                <WaterfallCell>{item.duration} ms</WaterfallCell>
+                <WaterfallCell className="max-sm:hidden">{item.duration} ms</WaterfallCell>
                 <WaterfallBar tone="accent" className={TRACE_BAR_DEPTH[item.value] ?? ""} />
               </WaterfallRow>
             ))}
@@ -340,7 +343,7 @@ function CalendarAtlasCard() {
       </div>
 
       <div className="flex flex-1 items-center justify-center p-3.5 sm:p-4">
-        <div className="fader-well flex w-full items-center justify-center rounded-2xl px-2 py-3 sm:px-3">
+        <div className="fader-well flex w-full items-center justify-center rounded-2xl p-3 sm:p-4">
           <Calendar
             mode="range"
             value={range}
@@ -412,8 +415,8 @@ function NotificationAtlasCard() {
         ) : null}
       </div>
 
-      <div className="p-3.5 sm:p-4">
-        <div className="fader-well flex w-full flex-col justify-center rounded-2xl p-3 sm:p-4">
+      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+        <div className="fader-well flex w-full flex-1 flex-col justify-center rounded-2xl p-3 sm:p-4">
           <NotificationStack
             notifications={items}
             onDismiss={(id) => setItems((prev) => prev.filter((item) => item.id !== id))}
@@ -466,7 +469,7 @@ function AiTraceAtlasCard() {
       </div>
 
       <div className="p-3.5 sm:p-4">
-        <div className="fader-well flex flex-col gap-3 rounded-2xl p-3.5 sm:p-4">
+        <div className="fader-well flex flex-col gap-3 rounded-2xl p-3 sm:p-4">
           <ReasoningTrace
             variant="ghost"
             status="done"
@@ -518,7 +521,7 @@ function SortableAtlasCard() {
       </div>
 
       <div className="flex flex-1 flex-col justify-center p-3.5 sm:p-4">
-        <div className="fader-well flex flex-1 flex-col justify-center rounded-2xl p-3 sm:p-3.5">
+        <div className="fader-well flex flex-1 flex-col justify-center rounded-2xl p-3 sm:p-4">
           <SortableList
             sound
             aria-label={t("listLabel")}
@@ -552,7 +555,7 @@ function ResizableAtlasCard() {
       </div>
 
       <div className="flex flex-1 flex-col justify-center p-3.5 sm:p-4">
-        <div className="fader-well flex h-[15.25rem] w-full flex-col rounded-2xl p-2.5 sm:p-3">
+        <div className="fader-well flex h-56 w-full flex-col rounded-2xl p-3 sm:p-4">
           <Resizable step={5} largeStep={15}>
             <ResizablePanel defaultSize={38} minSize={28} className="bg-surface-2/40 p-3.5">
               <p className="font-mono text-[10.5px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
@@ -685,7 +688,7 @@ export function ComponentAtlas() {
           <CalendarAtlasCard />
         </div>
 
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <NotificationAtlasCard />
           <AiTraceAtlasCard />
         </div>
