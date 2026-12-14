@@ -57,10 +57,12 @@ export const tokenInputMessages = {
   remove: "Remove token",
 };
 
+// One line of text or tokens fills the shared control scale exactly (32 / 36 / 44 px):
+// border + vertical padding + a 24px line, tall enough for a 22px token chip.
 const EDITOR_SIZE_CLASSES: Record<TokenInputSize, string> = {
-  sm: "min-h-8 rounded-lg px-2.5 py-1.5 text-xs leading-5",
-  md: "min-h-10 rounded-lg px-3 py-2 text-sm leading-6",
-  lg: "min-h-12 rounded-xl px-3.5 py-2.5 text-sm leading-6",
+  sm: "min-h-8 rounded-lg px-2.5 py-0.75 text-xs leading-6",
+  md: "min-h-9 rounded-lg px-3 py-1.25 text-sm leading-6",
+  lg: "min-h-11 rounded-xl px-3.5 py-2.25 text-sm leading-6",
 };
 
 export type TokenInputProps = ComponentProps<typeof UiTokenInput> & {
