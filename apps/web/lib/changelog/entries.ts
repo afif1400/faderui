@@ -3,9 +3,9 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 export const changelogEntries: ChangelogEntry[] = [
   {
     date: "2026-12-15",
-    title: "A new home page",
+    title: "A new home page and one control shape",
     summary:
-      "The home page now shows the library at work: a live studio console, a playable sound board, an agent console, and a component atlas.",
+      "The home page now shows the library at work in open, live cards, and every button, toggle, trigger and single-line field is a full pill on one height scale: 32, 36 or 44 px.",
     items: [
       {
         type: "improved",
@@ -13,14 +13,6 @@ export const changelogEntries: ChangelogEntry[] = [
         href: "/",
         label: "Home",
       },
-    ],
-  },
-  {
-    date: "2026-12-15",
-    title: "One control shape and size",
-    summary:
-      "Every button, toggle, trigger and single-line field is now a full pill on one height scale: 32, 36 or 44 px.",
-    items: [
       {
         type: "improved",
         text: "Gave buttons, toggles, triggers and single-line inputs across the components and micro-interactions the same pill shape, made icon-only controls circles, and moved 40 and 48 px controls onto the 32, 36 and 44 px scale. Text areas and fields that wrap use 16 px corners.",
