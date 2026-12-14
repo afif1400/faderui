@@ -134,7 +134,7 @@ export function AlertDialogTrigger({
         props.render
           ? className
           : cn(
-              "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium shadow-xs",
+              "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium shadow-xs",
               "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
               "active:scale-(--press-scale) motion-reduce:active:scale-100",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -264,7 +264,7 @@ export function AlertDialogClose({
     <UiAlertDialogClose
       {...props}
       className={cn(
-        "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium",
+        "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium",
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

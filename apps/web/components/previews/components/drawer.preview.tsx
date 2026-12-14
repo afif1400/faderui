@@ -22,7 +22,7 @@ export function DrawerPreview() {
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <fieldset className="inline-flex rounded-xl border border-border bg-surface-2 p-1">
+      <fieldset className="inline-flex rounded-full border border-border bg-surface-2 p-1">
         <legend className="sr-only">Drawer edge</legend>
         {SIDES.map((option) => (
           <button
@@ -32,8 +32,8 @@ export function DrawerPreview() {
             onClick={() => setSide(option)}
             className={
               side === option
-                ? "h-7 rounded-lg bg-card px-2.5 text-xs font-medium capitalize text-foreground shadow-xs"
-                : "h-7 rounded-lg px-2.5 text-xs font-medium capitalize text-muted-foreground transition-colors hover:text-foreground"
+                ? "h-7 rounded-full bg-card px-3 text-xs font-medium capitalize text-foreground shadow-xs"
+                : "h-7 rounded-full px-3 text-xs font-medium capitalize text-muted-foreground transition-colors hover:text-foreground"
             }
           >
             {option}
