@@ -89,6 +89,23 @@ Run `bun run check` and `bun test` before every commit.
 - Respect the Speed fader (`lib/motion-speed.ts`) so visitors can slow down any demo and study the inner detail.
 - Unmount closed overlays cleanly (via UI SDK presence or `AnimatePresence`). Gate exiting overlay interactions immediately (`inert` / `PresenceGate`) so exiting panels never trap clicks or focus. Keep backdrops and dialogs as sibling top-level layers so iOS Safari fixed positioning does not break inside scrollers.
 
+## Control shape and size
+
+Controls that sit side by side must match. The base Button (`SIZE_CLASSES` in `components/ui/button.tsx`) is the reference; use plain Tailwind classes from this table, not new tokens or custom properties.
+
+| Size | Height | Radius | Text button padding and type |
+| --- | --- | --- | --- |
+| `sm` | 32 px (`h-8`) | `rounded-lg` | `px-3 text-xs` |
+| `md`, the default | 36 px (`h-9`) | `rounded-lg` | `px-4 text-sm` |
+| `lg` | 44 px (`h-11`) | `rounded-xl` | `px-5 text-sm` |
+
+- Every control a person presses or types into (any button, toggle, trigger, or input) takes its height and radius from this table. A control with no `size` prop is `md`.
+- Icon-only controls are square on the same scale (`size-8`, `size-9`, `size-11`) with the same radius.
+- `rounded-full` is only for things that are round by nature (switch, radio, slider thumb and track, progress and meter tracks, avatar, status dot, scrollbar thumb, pagination dots) and for small status chips and badges that are not the main pressable control. A pressable button with a text label is never a pill.
+- 40 px (`h-10`) and 48 px (`h-12`) are not on the scale. Use 36 px unless the size has a real functional reason.
+- Containers keep their own radius (cards, panels, popups, dialogs: `rounded-xl` or `rounded-2xl`). An element nested inside a control may use a smaller radius, and small parts inside a component (a close button in a chip, a calendar day cell, a 28 px inline affordance) are not on the scale.
+- If the rule would break what a component is, keep the component working, take the option closest to the rule, and say why in one code comment. The owner decides exceptions.
+
 ## Code conventions
 
 - Named exports only. Every component accepts `className` merged via `cn()` from `lib/utils`. Interactive components are `"use client"`.
