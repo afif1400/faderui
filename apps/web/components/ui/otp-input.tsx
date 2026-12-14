@@ -40,9 +40,18 @@ export type OTPInputSize = "sm" | "md" | "lg";
 const OTPSizeContext = createContext<OTPInputSize>("md");
 
 const SLOT_SIZE_CLASSES: Record<OTPInputSize, string> = {
-  sm: "h-8 w-8 text-xs",
-  md: "h-10 w-9 text-sm",
-  lg: "h-12 w-11 text-base",
+  sm: "h-8 w-8 text-xs first:rounded-s-lg last:rounded-e-lg",
+  md: "h-9 w-9 text-sm first:rounded-s-lg last:rounded-e-lg",
+  lg: "h-11 w-11 text-base first:rounded-s-xl last:rounded-e-xl",
+};
+
+// Slots sit on the shared control scale (32 / 36 / 44 px). The native input that takes taps
+// covers the root, so md and lg pad it back to the 40 / 48 px tap height they had before, and
+// a matching negative margin keeps that padding out of the layout.
+const ROOT_SIZE_CLASSES: Record<OTPInputSize, string> = {
+  sm: "",
+  md: "-my-0.5 py-0.5",
+  lg: "-my-0.5 py-0.5",
 };
 
 export type OTPInputProps = ComponentProps<typeof UiOTPInput> & {
@@ -102,6 +111,7 @@ export function OTPInput({
         onValueCommit={handleValueCommit}
         className={cn(
           "group/otp relative inline-flex items-center gap-2",
+          ROOT_SIZE_CLASSES[size],
           "data-[disabled]:opacity-55",
           className,
         )}
@@ -137,7 +147,7 @@ export function OTPInputSlot({
       {...props}
       className={cn(
         "relative -ms-px flex shrink-0 items-center justify-center border border-border bg-card font-mono font-medium tabular-nums text-foreground shadow-xs select-none",
-        "first:ms-0 first:rounded-s-lg last:rounded-e-lg",
+        "first:ms-0",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "data-[filled]:border-border-strong",
         "data-[active]:z-10 data-[active]:border-ring data-[active]:ring-2 data-[active]:ring-ring/25",

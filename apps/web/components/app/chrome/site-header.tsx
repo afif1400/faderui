@@ -11,6 +11,7 @@ import { ThemeToggle } from "@/components/app/chrome/theme-toggle";
 import { GithubIcon } from "@/components/app/icons";
 import { GITHUB_STARS_PATH } from "@/lib/github";
 import { Link, usePathname } from "@/lib/navigation";
+import { cn } from "@/lib/utils";
 
 function formatStarCount(count: number) {
   if (count >= 1000) {
@@ -70,7 +71,11 @@ export function SiteHeader() {
             href="https://github.com/afif1400/faderui"
             target="_blank"
             rel="noreferrer noopener"
-            className="hidden h-9 shrink-0 items-center gap-1.5 rounded-[10px] px-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground md:inline-flex"
+            className={cn(
+              "hidden h-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-[13px] font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground md:inline-flex",
+              // A circle until the star count loads, then a pill whose count clears the curve.
+              formattedStarCount ? "pr-4 pl-3" : "w-9",
+            )}
             aria-label={
               formattedStarCount
                 ? t("starOnGithubCount", { count: formattedStarCount })

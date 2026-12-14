@@ -63,7 +63,7 @@ export function ReasoningTracePreview() {
           type="button"
           onClick={replay}
           aria-label="Replay thinking"
-          className="absolute top-0.5 right-0 inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-ink-3 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+          className="absolute top-0.5 right-0 inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-ink-3 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
         >
           <RotateCcw className="size-3" aria-hidden="true" />
           <span>Replay</span>

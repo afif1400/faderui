@@ -106,7 +106,7 @@ export function ImageCropperPreview() {
       </ImageCropper>
 
       {previewUrl ? (
-        <div className="flex items-center gap-3 rounded-lg border border-border bg-card p-2">
+        <div className="flex items-center gap-3 rounded-xl border border-border bg-card p-2">
           <img
             src={previewUrl}
             alt="Cropped output preview"

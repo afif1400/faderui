@@ -40,7 +40,7 @@ export type MorphNavEntry =
   | { kind: "link"; id: string; label: string; href: string; active: boolean };
 
 const TRIGGER =
-  "inline-flex items-center gap-1 rounded-lg px-2.5 py-[7px] text-sm whitespace-nowrap transition-colors hover:bg-surface-2";
+  "inline-flex h-9 items-center gap-1 rounded-full px-4 text-sm whitespace-nowrap transition-colors hover:bg-surface-2";
 
 // Long enough to cross a neighbouring link on the way to the next menu, short
 // enough that leaving the nav feels immediate.
@@ -262,7 +262,7 @@ export function MorphNav({ entries, className }: { entries: MorphNavEntry[]; cla
                 }}
                 onPointerEnter={cancelClose}
               >
-                <div className="relative overflow-hidden rounded-[14px] border border-border-strong bg-card shadow-[0_10px_30px_-10px_rgb(0_0_0/0.5)]">
+                <div className="relative overflow-hidden rounded-2xl border border-border-strong bg-card shadow-[0_10px_30px_-10px_rgb(0_0_0/0.5)]">
                   {/* popLayout lifts the outgoing menu out of flow, so the
                       incoming one alone sizes the panel while they crossfade. */}
                   <AnimatePresence mode="popLayout" initial={false}>

@@ -87,6 +87,7 @@ export function CollapsibleTrigger({
         "transition-[background-color,color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
         "data-[disabled]:cursor-not-allowed data-[disabled]:text-muted-foreground data-[disabled]:hover:bg-transparent",
+        // The plain trigger is a full-width row that can hold two lines, so it keeps the 8 px row corner.
         variant === "card"
           ? "px-4 py-3 hover:bg-surface-2/60"
           : "rounded-lg px-2.5 py-2 hover:bg-surface-2/70 active:scale-(--press-scale) motion-reduce:active:scale-100",

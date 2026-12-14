@@ -41,7 +41,7 @@ export function ColorPickerPreview() {
           <ColorPicker value={accent} onValueChange={setAccent} sound>
             <ColorPickerPopover>
               <ColorPickerTrigger>
-                <ColorPickerSwatch className="size-4.5 rounded-sm" />
+                <ColorPickerSwatch className="size-4.5 rounded-full" />
                 <span className="font-mono text-xs tabular-nums">{accent}</span>
               </ColorPickerTrigger>
               <ColorPickerContent>

@@ -38,9 +38,9 @@ export const numberInputMessages = {
 };
 
 const GROUP_SIZE_CLASSES: Record<NumberInputSize, string> = {
-  sm: "h-8 rounded-lg text-xs",
-  md: "h-9 rounded-lg text-sm",
-  lg: "h-11 rounded-xl text-sm",
+  sm: "h-8 rounded-full text-xs",
+  md: "h-9 rounded-full text-sm",
+  lg: "h-11 rounded-full text-sm",
 };
 
 const STEP_REASONS = new Set<NumberInputValueChangeReason>([
@@ -143,6 +143,8 @@ export function NumberInputControl({
   );
 }
 
+// Step buttons are as tall as the field. The outer side of each is a half circle, so its hover
+// fill and focus outline follow the pill's rounded end instead of being cut off by it.
 const STEP_BUTTON_CLASS = cn(
   "inline-flex aspect-square h-full shrink-0 cursor-pointer select-none items-center justify-center text-muted-foreground",
   "transition-[color,background-color,scale] duration-150 ease-[var(--ease-fader-out)]",
@@ -172,7 +174,7 @@ export function NumberInputDecrement({
     <UiNumberInputDecrement
       {...props}
       aria-label={ariaLabel ?? t("decrement")}
-      className={cn(STEP_BUTTON_CLASS, "border-e border-border", className)}
+      className={cn(STEP_BUTTON_CLASS, "rounded-s-full border-e border-border", className)}
     >
       {(state) =>
         children !== undefined ? (
@@ -210,7 +212,7 @@ export function NumberInputIncrement({
     <UiNumberInputIncrement
       {...props}
       aria-label={ariaLabel ?? t("increment")}
-      className={cn(STEP_BUTTON_CLASS, "border-s border-border", className)}
+      className={cn(STEP_BUTTON_CLASS, "rounded-e-full border-s border-border", className)}
     >
       {(state) =>
         children !== undefined ? (

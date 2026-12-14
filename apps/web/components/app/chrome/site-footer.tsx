@@ -44,7 +44,7 @@ function FooterAnchor({
 
 const LINK = "rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground";
 const ICON_BUTTON =
-  "grid size-9 place-items-center rounded-[10px] text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground";
+  "grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground";
 
 /**
  * The site footer: the wordmark with a line and the GitHub link, four short

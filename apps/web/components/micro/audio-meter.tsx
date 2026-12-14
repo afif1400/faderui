@@ -273,7 +273,7 @@ export function AudioMeter({
             <MeterReset
               aria-label={t("resetClip")}
               className={cn(
-                "inline-flex h-6 shrink-0 cursor-pointer items-center rounded-md border px-1.5 font-mono text-[10px] font-medium tracking-wide uppercase",
+                "inline-flex h-6 shrink-0 cursor-pointer items-center rounded-full border px-2 font-mono text-[10px] font-medium tracking-wide uppercase",
                 "transition-[background-color,color,border-color] duration-150",
                 "border-border text-muted-foreground",
                 "data-[clipped]:border-foreground data-[clipped]:bg-foreground data-[clipped]:text-background",

@@ -26,7 +26,7 @@ const CENTRE = 50;
 /** A corner tag hides when its side is narrower than this share of the width. */
 const TAG_HIDE_AT = 12;
 const TAG_CLASS =
-  "pointer-events-none absolute top-2 rounded-md border border-border bg-card/85 px-1.5 py-0.5 text-[11px] font-medium text-muted-foreground backdrop-blur-sm transition-opacity duration-150 motion-reduce:transition-none";
+  "pointer-events-none absolute top-2 rounded-full border border-border bg-card/85 px-2 py-0.5 text-[11px] font-medium text-muted-foreground backdrop-blur-sm transition-opacity duration-150 motion-reduce:transition-none";
 
 /** Closest the knob's centre gets to an edge: half the knob plus its focus ring. */
 const KNOB_INSET = 21;

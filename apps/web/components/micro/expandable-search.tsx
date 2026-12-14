@@ -233,7 +233,7 @@ export function ExpandableSearch({
               animate={{ opacity: 1, scaleX: 1 }}
               exit={reduced ? { opacity: 0 } : { opacity: 0, scaleX: 0.72 }}
               transition={reduced ? swap : SPRING_MORPH}
-              className="flex h-9 w-56 origin-left items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-sm text-foreground shadow-xs focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25"
+              className="flex h-9 w-56 origin-left items-center gap-1.5 rounded-full border border-border bg-card px-2.5 text-sm text-foreground shadow-xs focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25"
             >
               <Search className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
               <SearchInput
@@ -247,7 +247,7 @@ export function ExpandableSearch({
               <SearchClose
                 aria-label={t("close")}
                 className={cn(
-                  "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground",
+                  "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground",
                   "transition-[background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                   hoverCapable && "hover:bg-surface-2 hover:text-foreground",
                   "active:scale-(--press-scale) motion-reduce:active:scale-100",
@@ -271,7 +271,7 @@ export function ExpandableSearch({
                 ref={triggerRef}
                 aria-label={t("open")}
                 className={cn(
-                  "inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-muted-foreground shadow-xs",
+                  "inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs",
                   "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                   hoverCapable && "hover:border-border-strong hover:bg-surface-2 hover:text-foreground",
                   "active:scale-(--press-scale) motion-reduce:active:scale-100",

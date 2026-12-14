@@ -67,6 +67,7 @@ export function SpeedSlider({ className, large = false }: { className?: string; 
           <SliderIndicator className="h-full rounded-[4px] [background:var(--fade)]" />
           <SliderThumb
             aria-label={t("label")}
+            // A rectangular fader cap, not a round thumb: the desk fader the site is named for keeps its shape.
             className={cn(
               large ? "h-8 w-4 rounded-[5px]" : "h-[22px] w-3 rounded-[4px]",
               "border border-border-strong bg-primary shadow-sm",
@@ -94,7 +95,7 @@ export function SpeedPresets({
   return (
     <fieldset
       aria-label={t("presets")}
-      className={cn("inline-flex items-center gap-1 rounded-[10px] border border-border bg-surface-2/70 p-0.5", className)}
+      className={cn("inline-flex items-center gap-1 rounded-full border border-border bg-surface-2/70 p-0.5", className)}
     >
       {presets.map((preset) => {
         const active = Math.abs(speed - preset) < 0.01;
@@ -105,7 +106,7 @@ export function SpeedPresets({
             aria-pressed={active}
             onClick={() => setSiteSpeed(preset)}
             className={cn(
-              "h-7 cursor-pointer rounded-[7px] px-2 text-xs font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+              "h-7 cursor-pointer rounded-full px-3 text-xs font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
               active
                 ? "bg-card text-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground",
@@ -130,7 +131,7 @@ export function SpeedValue({ className }: { className?: string }) {
       aria-label={t("reset", { value })}
       title={t("resetHint")}
       className={cn(
-        "inline-grid h-7 min-w-14 cursor-pointer place-items-center rounded-lg bg-surface-2 px-2 text-[13px] font-semibold tabular-nums text-foreground transition-colors hover:bg-surface-3",
+        "inline-grid h-7 min-w-14 cursor-pointer place-items-center rounded-full bg-surface-2 px-3 text-[13px] font-semibold tabular-nums text-foreground transition-colors hover:bg-surface-3",
         className,
       )}
     >
@@ -157,7 +158,7 @@ export function SpeedQuickToggle({ className }: { className?: string }) {
       title={isSlow ? t("slowMoOn") : t("slowMoOff")}
       onClick={() => setSiteSpeed(isSlow ? 1 : 0.2)}
       className={cn(
-        "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium tabular-nums transition-colors motion-reduce:hidden",
+        "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium tabular-nums transition-colors motion-reduce:hidden",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         isSlow
           ? "border-border-strong bg-surface-2 text-foreground"
@@ -199,7 +200,7 @@ export function SpeedControl() {
         data-home-speed={home}
         aria-label={t("chip", { value })}
         className={cn(
-          "inline-flex h-9 cursor-pointer items-center gap-2 rounded-[10px] border bg-card pr-2.5 pl-2 text-[13px] font-semibold tabular-nums text-foreground transition-colors motion-reduce:hidden",
+          "inline-flex h-9 cursor-pointer items-center gap-2 rounded-full border bg-card pr-4 pl-3 text-[13px] font-semibold tabular-nums text-foreground transition-colors motion-reduce:hidden",
           "hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
           isAdjusted ? "border-accent/50" : "border-border",
         )}
@@ -217,7 +218,7 @@ export function SpeedControl() {
           document.querySelector('[data-slot="popover-content"] [data-slot="slider-thumb"] input')
         }
         className={cn(
-          "w-[min(280px,calc(100vw-32px))] rounded-[14px] border border-border-strong bg-card px-4 py-3.5 text-foreground shadow-[0_10px_30px_-10px_rgb(0_0_0/0.5)] outline-none",
+          "w-[min(280px,calc(100vw-32px))] rounded-2xl border border-border-strong bg-card px-4 py-3.5 text-foreground shadow-[0_10px_30px_-10px_rgb(0_0_0/0.5)] outline-none",
           POPUP_MOTION_CLASS,
         )}
       >

@@ -57,12 +57,12 @@ export function StreamingTextPreview() {
           onValueChange={(next) => {
             if (next) replay(next as StreamingEffect);
           }}
-          className="rounded-lg p-0.5"
+          className="rounded-full p-0.5"
         >
-          <SegmentedControlItem value="blur" className="h-6 px-2.5 text-[11px]">
+          <SegmentedControlItem value="blur" className="h-6.5 rounded-full px-3 text-[11px]">
             Blur-in
           </SegmentedControlItem>
-          <SegmentedControlItem value="fade" className="h-6 px-2.5 text-[11px]">
+          <SegmentedControlItem value="fade" className="h-6.5 rounded-full px-3 text-[11px]">
             Fade
           </SegmentedControlItem>
         </SegmentedControl>
@@ -72,7 +72,7 @@ export function StreamingTextPreview() {
             <button
               type="button"
               onClick={() => void handleCopy()}
-              className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-ink-3 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-ink-3 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
               {copied ? (
                 <Check className="size-3 text-success" aria-hidden="true" />
@@ -85,7 +85,7 @@ export function StreamingTextPreview() {
           <button
             type="button"
             onClick={() => replay()}
-            className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-2 text-[11px] font-medium text-ink-3 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2.5 text-[11px] font-medium text-ink-3 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
             <RotateCcw className="size-3" aria-hidden="true" />
             <span>Replay</span>

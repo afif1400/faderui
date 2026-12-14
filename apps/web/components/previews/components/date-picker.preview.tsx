@@ -29,8 +29,8 @@ export function DatePickerPreview() {
         <DatePicker defaultValue="2026-10-16" today="2026-10-16" sound>
           <div className="flex items-center gap-1.5">
             <div className="relative flex-1">
-              <DatePickerInput className="pr-8" />
-              <DatePickerClear className="absolute top-1/2 right-1.5 -translate-y-1/2" />
+              <DatePickerInput className="pr-9" />
+              <DatePickerClear className="absolute top-1/2 right-1 -translate-y-1/2" />
             </div>
             <DatePickerTrigger />
           </div>

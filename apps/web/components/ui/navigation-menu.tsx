@@ -153,8 +153,9 @@ export function NavigationMenuList({ className, ...props }: NavigationMenuListPr
     <UiNavigationMenuList
       {...props}
       className={cn(
-        "relative m-0 flex list-none items-center gap-1 rounded-xl border border-border bg-card p-1 text-card-foreground shadow-xs",
-        "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
+        "relative m-0 flex list-none items-center gap-1 rounded-full border border-border bg-card p-1 text-card-foreground shadow-xs",
+        // A tall pill would clip the first and last items, so a vertical list uses a 24 px curve.
+        "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[orientation=vertical]:rounded-3xl",
         className,
       )}
     />
@@ -192,7 +193,7 @@ export function NavigationMenuTrigger({
     <UiNavigationMenuTrigger
       {...props}
       className={cn(
-        "group/trigger relative z-10 inline-flex h-8 cursor-pointer select-none items-center justify-between gap-1.5 whitespace-nowrap rounded-lg px-3 text-sm font-medium text-foreground",
+        "group/trigger relative z-10 inline-flex h-8 cursor-pointer select-none items-center justify-between gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium text-foreground",
         "transition-[background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:bg-surface-2 data-[open]:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -306,7 +307,7 @@ export function NavigationMenuLink({ className, ...props }: NavigationMenuLinkPr
         "relative z-10 flex cursor-pointer select-none items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground no-underline outline-none",
         "transition-colors duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        "in-data-[slot=navigation-menu-list]:h-8 in-data-[slot=navigation-menu-list]:py-0 in-data-[slot=navigation-menu-list]:font-medium",
+        "in-data-[slot=navigation-menu-list]:h-8 in-data-[slot=navigation-menu-list]:rounded-full in-data-[slot=navigation-menu-list]:px-3.5 in-data-[slot=navigation-menu-list]:py-0 in-data-[slot=navigation-menu-list]:font-medium",
         "in-data-[has-icons]:not-data-[has-icon]:ps-9",
         "data-[current]:bg-surface-2 data-[current]:font-medium data-[current]:text-foreground",
         className,
@@ -342,8 +343,9 @@ export function NavigationMenuIndicator({
       {...props}
       className={cn(
         "pointer-events-none absolute z-20 left-0 bottom-0 h-0.5 rounded-full bg-fader-accent opacity-0 data-[visible]:opacity-100",
-        "[translate:var(--active-item-left,0px)_0] [width:var(--active-item-width,0px)]",
-        "data-[orientation=vertical]:bottom-auto data-[orientation=vertical]:top-0 data-[orientation=vertical]:left-0 data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:[translate:0_var(--active-item-top,0px)] data-[orientation=vertical]:[height:var(--active-item-height,0px)]",
+        // Inset from the item's ends so the line stays clear of the list's curved edge.
+        "[translate:calc(var(--active-item-left,0px)+0.875rem)_0] [width:max(0px,calc(var(--active-item-width,0px)-1.75rem))]",
+        "data-[orientation=vertical]:bottom-auto data-[orientation=vertical]:top-0 data-[orientation=vertical]:left-0 data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:[translate:0_calc(var(--active-item-top,0px)+0.625rem)] data-[orientation=vertical]:[height:max(0px,calc(var(--active-item-height,0px)-1.25rem))]",
         "transition-[translate,width,height,opacity] duration-[var(--spring-layout-duration)] ease-[var(--spring-layout)]",
         "motion-reduce:transition-none",
         className,

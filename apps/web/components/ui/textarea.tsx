@@ -22,10 +22,13 @@ export type {
 export type TextareaSize = "sm" | "md" | "lg";
 export type TextareaResize = "none" | "vertical" | "both";
 
+// A textarea grows past one line, so it is never a pill: rounded-2xl is close to the 16 to
+// 22 px curve of the pill inputs beside it, and the side padding matches Input so the text
+// lines up in a form.
 const SIZE_CLASSES: Record<TextareaSize, string> = {
-  sm: "min-h-20 rounded-lg px-2.5 py-2 text-xs leading-5",
-  md: "min-h-24 rounded-lg px-3 py-2 text-sm leading-5",
-  lg: "min-h-32 rounded-xl px-3.5 py-2.5 text-sm leading-6",
+  sm: "min-h-20 rounded-2xl px-3.5 py-2 text-xs leading-5",
+  md: "min-h-24 rounded-2xl px-4 py-2 text-sm leading-5",
+  lg: "min-h-32 rounded-2xl px-5 py-2.5 text-sm leading-6",
 };
 
 const RESIZE_CLASSES: Record<TextareaResize, string> = {

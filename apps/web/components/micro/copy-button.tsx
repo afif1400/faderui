@@ -170,11 +170,11 @@ export function CopyButton({
           "border-transparent bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
         children
           ? size === "sm"
-            ? "h-8 rounded-lg px-3 text-xs"
-            : "h-9 rounded-lg px-3.5 text-sm"
+            ? "h-8 rounded-full px-3.5 text-xs"
+            : "h-9 rounded-full px-4 text-sm"
           : size === "sm"
-            ? "size-8 rounded-lg"
-            : "size-9 rounded-lg",
+            ? "size-8 rounded-full"
+            : "size-9 rounded-full",
         className,
       )}
     >

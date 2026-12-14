@@ -47,8 +47,8 @@ export function ComboboxPreview() {
         <ComboboxLabel>Framework</ComboboxLabel>
         <div className="flex items-center gap-1.5">
           <div className="relative flex-1">
-            <ComboboxInput placeholder="Search frameworks..." className="pr-8" />
-            <ComboboxClear className="absolute top-1/2 right-1.5 -translate-y-1/2" />
+            <ComboboxInput placeholder="Search frameworks..." className="pr-9" />
+            <ComboboxClear className="absolute top-1/2 right-1 -translate-y-1/2" />
           </div>
           <ComboboxTrigger />
         </div>

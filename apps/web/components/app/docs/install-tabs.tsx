@@ -18,11 +18,11 @@ export function InstallTabs({
   const t = useTranslations("Docs.install");
   return (
     <Tabs defaultValue="cli">
-      <TabsList className="w-fit rounded-[12px] border border-border bg-card p-0.5">
-        <TabsTab value="cli" className="h-8 rounded-[9px] py-0 text-[13.5px]">
+      <TabsList className="w-fit border border-border bg-card p-0.5">
+        <TabsTab value="cli" className="h-8 py-0 text-[13.5px]">
           {t("cli")}
         </TabsTab>
-        <TabsTab value="manual" className="h-8 rounded-[9px] py-0 text-[13.5px]">
+        <TabsTab value="manual" className="h-8 py-0 text-[13.5px]">
           {t("manual")}
         </TabsTab>
       </TabsList>

@@ -164,7 +164,7 @@ export function Controls({
                   <button
                     type="button"
                     onClick={add}
-                    className="inline-flex items-center gap-1.5 self-start rounded-full border border-dashed border-border px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                    className="inline-flex h-8 items-center gap-1.5 self-start rounded-full border border-dashed border-border px-3.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     {t("addCheckpoint")}

@@ -557,7 +557,7 @@ function RecipeDemoView({ demo }: { demo: RecipeDemo }) {
         onMouseLeave={() => setIconActive(false)}
         onFocus={() => setIconActive(true)}
         onBlur={() => setIconActive(false)}
-        className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
       >
         <motion.span
           animate={active ? { rotate: [0, 12, -8, 4, 0] } : { rotate: 0 }}
@@ -639,7 +639,7 @@ function RecipeDemoView({ demo }: { demo: RecipeDemo }) {
                 animate={reduce ? { opacity: 1 } : "visible"}
                 exit={reduce ? { opacity: 0 } : "exit"}
                 transition={transition}
-                className="relative inline-flex w-max items-center whitespace-nowrap pr-3"
+                className="relative inline-flex w-max items-center whitespace-nowrap pr-4"
               >
                 {t("openPanel")}
               </motion.span>
@@ -665,7 +665,9 @@ function RecipeDemoView({ demo }: { demo: RecipeDemo }) {
               aria-controls={`${tabsId}-panel`}
               onClick={() => setTab(item)}
               className={cn(
-                "min-h-10 rounded-full px-3 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                "relative h-9 rounded-full px-4 text-xs outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
+                // On touch screens the hit area stays the 40 px it was before the tab moved to the 36 px scale.
+                "any-pointer-coarse:before:absolute any-pointer-coarse:before:inset-x-0 any-pointer-coarse:before:-inset-y-0.5",
                 selected
                   ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground",
@@ -717,7 +719,7 @@ function ReplayButton({
       onClick={onClick}
       whileTap={reduce ? undefined : { scale: 0.97 }}
       transition={SPRING_PRESS}
-      className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-card px-2.5 text-xs font-medium text-muted-foreground outline-none transition-colors hover:border-border-strong hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-medium text-muted-foreground outline-none transition-colors hover:border-border-strong hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <RefreshCw className="size-3.5" aria-hidden="true" />
       {t("replay")}

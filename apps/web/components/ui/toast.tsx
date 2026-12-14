@@ -89,7 +89,7 @@ export function Toast({
     <UiToast
       {...props}
       className={cn(
-        "group/toast relative flex w-full items-start gap-3 rounded-xl border border-border bg-card p-3.5 text-card-foreground shadow-[0_12px_32px_-12px_rgb(0_0_0/0.24)] outline-none",
+        "group/toast relative flex w-full items-start gap-3 rounded-2xl border border-border bg-card p-3.5 text-card-foreground shadow-[0_12px_32px_-12px_rgb(0_0_0/0.24)] outline-none",
         "[translate:0_0] [scale:1] [filter:blur(0)]",
         "[transition-property:opacity,translate,scale,filter]",
         "[transition-duration:var(--popup-fade-ms),var(--popup-spring-duration),var(--popup-spring-duration),var(--popup-fade-ms)]",
@@ -157,7 +157,7 @@ export function ToastAction({ className, ...props }: ToastActionProps) {
     <UiToastAction
       {...props}
       className={cn(
-        "inline-flex h-7 cursor-pointer items-center justify-center rounded-md border border-border bg-surface-2 px-2.5 text-xs font-medium text-foreground",
+        "inline-flex h-7 cursor-pointer items-center justify-center rounded-full border border-border bg-surface-2 px-3 text-xs font-medium text-foreground",
         "transition-[background-color,border-color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong hover:bg-surface-3 active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -187,7 +187,7 @@ export function ToastClose({
       {...props}
       aria-label={ariaLabel ?? t("close")}
       className={cn(
-        "inline-flex size-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground",
+        "inline-flex size-7 cursor-pointer items-center justify-center rounded-full text-muted-foreground",
         "transition-[color,background-color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

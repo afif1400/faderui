@@ -33,10 +33,11 @@ export const passwordInputMessages = {
   capsLock: "Caps Lock is on",
 };
 
+// The end padding puts the 24 px reveal circle concentric with the pill's rounded end.
 const SIZE_CLASSES: Record<PasswordInputSize, string> = {
-  sm: "h-8 rounded-lg ps-2.5 pe-1.5 text-xs",
-  md: "h-9 rounded-lg ps-3 pe-1.5 text-sm",
-  lg: "h-11 rounded-xl ps-3.5 pe-2 text-sm",
+  sm: "h-8 rounded-full ps-3.5 pe-0.75 text-xs",
+  md: "h-9 rounded-full ps-4 pe-1.25 text-sm",
+  lg: "h-11 rounded-full ps-5 pe-2.25 text-sm",
 };
 
 export type PasswordInputProps = ComponentProps<typeof UiPasswordInput> & {
@@ -142,7 +143,7 @@ export function PasswordInputToggle({
       {...props}
       aria-label={ariaLabel ?? t("show")}
       className={cn(
-        "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground",
+        "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground",
         "transition-[color,background-color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
