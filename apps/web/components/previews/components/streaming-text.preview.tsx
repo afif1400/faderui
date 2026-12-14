@@ -59,10 +59,10 @@ export function StreamingTextPreview() {
           }}
           className="rounded-lg p-0.5"
         >
-          <SegmentedControlItem value="blur" className="h-6 px-2.5 text-[11px]">
+          <SegmentedControlItem value="blur" className="h-6.5 px-2.5 text-[11px]">
             Blur-in
           </SegmentedControlItem>
-          <SegmentedControlItem value="fade" className="h-6 px-2.5 text-[11px]">
+          <SegmentedControlItem value="fade" className="h-6.5 px-2.5 text-[11px]">
             Fade
           </SegmentedControlItem>
         </SegmentedControl>
