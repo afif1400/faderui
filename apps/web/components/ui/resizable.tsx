@@ -128,7 +128,7 @@ export function ResizableHandle({
           <span
             aria-hidden="true"
             className={cn(
-              "z-10 flex items-center justify-center rounded-md border border-border-strong bg-card text-muted-foreground shadow-xs",
+              "z-10 flex items-center justify-center rounded-full border border-border-strong bg-card text-muted-foreground shadow-xs",
               "transition-[border-color,color,background-color,scale] duration-150 ease-[var(--ease-fader-out)]",
               "group-data-[hovering]/handle:border-fader-accent/70 group-data-[hovering]/handle:text-foreground",
               "group-data-[dragging]/handle:scale-105 group-data-[dragging]/handle:border-fader-accent group-data-[dragging]/handle:bg-fader-accent group-data-[dragging]/handle:text-fader-accent-foreground",

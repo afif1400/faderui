@@ -166,7 +166,7 @@ const sortableListPrimitive = definePrimitive({
 // At the list ends the button stays focusable (`aria-disabled`), so keyboard
 // focus is not dropped when an item reaches the first or last position.
 const STEP_BUTTON_CLASS = cn(
-  "inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-transparent text-muted-foreground transition-colors",
+  "inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-transparent text-muted-foreground transition-colors",
   "hover:border-border hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
   "disabled:pointer-events-none disabled:opacity-30",
   "aria-disabled:cursor-default aria-disabled:opacity-30 aria-disabled:hover:border-transparent aria-disabled:hover:bg-transparent aria-disabled:hover:text-muted-foreground",
@@ -559,7 +559,7 @@ export function SortableList<TItem extends { id: string } = SortableListItemData
                   }
                 }}
                 className={cn(
-                  "inline-flex size-8 shrink-0 touch-none items-center justify-center rounded-lg text-muted-foreground transition-colors",
+                  "inline-flex size-8 shrink-0 touch-none items-center justify-center rounded-full text-muted-foreground transition-colors",
                   isDragging ? "cursor-grabbing text-foreground" : "cursor-grab hover:bg-surface-2 hover:text-foreground",
                   isGrabbed && "bg-fader-accent text-fader-accent-foreground hover:bg-fader-accent hover:text-fader-accent-foreground",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

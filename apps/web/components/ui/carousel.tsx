@@ -160,7 +160,7 @@ export function CarouselItem({ className, ...props }: CarouselItemProps) {
 }
 
 const STEP_BUTTON_CLASS =
-  "inline-flex size-9 shrink-0 cursor-pointer select-none items-center justify-center rounded-lg border border-border bg-card text-foreground shadow-xs transition-[background-color,border-color,color,opacity,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)] hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[disabled]:active:scale-100";
+  "inline-flex size-9 shrink-0 cursor-pointer select-none items-center justify-center rounded-full border border-border bg-card text-foreground shadow-xs transition-[background-color,border-color,color,opacity,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)] hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[disabled]:active:scale-100";
 
 export type CarouselPreviousProps = ComponentProps<typeof UiCarouselPrevious>;
 

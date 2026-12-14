@@ -727,7 +727,7 @@ export function DataTable<TData>({
             <div className="relative min-w-0 flex-1 sm:max-w-xs">
               <Search
                 aria-hidden="true"
-                className="pointer-events-none absolute top-1/2 left-3 size-3.5 -translate-y-1/2 text-muted-foreground"
+                className="pointer-events-none absolute top-1/2 left-3.5 size-3.5 -translate-y-1/2 text-muted-foreground"
               />
               <input
                 type="search"
@@ -744,7 +744,7 @@ export function DataTable<TData>({
                 aria-label={t("searchLabel")}
                 placeholder={t("searchPlaceholder")}
                 className={cn(
-                  "h-9 w-full rounded-lg border border-border bg-card pr-8 pl-8.5 text-sm text-foreground placeholder:text-ink-3 outline-none",
+                  "h-9 w-full rounded-full border border-border bg-card pr-8 pl-9 text-sm text-foreground placeholder:text-ink-3 outline-none",
                   "transition-[border-color,box-shadow] duration-150 ease-[var(--ease-fader-out)]",
                   "focus:border-border-strong focus-visible:ring-2 focus-visible:ring-ring/25",
                   "disabled:cursor-not-allowed disabled:opacity-50",
@@ -759,7 +759,7 @@ export function DataTable<TData>({
                     commitFilter("");
                     if (sound) playClick({ pitch: 0.9 });
                   }}
-                  className="absolute top-1/2 right-1.5 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                  className="absolute top-1/2 right-1.5 inline-flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
                 >
                   <X className="size-3.5" aria-hidden="true" />
                 </button>
@@ -774,7 +774,7 @@ export function DataTable<TData>({
               <Popover>
                 <PopoverTrigger
                   disabled={disabled}
-                  className="h-9 px-2.5 text-xs font-medium sm:px-3"
+                  className="h-9 px-3.5 text-xs font-medium sm:px-4"
                 >
                   <Columns3 className="size-3.5 text-muted-foreground" aria-hidden="true" />
                   <span>{t("columnsButton")}</span>
@@ -901,7 +901,7 @@ export function DataTable<TData>({
                         aria-label={`${t("sortBy")} ${col.header}, ${sortStatusText}`}
                         onClick={() => handleHeaderSort(col)}
                         className={cn(
-                          "group/sort inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-1.5 -mx-1.5 text-xs font-medium transition-colors",
+                          "group/sort inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3.5 -mx-3.5 text-xs font-medium transition-colors",
                           "hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
                           "disabled:cursor-not-allowed disabled:opacity-50",
                           isSorted ? "text-foreground" : "text-muted-foreground",
@@ -1012,7 +1012,7 @@ export function DataTable<TData>({
                             commitFilter("");
                             if (sound) playClick({ pitch: 0.9 });
                           }}
-                          className="mt-1 inline-flex h-8 cursor-pointer items-center rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring"
+                          className="mt-1 inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring"
                         >
                           {t("resetFilter")}
                         </button>
@@ -1075,7 +1075,7 @@ export function DataTable<TData>({
                     ?.querySelector<HTMLElement>('thead [role="checkbox"]')
                     ?.focus();
                 }}
-                className="inline-flex h-8 cursor-pointer items-center rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
+                className="inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
               >
                 {t("clearSelection")}
               </button>
