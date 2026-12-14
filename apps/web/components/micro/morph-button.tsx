@@ -326,9 +326,8 @@ export function MorphButton({
           else playError();
         }}
         className={cn(
-          // Exception to the control shape rule: the button stays a pill,
-          // because its morph is pill to circle and back. Height follows the
-          // 36 px scale; on touch screens the hit area keeps the 40 px it had.
+          // On touch screens the hit area keeps the 40 px it had before the
+          // button moved to the 36 px scale.
           "group/morph relative inline-flex h-9 shrink-0 cursor-pointer select-none items-center justify-center rounded-full text-sm font-medium",
           "any-pointer-coarse:before:absolute any-pointer-coarse:before:-inset-0.5",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

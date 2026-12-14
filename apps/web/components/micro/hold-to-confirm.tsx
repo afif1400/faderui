@@ -280,7 +280,7 @@ export function HoldToConfirm({
       }}
       onCancel={onCancel}
       className={cn(
-        "relative inline-flex h-9 shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-lg border px-4 text-sm font-medium shadow-xs",
+        "relative inline-flex h-9 shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium shadow-xs",
         // On touch screens the hit area stays the 40 px it was before the
         // button moved to the 36 px scale.
         "any-pointer-coarse:before:absolute any-pointer-coarse:before:inset-x-0 any-pointer-coarse:before:-inset-y-0.75",
