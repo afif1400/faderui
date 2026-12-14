@@ -21,7 +21,7 @@ export function DisclosureChevronPreview() {
       {expanded ? (
         <div
           id={panelId}
-          className="w-full rounded-lg border border-border bg-card p-3 text-xs text-muted-foreground shadow-xs"
+          className="w-full rounded-xl border border-border bg-card p-3 text-xs text-muted-foreground shadow-xs"
         >
           Spring tokens derive CSS linear easing curves and stay synchronized with reduced motion.
         </div>
