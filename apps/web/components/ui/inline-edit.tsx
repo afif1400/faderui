@@ -193,10 +193,18 @@ const SIZE_TEXT: Record<InlineEditSize, string> = {
   lg: "text-lg font-semibold tracking-[-0.02em] leading-tight sm:text-xl",
 };
 
+// Display button, input, and action buttons share the control scale (32 / 36 / 44 px) so
+// the swap between display and editor keeps one height.
 const SIZE_HEIGHT: Record<InlineEditSize, string> = {
-  sm: "min-h-8",
-  md: "min-h-9",
-  lg: "min-h-10",
+  sm: "min-h-8 rounded-lg",
+  md: "min-h-9 rounded-lg",
+  lg: "min-h-11 rounded-xl",
+};
+
+const SIZE_ACTION: Record<InlineEditSize, string> = {
+  sm: "size-8 rounded-lg",
+  md: "size-9 rounded-lg",
+  lg: "size-11 rounded-xl",
 };
 
 /**
@@ -366,7 +374,7 @@ export function InlineEdit({
             aria-label={ariaLabel ?? t("inputLabel")}
             placeholder={resolvedPlaceholder}
             className={cn(
-              "w-full min-w-0 flex-1 rounded-lg border border-foreground/35 bg-card px-2.5 py-1.5 text-foreground placeholder:text-ink-3 outline-none",
+              "w-full min-w-0 flex-1 border border-foreground/35 bg-card px-2.5 py-1.5 text-foreground placeholder:text-ink-3 outline-none",
               "ring-2 ring-ring/15 transition-[border-color,box-shadow] duration-150",
               SIZE_TEXT[size],
               SIZE_HEIGHT[size],
@@ -385,7 +393,8 @@ export function InlineEdit({
                   handleCommit(draft, true);
                 }}
                 className={cn(
-                  "inline-flex size-8 cursor-pointer items-center justify-center rounded-lg bg-fader-accent text-fader-accent-foreground shadow-xs",
+                  "inline-flex cursor-pointer items-center justify-center bg-fader-accent text-fader-accent-foreground shadow-xs",
+                  SIZE_ACTION[size],
                   "transition-[opacity,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                   "hover:opacity-90 active:scale-(--press-scale) motion-reduce:active:scale-100",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -403,7 +412,8 @@ export function InlineEdit({
                   handleCancel(true);
                 }}
                 className={cn(
-                  "inline-flex size-8 cursor-pointer items-center justify-center rounded-lg border border-border bg-card text-muted-foreground",
+                  "inline-flex cursor-pointer items-center justify-center border border-border bg-card text-muted-foreground",
+                  SIZE_ACTION[size],
                   "transition-[background-color,color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                   "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -425,8 +435,11 @@ export function InlineEdit({
           transition={swap}
           aria-label={`${resolvedLabel}: ${committedValue || t("emptyFallback")}`}
           onClick={startEditing}
+          // The before: layer extends the tap area 3px above and below, keeping the 38px
+          // sm and md tap height the button had before it moved onto the control scale.
           className={cn(
-            "group/inline flex w-full min-w-0 cursor-pointer items-center justify-between gap-2.5 rounded-lg border border-transparent px-2.5 py-1.5 text-left",
+            "group/inline relative flex w-full min-w-0 cursor-pointer items-center justify-between gap-2.5 border border-transparent px-2.5 py-0.5 text-left",
+            "before:absolute before:inset-x-0 before:-inset-y-0.75",
             "transition-[background-color,border-color,color] duration-150 ease-[var(--ease-fader-out)]",
             "hover:border-border hover:bg-surface-2/65 focus-visible:border-border-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
             "disabled:cursor-not-allowed disabled:hover:border-transparent disabled:hover:bg-transparent",
