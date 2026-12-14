@@ -155,11 +155,11 @@ export function BookmarkButton({
             : "hover:bg-surface-2 hover:text-foreground data-[bookmarked]:hover:bg-fader-accent/15"),
         children
           ? size === "sm"
-            ? "h-8 rounded-lg px-3 text-xs"
-            : "h-9 rounded-lg px-4 text-sm"
+            ? "h-8 rounded-full px-3.5 text-xs"
+            : "h-9 rounded-full px-4 text-sm"
           : size === "sm"
-            ? "size-8 rounded-lg"
-            : "size-9 rounded-lg",
+            ? "size-8 rounded-full"
+            : "size-9 rounded-full",
         className,
       )}
     >
