@@ -107,7 +107,7 @@ export function TabsTab({ className, ...props }: TabsTabProps) {
         "hover:text-foreground data-[selected]:text-foreground",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40",
-        variant === "pill" ? "rounded-lg px-3 py-1.5 text-sm" : "px-3 py-2 text-sm",
+        variant === "pill" ? "h-8 rounded-lg px-3 text-sm" : "h-9 px-3 text-sm",
         className,
       )}
     />

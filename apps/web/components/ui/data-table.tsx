@@ -901,7 +901,7 @@ export function DataTable<TData>({
                         aria-label={`${t("sortBy")} ${col.header}, ${sortStatusText}`}
                         onClick={() => handleHeaderSort(col)}
                         className={cn(
-                          "group/sort inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-1.5 -mx-1.5 text-xs font-medium transition-colors",
+                          "group/sort inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-1.5 -mx-1.5 text-xs font-medium transition-colors",
                           "hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring",
                           "disabled:cursor-not-allowed disabled:opacity-50",
                           isSorted ? "text-foreground" : "text-muted-foreground",
@@ -1075,7 +1075,7 @@ export function DataTable<TData>({
                     ?.querySelector<HTMLElement>('thead [role="checkbox"]')
                     ?.focus();
                 }}
-                className="inline-flex h-8 cursor-pointer items-center rounded-md border border-border bg-card px-2.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
+                className="inline-flex h-8 cursor-pointer items-center rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
               >
                 {t("clearSelection")}
               </button>

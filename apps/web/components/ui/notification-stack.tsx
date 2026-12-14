@@ -496,7 +496,7 @@ export function NotificationStack({
                         disabled={disabled}
                         data-notification-more=""
                         onClick={() => commitExpanded(true)}
-                        className="mt-2 inline-flex h-8 cursor-pointer items-center rounded-md border border-border bg-surface-2/75 px-2.5 font-mono text-xs text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
+                        className="mt-2 inline-flex h-8 cursor-pointer items-center rounded-lg border border-border bg-surface-2/75 px-2.5 font-mono text-xs text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
                       >
                         +{items.length - 1} {t("moreHidden")}
                       </button>
