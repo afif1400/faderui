@@ -410,7 +410,7 @@ export function DatePickerPreset({ className, ...props }: DatePickerPresetProps)
     <UiDatePickerPreset
       {...props}
       className={cn(
-        "inline-flex h-7 cursor-pointer select-none items-center justify-center rounded-md border border-border bg-background px-2.5 text-xs font-medium text-foreground outline-none",
+        "inline-flex h-8 cursor-pointer select-none items-center justify-center rounded-lg border border-border bg-background px-3 text-xs font-medium text-foreground outline-none",
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
