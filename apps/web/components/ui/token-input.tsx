@@ -59,10 +59,13 @@ export const tokenInputMessages = {
 
 // One line of text or tokens fills the shared control scale exactly (32 / 36 / 44 px):
 // border + vertical padding + a 24px line, tall enough for a 22px token chip.
+// The editor wraps onto more lines, so it is never a pill: it is always rounded-2xl, which
+// is a full pill at sm on one line and close to one at md. The side padding matches Input so
+// the text lines up in a form.
 const EDITOR_SIZE_CLASSES: Record<TokenInputSize, string> = {
-  sm: "min-h-8 rounded-lg px-2.5 py-0.75 text-xs leading-6",
-  md: "min-h-9 rounded-lg px-3 py-1.25 text-sm leading-6",
-  lg: "min-h-11 rounded-xl px-3.5 py-2.25 text-sm leading-6",
+  sm: "min-h-8 rounded-2xl px-3.5 py-0.75 text-xs leading-6",
+  md: "min-h-9 rounded-2xl px-4 py-1.25 text-sm leading-6",
+  lg: "min-h-11 rounded-2xl px-5 py-2.25 text-sm leading-6",
 };
 
 export type TokenInputProps = ComponentProps<typeof UiTokenInput> & {
@@ -148,7 +151,9 @@ export function TokenInputToken({ className, ...props }: TokenInputTokenProps) {
     <UiTokenInputToken
       {...props}
       className={cn(
-        "inline-flex select-none items-center gap-1 rounded-md border border-border bg-surface-2 px-1.5 py-0.5 text-xs font-medium leading-4 text-foreground",
+        "inline-flex select-none items-center gap-1 rounded-full border border-border bg-surface-2 px-2 py-0.5 text-xs font-medium leading-4 text-foreground",
+        // A trailing remove circle sits concentric with the token's rounded end.
+        "has-[>[data-slot=token-input-token-remove]:last-child]:pe-0.5",
         "transition-[border-color,background-color,box-shadow,opacity] duration-150 ease-[var(--ease-fader-out)]",
         "data-[selected]:border-ring data-[selected]:bg-fader-accent/15 data-[selected]:ring-2 data-[selected]:ring-ring/25",
         "data-[pending]:animate-pulse data-[pending]:opacity-75 motion-reduce:data-[pending]:animate-none",
@@ -182,7 +187,7 @@ export function TokenInputTokenRemove({
       {...props}
       title={title ?? t("remove")}
       className={cn(
-        "inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground",
+        "inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground",
         "transition-[color,background-color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-3 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[readonly]:pointer-events-none data-[readonly]:opacity-40",

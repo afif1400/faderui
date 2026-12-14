@@ -10,7 +10,7 @@ export function InlineEditPreview() {
   return (
     <div className="flex w-full max-w-md flex-col gap-4 rounded-2xl border border-border bg-card p-4 sm:p-5">
       <div className="flex flex-col gap-1">
-        <span className="px-2.5 font-mono text-xs text-muted-foreground">Project heading</span>
+        <span className="px-5 font-mono text-xs text-muted-foreground">Project heading</span>
         <InlineEdit
           sound
           size="lg"
@@ -23,7 +23,7 @@ export function InlineEditPreview() {
       <div className="h-px bg-border" />
 
       <div className="flex flex-col gap-1">
-        <span className="px-2.5 font-mono text-xs text-muted-foreground">Target branch</span>
+        <span className="px-4 font-mono text-xs text-muted-foreground">Target branch</span>
         <InlineEdit
           sound
           size="md"
@@ -33,7 +33,7 @@ export function InlineEditPreview() {
         />
       </div>
 
-      <p className="px-2.5 text-xs text-muted-foreground">
+      <p className="px-4 text-xs text-muted-foreground">
         Click any value to edit. Press Enter to save or Escape to revert.
       </p>
     </div>
