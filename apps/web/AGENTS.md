@@ -91,19 +91,27 @@ Run `bun run check` and `bun test` before every commit.
 
 ## Control shape and size
 
-Controls that sit side by side must match. The base Button (`SIZE_CLASSES` in `components/ui/button.tsx`) is the reference; use plain Tailwind classes from this table, not new tokens or custom properties.
+Controls that sit side by side must match. Every control is a full pill or a circle, on one height scale; the base Button (`SIZE_CLASSES` in `components/ui/button.tsx`) is the reference. Use plain Tailwind classes (`rounded-full`, `rounded-2xl`), not new tokens or custom properties.
 
-| Size | Height | Radius | Text button padding and type |
-| --- | --- | --- | --- |
-| `sm` | 32 px (`h-8`) | `rounded-lg` | `px-3 text-xs` |
-| `md`, the default | 36 px (`h-9`) | `rounded-lg` | `px-4 text-sm` |
-| `lg` | 44 px (`h-11`) | `rounded-xl` | `px-5 text-sm` |
+| Size | Height | Icon-only | Shape | Text starts at least | Text button padding and type |
+| --- | --- | --- | --- | --- | --- |
+| `sm` | 32 px (`h-8`) | `size-8` | `rounded-full` | 14 px from the edge | `px-3.5 text-xs` |
+| `md`, the default | 36 px (`h-9`) | `size-9` | `rounded-full` | 16 px from the edge | `px-4 text-sm` |
+| `lg` | 44 px (`h-11`) | `size-11` | `rounded-full` | 20 px from the edge | `px-5 text-sm` |
 
-- Every control a person presses or types into (any button, toggle, trigger, or input) takes its height and radius from this table. A control with no `size` prop is `md`.
-- Icon-only controls are square on the same scale (`size-8`, `size-9`, `size-11`) with the same radius.
-- `rounded-full` is only for things that are round by nature (switch, radio, slider thumb and track, progress and meter tracks, avatar, status dot, scrollbar thumb, pagination dots) and for small status chips and badges that are not the main pressable control. A pressable button with a text label is never a pill.
+- **Pills.** Every control a person presses or types one line into is `rounded-full` at every size: buttons with a label, toggles, triggers, single-line inputs and fields, chips and badges. A control with no `size` prop is `md`.
+- **Circles.** Icon-only controls are square on the scale and `rounded-full`, so they render as circles.
+- **Trays.** A tray that holds pills (a segmented control, a toggle group, an action bar such as the open Share Bar) is a pill too, and the items inside it are pills.
+- **Small parts** inside a component (a 24 to 28 px close or clear button, a small action) are `rounded-full`. They are not on the height scale.
+- **Round by nature.** Switches, radios, slider thumbs and tracks, progress and meter tracks, avatars, status dots, scrollbar thumbs and pagination dots are `rounded-full` too.
+- **Not pills:**
+  - A field that can grow past one line (a text area, a field that wraps its content onto more lines) is `rounded-2xl` (16 px), close to the 18 px curve of a 36 px pill. A field that is a pill on one line and can wrap either changes to `rounded-2xl` when it wraps or is always `rounded-2xl`; say which in a code comment.
+  - Cells that form a grid or a row of equal boxes (keycaps, calendar days, OTP slots, colour swatches) keep their own radius.
+  - Rows inside a menu or list keep their own radius.
+  - Containers keep theirs: panels in the page are `rounded-xl` (12 px); floating popups, dialogs and cards are `rounded-2xl` (16 px).
+  - Checkboxes stay rounded squares.
+- **Content clears the curve.** Text in a pill starts at least the distance in the table from the edge. An icon or small button that would sit in the curve moves in so the curve does not clip or crowd it. Fills, ripples and progress layers inside a control are clipped to the pill, with `overflow-hidden` on the control or on a layer that takes `rounded-[inherit]`.
 - 40 px (`h-10`) and 48 px (`h-12`) are not on the scale. Use 36 px unless the size has a real functional reason.
-- Containers keep their own radius (cards, panels, popups, dialogs: `rounded-xl` or `rounded-2xl`). An element nested inside a control may use a smaller radius, and small parts inside a component (a close button in a chip, a calendar day cell, a 28 px inline affordance) are not on the scale.
 - If the rule would break what a component is, keep the component working, take the option closest to the rule, and say why in one code comment. The owner decides exceptions.
 
 ## Code conventions
