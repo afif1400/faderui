@@ -32,7 +32,7 @@ export function ClosingBand() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <LandingButton
             href="/components"
-            className="h-11 rounded-xl px-5 shadow-[0_1px_0_rgb(255_255_255/0.2)_inset,0_12px_30px_-10px_rgb(0_0_0/0.45)]"
+            className="h-11 rounded-full px-5 shadow-[0_1px_0_rgb(255_255_255/0.2)_inset,0_12px_30px_-10px_rgb(0_0_0/0.45)]"
           >
             <span>{t("browse")}</span>
             <ArrowRight aria-hidden="true" className="size-4" />
@@ -40,7 +40,7 @@ export function ClosingBand() {
           <LandingButton
             variant="outline"
             href="/docs/getting-started"
-            className="h-11 rounded-xl bg-background/60 px-5 backdrop-blur-sm"
+            className="h-11 rounded-full bg-background/60 px-5 backdrop-blur-sm"
           >
             {t("docs")}
           </LandingButton>
@@ -48,7 +48,7 @@ export function ClosingBand() {
             href="https://github.com/afif1400/faderui"
             target="_blank"
             rel="noreferrer noopener"
-            className="inline-flex h-11 items-center gap-1 rounded-xl px-3.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            className="inline-flex h-11 items-center gap-1 rounded-full px-5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <span>{t("github")}</span>
             <ArrowUpRight aria-hidden="true" className="size-4" />
@@ -59,7 +59,7 @@ export function ClosingBand() {
           <InstallLine
             slug="slider"
             copyAriaLabel={t("copyInstall")}
-            className="h-11 w-full rounded-xl border-border-strong/70 bg-background/75 text-xs backdrop-blur-md"
+            className="h-11 w-full rounded-full border-border-strong/70 bg-background/75 text-xs backdrop-blur-md"
           />
         </div>
       </div>

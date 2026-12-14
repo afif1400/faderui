@@ -179,7 +179,7 @@ function OwnershipAndTokensPanel() {
               const found = THEME_PRESETS.find((item) => item.id === next);
               if (found) setPreset(found);
             }}
-            className="flex w-full rounded-lg p-0.5"
+            className="flex w-full p-0.5"
           >
             {THEME_PRESETS.map((item) => (
               <SegmentedControlItem
@@ -308,7 +308,7 @@ function MotionLanguagePanel() {
               <span className="font-mono text-[11px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
                 {t("speedLabel")}
               </span>
-              <SpeedValue className="h-6 min-w-12 rounded-md text-xs" />
+              <SpeedValue className="h-6 min-w-12 rounded-full text-xs" />
             </div>
             <SpeedSlider large />
           </div>

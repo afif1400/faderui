@@ -32,7 +32,7 @@ export function InstallLine({
     <div
       title={command}
       className={cn(
-        "@container flex h-12 min-w-0 items-center gap-2 rounded-xl border border-border bg-background pr-1.5 pl-3 font-mono text-xs sm:gap-2.5 sm:pl-3.5 sm:text-[13px]",
+        "@container flex h-11 min-w-0 items-center gap-2 rounded-full border border-border bg-background pr-1 pl-4 font-mono text-xs sm:gap-2.5 sm:pl-5 sm:text-[13px]",
         className,
       )}
     >
@@ -48,7 +48,7 @@ export function InstallLine({
         <span className="shrink-0 text-ink-3 @[20rem]:hidden">/</span>
         <span className="min-w-0 truncate font-medium text-foreground">{slug}.json</span>
       </code>
-      <CopyButton text={command} ariaLabel={copyAriaLabel} className="shrink-0 rounded-[9px]" />
+      <CopyButton text={command} ariaLabel={copyAriaLabel} className="shrink-0 rounded-full" />
     </div>
   );
 }

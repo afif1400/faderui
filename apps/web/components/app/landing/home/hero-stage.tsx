@@ -194,7 +194,7 @@ function ControlsWorkspace() {
             </span>
           </div>
           <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-6 items-center rounded-md border border-border bg-card px-2">
+            <span className="inline-flex h-6 items-center rounded-full border border-border bg-card px-2.5">
               {hydrated ? (
                 <RollingCounter
                   value={canaryOn ? traffic : 0}
@@ -608,7 +608,7 @@ export function HeroStage() {
               onValueChange={(next) => {
                 if (next) setMode(next as StageMode);
               }}
-              className="rounded-lg p-0.5"
+              className="p-0.5"
             >
               <SegmentedControlItem value="controls" className="h-7 px-2.5 text-xs">
                 {t("modes.controls")}
@@ -626,7 +626,7 @@ export function HeroStage() {
             {/* Live scoped --fader-accent swatch switcher */}
             <fieldset
               aria-label={t("accentLabel")}
-              className="inline-flex items-center gap-1 rounded-lg border border-border bg-background/80 px-1.5 py-1"
+              className="inline-flex items-center gap-1 rounded-full border border-border bg-background/80 px-1.5 py-1"
             >
               {ACCENT_PRESETS.map((preset) => {
                 const selected = preset.id === accent.id;
@@ -639,7 +639,7 @@ export function HeroStage() {
                     title={t(`accents.${preset.id}`)}
                     onClick={() => setAccent(preset)}
                     className={cn(
-                      "inline-flex size-6 cursor-pointer items-center justify-center rounded-md transition-colors",
+                      "inline-flex size-6 cursor-pointer items-center justify-center rounded-full transition-colors",
                       "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
                       selected ? "bg-surface-2 ring-1 ring-border-strong" : "hover:bg-surface-2/60",
                     )}

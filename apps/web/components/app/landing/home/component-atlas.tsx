@@ -233,7 +233,7 @@ function WaterfallAtlasCard() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 bg-[var(--home-chassis-bar)] px-5 py-3">
         <div className="flex items-center gap-2.5">
           <span className="text-[13px] font-medium text-foreground">{t("panelTitle")}</span>
-          <span className="inline-flex h-6 items-center rounded-md border border-border bg-background/90 px-2">
+          <span className="inline-flex h-6 items-center rounded-full border border-border bg-background/90 px-2.5">
             {hydrated ? (
               <RollingCounter
                 value={windowMs}
@@ -258,7 +258,7 @@ function WaterfallAtlasCard() {
             const matched = presets.find((preset) => preset.key === next);
             if (matched) setRange(matched.range);
           }}
-          className="rounded-lg p-0.5"
+          className="p-0.5"
         >
           {presets.map((preset) => (
             <SegmentedControlItem
@@ -608,7 +608,7 @@ export function ComponentAtlas() {
                 onValueChange={(next) => {
                   if (next) setFilter(next as WallFilter);
                 }}
-                className="rounded-lg p-0.5"
+                className="p-0.5"
               >
                 {WALL_FILTERS.map((item) => (
                   <SegmentedControlItem
@@ -629,7 +629,7 @@ export function ComponentAtlas() {
 
             <Link
               href="/components"
-              className="inline-flex h-8 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex h-8 items-center gap-1 rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <span>{t("browseAll")}</span>
               <ArrowUpRight aria-hidden="true" className="size-3.5" />

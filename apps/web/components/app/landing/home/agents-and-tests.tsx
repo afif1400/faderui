@@ -192,21 +192,21 @@ function AgentBridgeConsole() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href="/docs/ai-agents#mcp-server"
-              className="inline-flex h-9 items-center gap-1 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex h-9 items-center gap-1 rounded-full border border-border bg-card px-4 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <span>{t("mcpLink")}</span>
               <ArrowUpRight aria-hidden="true" className="size-3.5" />
             </Link>
             <a
               href="/skill.md"
-              className="inline-flex h-9 items-center rounded-lg border border-border px-3 font-mono text-xs text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex h-9 items-center rounded-full border border-border px-4 font-mono text-xs text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               /skill.md
             </a>
             <CopyButton
               text={AGENT_PROMPT}
               label={heroT("copyPrompt")}
-              className="h-9 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground shadow-none hover:border-border-strong hover:bg-surface-2"
+              className="h-9 rounded-full border border-border bg-card px-4 text-xs font-medium text-foreground shadow-none hover:border-border-strong hover:bg-surface-2"
             />
           </div>
         }

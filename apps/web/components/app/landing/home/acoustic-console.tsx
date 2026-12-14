@@ -169,14 +169,14 @@ export function AcousticConsole() {
           <div className="flex flex-wrap items-center gap-2">
             <Link
               href={categoryPath("sounds")}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-card px-3 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <span>{t("browseSounds", { count: SOUND_COUNT })}</span>
               <ArrowUpRight aria-hidden="true" className="size-3.5" />
             </Link>
             <Link
               href={categoryPath("micro-interactions")}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-transparent px-3 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-transparent px-4 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <span>{t("browseMicro", { count: MICRO_COUNT })}</span>
               <ArrowUpRight aria-hidden="true" className="size-3.5" />
@@ -223,7 +223,7 @@ export function AcousticConsole() {
                 onValueChange={(next) => {
                   if (next === "bars" || next === "scope") setMeterVariant(next);
                 }}
-                className="rounded-lg p-0.5"
+                className="p-0.5"
               >
                 <SegmentedControlItem value="bars" className="h-7 px-2.5 text-xs">
                   {t("meterBars")}
@@ -242,7 +242,7 @@ export function AcousticConsole() {
                   const parsed = Number(next);
                   if (Number.isFinite(parsed) && parsed > 0) setPitch(parsed);
                 }}
-                className="rounded-lg p-0.5"
+                className="p-0.5"
               >
                 {PITCH_OPTIONS.map((option) => (
                   <SegmentedControlItem
@@ -256,7 +256,7 @@ export function AcousticConsole() {
               </SegmentedControl>
 
               {enabled ? (
-                <span className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg border border-border bg-background/80 px-2.5 font-mono text-[11px] text-muted-foreground">
+                <span className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-background/80 px-3.5 font-mono text-[11px] text-muted-foreground">
                   <Volume2 aria-hidden="true" className="size-3.5 shrink-0 text-[var(--home-accent)]" />
                   <span className="hidden sm:inline">{t("zeroFiles")}</span>
                   <span className="sm:hidden">Web Audio</span>
@@ -344,7 +344,7 @@ export function AcousticConsole() {
                       href={componentPath("sounds", pad.slug)}
                       prefetch={false}
                       aria-label={t("inspectAria", { name })}
-                      className="absolute top-3 right-3 z-10 hidden size-6 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring sm:inline-grid"
+                      className="absolute top-3 right-3 z-10 hidden size-6 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring sm:inline-grid"
                     >
                       <ArrowUpRight aria-hidden="true" className="size-3.5" />
                     </Link>

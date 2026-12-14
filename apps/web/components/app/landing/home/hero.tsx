@@ -164,7 +164,7 @@ export function Hero() {
           <div className="mt-5 flex w-full flex-col items-center justify-center gap-2.5 sm:mt-6 sm:w-auto sm:flex-row">
             <LandingButton
               href="/components"
-              className="h-10.5 w-full rounded-xl px-5 shadow-[0_1px_0_rgb(255_255_255/0.2)_inset,0_12px_30px_-10px_rgb(0_0_0/0.45)] sm:w-auto"
+              className="h-11 w-full rounded-full px-5 shadow-[0_1px_0_rgb(255_255_255/0.2)_inset,0_12px_30px_-10px_rgb(0_0_0/0.45)] sm:w-auto"
             >
               <span>{t("browse")}</span>
               <ArrowRight aria-hidden="true" className="size-4" />
@@ -172,7 +172,7 @@ export function Hero() {
             <InstallLine
               slug="slider"
               copyAriaLabel={t("copyInstall")}
-              className="h-10.5 w-full rounded-xl border-border-strong/70 bg-card/85 text-xs backdrop-blur-md sm:w-[24.5rem]"
+              className="h-11 w-full rounded-full border-border-strong/70 bg-card/85 text-xs backdrop-blur-md sm:w-[24.5rem]"
             />
           </div>
         </div>
