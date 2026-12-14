@@ -2,6 +2,20 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    date: "2026-12-15",
+    title: "A new home page",
+    summary:
+      "The home page now shows the library at work: a live studio console, a playable sound board, an agent console, and a component atlas.",
+    items: [
+      {
+        type: "improved",
+        text: "Rebuilt the home page around working components, with a sound board that plays the synthesized presets and an agent console that runs real UI SDK actions.",
+        href: "/",
+        label: "Home",
+      },
+    ],
+  },
+  {
     date: "2026-12-13",
     title: "Wave 2 workflow components and wave 3 micro-interactions",
     summary:
