@@ -6,8 +6,8 @@
   --home-accent-ink: #9a3e10;
   --home-accent-soft: rgb(200 88 29 / 0.1);
   --home-accent-ring: rgb(200 88 29 / 0.28);
-  --home-accent-glow: rgb(217 107 56 / 0.11);
-  --home-emerald-glow: rgb(21 128 61 / 0.08);
+  --home-accent-glow: rgb(217 107 56 / 0.12);
+  --home-emerald-glow: rgb(21 128 61 / 0.09);
   --home-chassis-bg: linear-gradient(180deg, #ffffff 0%, #f5f5f7 100%);
   --home-chassis-bar: rgb(244 244 246 / 0.72);
   --home-chassis-border: rgb(9 9 11 / 0.1);
@@ -33,8 +33,8 @@
   --home-accent-ink: #f6a471;
   --home-accent-soft: rgb(238 130 67 / 0.14);
   --home-accent-ring: rgb(238 130 67 / 0.36);
-  --home-accent-glow: rgb(238 130 67 / 0.19);
-  --home-emerald-glow: rgb(74 222 128 / 0.11);
+  --home-accent-glow: rgb(238 130 67 / 0.2);
+  --home-emerald-glow: rgb(74 222 128 / 0.12);
   --home-chassis-bg: linear-gradient(180deg, #16161b 0%, #0f0f13 100%);
   --home-chassis-bar: rgb(20 20 25 / 0.85);
   --home-chassis-border: rgb(255 255 255 / 0.1);
@@ -55,18 +55,36 @@
   --home-tick-major: rgb(255 255 255 / 0.28);
 }
 
-/* Soft overhead studio spotlight: cool crisp zenith above headline, warm copper rim
-   bloom rising right behind the elevated hero console bezel. */
+/* Soft overhead studio spotlight: every ellipse radius stays inside its box so
+   the fade hits 0% opacity before any edge at every viewport width. */
 .fader-hero-backdrop {
   background-image:
-    radial-gradient(56% 30% at 50% 62%, var(--home-accent-glow) 0%, transparent 74%),
-    radial-gradient(50% 34% at 50% 2%, rgb(255 255 255 / 0.085) 0%, transparent 72%);
+    radial-gradient(
+      46% 32% at 50% 56%,
+      var(--home-accent-glow) 0%,
+      color-mix(in srgb, var(--home-accent-glow) 42%, transparent) 46%,
+      transparent 100%
+    ),
+    radial-gradient(
+      44% 28% at 50% 18%,
+      rgb(255 255 255 / 0.08) 0%,
+      transparent 100%
+    );
 }
 
 :root:not(.dark) .fader-hero-backdrop {
   background-image:
-    radial-gradient(60% 34% at 50% 60%, var(--home-accent-glow) 0%, transparent 74%),
-    radial-gradient(52% 34% at 50% 0%, rgb(9 9 11 / 0.04) 0%, transparent 72%);
+    radial-gradient(
+      46% 32% at 50% 56%,
+      var(--home-accent-glow) 0%,
+      color-mix(in srgb, var(--home-accent-glow) 42%, transparent) 46%,
+      transparent 100%
+    ),
+    radial-gradient(
+      44% 28% at 50% 18%,
+      rgb(9 9 11 / 0.035) 0%,
+      transparent 100%
+    );
 }
 
 /* Crisp metallic luminance headline on obsidian; pure ink on white. */
@@ -133,32 +151,51 @@
     0 10px 26px -12px var(--home-accent-glow);
 }
 
-/* Precision studio fader calibration tick ruler (minor 12px, major 60px). */
+/* Precision studio fader calibration tick ruler (minor 12px, major 60px),
+   centered symmetrically and feathered to transparent on both ends. */
 .fader-ticks {
   height: 10px;
   background-image:
     repeating-linear-gradient(to right, var(--home-tick-major) 0 1px, transparent 1px 60px),
     repeating-linear-gradient(to right, var(--home-tick-minor) 0 1px, transparent 1px 12px);
   background-size: 100% 10px, 100% 5px;
-  background-position: 0 0, 0 0;
+  background-position: center top, center top;
   background-repeat: no-repeat;
-  mask-image: linear-gradient(to right, transparent, black 14%, black 86%, transparent);
+  mask-image: linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%);
 }
 
-/* Ambient halo behind the live UI SDK agent bridge. */
+/* Ambient emerald halo behind the live UI SDK agent bridge: centered at 50% 50%
+   with 46% radii so opacity reaches 0 before every box edge. */
 .fader-agent-glow {
-  background-image: radial-gradient(58% 60% at 50% 0%, var(--home-emerald-glow) 0%, transparent 74%);
+  background-image: radial-gradient(
+    46% 46% at 50% 50%,
+    var(--home-emerald-glow) 0%,
+    color-mix(in srgb, var(--home-emerald-glow) 42%, transparent) 46%,
+    transparent 100%
+  );
 }
 
-/* Ambient acoustic glow behind the Web Audio console. */
+/* Ambient copper bloom behind the Web Audio console: centered at 50% 50% with
+   46% radii so it fades smoothly to 0 in all four directions with no cut-off line. */
 .fader-acoustic-glow {
-  background-image: radial-gradient(64% 64% at 50% 0%, var(--home-accent-glow) 0%, transparent 75%);
+  background-image: radial-gradient(
+    46% 46% at 50% 50%,
+    var(--home-accent-glow) 0%,
+    color-mix(in srgb, var(--home-accent-glow) 42%, transparent) 46%,
+    transparent 100%
+  );
 }
 
-/* Dramatic closing vessel with centered studio top bloom. */
+/* Dramatic closing vessel with centered studio top bloom contained inside the bezel. */
 .fader-cta-vessel {
   background:
-    radial-gradient(68% 82% at 50% -10%, var(--home-accent-glow) 0%, transparent 72%),
+    radial-gradient(
+      56% 72% at 50% 0%,
+      var(--home-accent-glow) 0%,
+      color-mix(in srgb, var(--home-accent-glow) 35%, transparent) 44%,
+      transparent 78%
+    ),
     var(--home-chassis-bg);
   border: 1px solid var(--home-chassis-border);
   box-shadow:

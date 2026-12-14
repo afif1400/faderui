@@ -11,7 +11,6 @@ import { HoldToConfirm } from "@/components/micro/hold-to-confirm";
 import { LikeButton } from "@/components/micro/like-button";
 import { ScrubNumber } from "@/components/micro/scrub-number";
 import { ShareBar } from "@/components/micro/share-bar";
-import { Button } from "@/components/ui/button";
 import {
   SegmentedControl,
   SegmentedControlItem,
@@ -106,7 +105,7 @@ function useAutoAudition() {
 
 /**
  * Section 2: tactile hardware-style Web Audio sampler and live AudioMeter deck,
- * pairing 12 interactive sound pads with real micro-interactions.
+ * pairing 12 interactive sound pads with 6 unique tactile micro-interactions.
  */
 export function AcousticConsole() {
   const t = useTranslations("Landing.acoustic");
@@ -191,7 +190,7 @@ export function AcousticConsole() {
       <div className="relative">
         <div
           aria-hidden="true"
-          className="fader-acoustic-glow pointer-events-none absolute -inset-x-6 -top-10 h-56 rounded-full"
+          className="fader-acoustic-glow pointer-events-none absolute inset-x-0 -top-24 h-48"
         />
 
         <div className="fader-chassis relative overflow-hidden rounded-[22px] sm:rounded-[26px]">
@@ -223,57 +222,55 @@ export function AcousticConsole() {
                 onValueChange={(next) => {
                   if (next === "bars" || next === "scope") setMeterVariant(next);
                 }}
-                className="p-0.5"
               >
-                <SegmentedControlItem value="bars" className="h-7 px-2.5 text-xs">
-                  {t("meterBars")}
-                </SegmentedControlItem>
-                <SegmentedControlItem value="scope" className="h-7 px-2.5 text-xs">
-                  {t("meterScope")}
-                </SegmentedControlItem>
+                <SegmentedControlItem value="bars">{t("meterBars")}</SegmentedControlItem>
+                <SegmentedControlItem value="scope">{t("meterScope")}</SegmentedControlItem>
               </SegmentedControl>
 
-              <SegmentedControl
-                size="sm"
-                sound
+              <fieldset
                 aria-label={t("pitchLabel")}
-                value={String(pitch)}
-                onValueChange={(next) => {
-                  const parsed = Number(next);
-                  if (Number.isFinite(parsed) && parsed > 0) setPitch(parsed);
-                }}
-                className="p-0.5"
+                className="inline-flex h-8 shrink-0 items-center rounded-full border border-border bg-surface-2 p-px"
               >
-                {PITCH_OPTIONS.map((option) => (
-                  <SegmentedControlItem
-                    key={option}
-                    value={String(option)}
-                    className="h-7 px-2 font-mono text-[11px] tabular-nums"
-                  >
-                    {option}×
-                  </SegmentedControlItem>
-                ))}
-              </SegmentedControl>
+                {PITCH_OPTIONS.map((option) => {
+                  const selected = pitch === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      aria-pressed={selected}
+                      onClick={() => setPitch(option)}
+                      className={cn(
+                        "inline-flex h-7 cursor-pointer items-center justify-center rounded-full px-3 font-mono text-xs tabular-nums transition-colors",
+                        "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+                        selected
+                          ? "bg-card font-medium text-foreground shadow-xs"
+                          : "text-muted-foreground hover:text-foreground",
+                      )}
+                    >
+                      {option}×
+                    </button>
+                  );
+                })}
+              </fieldset>
 
               {enabled ? (
-                <span className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-background/80 px-3.5 font-mono text-[11px] text-muted-foreground">
+                <span className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-background/80 px-3.5 font-mono text-xs text-muted-foreground">
                   <Volume2 aria-hidden="true" className="size-3.5 shrink-0 text-[var(--home-accent)]" />
                   <span className="hidden sm:inline">{t("zeroFiles")}</span>
                   <span className="sm:hidden">Web Audio</span>
                 </span>
               ) : (
-                <Button
-                  variant="outline"
-                  size="sm"
+                <button
+                  type="button"
                   onClick={() => {
                     setEnabled(true);
                     impulseMeter(0.65);
                   }}
-                  className="h-8 shrink-0 gap-1.5 whitespace-nowrap bg-background/80 px-2.5 font-mono text-[11px]"
+                  className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-border bg-background/80 px-3.5 font-mono text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
                 >
                   <VolumeX aria-hidden="true" className="size-3.5" />
                   <span>{t("mutedAction")}</span>
-                </Button>
+                </button>
               )}
             </div>
           </div>
@@ -387,7 +384,6 @@ export function AcousticConsole() {
                   variant="outline"
                   durationMs={600}
                   sound
-                  className="h-9 px-3.5 text-xs"
                   onPointerDown={() => impulseMeter(0.56)}
                   onConfirm={() => impulseMeter(0.94)}
                 >

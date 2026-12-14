@@ -10,8 +10,8 @@ const VARIANTS: Record<LandingButtonVariant, string> = {
 };
 
 /**
- * A site CTA: 42px tall, crisp radius, monochrome high-contrast primary with
- * the library Button's press spring.
+ * A site CTA pill on the shared 32 / 36 / 44 px control scale (md default),
+ * with the library Button's press spring.
  */
 export function LandingButton({
   variant = "primary",
@@ -21,7 +21,7 @@ export function LandingButton({
   return (
     <PressLink
       className={cn(
-        "inline-flex h-10 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&_svg]:size-4",
+        "inline-flex h-9 shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&_svg]:size-4",
         VARIANTS[variant],
         className,
       )}
