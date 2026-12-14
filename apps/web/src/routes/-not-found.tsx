@@ -26,16 +26,17 @@ export function NotFoundPage() {
       <p className="mt-4 max-w-md text-pretty text-base leading-relaxed text-muted-foreground">
         {t("description")}
       </p>
+      {/* On touch screens both links keep the 40 px hit area they had before moving to the 36 px scale. */}
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
         <Link
           href="/"
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl bg-primary px-5 text-sm font-medium text-primary-foreground shadow-xs transition-[background-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)] hover:bg-primary/90 active:scale-(--press-scale)"
+          className="relative inline-flex h-9 items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground shadow-xs any-pointer-coarse:before:absolute any-pointer-coarse:before:inset-x-0 any-pointer-coarse:before:-inset-y-0.5 transition-[background-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)] hover:bg-primary/90 active:scale-(--press-scale)"
         >
           {t("homeLabel")}
         </Link>
         <Link
           href="/components"
-          className="inline-flex h-10 items-center justify-center gap-2 rounded-xl border border-border bg-card px-5 text-sm font-medium text-foreground shadow-xs transition-[background-color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)] hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale)"
+          className="relative inline-flex h-9 items-center justify-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-medium text-foreground shadow-xs any-pointer-coarse:before:absolute any-pointer-coarse:before:inset-x-0 any-pointer-coarse:before:-inset-y-0.75 transition-[background-color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)] hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale)"
         >
           {t("browseLabel")}
           <ArrowRight className="size-4" aria-hidden="true" />

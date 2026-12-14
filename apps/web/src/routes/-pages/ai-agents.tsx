@@ -218,7 +218,7 @@ function AIAgentsContent({ data }: { data: AIAgentsPageData }) {
             <a
               key={href}
               href={href}
-              className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-border bg-card px-3.5 text-sm font-medium text-foreground outline-none transition-colors hover:border-(--color-border-strong) hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring"
+              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground outline-none transition-colors hover:border-(--color-border-strong) hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring"
             >
               {label}
               <ArrowUpRight aria-hidden="true" className="size-3.5 text-muted-foreground" />
