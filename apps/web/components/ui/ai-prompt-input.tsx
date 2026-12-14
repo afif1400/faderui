@@ -324,7 +324,7 @@ export function AiPromptInput({
         if (sound) playClick({ pitch: 0.88 });
       }}
       className={cn(
-        "group/composer flex w-full flex-col overflow-hidden rounded-[20px] border border-border-strong/75 bg-card",
+        "group/composer flex w-full flex-col overflow-hidden rounded-2xl border border-border-strong/75 bg-card",
         "shadow-[0_1px_0_0_rgb(255_255_255/0.04)_inset,0_14px_32px_-20px_rgb(0_0_0/0.22)]",
         "dark:shadow-[0_1px_0_0_rgb(255_255_255/0.05)_inset,0_18px_40px_-20px_rgb(0_0_0/0.8)]",
         "transition-[border-color,box-shadow] duration-150 ease-[var(--ease-fader-out)]",
@@ -434,7 +434,7 @@ function PromptComposerBody({
                     animate={{ opacity: 1, scale: 1 }}
                     exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.94 }}
                     transition={swap}
-                    className="group/chip inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface-2/85 py-1 pr-1.5 pl-2 text-xs text-foreground transition-colors hover:border-border-strong"
+                    className="group/chip inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-2/85 py-1 pr-1 pl-2.5 text-xs text-foreground transition-colors hover:border-border-strong"
                   >
                     <AttachmentIcon kind={kind} />
                     <span className="max-w-44 truncate font-medium">{file.name}</span>
@@ -448,7 +448,7 @@ function PromptComposerBody({
                       disabled={disabled}
                       aria-label={`${t("removeAttachment")}: ${file.name}`}
                       onClick={() => onRemoveAttachment(file.id)}
-                      className="ml-0.5 inline-flex size-4 cursor-pointer items-center justify-center rounded-md text-ink-3 transition-colors hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none"
+                      className="ml-0.5 inline-flex size-4 cursor-pointer items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none"
                     >
                       <X className="size-3" aria-hidden="true" />
                     </button>
@@ -479,7 +479,7 @@ function PromptComposerBody({
               disabled={disabled}
               aria-label={t("attach")}
               onClick={onAttachClick}
-              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40"
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40"
             >
               <Paperclip className="size-4" aria-hidden="true" />
             </button>
@@ -498,7 +498,7 @@ function PromptComposerBody({
           <PromptAction
             aria-label={isStreaming ? t("stop") : t("submit")}
             className={cn(
-              "relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg",
+              "relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full",
               "transition-[background-color,color,scale,opacity,border-color] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
               "active:scale-(--press-scale) motion-reduce:active:scale-100",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

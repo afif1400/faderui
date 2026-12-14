@@ -269,7 +269,7 @@ export function ToolCallCard({
           </span>
 
           {summary ? (
-            <span className="hidden max-w-[14rem] truncate rounded-md bg-surface-2/90 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground sm:inline">
+            <span className="hidden max-w-[14rem] truncate rounded-full bg-surface-2/90 px-2 py-0.5 font-mono text-[11px] text-muted-foreground sm:inline">
               {summary}
             </span>
           ) : null}
@@ -355,7 +355,7 @@ export function ToolCallCard({
               type="button"
               aria-label={copied ? t("copied") : t("copyPayload")}
               onClick={() => void handleCopy()}
-              className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-md px-1.5 font-mono text-[11px] text-ink-3 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2.5 font-mono text-[11px] text-ink-3 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
             >
               {copied ? (
                 <Check className="size-3 text-success" aria-hidden="true" />
