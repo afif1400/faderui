@@ -42,8 +42,9 @@ export function TriggerMenuPreview() {
       >
         <Field name="comment">
           <FieldLabel>Comment</FieldLabel>
+          {/* A textarea grows past one line, so it keeps the 16 px field curve instead of the pill. */}
           <FieldControl
-            className="h-auto"
+            className="h-auto rounded-2xl"
             render={
               <TriggerMenuInput placeholder="Type @ to mention someone or / for a command..." />
             }
