@@ -30,8 +30,8 @@ export function AutocompletePreview() {
         <AutocompleteLabel>Search docs</AutocompleteLabel>
         <div className="relative flex items-center gap-1.5">
           <div className="relative flex-1">
-            <AutocompleteInput placeholder="Type or pick a topic..." className="pr-8" />
-            <AutocompleteClear className="absolute top-1/2 right-1.5 -translate-y-1/2" />
+            <AutocompleteInput placeholder="Type or pick a topic..." className="pr-9" />
+            <AutocompleteClear className="absolute top-1/2 right-1 -translate-y-1/2" />
           </div>
           <AutocompleteTrigger />
         </div>
