@@ -409,9 +409,7 @@ function NotificationAtlasCard() {
             <RotateCcw aria-hidden="true" className="size-3" />
             <span>{t("restore")}</span>
           </button>
-        ) : (
-          <span className="font-mono text-[11px] text-muted-foreground">UI SDK</span>
-        )}
+        ) : null}
       </div>
 
       <div className="p-3.5 sm:p-4">
@@ -465,7 +463,6 @@ function AiTraceAtlasCard() {
     <article className="fader-chassis group/card flex min-w-0 flex-col overflow-hidden rounded-[22px] lg:col-span-7">
       <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-[var(--home-chassis-bar)] px-5">
         <span className="text-[13px] font-medium text-foreground">{t("panelTitle")}</span>
-        <span className="font-mono text-[11px] text-muted-foreground">MCP · Collapsible</span>
       </div>
 
       <div className="p-3.5 sm:p-4">
@@ -518,7 +515,6 @@ function SortableAtlasCard() {
     <article className="fader-chassis group/card flex min-w-0 flex-col overflow-hidden rounded-[22px] lg:col-span-6">
       <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-[var(--home-chassis-bar)] px-5">
         <span className="text-[13px] font-medium text-foreground">{t("panelTitle")}</span>
-        <span className="font-mono text-[11px] text-muted-foreground">{t("hint")}</span>
       </div>
 
       <div className="flex flex-1 flex-col justify-center p-3.5 sm:p-4">
@@ -553,7 +549,6 @@ function ResizableAtlasCard() {
     <article className="fader-chassis group/card flex min-w-0 flex-col overflow-hidden rounded-[22px] lg:col-span-6">
       <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-[var(--home-chassis-bar)] px-5">
         <span className="text-[13px] font-medium text-foreground">{t("panelTitle")}</span>
-        <span className="font-mono text-[11px] text-muted-foreground">{t("hint")}</span>
       </div>
 
       <div className="flex flex-1 flex-col justify-center p-3.5 sm:p-4">

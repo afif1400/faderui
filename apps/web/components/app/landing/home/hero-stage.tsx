@@ -352,7 +352,6 @@ function ShortcutBentoCard() {
       title={t("title")}
       href="/micro-interactions/shortcut-recorder"
       className="lg:col-span-4"
-      meta={<span className="font-mono text-[11px] text-muted-foreground">{t("hint")}</span>}
     >
       <div className="fader-well flex flex-1 flex-col justify-center rounded-2xl px-4 py-4">
         <ShortcutRecorder
@@ -388,7 +387,6 @@ function SelectMorphBentoCard() {
       title={t("title")}
       href="/components/select"
       className="lg:col-span-4"
-      meta={<span className="font-mono text-[11px] text-muted-foreground">{t("hint")}</span>}
     >
       <div className="fader-well flex flex-1 flex-col justify-center gap-2.5 rounded-2xl px-4 py-4">
         <Field name="hero-motion-preset" className="w-full">
@@ -457,14 +455,7 @@ export function HeroStage() {
       <div aria-hidden="true" className="fader-ticks mx-auto mb-3.5 max-w-[44rem]" />
 
       {/* Quiet studio calibration bar with slow-motion toggle */}
-      <div className="mb-3.5 flex flex-wrap items-center justify-between gap-2 px-1">
-        <p className="inline-flex items-center gap-2 font-mono text-[11px] text-muted-foreground">
-          <span
-            aria-hidden="true"
-            className="size-1.5 shrink-0 rounded-full bg-[var(--home-accent)]"
-          />
-          <span>{t("liveCaption")}</span>
-        </p>
+      <div className="mb-3.5 flex justify-end px-1">
         <SpeedQuickToggle className="bg-card/85" />
       </div>
 

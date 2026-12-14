@@ -12,7 +12,6 @@
     "agentGuideLink": "Agent guide",
     "stage": {
       "regionLabel": "Interactive Fader UI live showcase",
-      "liveCaption": "Live primitives — type, press, drag, or switch to slow motion",
       "command": {
         "title": "Command",
         "placeholder": "Type a command or search…",
@@ -59,8 +58,7 @@
       },
       "shortcut": {
         "title": "Shortcut Recorder",
-        "label": "Command palette",
-        "hint": "Click and press any chord"
+        "label": "Command palette"
       },
       "selectMorph": {
         "title": "Select & Morph",
@@ -73,8 +71,7 @@
         "curvesGroup": "Curves",
         "apply": "Apply",
         "applying": "Applying",
-        "applied": "Applied",
-        "hint": "Popup + morph"
+        "applied": "Applied"
       },
       "tactile": {
         "notif1Title": "Registry validated",
@@ -174,7 +171,6 @@
         "meta": "Drag + Keyboard",
         "panelTitle": "Release pipeline",
         "listLabel": "Release pipeline order",
-        "hint": "Drag or arrow keys",
         "lintLabel": "Typecheck & lint",
         "lintDesc": "Strict TypeScript and Biome checks",
         "a11yLabel": "A11y & agent suite",
@@ -186,11 +182,10 @@
         "title": "Resizable Panes",
         "meta": "Drag + Keys",
         "panelTitle": "Workspace split",
-        "hint": "Drag divider",
         "explorerTitle": "Explorer",
         "editorTitle": "Editor",
         "editorBody": "Drag either handle or focus it and step with arrow keys.",
-        "terminalBody": "Ready on localhost:3000",
+        "terminalBody": "Ready in 412 ms",
         "resizeExplorer": "Resize explorer pane",
         "resizeTerminal": "Resize terminal pane"
       }
