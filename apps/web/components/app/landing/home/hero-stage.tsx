@@ -83,7 +83,7 @@ function BentoCard({
         className,
       )}
     >
-      <div className="flex items-center justify-between gap-3 border-b border-border/80 bg-[var(--home-chassis-bar)] px-4 py-2.5 sm:px-5">
+      <div className="flex h-11 shrink-0 items-center justify-between gap-3 border-b border-border/80 bg-[var(--home-chassis-bar)] px-4 sm:px-5">
         <Link
           href={href}
           prefetch={false}
@@ -131,12 +131,12 @@ function CommandBentoCard() {
         </span>
       }
     >
-      <div className="fader-well flex flex-1 flex-col justify-center rounded-2xl p-2 sm:p-2.5">
+      <div className="fader-well flex flex-1 flex-col justify-center rounded-2xl p-3 sm:p-4">
         <Command
           sound
           labels={{ searchPlaceholder: t("placeholder") }}
           onAction={(value) => setLastRan(labelByValue[value] ?? value)}
-          className="w-full max-w-none shadow-none"
+          className="w-full max-w-none flex-1 shadow-none"
         >
           <CommandInput />
           <CommandEmpty />
@@ -200,7 +200,7 @@ function PromptBentoCard() {
         ) : null
       }
     >
-      <div className="fader-well flex flex-1 flex-col justify-center rounded-2xl p-2 sm:p-2.5">
+      <div className="fader-well flex flex-1 flex-col justify-center rounded-2xl p-3 sm:p-4">
         <AiPromptInput
           value={promptValue}
           onValueChange={setPromptValue}
@@ -282,7 +282,7 @@ function DockBentoCard() {
         </span>
       }
     >
-      <div className="fader-well flex flex-1 items-center justify-center rounded-2xl px-3 py-3">
+      <div className="fader-well flex flex-1 items-center justify-center rounded-2xl p-3 sm:p-4">
         <FloatingDock
           items={dockItems}
           activeId={activeTool}
@@ -315,7 +315,7 @@ function OtpBentoCard() {
         </span>
       }
     >
-      <div className="fader-well flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl px-4 py-4">
+      <div className="fader-well flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl p-3 sm:p-4">
         <Field name="hero-verification-code" className="items-center">
           <FieldLabel className="sr-only">{t("label")}</FieldLabel>
           <OTPInput
@@ -353,13 +353,15 @@ function ShortcutBentoCard() {
       href="/micro-interactions/shortcut-recorder"
       className="lg:col-span-4"
     >
-      <div className="fader-well flex flex-1 flex-col justify-center rounded-2xl px-4 py-4">
+      <div className="fader-well flex flex-1 flex-col justify-center rounded-2xl p-3 sm:p-4">
         <ShortcutRecorder
           label={t("label")}
           value={chord}
           onValueChange={setChord}
           sound
-          className="max-w-none"
+          // The recorder keeps an empty 16 px hint line under the field (plus its 6 px gap).
+          // Pull that back so the visible field sits centred in the well.
+          className="-mb-5.5 max-w-none"
         />
       </div>
     </BentoCard>
@@ -388,7 +390,7 @@ function SelectMorphBentoCard() {
       href="/components/select"
       className="lg:col-span-4"
     >
-      <div className="fader-well flex flex-1 flex-col justify-center gap-2.5 rounded-2xl px-4 py-4">
+      <div className="fader-well flex flex-1 flex-col justify-center gap-2.5 rounded-2xl p-3 sm:p-4">
         <Field name="hero-motion-preset" className="w-full">
           <FieldLabel className="text-xs font-medium text-muted-foreground">
             {t("presetLabel")}
