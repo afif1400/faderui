@@ -1,24 +1,26 @@
+import "./landing-home.css";
 import { SiteFooter } from "@/components/app/chrome/site-footer";
+import { AcousticConsole } from "./acoustic-console";
 import { AgentsAndTests } from "./agents-and-tests";
 import { BuiltToOwn } from "./built-to-own";
 import { ClosingBand } from "./closing-band";
+import { ComponentAtlas } from "./component-atlas";
 import { FaqList } from "./faq-list";
 import { Hero } from "./hero";
-import { LibraryFamilies } from "./library-families";
-import { LiveWall } from "./live-wall";
 
 /**
- * The home page: crisp Geist monochrome hero + live showcase, 97-item library
- * directory, live UI SDK agent operability + spec ledger, copy-paste ownership
- * & restrained motion strip, engineering FAQ, and quiet closing band.
+ * The home page: studio-lit hero and live Fader UI console, synthesized Web
+ * Audio and tactile micro-interactions deck, live UI SDK agent bridge and
+ * verification ledger, interactive component atlas, source ownership and
+ * motion bench, engineering FAQ, and atmospheric closing vessel.
  */
 export function LandingShowcase() {
   return (
-    <div className="relative">
+    <div className="fader-home relative">
       <Hero />
-      <LiveWall />
-      <LibraryFamilies />
+      <AcousticConsole />
       <AgentsAndTests />
+      <ComponentAtlas />
       <BuiltToOwn />
       <FaqList />
       <ClosingBand />

@@ -2,21 +2,21 @@ import { ArrowRight } from "lucide-react";
 import { useTranslations } from "use-intl";
 import { Link } from "@/lib/navigation";
 import { findCategory, INSTALLABLE_COUNT } from "@/lib/registry";
-import { HeroHeadline } from "./hero-headline";
+import { HeroStage } from "./hero-stage";
 import { InstallLine } from "./install-line";
 import { LandingButton } from "./landing-button";
 import { WRAP } from "./section-heading";
 
-const COMPONENT_COUNT = findCategory("components")?.components.length ?? 55;
-const MICRO_COUNT = findCategory("micro-interactions")?.components.length ?? 14;
+const COMPONENT_COUNT = findCategory("components")?.components.length ?? 66;
+const MICRO_COUNT = findCategory("micro-interactions")?.components.length ?? 20;
 const SOUND_COUNT = findCategory("sounds")?.components.length ?? 28;
 
 function WorksWithStrip({ label }: { label: string }) {
   return (
-    <div className="mt-7 flex flex-wrap items-center gap-x-5 gap-y-3 text-[13px] text-ink-3">
-      <span>{label}</span>
+    <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-[13px] text-muted-foreground sm:mt-10">
+      <span className="text-ink-3">{label}</span>
       <span aria-hidden="true" className="hidden h-3.5 w-px bg-border-strong sm:block" />
-      <ul className="flex flex-wrap items-center gap-x-5 gap-y-2.5 font-medium tracking-[-0.01em] text-foreground/75">
+      <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 font-medium tracking-[-0.01em] text-foreground/80">
         <li className="inline-flex items-center gap-1.5 whitespace-nowrap">
           <svg
             aria-hidden="true"
@@ -116,55 +116,70 @@ function WorksWithStrip({ label }: { label: string }) {
 }
 
 /**
- * Clean monochrome hero: crisp Geist positioning, real inventory counts,
- * primary browse + CLI install controls, and a monochrome stack bar directly
- * above the interactive showcase.
+ * Centered editorial hero framed in overhead studio lighting, leading directly
+ * into a dominant, sculpted live Fader UI studio console above the fold.
  */
 export function Hero() {
   const t = useTranslations("Landing.hero");
   return (
-    <section className={`${WRAP} pt-10 pb-8 sm:pt-14 sm:pb-10`}>
-      <Link
-        href="/docs/ai-agents"
-        className="mb-5 inline-flex h-7 items-center gap-2 rounded-full border border-border bg-card pr-3 pl-1 text-xs text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-      >
-        <span className="inline-flex h-[18px] items-center rounded-full border border-border-strong bg-surface-2 px-2 text-[10.5px] font-medium text-foreground">
-          {t("eyebrowBadge")}
-        </span>
-        <span>{t("eyebrowText", { count: INSTALLABLE_COUNT })}</span>
-      </Link>
+    <section className="relative overflow-x-clip">
+      <div
+        aria-hidden="true"
+        className="fader-hero-backdrop pointer-events-none absolute inset-x-0 -top-24 h-[46rem]"
+      />
 
-      <HeroHeadline>
-        {t.rich("headline", {
-          line: (chunks) => <span className="hero-settle block">{chunks}</span>,
-          last: (chunks) => <span className="hero-settle block">{chunks}</span>,
-        })}
-      </HeroHeadline>
+      <div className={`${WRAP} relative pt-8 pb-4 sm:pt-10`}>
+        <div className="mx-auto flex max-w-[66rem] flex-col items-center text-center">
+          <Link
+            href="/docs/ai-agents"
+            className="mb-4 inline-flex min-h-7 flex-wrap items-center justify-center gap-x-2 gap-y-0.5 rounded-full border border-border-strong/75 bg-card/85 px-3 py-1 text-[11.5px] text-muted-foreground shadow-xs backdrop-blur-md transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:mb-5 sm:text-xs"
+          >
+            <span
+              aria-hidden="true"
+              className="size-1.5 shrink-0 rounded-full bg-success shadow-[0_0_8px_var(--success)]"
+            />
+            <span className="font-medium text-foreground">{t("eyebrowBadge")}</span>
+            <span aria-hidden="true" className="text-border-strong">
+              ·
+            </span>
+            <span>{t("eyebrowText", { count: INSTALLABLE_COUNT })}</span>
+          </Link>
 
-      <div className="mt-5 flex flex-col justify-between gap-5 lg:mt-6 lg:flex-row lg:items-end lg:gap-10">
-        <p className="max-w-[46ch] text-pretty text-[15.5px] leading-[1.6] text-muted-foreground sm:text-[16.5px]">
-          {t.rich("lede", {
-            components: COMPONENT_COUNT,
-            micro: MICRO_COUNT,
-            sounds: SOUND_COUNT,
-            strong: (chunks) => <strong className="font-medium text-foreground">{chunks}</strong>,
-          })}
-        </p>
+          <h1 className="fader-display-ink text-balance font-sans text-[clamp(2.2rem,8.4vw,3.05rem)] leading-[1.03] font-semibold tracking-[-0.045em] sm:text-[clamp(2.9rem,4.7vw,4.05rem)]">
+            {t.rich("headline", {
+              line: (chunks) => <span className="hero-settle block">{chunks}</span>,
+              last: (chunks) => <span className="hero-settle block">{chunks}</span>,
+            })}
+          </h1>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <LandingButton href="/components">
-            <span>{t("browse")}</span>
-            <ArrowRight aria-hidden="true" className="size-3.5" />
-          </LandingButton>
-          <InstallLine
-            slug="slider"
-            copyAriaLabel={t("copyInstall")}
-            className="h-10 w-full rounded-lg bg-card text-xs sm:w-[24rem]"
-          />
+          <p className="mt-4 max-w-[54ch] text-pretty text-[15px] leading-[1.6] text-muted-foreground sm:mt-4 sm:text-[16.5px]">
+            {t.rich("lede", {
+              components: COMPONENT_COUNT,
+              micro: MICRO_COUNT,
+              sounds: SOUND_COUNT,
+              strong: (chunks) => <strong className="font-medium text-foreground">{chunks}</strong>,
+            })}
+          </p>
+
+          <div className="mt-5 flex w-full flex-col items-center justify-center gap-2.5 sm:mt-6 sm:w-auto sm:flex-row">
+            <LandingButton
+              href="/components"
+              className="h-10.5 w-full rounded-xl px-5 shadow-[0_1px_0_rgb(255_255_255/0.2)_inset,0_12px_30px_-10px_rgb(0_0_0/0.45)] sm:w-auto"
+            >
+              <span>{t("browse")}</span>
+              <ArrowRight aria-hidden="true" className="size-4" />
+            </LandingButton>
+            <InstallLine
+              slug="slider"
+              copyAriaLabel={t("copyInstall")}
+              className="h-10.5 w-full rounded-xl border-border-strong/70 bg-card/85 text-xs backdrop-blur-md sm:w-[24.5rem]"
+            />
+          </div>
         </div>
-      </div>
 
-      <WorksWithStrip label={t("worksWith")} />
+        <HeroStage />
+        <WorksWithStrip label={t("worksWith")} />
+      </div>
     </section>
   );
 }
