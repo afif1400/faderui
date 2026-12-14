@@ -387,7 +387,7 @@ export function NotificationStack({
               aria-label={isExpanded ? t("collapse") : t("expand")}
               onClick={() => commitExpanded(!isExpanded)}
               className={cn(
-                "inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-border bg-card px-2 text-xs font-medium text-foreground sm:px-2.5",
+                "inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground",
                 "transition-[background-color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                 "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -411,7 +411,7 @@ export function NotificationStack({
               disabled={disabled}
               onClick={handleClearAll}
               className={cn(
-                "inline-flex h-8 cursor-pointer items-center rounded-lg border border-transparent px-2 text-xs font-medium text-muted-foreground sm:px-2.5",
+                "inline-flex h-8 cursor-pointer items-center rounded-full border border-transparent px-3.5 text-xs font-medium text-muted-foreground",
                 "transition-[background-color,color,scale] duration-150 ease-[var(--ease-fader-out)]",
                 "hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -496,7 +496,7 @@ export function NotificationStack({
                         disabled={disabled}
                         data-notification-more=""
                         onClick={() => commitExpanded(true)}
-                        className="mt-2 inline-flex h-8 cursor-pointer items-center rounded-lg border border-border bg-surface-2/75 px-2.5 font-mono text-xs text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
+                        className="mt-2 inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-surface-2/75 px-3.5 font-mono text-xs text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
                       >
                         +{items.length - 1} {t("moreHidden")}
                       </button>
@@ -510,7 +510,7 @@ export function NotificationStack({
                       data-notification-dismiss=""
                       aria-label={`${t("dismiss")}: ${item.title}`}
                       onClick={() => handleDismiss(item.id)}
-                      className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40"
+                      className="inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40"
                     >
                       <X className="size-3.5" aria-hidden="true" />
                     </button>
