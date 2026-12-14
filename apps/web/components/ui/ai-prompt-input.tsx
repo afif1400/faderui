@@ -479,7 +479,7 @@ function PromptComposerBody({
               disabled={disabled}
               aria-label={t("attach")}
               onClick={onAttachClick}
-              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40"
+              className="inline-flex size-8 cursor-pointer items-center justify-center rounded-lg text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40"
             >
               <Paperclip className="size-4" aria-hidden="true" />
             </button>
@@ -498,7 +498,7 @@ function PromptComposerBody({
           <PromptAction
             aria-label={isStreaming ? t("stop") : t("submit")}
             className={cn(
-              "relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full",
+              "relative inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-lg",
               "transition-[background-color,color,scale,opacity,border-color] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
               "active:scale-(--press-scale) motion-reduce:active:scale-100",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
