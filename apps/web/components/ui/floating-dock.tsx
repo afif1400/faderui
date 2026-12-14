@@ -248,7 +248,7 @@ function DockItemSlot({
             onKeyDown={onKeyDown}
             onClick={onActivate}
             className={cn(
-              "inline-flex size-10 cursor-pointer items-center justify-center rounded-xl border p-0 text-muted-foreground shadow-none",
+              "inline-flex size-11 cursor-pointer items-center justify-center rounded-xl border p-0 text-muted-foreground shadow-none",
               "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
               "active:scale-(--press-scale) motion-reduce:active:scale-100",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

@@ -768,7 +768,7 @@ export function StreamingText({
                       onClick={() => {
                         if (sound) playTick({ pitch: isPaused ? 1.08 : 0.94 });
                       }}
-                      className="inline-flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface-2 px-2.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-background focus-visible:outline-2 focus-visible:outline-ring"
+                      className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-surface-2 px-3 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-background focus-visible:outline-2 focus-visible:outline-ring"
                     >
                       {isComplete ? (
                         <>
@@ -794,7 +794,7 @@ export function StreamingText({
                         onClick={() => {
                           if (sound) playTick({ pitch: 1.15 });
                         }}
-                        className="inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-2 text-xs text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40"
+                        className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-lg border border-border bg-background px-3 text-xs text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40"
                       >
                         <FastForward className="size-3" aria-hidden="true" />
                         <span>{t("skip")}</span>

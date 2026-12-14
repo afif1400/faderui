@@ -328,7 +328,7 @@ export function ToolCallCard({
               <UiTabsTab
                 value="args"
                 className={cn(
-                  "relative cursor-pointer px-2 py-1.5 text-[11.5px] font-medium text-muted-foreground transition-colors",
+                  "relative inline-flex h-9 cursor-pointer items-center px-2 text-[11.5px] font-medium text-muted-foreground transition-colors",
                   "hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                   "data-[selected]:text-foreground",
                   "after:absolute after:right-2 after:bottom-0 after:left-2 after:h-[1.5px] after:rounded-full after:bg-transparent after:transition-colors",
@@ -340,7 +340,7 @@ export function ToolCallCard({
               <UiTabsTab
                 value="result"
                 className={cn(
-                  "relative cursor-pointer px-2 py-1.5 text-[11.5px] font-medium text-muted-foreground transition-colors",
+                  "relative inline-flex h-9 cursor-pointer items-center px-2 text-[11.5px] font-medium text-muted-foreground transition-colors",
                   "hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
                   "data-[selected]:text-foreground",
                   "after:absolute after:right-2 after:bottom-0 after:left-2 after:h-[1.5px] after:rounded-full after:bg-transparent after:transition-colors",
