@@ -19,6 +19,9 @@
     <a href="https://faderui.pages.dev/components"><img src="https://img.shields.io/badge/catalog-114%20items-111111" alt="114 catalog items" /></a>
     <a href="https://faderui.pages.dev/skill.md"><img src="https://img.shields.io/badge/agent%20coverage-86%2F86%20verified-16a34a" alt="86/86 agent coverage verified" /></a>
   </p>
+
+[![M8ven Verified](https://m8ven.ai/badge/mcp/afif1400-faderui-ghxmwn?variant=verified&v=f3d4e6b4c2ccdd8b6cbce8ad5acadd8f)](https://m8ven.ai/mcp/afif1400-faderui-ghxmwn?s=readme)
+
 </div>
 
 <br />
