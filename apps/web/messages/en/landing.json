@@ -11,22 +11,10 @@
     "copyPrompt": "Agent prompt",
     "agentGuideLink": "Agent guide",
     "stage": {
-      "regionLabel": "Interactive Fader UI studio preview",
-      "modeLabel": "Choose live workspace",
-      "modes": {
-        "controls": "Controls",
-        "agent": "AI Primitives",
-        "tactile": "Interactions"
-      },
-      "accentLabel": "Preview accent token",
-      "accents": {
-        "mono": "Mono",
-        "amber": "Copper",
-        "cobalt": "Cobalt",
-        "emerald": "Emerald"
-      },
+      "regionLabel": "Interactive Fader UI live showcase",
+      "liveCaption": "Live primitives — type, press, drag, or switch to slow motion",
       "command": {
-        "title": "Command palette",
+        "title": "Command",
         "placeholder": "Type a command or search…",
         "actionsGroup": "Actions",
         "navigationGroup": "Navigation",
@@ -34,58 +22,70 @@
         "inviteMember": "Invite team member",
         "themeTokens": "Open theme tokens",
         "agentGuide": "Agent operability guide",
+        "soundGallery": "Explore Web Audio sounds",
         "ran": "Ran {label}",
         "ready": "⌘K · Keyboard & agent"
       },
-      "release": {
-        "title": "Release controls",
-        "previews": "Preview deployments",
-        "previewsSub": "Build PR branches automatically",
-        "canary": "Canary routing",
-        "canarySub": "Shift production traffic gradually",
-        "traffic": "Canary traffic",
-        "latency": "Latency budget",
-        "holdLabel": "Hold to publish",
-        "published": "Published {version}",
-        "copyLabel": "@faderui/slider"
-      },
       "ai": {
-        "promptTitle": "Prompt composer",
+        "title": "AI Prompt Input",
         "promptPlaceholder": "Ask an agent to install or configure a component…",
         "promptDefault": "Add an accessible Slider and Switch with tactile sound feedback",
         "submittedNote": "Queued: {text}",
+        "restoreChips": "Restore files",
         "reasoningSummary": "Thought for 1.4s",
         "step1Title": "Inspect registry catalog",
         "step1Detail": "Matched slider and switch primitives backed by @ui-sdk/react.",
         "step2Title": "Verify scoped CSS tokens",
         "step2Detail": "Confirmed --fader-accent and lib/ease.ts motion curves.",
-        "tool1Summary": "slider, switch",
-        "tool2Summary": "npx shadcn@latest add …"
+        "tool1Summary": "slider, switch"
+      },
+      "dock": {
+        "title": "Floating Dock",
+        "label": "Studio tool dock",
+        "active": "Active: {label}",
+        "select": "Select",
+        "inspect": "Inspect",
+        "tokens": "Tokens",
+        "motion": "Motion",
+        "audio": "Audio",
+        "export": "Export"
+      },
+      "otp": {
+        "title": "OTP Input",
+        "label": "Verification code",
+        "hint": "Type or paste a 6-digit code",
+        "progress": "{filled} / 6 digits",
+        "verified": "Code verified"
+      },
+      "shortcut": {
+        "title": "Shortcut Recorder",
+        "label": "Command palette",
+        "hint": "Click and press any chord"
+      },
+      "selectMorph": {
+        "title": "Select & Morph",
+        "presetLabel": "Motion preset",
+        "presetPlaceholder": "Choose a preset",
+        "springPress": "Spring press",
+        "springLayout": "Spring layout",
+        "popupSpring": "Popup spring",
+        "easeOut": "Ease out",
+        "curvesGroup": "Curves",
+        "apply": "Apply",
+        "applying": "Applying",
+        "applied": "Applied",
+        "hint": "Popup + morph"
       },
       "tactile": {
-        "notificationsTitle": "Stacked notifications",
-        "restore": "Restore stack",
         "notif1Title": "Registry validated",
         "notif1Desc": "All {count} installable items resolved with zero missing files.",
         "notif1Time": "Just now",
         "notif2Title": "Agent snapshot ready",
-        "notif2Desc": "Switch, Slider, and HoldToConfirm exposed typed actions.",
+        "notif2Desc": "Switch, Checkbox, and Slider exposed typed actions.",
         "notif2Time": "2m ago",
         "notif3Title": "Web Audio warmed",
         "notif3Desc": "Synthesized click and confirm transients ready with 0 audio files.",
-        "notif3Time": "6m ago",
-        "shortcutTitle": "Shortcut capture",
-        "shortcutLabel": "Command palette",
-        "microLabel": "Tactile moments"
-      },
-      "dock": {
-        "label": "Quick studio navigation",
-        "controls": "Controls",
-        "ai": "AI Primitives",
-        "tactile": "Interactions",
-        "components": "Components",
-        "sounds": "Sounds",
-        "themes": "Theme Studio"
+        "notif3Time": "6m ago"
       }
     }
   },
@@ -165,9 +165,34 @@
         "restore": "Restore"
       },
       "aiTrace": {
-        "title": "Reasoning & Tool Calls",
+        "title": "Reasoning & Tool Call",
         "meta": "AI Primitives",
         "panelTitle": "MCP execution trace"
+      },
+      "sortable": {
+        "title": "Sortable List",
+        "meta": "Drag + Keyboard",
+        "panelTitle": "Release pipeline",
+        "listLabel": "Release pipeline order",
+        "hint": "Drag or arrow keys",
+        "lintLabel": "Typecheck & lint",
+        "lintDesc": "Strict TypeScript and Biome checks",
+        "a11yLabel": "A11y & agent suite",
+        "a11yDesc": "Run jest-axe and createAgent() tests",
+        "buildLabel": "Static prerender",
+        "buildDesc": "Emit registry JSON and social cards"
+      },
+      "resizable": {
+        "title": "Resizable Panes",
+        "meta": "Drag + Keys",
+        "panelTitle": "Workspace split",
+        "hint": "Drag divider",
+        "explorerTitle": "Explorer",
+        "editorTitle": "Editor",
+        "editorBody": "Drag either handle or focus it and step with arrow keys.",
+        "terminalBody": "Ready on localhost:3000",
+        "resizeExplorer": "Resize explorer pane",
+        "resizeTerminal": "Resize terminal pane"
       }
     },
     "soundboard": {
@@ -208,7 +233,7 @@
   "families": {
     "eyebrow": "Component Atlas",
     "title": "{count} primitives, ready to ship.",
-    "body": "Explore every open-source component, micro-interaction, and Web Audio sound. Switch categories to inspect live previews or open any primitive's TypeScript source.",
+    "body": "Explore every open-source component, micro-interaction, and Web Audio sound. Try live primitives below or open any component's TypeScript source.",
     "browseAll": "View full catalog",
     "more": "+{count} more",
     "overlays": {
@@ -235,6 +260,7 @@
     "mcpLink": "MCP server",
     "skillCmd": "npx skills add afif1400/faderui",
     "userPanel": "Live UI controls",
+    "controlsBadge": "Switch · Checkbox · Slider",
     "switches": {
       "emailAlerts": "Email alerts",
       "weeklySummary": "Weekly summary"
@@ -272,16 +298,13 @@
       "added": "added",
       "copyInstall": "Copy CLI install command",
       "tokenLabel": "Scoped accent preview",
-      "sampleLabel": "Deploy alerts",
-      "sampleAction": "Ship",
+      "pickAccent": "Choose scoped accent color",
+      "scopeLabel": "Token scope",
+      "scopeScoped": "Scoped accent",
+      "scopeDefault": "Monochrome default",
+      "budgetLabel": "Rollout progress",
       "docs": "Getting started",
-      "themes": "Theme Studio",
-      "presets": {
-        "mono": "Mono",
-        "copper": "Copper",
-        "cobalt": "Cobalt",
-        "emerald": "Emerald"
-      }
+      "themes": "Theme Studio"
     },
     "motion": {
       "title": "Shared curves, calm keyboard parity",

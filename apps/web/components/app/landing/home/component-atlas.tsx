@@ -4,7 +4,6 @@ import { ArrowUpRight, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "use-intl";
 import { RollingCounter } from "@/components/micro/rolling-counter";
-import { Button } from "@/components/ui/button";
 import { Calendar, type CalendarValue } from "@/components/ui/calendar";
 import {
   NotificationStack,
@@ -12,10 +11,12 @@ import {
 } from "@/components/ui/notification-stack";
 import { ReasoningTrace, type ReasoningStep } from "@/components/ui/reasoning-trace";
 import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from "@/components/ui/segmented-control";
-import { ToolCallCard, ToolCallGroup } from "@/components/ui/tool-call-card";
+  Resizable,
+  ResizableHandle,
+  ResizablePanel,
+} from "@/components/ui/resizable";
+import { SortableList, type SortableListItemData } from "@/components/ui/sortable-list";
+import { ToolCallCard } from "@/components/ui/tool-call-card";
 import {
   visibleWaterfallRows,
   Waterfall,
@@ -32,18 +33,12 @@ import {
 } from "@/components/ui/waterfall";
 import { categoryPath, componentPath } from "@/lib/component-paths";
 import { Link } from "@/lib/navigation";
-import { findCategory, INSTALLABLE_COUNT, registry } from "@/lib/registry";
+import { findCategory, INSTALLABLE_COUNT } from "@/lib/registry";
 import { cn } from "@/lib/utils";
-import { TileFrame } from "./live-tile";
 import { SECTION_GAP, SectionHeading, WRAP } from "./section-heading";
 import { useHydrated } from "./use-reduced-motion";
-import { WALL_FILTERS, type WallFilter, wallTiles } from "./wall-picks";
 
-const CATEGORY_COUNTS: Record<Exclude<WallFilter, "all">, number> = {
-  components: findCategory("components")?.components.length ?? 66,
-  "micro-interactions": findCategory("micro-interactions")?.components.length ?? 20,
-  sounds: findCategory("sounds")?.components.length ?? 28,
-};
+const MICRO_COUNT = findCategory("micro-interactions")?.components.length ?? 20;
 
 const ALL_OVERLAY_SLUGS = new Set([
   "alert-dialog",
@@ -122,7 +117,7 @@ const FAMILY_ROWS: readonly FamilyRow[] = [
   {
     id: "micro",
     category: "micro-interactions",
-    count: CATEGORY_COUNTS["micro-interactions"],
+    count: MICRO_COUNT,
     featured: [
       "hold-to-confirm",
       "rolling-counter",
@@ -249,31 +244,35 @@ function WaterfallAtlasCard() {
           </span>
         </div>
 
-        <SegmentedControl
-          size="sm"
-          sound
+        <fieldset
           aria-label={t("rangeLabel")}
-          value={activePreset}
-          onValueChange={(next) => {
-            const matched = presets.find((preset) => preset.key === next);
-            if (matched) setRange(matched.range);
-          }}
-          className="p-0.5"
+          className="inline-flex h-8 shrink-0 items-center rounded-full border border-border bg-surface-2 p-px"
         >
-          {presets.map((preset) => (
-            <SegmentedControlItem
-              key={preset.key}
-              value={preset.key}
-              className="h-6.5 px-2 font-mono text-[11px] tabular-nums"
-            >
-              {t(preset.key)}
-            </SegmentedControlItem>
-          ))}
-        </SegmentedControl>
+          {presets.map((preset) => {
+            const selected = activePreset === preset.key;
+            return (
+              <button
+                key={preset.key}
+                type="button"
+                aria-pressed={selected}
+                onClick={() => setRange(preset.range)}
+                className={cn(
+                  "inline-flex h-7 cursor-pointer items-center justify-center rounded-full px-3 font-mono text-xs tabular-nums transition-colors",
+                  "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+                  selected
+                    ? "bg-card font-medium text-foreground shadow-xs"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {t(preset.key)}
+              </button>
+            );
+          })}
+        </fieldset>
       </div>
 
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-        <div className="fader-well flex-1 overflow-x-auto rounded-xl">
+        <div className="fader-well flex-1 overflow-x-auto rounded-2xl p-1.5">
           <Waterfall
             aria-label={t("traceLabel")}
             items={TRACE_ITEMS}
@@ -283,7 +282,7 @@ function WaterfallAtlasCard() {
             onExpandedChange={setExpanded}
             format={TRACE_FORMAT}
             sound
-            className="min-w-[23.5rem] flex-1 rounded-none border-0 bg-transparent shadow-none sm:min-w-[28rem]"
+            className="min-w-[23.5rem] flex-1 border-0 bg-transparent shadow-none sm:min-w-[28rem]"
           >
             <WaterfallHeaderRow className="bg-card/55">
               <WaterfallColumnHeader>{t("spanCol")}</WaterfallColumnHeader>
@@ -341,7 +340,7 @@ function CalendarAtlasCard() {
       </div>
 
       <div className="flex flex-1 items-center justify-center p-3.5 sm:p-4">
-        <div className="fader-well flex w-full items-center justify-center rounded-xl px-2 py-3 sm:px-3">
+        <div className="fader-well flex w-full items-center justify-center rounded-2xl px-2 py-3 sm:px-3">
           <Calendar
             mode="range"
             value={range}
@@ -402,23 +401,21 @@ function NotificationAtlasCard() {
       <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-[var(--home-chassis-bar)] px-5">
         <span className="text-[13px] font-medium text-foreground">{t("panelTitle")}</span>
         {items.length < initialItems.length ? (
-          <Button
-            variant="outline"
-            size="sm"
-            sound
+          <button
+            type="button"
             onClick={() => setItems(initialItems)}
-            className="h-7 gap-1 bg-background/80 px-2 text-[11px]"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background/85 px-3.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
           >
             <RotateCcw aria-hidden="true" className="size-3" />
             <span>{t("restore")}</span>
-          </Button>
+          </button>
         ) : (
           <span className="font-mono text-[11px] text-muted-foreground">UI SDK</span>
         )}
       </div>
 
-      <div className="flex flex-1 items-center justify-center p-3.5 sm:p-4">
-        <div className="fader-well flex w-full flex-col justify-center rounded-xl p-3 sm:p-4">
+      <div className="p-3.5 sm:p-4">
+        <div className="fader-well flex w-full flex-col justify-center rounded-2xl p-3 sm:p-4">
           <NotificationStack
             notifications={items}
             onDismiss={(id) => setItems((prev) => prev.filter((item) => item.id !== id))}
@@ -471,8 +468,8 @@ function AiTraceAtlasCard() {
         <span className="font-mono text-[11px] text-muted-foreground">MCP · Collapsible</span>
       </div>
 
-      <div className="flex flex-1 flex-col justify-center p-3.5 sm:p-4">
-        <div className="fader-well flex flex-col gap-3 rounded-xl p-4 sm:p-5">
+      <div className="p-3.5 sm:p-4">
+        <div className="fader-well flex flex-col gap-3 rounded-2xl p-3.5 sm:p-4">
           <ReasoningTrace
             variant="ghost"
             status="done"
@@ -481,33 +478,120 @@ function AiTraceAtlasCard() {
             sound
           />
 
-          <ToolCallGroup className="bg-card/85 shadow-none">
-            <ToolCallCard
-              toolName="search_components"
-              summary={tHero("tool1Summary")}
-              status="success"
-              durationMs={34}
-              defaultOpen
-              defaultTab="result"
-              sound
-              args={{ query: "slider switch" }}
-              result={{ matches: ["slider", "switch"], verified: true }}
-            />
-            <ToolCallCard
-              toolName="get_component_docs"
-              summary="slider"
-              status="success"
-              durationMs={18}
-              sound
-              args={{ slug: "slider" }}
-              result={{ primitive: "@ui-sdk/react/slider", actions: ["setValue", "increment", "decrement"] }}
-            />
-          </ToolCallGroup>
+          <ToolCallCard
+            toolName="search_components"
+            summary={tHero("tool1Summary")}
+            status="success"
+            durationMs={34}
+            defaultOpen
+            defaultTab="result"
+            sound
+            args={{ query: "slider switch" }}
+            result={{ matches: ["slider", "switch"] }}
+          />
         </div>
       </div>
 
       <Link
         href="/components/tool-call-card"
+        className="flex items-center justify-between gap-3 border-t border-border/75 bg-[var(--home-chassis-bar)] px-5 py-3 text-xs transition-colors hover:bg-surface-2/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
+        <span className="font-medium text-foreground">{t("title")}</span>
+        <span className="inline-flex items-center gap-1 text-[11.5px] text-muted-foreground transition-colors group-hover/card:text-foreground">
+          <span>{t("meta")}</span>
+          <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
+        </span>
+      </Link>
+    </article>
+  );
+}
+
+function SortableAtlasCard() {
+  const t = useTranslations("Landing.wall.showcase.sortable");
+  const [stages, setStages] = useState<SortableListItemData[]>([
+    { id: "lint", label: t("lintLabel"), description: t("lintDesc"), meta: "1.2s" },
+    { id: "a11y", label: t("a11yLabel"), description: t("a11yDesc"), meta: "3.4s" },
+    { id: "build", label: t("buildLabel"), description: t("buildDesc"), meta: "6.8s" },
+  ]);
+
+  return (
+    <article className="fader-chassis group/card flex min-w-0 flex-col overflow-hidden rounded-[22px] lg:col-span-6">
+      <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-[var(--home-chassis-bar)] px-5">
+        <span className="text-[13px] font-medium text-foreground">{t("panelTitle")}</span>
+        <span className="font-mono text-[11px] text-muted-foreground">{t("hint")}</span>
+      </div>
+
+      <div className="flex flex-1 flex-col justify-center p-3.5 sm:p-4">
+        <div className="fader-well flex flex-1 flex-col justify-center rounded-2xl p-3 sm:p-3.5">
+          <SortableList
+            sound
+            aria-label={t("listLabel")}
+            items={stages}
+            onReorder={setStages}
+          />
+        </div>
+      </div>
+
+      <Link
+        href="/components/sortable-list"
+        className="flex items-center justify-between gap-3 border-t border-border/75 bg-[var(--home-chassis-bar)] px-5 py-3 text-xs transition-colors hover:bg-surface-2/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
+      >
+        <span className="font-medium text-foreground">{t("title")}</span>
+        <span className="inline-flex items-center gap-1 text-[11.5px] text-muted-foreground transition-colors group-hover/card:text-foreground">
+          <span>{t("meta")}</span>
+          <ArrowUpRight aria-hidden="true" className="size-3.5 shrink-0" />
+        </span>
+      </Link>
+    </article>
+  );
+}
+
+function ResizableAtlasCard() {
+  const t = useTranslations("Landing.wall.showcase.resizable");
+
+  return (
+    <article className="fader-chassis group/card flex min-w-0 flex-col overflow-hidden rounded-[22px] lg:col-span-6">
+      <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-[var(--home-chassis-bar)] px-5">
+        <span className="text-[13px] font-medium text-foreground">{t("panelTitle")}</span>
+        <span className="font-mono text-[11px] text-muted-foreground">{t("hint")}</span>
+      </div>
+
+      <div className="flex flex-1 flex-col justify-center p-3.5 sm:p-4">
+        <div className="fader-well flex h-[15.25rem] w-full flex-col rounded-2xl p-2.5 sm:p-3">
+          <Resizable step={5} largeStep={15}>
+            <ResizablePanel defaultSize={38} minSize={28} className="bg-surface-2/40 p-3.5">
+              <p className="font-mono text-[10.5px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
+                {t("explorerTitle")}
+              </p>
+              <ul className="mt-2.5 flex flex-col gap-1.5 font-mono text-xs text-foreground">
+                <li className="truncate">tabs.tsx</li>
+                <li className="truncate">input.tsx</li>
+                <li className="truncate">ease.ts</li>
+              </ul>
+            </ResizablePanel>
+            <ResizableHandle withHandle aria-label={t("resizeExplorer")} />
+            <ResizablePanel defaultSize={62} minSize={35}>
+              <Resizable orientation="vertical" step={5}>
+                <ResizablePanel defaultSize={62} minSize={32} className="p-3.5">
+                  <p className="text-[13px] font-medium text-foreground">{t("editorTitle")}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-muted-foreground">
+                    {t("editorBody")}
+                  </p>
+                </ResizablePanel>
+                <ResizableHandle aria-label={t("resizeTerminal")} />
+                <ResizablePanel defaultSize={38} minSize={26} className="bg-surface-2/30 p-3">
+                  <p className="font-mono text-[11.5px] text-muted-foreground">
+                    {t("terminalBody")}
+                  </p>
+                </ResizablePanel>
+              </Resizable>
+            </ResizablePanel>
+          </Resizable>
+        </div>
+      </div>
+
+      <Link
+        href="/components/resizable"
         className="flex items-center justify-between gap-3 border-t border-border/75 bg-[var(--home-chassis-bar)] px-5 py-3 text-xs transition-colors hover:bg-surface-2/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
         <span className="font-medium text-foreground">{t("title")}</span>
@@ -572,21 +656,11 @@ function EditorialDirectoryStrip() {
 }
 
 /**
- * Section 4: asymmetric live Component Atlas with switchable category previews
- * (`Featured`, `Components`, `Interactions`, `Sounds`) and an editorial 4-column
- * catalog index beneath.
+ * Section 4: open, zero-tab Component Atlas showing 8 distinct live primitives
+ * across 6 right-sized exhibition cards, followed by a 4-column catalog index.
  */
 export function ComponentAtlas() {
   const t = useTranslations("Landing.families");
-  const tWall = useTranslations("Landing.wall");
-  const [filter, setFilter] = useState<WallFilter>("all");
-
-  const filteredTiles = filter === "all" ? [] : wallTiles(registry, filter);
-  const totalInCategory =
-    filter === "all"
-      ? INSTALLABLE_COUNT
-      : (registry.find((category) => category.slug === filter)?.components.length ??
-        filteredTiles.length);
 
   return (
     <section
@@ -598,82 +672,34 @@ export function ComponentAtlas() {
         eyebrow={t("eyebrow")}
         title={t("title", { count: INSTALLABLE_COUNT })}
         action={
-          <div className="flex max-w-full flex-wrap items-center gap-2.5">
-            <div className="max-w-full overflow-x-auto">
-              <SegmentedControl
-                size="sm"
-                sound
-                aria-label={tWall("filterLabel")}
-                value={filter}
-                onValueChange={(next) => {
-                  if (next) setFilter(next as WallFilter);
-                }}
-                className="p-0.5"
-              >
-                {WALL_FILTERS.map((item) => (
-                  <SegmentedControlItem
-                    key={item}
-                    value={item}
-                    className="h-7 px-2.5 text-xs"
-                  >
-                    <span>{tWall(`filters.${item}`)}</span>
-                    {item !== "all" ? (
-                      <span className="ml-1.5 hidden font-mono text-[10.5px] text-muted-foreground tabular-nums sm:inline">
-                        {CATEGORY_COUNTS[item]}
-                      </span>
-                    ) : null}
-                  </SegmentedControlItem>
-                ))}
-              </SegmentedControl>
-            </div>
-
-            <Link
-              href="/components"
-              className="inline-flex h-8 items-center gap-1 rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <span>{t("browseAll")}</span>
-              <ArrowUpRight aria-hidden="true" className="size-3.5" />
-            </Link>
-          </div>
+          <Link
+            href="/components"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          >
+            <span>{t("browseAll")}</span>
+            <ArrowUpRight aria-hidden="true" className="size-3.5" />
+          </Link>
         }
       >
         {t("body", { count: INSTALLABLE_COUNT })}
       </SectionHeading>
 
-      {filter === "all" ? (
+      <div className="flex flex-col gap-5">
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
           <WaterfallAtlasCard />
           <CalendarAtlasCard />
+        </div>
+
+        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-12">
           <NotificationAtlasCard />
           <AiTraceAtlasCard />
         </div>
-      ) : (
-        <div className="fader-chassis overflow-hidden rounded-[22px]">
-          <TileFrame
-            tiles={filteredTiles}
-            layout="wall"
-            compact={filter === "sounds"}
-          />
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/80 bg-[var(--home-chassis-bar)] px-5 py-3.5">
-            <span className="font-mono text-xs text-muted-foreground tabular-nums">
-              {tWall("footer.showing", { shown: filteredTiles.length, total: totalInCategory })}
-            </span>
-            <Link
-              href={categoryPath(filter)}
-              className="inline-flex items-center gap-1 text-xs font-medium text-foreground transition-colors hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <span>
-                {filter === "components"
-                  ? tWall("footer.browseComponents", { count: totalInCategory })
-                  : filter === "micro-interactions"
-                    ? tWall("footer.browseMicro", { count: totalInCategory })
-                    : tWall("footer.browseSounds", { count: totalInCategory })}
-              </span>
-              <ArrowUpRight aria-hidden="true" className="size-3.5" />
-            </Link>
-          </div>
+
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
+          <SortableAtlasCard />
+          <ResizableAtlasCard />
         </div>
-      )}
+      </div>
 
       <EditorialDirectoryStrip />
     </section>

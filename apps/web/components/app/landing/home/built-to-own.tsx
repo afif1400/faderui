@@ -6,13 +6,29 @@ import { useInView } from "motion/react";
 import { type CSSProperties, type ReactNode, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
 import { SpeedSlider, SpeedValue } from "@/components/app/chrome/speed-control";
-import { Button } from "@/components/ui/button";
+import {
+  ColorPicker,
+  ColorPickerArea,
+  ColorPickerAreaThumb,
+  ColorPickerContent,
+  ColorPickerInput,
+  ColorPickerPopover,
+  ColorPickerSlider,
+  ColorPickerSliderThumb,
+  ColorPickerSwatch,
+  ColorPickerSwatches,
+  ColorPickerSwatchItem,
+  ColorPickerTrigger,
+} from "@/components/ui/color-picker";
 import { Label } from "@/components/ui/label";
 import {
-  SegmentedControl,
-  SegmentedControlItem,
-} from "@/components/ui/segmented-control";
-import { Switch } from "@/components/ui/switch";
+  Progress,
+  ProgressIndicator,
+  ProgressLabel,
+  ProgressTrack,
+  ProgressValue,
+} from "@/components/ui/progress";
+import { Radio, RadioGroup } from "@/components/ui/radio";
 import { EASE_OUT, EASE_OUT_CSS, POPUP_EXIT_MS, POPUP_SPRING, SPRING_GLIDE } from "@/lib/ease";
 import { springCss } from "@/lib/motion-css";
 import { Link } from "@/lib/navigation";
@@ -28,20 +44,24 @@ const EXAMPLE_FILES = [
   { dir: "lib/", file: "utils.ts" },
 ];
 
-type ThemePreset = {
-  id: "mono" | "copper" | "cobalt" | "emerald";
-  swatch: string;
-  cssValue: string;
-  accent?: string;
-  accentFg?: string;
-};
+const ACCENT_SWATCHES = ["#e57636", "#3b82f6", "#10b981", "#a855f7", "#ef4444", "#09090b"];
 
-const THEME_PRESETS: readonly ThemePreset[] = [
-  { id: "mono", swatch: "var(--foreground)", cssValue: "#fafafa" },
-  { id: "copper", swatch: "#e57636", cssValue: "#e57636", accent: "#e57636", accentFg: "#ffffff" },
-  { id: "cobalt", swatch: "#3b82f6", cssValue: "#3b82f6", accent: "#3b82f6", accentFg: "#ffffff" },
-  { id: "emerald", swatch: "#10b981", cssValue: "#10b981", accent: "#10b981", accentFg: "#042f1a" },
-];
+function accentForegroundFor(hex: string): string {
+  const clean = hex.replace("#", "").trim();
+  const normalized =
+    clean.length === 3
+      ? clean
+          .split("")
+          .map((c) => c + c)
+          .join("")
+      : clean.slice(0, 6);
+  if (!/^[0-9a-f]{6}$/i.test(normalized)) return "#ffffff";
+  const r = Number.parseInt(normalized.slice(0, 2), 16) / 255;
+  const g = Number.parseInt(normalized.slice(2, 4), 16) / 255;
+  const b = Number.parseInt(normalized.slice(4, 6), 16) / 255;
+  const lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return lum > 0.62 ? "#09090b" : "#ffffff";
+}
 
 type MiniCurve = {
   key: "popup" | "glide" | "exit";
@@ -104,15 +124,16 @@ function KeyCap({ children }: { children: ReactNode }) {
 
 function OwnershipAndTokensPanel() {
   const t = useTranslations("Landing.own.cli");
-  const [preset, setPreset] = useState<ThemePreset>(THEME_PRESETS[1]);
-  const [alertsOn, setAlertsOn] = useState(true);
+  const [accentHex, setAccentHex] = useState("#e57636");
+  const [scope, setScope] = useState<"scoped" | "default">("scoped");
 
-  const tokenStyle: CSSProperties | undefined = preset.accent
-    ? ({
-        "--fader-accent": preset.accent,
-        "--fader-accent-foreground": preset.accentFg ?? "#ffffff",
-      } as CSSProperties)
-    : undefined;
+  const tokenStyle: CSSProperties | undefined =
+    scope === "scoped"
+      ? ({
+          "--fader-accent": accentHex,
+          "--fader-accent-foreground": accentForegroundFor(accentHex),
+        } as CSSProperties)
+      : undefined;
 
   return (
     <div className="fader-chassis flex min-w-0 flex-col justify-between rounded-[22px] p-5 sm:p-7 lg:col-span-6">
@@ -126,7 +147,7 @@ function OwnershipAndTokensPanel() {
           <InstallLine
             slug="slider"
             copyAriaLabel={t("copyInstall")}
-            className="h-10 w-full rounded-xl bg-card text-xs"
+            className="w-full bg-card text-xs"
           />
 
           <div className="rounded-xl border border-border/80 bg-card/70 px-3.5 py-3 font-mono text-[11.5px] leading-[1.95] text-muted-foreground">
@@ -145,7 +166,7 @@ function OwnershipAndTokensPanel() {
           </div>
         </div>
 
-        {/* Interactive scoped CSS accent preview */}
+        {/* Interactive scoped --fader-accent preview backed by ColorPicker, RadioGroup, and Progress */}
         <div
           style={tokenStyle}
           className="fader-well-muted mt-4 flex flex-col gap-3.5 rounded-2xl p-3.5 sm:p-4"
@@ -153,49 +174,72 @@ function OwnershipAndTokensPanel() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <code className="font-mono text-[11.5px] text-muted-foreground">
               <span className="text-foreground">--fader-accent</span>
-              {`: ${preset.cssValue};`}
+              {`: ${scope === "scoped" ? accentHex : "var(--foreground)"};`}
             </code>
-            <div className="flex items-center gap-2.5">
-              <Label htmlFor="own-token-switch" className="text-xs text-muted-foreground">
-                {t("sampleLabel")}
-              </Label>
-              <Switch
-                id="own-token-switch"
-                aria-label={t("sampleLabel")}
-                size="sm"
-                sound
-                checked={alertsOn}
-                onCheckedChange={setAlertsOn}
-              />
-            </div>
+
+            <ColorPicker
+              value={accentHex}
+              onValueChange={(next) => {
+                setAccentHex(next);
+                setScope("scoped");
+              }}
+              sound
+            >
+              <ColorPickerPopover>
+                <ColorPickerTrigger aria-label={t("pickAccent")}>
+                  <ColorPickerSwatch className="size-4.5 rounded-full" />
+                  <span className="font-mono text-xs tabular-nums">{accentHex}</span>
+                </ColorPickerTrigger>
+                <ColorPickerContent>
+                  <ColorPickerArea>
+                    <ColorPickerAreaThumb />
+                  </ColorPickerArea>
+                  <ColorPickerSlider channel="hue">
+                    <ColorPickerSliderThumb />
+                  </ColorPickerSlider>
+                  <ColorPickerInput />
+                  <ColorPickerSwatches>
+                    {ACCENT_SWATCHES.map((swatch) => (
+                      <ColorPickerSwatchItem key={swatch} value={swatch} />
+                    ))}
+                  </ColorPickerSwatches>
+                </ColorPickerContent>
+              </ColorPickerPopover>
+            </ColorPicker>
           </div>
 
-          <SegmentedControl
-            size="sm"
-            sound
-            aria-label={t("tokenLabel")}
-            value={preset.id}
-            onValueChange={(next) => {
-              const found = THEME_PRESETS.find((item) => item.id === next);
-              if (found) setPreset(found);
-            }}
-            className="flex w-full p-0.5"
-          >
-            {THEME_PRESETS.map((item) => (
-              <SegmentedControlItem
-                key={item.id}
-                value={item.id}
-                className="h-7 flex-1 gap-1.5 px-1.5 text-[11px]"
-              >
-                <span
-                  aria-hidden="true"
-                  className="size-2 shrink-0 rounded-full"
-                  style={{ backgroundColor: item.swatch }}
-                />
-                <span>{t(`presets.${item.id}`)}</span>
-              </SegmentedControlItem>
-            ))}
-          </SegmentedControl>
+          <div className="flex flex-col gap-3 rounded-xl border border-border/80 bg-card/70 px-3.5 py-3">
+            <RadioGroup
+              orientation="horizontal"
+              aria-label={t("scopeLabel")}
+              value={scope}
+              onValueChange={(next) => {
+                if (next === "scoped" || next === "default") setScope(next);
+              }}
+              sound
+            >
+              <Label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-foreground">
+                <Radio value="scoped" size="sm" />
+                <span>{t("scopeScoped")}</span>
+              </Label>
+              <Label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-muted-foreground">
+                <Radio value="default" size="sm" />
+                <span>{t("scopeDefault")}</span>
+              </Label>
+            </RadioGroup>
+
+            <Progress value={scope === "scoped" ? 72 : 48} variant="accent" size="sm">
+              <div className="flex items-center justify-between text-xs">
+                <ProgressLabel className="text-xs font-medium text-muted-foreground">
+                  {t("budgetLabel")}
+                </ProgressLabel>
+                <ProgressValue className="font-mono text-xs tabular-nums" />
+              </div>
+              <ProgressTrack>
+                <ProgressIndicator />
+              </ProgressTrack>
+            </Progress>
+          </div>
         </div>
       </div>
 
@@ -322,16 +366,14 @@ function MotionLanguagePanel() {
 
         <div className="flex items-center gap-2.5">
           {reduce ? null : (
-            <Button
-              variant="outline"
-              size="sm"
-              sound
+            <button
+              type="button"
               onClick={replayCurves}
-              className="h-8 gap-1.5 bg-background/80 px-2.5 text-xs"
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-background/80 px-3.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             >
               <RotateCcw aria-hidden="true" className="size-3" />
               <span>{t("replay")}</span>
-            </Button>
+            </button>
           )}
           <Link
             href="/playground"
@@ -348,7 +390,7 @@ function MotionLanguagePanel() {
 
 /**
  * Section 5: two spacious instrument panels covering one-command source ownership,
- * scoped CSS accent tokens, and shared spring physics paired with the live Speed fader.
+ * live scoped CSS accent theming, and shared spring physics paired with the Speed fader.
  */
 export function BuiltToOwn() {
   const t = useTranslations("Landing.own");
