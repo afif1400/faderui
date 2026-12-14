@@ -117,7 +117,7 @@ export function SelectTrigger({ className, children, ...props }: SelectTriggerPr
     <UiSelectTrigger
       {...props}
       className={cn(
-        "group/trigger inline-flex h-9 w-full min-w-44 cursor-pointer items-center justify-between gap-2 rounded-lg border border-border bg-card px-3 text-sm text-foreground shadow-xs outline-none",
+        "group/trigger inline-flex h-9 w-full min-w-44 cursor-pointer items-center justify-between gap-2 rounded-full border border-border bg-card ps-4 pe-3 text-sm text-foreground shadow-xs outline-none",
         "transition-[border-color,box-shadow,background-color,transform] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
         "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",
