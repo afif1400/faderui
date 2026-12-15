@@ -142,18 +142,19 @@
         "days": "{count}d",
         "selectHint": "Pick range"
       },
-      "waterfall": {
-        "title": "Waterfall & Counter",
-        "meta": "Expand spans",
-        "panelTitle": "Request trace",
-        "traceLabel": "Studio request trace",
-        "rangeLabel": "Trace time window",
-        "spanCol": "Span",
-        "durationCol": "Duration",
-        "timelineCol": "Timeline",
-        "full": "Full",
-        "firstHalf": "0–500 ms",
-        "secondHalf": "400–900 ms"
+      "cropper": {
+        "title": "Image Cropper",
+        "meta": "Drag + Keyboard",
+        "panelTitle": "Cover image",
+        "cropperLabel": "Cover image cropper",
+        "imageAlt": "Geometric mountain horizon at dusk",
+        "size": "{width} × {height} px",
+        "aspectLabel": "Aspect",
+        "aspectGroupLabel": "Aspect ratio",
+        "free": "Free",
+        "square": "1:1",
+        "wide": "16:9",
+        "zoomLabel": "Zoom"
       },
       "notifications": {
         "title": "Notification Stack",

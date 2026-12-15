@@ -3,8 +3,19 @@
 import { ArrowUpRight, RotateCcw } from "lucide-react";
 import { useState } from "react";
 import { useTranslations } from "use-intl";
-import { RollingCounter } from "@/components/micro/rolling-counter";
 import { Calendar, type CalendarValue } from "@/components/ui/calendar";
+import {
+  type ImageCrop,
+  ImageCropper,
+  ImageCropperFlip,
+  ImageCropperGrid,
+  ImageCropperHandle,
+  ImageCropperImage,
+  ImageCropperRotate,
+  ImageCropperSelection,
+  ImageCropperViewport,
+  ImageCropperZoom,
+} from "@/components/ui/image-cropper";
 import {
   NotificationStack,
   type NotificationStackItem,
@@ -17,26 +28,11 @@ import {
 } from "@/components/ui/resizable";
 import { SortableList, type SortableListItemData } from "@/components/ui/sortable-list";
 import { ToolCallCard } from "@/components/ui/tool-call-card";
-import {
-  visibleWaterfallRows,
-  Waterfall,
-  WaterfallAxis,
-  WaterfallBar,
-  WaterfallCell,
-  WaterfallColumnHeader,
-  type WaterfallData,
-  WaterfallHeaderRow,
-  WaterfallIndicator,
-  WaterfallMark,
-  WaterfallRow,
-  WaterfallRowHeader,
-} from "@/components/ui/waterfall";
 import { categoryPath, componentPath } from "@/lib/component-paths";
 import { Link } from "@/lib/navigation";
 import { findCategory, INSTALLABLE_COUNT } from "@/lib/registry";
 import { cn } from "@/lib/utils";
 import { SECTION_GAP, SectionHeading, WRAP } from "./section-heading";
-import { useHydrated } from "./use-reduced-motion";
 
 const MICRO_COUNT = findCategory("micro-interactions")?.components.length ?? 20;
 
@@ -167,151 +163,109 @@ function formatRangeMeta(
   return `${rangeLabel} · ${formatDays(diffDays)}`;
 }
 
-const TRACE_ITEMS: WaterfallData = [
-  {
-    value: "render",
-    label: "GET /studio",
-    start: 0,
-    duration: 860,
-    children: [
-      { value: "auth", label: "session.verify", start: 18, duration: 92 },
-      {
-        value: "bundle",
-        label: "assets.load",
-        start: 120,
-        duration: 420,
-        children: [
-          { value: "tokens", label: "theme.css", start: 132, duration: 110 },
-          { value: "script", label: "studio.js", start: 210, duration: 310 },
-        ],
-      },
-      { value: "hydrate", label: "react.hydrate", start: 550, duration: 290 },
-    ],
-  },
-];
+// Drawn inline so the demo ships no image file.
+const COVER_SCENE = `data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="640" height="420" viewBox="0 0 640 420"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2a66c8"/><stop offset="65%" stop-color="#bf5520"/><stop offset="100%" stop-color="#f4f4f1"/></linearGradient></defs><rect width="640" height="420" fill="url(#sky)"/><circle cx="470" cy="128" r="50" fill="#fcfcfa" opacity="0.9"/><path d="M0 295 130 185l110 92 130-128 125 120 85-58 60 36v173H0z" fill="#2b2c30" opacity="0.72"/><path d="M0 340l165-78 118 68 152-76 205 84v82H0z" fill="#16171a" opacity="0.88"/><path d="M0 385q160-30 320-8t320-6v49H0z" fill="#0e0f10"/></svg>`,
+)}`;
 
-const TRACE_BAR_DEPTH: Record<string, string> = {
-  render: "",
-  auth: "[&>span>span]:opacity-65",
-  bundle: "[&>span>span]:opacity-80",
-  tokens: "[&>span>span]:opacity-45",
-  script: "[&>span>span]:opacity-60",
-  hydrate: "[&>span>span]:opacity-85",
-};
+const COVER_SIZE = { width: 640, height: 420 } as const;
 
-const TRACE_FORMAT = {
-  style: "unit",
-  unit: "millisecond",
-  unitDisplay: "narrow",
-} as const;
+const COVER_ASPECTS = [
+  { key: "free", value: undefined },
+  { key: "square", value: 1 },
+  { key: "wide", value: 16 / 9 },
+] as const;
 
-function WaterfallAtlasCard() {
-  const t = useTranslations("Landing.wall.showcase.waterfall");
-  const hydrated = useHydrated();
-  const [expanded, setExpanded] = useState<string[]>(["render", "bundle"]);
-  const [range, setRange] = useState<[number, number]>([0, 900]);
-  const rows = visibleWaterfallRows(TRACE_ITEMS, expanded);
+const CROP_HANDLES = ["nw", "n", "ne", "e", "se", "s", "sw", "w"] as const;
 
-  const presets: readonly { key: "full" | "firstHalf" | "secondHalf"; range: [number, number] }[] = [
-    { key: "full", range: [0, 900] },
-    { key: "firstHalf", range: [0, 500] },
-    { key: "secondHalf", range: [400, 900] },
-  ];
-
-  const activePreset =
-    presets.find((preset) => preset.range[0] === range[0] && preset.range[1] === range[1])?.key ??
-    "full";
-  const windowMs = range[1] - range[0];
+function CropperAtlasCard() {
+  const t = useTranslations("Landing.wall.showcase.cropper");
+  const [aspect, setAspect] = useState<number | undefined>(16 / 9);
+  const [crop, setCrop] = useState<Required<ImageCrop> | null>(null);
+  const size = crop ?? COVER_SIZE;
 
   return (
     <article className="fader-chassis group/card flex min-w-0 flex-col overflow-hidden rounded-[22px] lg:col-span-7">
-      <div className="flex min-h-12 shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border/80 bg-[var(--home-chassis-bar)] px-5 py-2 sm:h-12 sm:py-0">
-        <div className="flex items-center gap-2.5">
-          <span className="text-[13px] font-medium text-foreground">{t("panelTitle")}</span>
-          <span className="inline-flex h-6 items-center rounded-full border border-border bg-background/90 px-2.5">
-            {hydrated ? (
-              <RollingCounter
-                value={windowMs}
-                suffix=" ms"
-                size="sm"
-                className="font-mono text-xs font-medium text-foreground"
-              />
-            ) : (
-              <span className="font-mono text-xs font-medium text-foreground tabular-nums">
-                {windowMs} ms
-              </span>
-            )}
-          </span>
-        </div>
-
-        <fieldset
-          aria-label={t("rangeLabel")}
-          className="inline-flex h-8 shrink-0 items-center rounded-full border border-border bg-surface-2 p-px"
-        >
-          {presets.map((preset) => {
-            const selected = activePreset === preset.key;
-            return (
-              <button
-                key={preset.key}
-                type="button"
-                aria-pressed={selected}
-                onClick={() => setRange(preset.range)}
-                className={cn(
-                  "inline-flex h-7 cursor-pointer items-center justify-center rounded-full px-3 font-mono text-xs tabular-nums transition-colors",
-                  "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
-                  selected
-                    ? "bg-card font-medium text-foreground shadow-xs"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-              >
-                {t(preset.key)}
-              </button>
-            );
-          })}
-        </fieldset>
+      <div className="flex h-12 shrink-0 items-center justify-between gap-2 border-b border-border/80 bg-[var(--home-chassis-bar)] px-5">
+        <span className="shrink-0 text-[13px] font-medium text-foreground">{t("panelTitle")}</span>
+        <span className="truncate font-mono text-[11px] text-muted-foreground tabular-nums">
+          {t("size", { width: Math.round(size.width), height: Math.round(size.height) })}
+        </span>
       </div>
 
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-        <div className="fader-well flex-1 overflow-x-auto rounded-2xl p-3 sm:p-4">
-          <Waterfall
-            aria-label={t("traceLabel")}
-            items={TRACE_ITEMS}
-            columns={3}
-            range={range}
-            expanded={expanded}
-            onExpandedChange={setExpanded}
-            format={TRACE_FORMAT}
+        <div className="fader-well flex min-w-0 flex-1 flex-col justify-center rounded-2xl p-3 sm:p-4">
+          <ImageCropper
+            aria-label={t("cropperLabel")}
+            src={COVER_SCENE}
+            aspectRatio={aspect}
+            minWidth={64}
+            minHeight={64}
+            maxZoom={3}
             sound
-            className="flex-1 border-0 bg-transparent shadow-none sm:min-w-[28rem]"
+            onCropChange={setCrop}
+            className="gap-4 sm:flex-row sm:items-stretch"
           >
-            {/* Below `sm` the Duration column is dropped so the timeline fits the well without sideways scrolling. */}
-            <WaterfallHeaderRow className="bg-card/55 max-sm:[grid-template-columns:8.5rem_minmax(0,1fr)]">
-              <WaterfallColumnHeader>{t("spanCol")}</WaterfallColumnHeader>
-              <WaterfallColumnHeader className="max-sm:hidden">
-                {t("durationCol")}
-              </WaterfallColumnHeader>
-              <WaterfallColumnHeader aria-label={t("timelineCol")}>
-                <WaterfallAxis maxTicks={4} className="max-sm:[&>*:nth-child(even)]:hidden" />
-                <WaterfallMark time={550}>FCP</WaterfallMark>
-              </WaterfallColumnHeader>
-            </WaterfallHeaderRow>
+            <ImageCropperViewport className="min-w-0 sm:flex-1">
+              <ImageCropperImage alt={t("imageAlt")} />
+              <ImageCropperSelection>
+                <ImageCropperGrid />
+              </ImageCropperSelection>
+              {CROP_HANDLES.map((position) => (
+                <ImageCropperHandle key={position} position={position} />
+              ))}
+            </ImageCropperViewport>
 
-            {rows.map(({ item }) => (
-              <WaterfallRow key={item.value} value={item.value} className="max-sm:[grid-template-columns:8.5rem_minmax(0,1fr)]">
-                <WaterfallRowHeader>
-                  {item.children?.length ? <WaterfallIndicator /> : null}
-                  <span className="truncate">{item.label}</span>
-                </WaterfallRowHeader>
-                <WaterfallCell className="max-sm:hidden">{item.duration} ms</WaterfallCell>
-                <WaterfallBar tone="accent" className={TRACE_BAR_DEPTH[item.value] ?? ""} />
-              </WaterfallRow>
-            ))}
-          </Waterfall>
+            <div className="flex shrink-0 flex-col justify-between gap-4 sm:w-56">
+              <div className="flex flex-col gap-2">
+                <span className="font-mono text-[11px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
+                  {t("aspectLabel")}
+                </span>
+                <fieldset
+                  aria-label={t("aspectGroupLabel")}
+                  className="inline-flex h-8 w-fit items-center rounded-full border border-border bg-surface-2 p-px"
+                >
+                  {COVER_ASPECTS.map((option) => {
+                    const selected = aspect === option.value;
+                    return (
+                      <button
+                        key={option.key}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => setAspect(option.value)}
+                        className={cn(
+                          "inline-flex h-7 cursor-pointer items-center justify-center rounded-full px-3 font-mono text-xs tabular-nums transition-colors",
+                          "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
+                          selected
+                            ? "bg-card font-medium text-foreground shadow-xs"
+                            : "text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        {t(option.key)}
+                      </button>
+                    );
+                  })}
+                </fieldset>
+              </div>
+
+              <div className="flex flex-col gap-2.5">
+                <span className="font-mono text-[11px] font-medium tracking-[0.06em] text-muted-foreground uppercase">
+                  {t("zoomLabel")}
+                </span>
+                <ImageCropperZoom />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <ImageCropperRotate />
+                <ImageCropperFlip />
+              </div>
+            </div>
+          </ImageCropper>
         </div>
       </div>
 
       <Link
-        href="/components/waterfall"
+        href="/components/image-cropper"
         className="flex items-center justify-between gap-3 border-t border-border/75 bg-[var(--home-chassis-bar)] px-5 py-3 text-xs transition-colors hover:bg-surface-2/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
       >
         <span className="font-medium text-foreground">{t("title")}</span>
@@ -343,7 +297,7 @@ function CalendarAtlasCard() {
       </div>
 
       <div className="flex flex-1 items-center justify-center p-3.5 sm:p-4">
-        <div className="fader-well flex w-full items-center justify-center rounded-2xl p-3 sm:p-4">
+        <div className="fader-well flex w-full items-center justify-center self-stretch rounded-2xl p-3 sm:p-4">
           <Calendar
             mode="range"
             value={range}
@@ -684,7 +638,7 @@ export function ComponentAtlas() {
 
       <div className="flex flex-col gap-5">
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
-          <WaterfallAtlasCard />
+          <CropperAtlasCard />
           <CalendarAtlasCard />
         </div>
 
