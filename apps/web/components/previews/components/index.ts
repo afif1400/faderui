@@ -68,3 +68,4 @@ export const floatingDock = lazyPreview("components/floating-dock", () => import
 export const notificationStack = lazyPreview("components/notification-stack", () => import("./notification-stack.preview").then((m) => m.NotificationStackPreview));
 export const agentActionLog = lazyPreview("components/agent-action-log", () => import("./agent-action-log.preview").then((m) => m.AgentActionLogPreview));
 export const agentConfirm = lazyPreview("components/agent-confirm", () => import("./agent-confirm.preview").then((m) => m.AgentConfirmPreview));
+export const agentPermissions = lazyPreview("components/agent-permissions", () => import("./agent-permissions.preview").then((m) => m.AgentPermissionsPreview));
