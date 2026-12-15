@@ -68,3 +68,4 @@ export const floatingDock = lazyPreview("components/floating-dock", () => import
 export const notificationStack = lazyPreview("components/notification-stack", () => import("./notification-stack.preview").then((m) => m.NotificationStackPreview));
 export const skeleton = lazyPreview("components/skeleton", () => import("./skeleton.preview").then((m) => m.SkeletonPreview));
 export const spinner = lazyPreview("components/spinner", () => import("./spinner.preview").then((m) => m.SpinnerPreview));
+export const statCard = lazyPreview("components/stat-card", () => import("./stat-card.preview").then((m) => m.StatCardPreview));
