@@ -20,3 +20,4 @@ export const shareBar = lazyPreview("micro-interactions/share-bar", () => import
 export const shortcutRecorder = lazyPreview("micro-interactions/shortcut-recorder", () => import("./shortcut-recorder.preview").then((m) => m.ShortcutRecorderPreview));
 export const spotlightCard = lazyPreview("micro-interactions/spotlight-card", () => import("./spotlight-card.preview").then((m) => m.SpotlightCardPreview));
 export const statusDot = lazyPreview("micro-interactions/status-dot", () => import("./status-dot.preview").then((m) => m.StatusDotPreview));
+export const themeToggle = lazyPreview("micro-interactions/theme-toggle", () => import("./theme-toggle.preview").then((m) => m.ThemeTogglePreview));
