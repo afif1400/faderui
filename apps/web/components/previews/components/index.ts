@@ -69,3 +69,4 @@ export const notificationStack = lazyPreview("components/notification-stack", ()
 export const skeleton = lazyPreview("components/skeleton", () => import("./skeleton.preview").then((m) => m.SkeletonPreview));
 export const spinner = lazyPreview("components/spinner", () => import("./spinner.preview").then((m) => m.SpinnerPreview));
 export const statCard = lazyPreview("components/stat-card", () => import("./stat-card.preview").then((m) => m.StatCardPreview));
+export const expandableCard = lazyPreview("components/expandable-card", () => import("./expandable-card.preview").then((m) => m.ExpandableCardPreview));

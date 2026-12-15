@@ -68,3 +68,4 @@ export { notificationStackMeta } from "./notification-stack";
 export { skeletonMeta } from "./skeleton";
 export { spinnerMeta } from "./spinner";
 export { statCardMeta } from "./stat-card";
+export { expandableCardMeta } from "./expandable-card";
