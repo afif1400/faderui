@@ -68,3 +68,4 @@ export const floatingDock = lazyPreview("components/floating-dock", () => import
 export const notificationStack = lazyPreview("components/notification-stack", () => import("./notification-stack.preview").then((m) => m.NotificationStackPreview));
 export const codeBlock = lazyPreview("components/code-block", () => import("./code-block.preview").then((m) => m.CodeBlockPreview));
 export const alert = lazyPreview("components/alert", () => import("./alert.preview").then((m) => m.AlertPreview));
+export const badge = lazyPreview("components/badge", () => import("./badge.preview").then((m) => m.BadgePreview));
