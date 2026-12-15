@@ -66,3 +66,4 @@ export { inlineEditMeta } from "./inline-edit";
 export { floatingDockMeta } from "./floating-dock";
 export { notificationStackMeta } from "./notification-stack";
 export { skeletonMeta } from "./skeleton";
+export { spinnerMeta } from "./spinner";

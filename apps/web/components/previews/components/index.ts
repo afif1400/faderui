@@ -67,3 +67,4 @@ export const inlineEdit = lazyPreview("components/inline-edit", () => import("./
 export const floatingDock = lazyPreview("components/floating-dock", () => import("./floating-dock.preview").then((m) => m.FloatingDockPreview));
 export const notificationStack = lazyPreview("components/notification-stack", () => import("./notification-stack.preview").then((m) => m.NotificationStackPreview));
 export const skeleton = lazyPreview("components/skeleton", () => import("./skeleton.preview").then((m) => m.SkeletonPreview));
+export const spinner = lazyPreview("components/spinner", () => import("./spinner.preview").then((m) => m.SpinnerPreview));
