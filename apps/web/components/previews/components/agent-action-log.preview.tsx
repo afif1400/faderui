@@ -32,13 +32,13 @@ const REGIONS = [
 /** What the model would send. Each turn moves the same three controls. */
 const TURNS = [
   [
-    { ref: "Region", action: "setValue", args: ["Mumbai"] },
+    { ref: "Server location", action: "setValue", args: ["Mumbai"] },
     { ref: "Auto deploy", action: "setChecked", args: [true] },
     { ref: "Traffic", action: "setValue", args: [80] },
   ],
   [
     { ref: "Traffic", action: "setValue", args: [35] },
-    { ref: "Region", action: "setValue", args: ["Oregon"] },
+    { ref: "Server location", action: "setValue", args: ["Oregon"] },
   ],
 ];
 
@@ -67,7 +67,7 @@ export function AgentActionLogPreview() {
     <div className="flex w-full max-w-md flex-col gap-4">
       <div ref={panel} className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-xs">
         <Field layout="horizontal">
-          <FieldLabel>Region</FieldLabel>
+          <FieldLabel>Server location</FieldLabel>
           <Select items={REGIONS} defaultValue="Frankfurt">
             <SelectTrigger className="w-40">
               <SelectValue />
