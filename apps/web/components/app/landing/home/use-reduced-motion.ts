@@ -5,6 +5,10 @@ const noSubscribe = () => () => {};
 const isClient = () => true;
 const isServer = () => false;
 
+export function useHydrated() {
+  return useSyncExternalStore(noSubscribe, isClient, isServer);
+}
+
 /**
  * Whether the visitor asks for reduced motion, false until hydration. The
  * server can't know the setting, so the first client render matches the
@@ -12,6 +16,6 @@ const isServer = () => false;
  */
 export function useReducedMotionAfterHydration() {
   const prefersReduced = useReducedMotion() ?? false;
-  const hydrated = useSyncExternalStore(noSubscribe, isClient, isServer);
+  const hydrated = useHydrated();
   return hydrated && prefersReduced;
 }

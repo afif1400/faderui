@@ -12,7 +12,7 @@ import { Link } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 import { SECTION_GAP, WRAP } from "./section-heading";
 
-/** The home FAQ: sticky left heading with 6 engineering questions in a flush hairline accordion. */
+/** Section 6: sticky editorial heading paired with 6 concise engineering questions. */
 export function FaqList({ className }: { className?: string }) {
   const t = useTranslations("Landing.faq");
   const items = useFaqItems();
@@ -27,32 +27,38 @@ export function FaqList({ className }: { className?: string }) {
       )}
     >
       <div className="md:sticky md:top-24">
+        <p className="mb-2.5 font-mono text-[11.5px] font-medium tracking-[0.12em] text-[var(--home-accent-ink)] uppercase">
+          {t("eyebrow")}
+        </p>
         <h2
           id="faq-heading"
-          className="text-balance font-sans text-[clamp(1.65rem,2.75vw,2.25rem)] leading-[1.08] font-semibold tracking-[-0.035em] text-foreground"
+          className="fader-display-ink text-balance font-sans text-[clamp(1.75rem,3vw,2.45rem)] leading-[1.06] font-semibold tracking-[-0.04em]"
         >
           {t("title")}
         </h2>
-        <p className="mt-2.5 max-w-[30ch] text-[15px] leading-relaxed text-muted-foreground">
+        <p className="mt-3 max-w-[30ch] text-[15px] leading-relaxed text-muted-foreground">
           {t("subtitle")}
         </p>
         <Link
           href="/docs/getting-started"
-          className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:text-foreground hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-foreground underline decoration-border-strong underline-offset-4 transition-colors hover:decoration-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           {t("docsLink")}
           <ArrowRight aria-hidden="true" className="size-3.5" />
         </Link>
       </div>
-      <Accordion variant="flush" className="w-full border-y border-border">
+
+      <Accordion variant="flush" className="w-full border-y border-border/80">
         {items.map((item) => (
           <AccordionItem key={item.id} value={item.id}>
             <AccordionHeader>
-              <AccordionTrigger className="px-1 py-4.5 text-[15px] font-medium hover:bg-transparent hover:text-foreground">
+              <AccordionTrigger className="px-1 py-5 text-[15.5px] font-medium hover:bg-transparent hover:text-foreground">
                 {item.title}
               </AccordionTrigger>
             </AccordionHeader>
-            <AccordionPanel className="px-1 text-[14.5px] leading-relaxed">{item.description}</AccordionPanel>
+            <AccordionPanel className="px-1 text-[14.5px] leading-relaxed text-muted-foreground">
+              {item.description}
+            </AccordionPanel>
           </AccordionItem>
         ))}
       </Accordion>
