@@ -19,6 +19,10 @@ export const changelogEntries: ChangelogEntry[] = [
         href: "/components/button",
         label: "Button",
       },
+      {
+        type: "improved",
+        text: "Redrew the preview image of every shared link to match the new home page, with real components from the library.",
+      },
     ],
   },
   {
