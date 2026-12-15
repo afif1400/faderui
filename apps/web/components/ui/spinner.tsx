@@ -5,7 +5,6 @@ import { createParts } from "@ui-sdk/react/primitive";
 import type { ComponentProps, CSSProperties } from "react";
 import { EASE_IN_OUT } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
-import { useMotionPresets } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 /** Default English labels for Spinner. */
@@ -39,7 +38,8 @@ const STEP_S = 0.3;
 
 // A cap travels, rests at the end of its channel, travels back and rests again,
 // the way a hand rides a desk. Only `transform` moves. The reduced-motion rule
-// travels with the component, as an installed copy has no page-wide reset.
+// travels with the component, as an installed copy has no page-wide reset, and it is
+// the only switch: a server cannot know the setting, so markup must not depend on it.
 const CAP_KEYFRAMES =
   "@keyframes faderui-spinner-cap{0%,78%,to{transform:translateY(var(--spinner-travel))}28%,50%{transform:translateY(calc(var(--spinner-travel)*-1))}}" +
   "@media (prefers-reduced-motion: reduce){.faderui-spinner-cap{animation:none !important}}";
@@ -99,13 +99,11 @@ export type SpinnerProps = Omit<ComponentProps<"span">, "children"> & {
  */
 export function Spinner({ label, showLabel = false, size = "md", labels, className, ...props }: SpinnerProps) {
   const t = useMessages("spinner", spinnerMessages, labels);
-  const { reduced } = useMotionPresets();
   const glyph = GLYPH_CLASSES[size];
 
   return (
     <SpinnerRoot
       {...props}
-      data-still={reduced ? "" : undefined}
       className={cn("inline-flex shrink-0 items-center gap-2 align-middle font-medium", className)}
     >
       <style href="faderui-spinner" precedence="medium">
@@ -113,10 +111,10 @@ export function Spinner({ label, showLabel = false, size = "md", labels, classNa
       </style>
       <span aria-hidden="true" className={cn("inline-flex shrink-0 items-center", glyph.glyph)}>
         {CAPS.map(({ name, rest }, index) => {
-          const cap: CSSProperties = { transform: `translateY(calc(var(--spinner-travel) * ${rest}))` };
-          if (!reduced) {
-            cap.animation = `faderui-spinner-cap ${CYCLE_S}s cubic-bezier(${EASE_IN_OUT.join(", ")}) ${index * STEP_S - CYCLE_S}s infinite`;
-          }
+          const cap: CSSProperties = {
+            transform: `translateY(calc(var(--spinner-travel) * ${rest}))`,
+            animation: `faderui-spinner-cap ${CYCLE_S}s cubic-bezier(${EASE_IN_OUT.join(", ")}) ${index * STEP_S - CYCLE_S}s infinite`,
+          };
           return (
             <span key={name} className={cn("relative inline-flex items-center justify-center", glyph.channel)}>
               <span className={cn("absolute inset-y-0 rounded-full bg-current opacity-30", glyph.rail)} />
