@@ -31,3 +31,11 @@ _Avoid_: Widget, mini component, gadget
 **Sound preset**:
 A synthesized tactile audio cue produced by Fader UI's Web Audio engine and optionally paired with a component or micro-interaction.
 _Avoid_: Audio clip, sound effect, SFX file
+
+**Agent entry**:
+What one item gives `createAgent().snapshot()`: its component name, the state an agent can read, and the actions an agent can run. A read-only item has an entry with no actions.
+_Avoid_: Agent support, AI-ready, agent hook
+
+**Agent-side piece**:
+A component that shows a person what an agent is doing in the live page, or lets the person steer it: where it is acting, what it changed, what it is waiting for, what it may touch.
+_Avoid_: Agent widget, copilot UI, AI chat component
