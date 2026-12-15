@@ -69,3 +69,4 @@ export { codeBlockMeta } from "./code-block";
 export { alertMeta } from "./alert";
 export { badgeMeta } from "./badge";
 export { breadcrumbMeta } from "./breadcrumb";
+export { emptyStateMeta } from "./empty-state";

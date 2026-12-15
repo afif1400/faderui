@@ -70,3 +70,4 @@ export const codeBlock = lazyPreview("components/code-block", () => import("./co
 export const alert = lazyPreview("components/alert", () => import("./alert.preview").then((m) => m.AlertPreview));
 export const badge = lazyPreview("components/badge", () => import("./badge.preview").then((m) => m.BadgePreview));
 export const breadcrumb = lazyPreview("components/breadcrumb", () => import("./breadcrumb.preview").then((m) => m.BreadcrumbPreview));
+export const emptyState = lazyPreview("components/empty-state", () => import("./empty-state.preview").then((m) => m.EmptyStatePreview));
