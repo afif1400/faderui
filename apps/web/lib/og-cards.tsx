@@ -1,13 +1,13 @@
 import type { ReactElement } from "react";
-import { ogImage } from "@/lib/og";
-import { type OgCardKind, ogImagePath } from "@/lib/og-paths";
+import { homeCard, itemCard, type OgContent } from "@/lib/og";
+import { type OgCardKind, ogCardFile } from "@/lib/og-paths";
 import { allComponents, registry } from "@/lib/registry";
 import { clampText } from "@/lib/seo";
 import { seoPagePath, seoPages } from "@/lib/seo-pages";
 import { SITE_HOST, SITE_URL } from "@/lib/site";
 
 // The card art has room for roughly this much body text before it overflows.
-const OG_DESCRIPTION_LIMIT = 120;
+const OG_DESCRIPTION_LIMIT = 180;
 
 const PAGE_CARDS = {
   guides: {
@@ -22,13 +22,8 @@ const PAGE_CARDS = {
 type Card = {
   /** Published path, e.g. /og/cards/component/button.png. */
   path: string;
-  kind?: OgCardKind;
-  slug?: string;
-  title: string;
-  description: string;
-  label: string;
-  command: string;
-  homepage: boolean;
+  /** Left out for the home card, whose text is fixed. */
+  content?: OgContent;
 };
 
 const CATEGORY_ITEM_LABELS: Record<string, string> = {
@@ -39,33 +34,18 @@ const CATEGORY_ITEM_LABELS: Record<string, string> = {
 
 /**
  * Every social card the site links, rendered to PNG once per build by
- * scripts/build-static.ts. Same card art as the old /api/og route.
+ * scripts/build-static.ts.
  */
 export function ogCards(): Card[] {
-  const card = (
-    kind: OgCardKind | undefined,
-    slug: string | undefined,
-    fields: Omit<Card, "path" | "kind" | "slug" | "homepage" | "description"> & {
-      description: string;
-    },
-  ): Card => ({
-    path: ogImagePath(kind, slug),
-    kind,
-    slug,
-    homepage: !kind,
-    ...fields,
-    description: clampText(fields.description, OG_DESCRIPTION_LIMIT),
+  const card = (kind: OgCardKind, slug: string, content: OgContent): Card => ({
+    path: ogCardFile(kind, slug),
+    content: { ...content, description: clampText(content.description, OG_DESCRIPTION_LIMIT) },
   });
 
   const guides = seoPages("guides");
 
   return [
-    card(undefined, undefined, {
-      title: "Fader UI",
-      description: "Animated React UI with motion, micro-interactions, and Web Audio.",
-      label: "Motion components",
-      command: `npx shadcn@latest add ${SITE_URL}/r/<slug>.json`,
-    }),
+    { path: ogCardFile() },
     ...allComponents().map((component) =>
       card("component", component.slug, {
         title: component.name,
@@ -96,9 +76,6 @@ export function ogCards(): Card[] {
   ];
 }
 
-export function ogCardElement(
-  card: Card,
-  assets: { logoSrc: string },
-): ReactElement {
-  return ogImage({ ...card, ...assets });
+export function ogCardElement(card: Card, backdrop: string): ReactElement {
+  return card.content ? itemCard(card.content, backdrop) : homeCard(backdrop);
 }

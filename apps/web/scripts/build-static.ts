@@ -7,6 +7,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { Resvg } from "@resvg/resvg-js";
+import type { ReactElement } from "react";
 import satori from "satori";
 import { CHANGE_LABELS, CHANGELOG_PATH, changelogAnchor, changelogEntries, changelogItemLink } from "../lib/changelog";
 import { buildComponentMarkdown } from "../lib/component-markdown";
@@ -18,7 +19,7 @@ import {
   themesMarkdown,
 } from "../lib/page-markdown";
 import { buildGuideMarkdown, GUIDE_SLUGS } from "../lib/guide-markdown";
-import { OG_SIZE } from "../lib/og";
+import { cardBackdrop, OG_ART_NAMES, OG_SIZE, type OgArt } from "../lib/og";
 import { loadCardFonts } from "../lib/og-fonts";
 import { ogCardElement, ogCards } from "../lib/og-cards";
 import { GITHUB_STARS_PATH, getGithubStarCount } from "../lib/github";
@@ -457,19 +458,22 @@ async function buildRss() {
 const RESVG_OPTIONS = { font: { loadSystemFonts: false } } as const;
 
 async function buildOgCards() {
-  const dataUri = async (file: string) =>
-    `data:image/png;base64,${(await readFile(path.join("public", file))).toString("base64")}`;
-  const [fonts, logoSrc] = await Promise.all([
-    loadCardFonts(),
-    dataUri("mark.png"),
-  ]);
+  const fonts = await loadCardFonts();
+  const render = async (element: ReactElement) =>
+    new Resvg(await satori(element, { ...OG_SIZE, fonts }), RESVG_OPTIONS).render().asPng();
+  const dataUri = (png: Buffer) => `data:image/png;base64,${png.toString("base64")}`;
+  const art: OgArt = Object.fromEntries(
+    await Promise.all(
+      OG_ART_NAMES.map(async (name) => [name, dataUri(await readFile(path.join("public/og/art", `${name}.png`)))]),
+    ),
+  );
+  const backdrop = dataUri(await render(cardBackdrop(art)));
   const cards = ogCards();
   // A few at a time: each render holds the 1200x630 bitmap in memory.
   for (let index = 0; index < cards.length; index += 8) {
     await Promise.all(
       cards.slice(index, index + 8).map(async (card) => {
-        const svg = await satori(ogCardElement(card, { logoSrc }), { ...OG_SIZE, fonts });
-        await write(card.path, new Resvg(svg, RESVG_OPTIONS).render().asPng());
+        await write(card.path, await render(ogCardElement(card, backdrop)));
       }),
     );
   }

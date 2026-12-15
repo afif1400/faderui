@@ -8,8 +8,20 @@ export type OgCardKind =
   | "page"
   | "guide";
 
-export const DEFAULT_OG_IMAGE = "/og/cards/default.png";
+/**
+ * X and other sites keep a card image by its URL. Raise this when the card
+ * design changes, or they go on showing the old one.
+ */
+const OG_CARD_VERSION = 2;
 
-export function ogImagePath(kind?: OgCardKind, slug?: string) {
-  return kind && slug ? `/og/cards/${kind}/${slug}.png` : DEFAULT_OG_IMAGE;
+/** Where the build writes a card. */
+export function ogCardFile(kind?: OgCardKind, slug?: string) {
+  return kind && slug ? `/og/cards/${kind}/${slug}.png` : "/og/cards/default.png";
 }
+
+/** The card URL that pages link. */
+export function ogImagePath(kind?: OgCardKind, slug?: string) {
+  return `${ogCardFile(kind, slug)}?v=${OG_CARD_VERSION}`;
+}
+
+export const DEFAULT_OG_IMAGE = ogImagePath();
