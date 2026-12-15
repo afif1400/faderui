@@ -67,3 +67,4 @@ export const inlineEdit = lazyPreview("components/inline-edit", () => import("./
 export const floatingDock = lazyPreview("components/floating-dock", () => import("./floating-dock.preview").then((m) => m.FloatingDockPreview));
 export const notificationStack = lazyPreview("components/notification-stack", () => import("./notification-stack.preview").then((m) => m.NotificationStackPreview));
 export const agentCursor = lazyPreview("components/agent-cursor", () => import("./agent-cursor.preview").then((m) => m.AgentCursorPreview));
+export const agentStatusBar = lazyPreview("components/agent-status-bar", () => import("./agent-status-bar.preview").then((m) => m.AgentStatusBarPreview));
