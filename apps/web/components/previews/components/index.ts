@@ -69,3 +69,4 @@ export const notificationStack = lazyPreview("components/notification-stack", ()
 export const codeBlock = lazyPreview("components/code-block", () => import("./code-block.preview").then((m) => m.CodeBlockPreview));
 export const alert = lazyPreview("components/alert", () => import("./alert.preview").then((m) => m.AlertPreview));
 export const badge = lazyPreview("components/badge", () => import("./badge.preview").then((m) => m.BadgePreview));
+export const breadcrumb = lazyPreview("components/breadcrumb", () => import("./breadcrumb.preview").then((m) => m.BreadcrumbPreview));
