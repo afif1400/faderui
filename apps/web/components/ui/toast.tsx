@@ -54,6 +54,9 @@ const CANCEL_CLASS = cn(
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
 );
 
+// UI SDK draws the toasts inside its own list, so the gap goes on that list: one on the region never reaches them.
+const REGION_OPEN_CLASS = "*:data-[slot=toast-list]:grid *:data-[slot=toast-list]:gap-2";
+
 const REGION_STACK_CLASS =
   "h-(--toast-front-height) data-expanded:h-[calc(var(--toast-stack-height)+(var(--toast-count)-1)*0.5rem)]";
 
@@ -113,7 +116,7 @@ export function ToastRegion({
           "fixed z-50 flex w-[min(calc(100vw-2rem),23rem)] flex-col gap-2 outline-none",
           SIDE_CLASSES[side],
           ALIGN_CLASSES[align],
-          !expanded && REGION_STACK_CLASS,
+          expanded ? REGION_OPEN_CLASS : REGION_STACK_CLASS,
         )}
       >
         {children ??

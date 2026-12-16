@@ -123,6 +123,12 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         type: "fixed",
+        text: "Toasts in the default stack now sit 8 px apart instead of touching.",
+        href: "/components/toast",
+        label: "Toast",
+      },
+      {
+        type: "fixed",
         text: "A Slider thumb now has an accessible name, Value by default, set with labels.thumb. A field label still wins.",
         href: "/components/slider",
         label: "Slider",
