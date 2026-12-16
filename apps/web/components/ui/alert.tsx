@@ -57,11 +57,9 @@ const alertPrimitive = definePrimitive({
   api: (context) => {
     const change = createChange(context);
     return {
-      /** Closes the alert, when it can be dismissed. */
+      /** Closes the alert. */
       dismiss: (event?: Event) => {
-        const { open, dismissible } = context.store.get();
-        if (!dismissible) throw new Error("This alert cannot be dismissed.");
-        if (!open) throw new Error("This alert is already dismissed.");
+        if (!context.store.get().open) throw new Error("This alert is already dismissed.");
         return change("open", false, { reason: event ? "close-press" : "imperative", event });
       },
     };
@@ -90,7 +88,25 @@ const alertPrimitive = definePrimitive({
       },
     }),
   }),
-  agent: { actions: ["dismiss"] },
+  agent: { actions: ["dismiss"], shown: (state) => state.dismissible },
+});
+
+type FixedAlertOptions = { open: boolean; tone: AlertTone; dismissible: boolean };
+const readAlert = ({ open, tone, dismissible }: FixedAlertOptions) => ({ open, tone, dismissible });
+
+// UI SDK fixes a primitive's actions when it is defined, so an alert that cannot
+// be dismissed answers an agent through this one, which has nothing to call. Both
+// sit on the same elements and `shown` picks one, so an alert can become dismissible
+// in place: a new element would lose the live region and the color change.
+const fixedAlertPrimitive = definePrimitive({
+  name: "alert",
+  options: { open: "boolean", tone: "string", dismissible: "boolean" },
+  controlled: ["open", "tone", "dismissible"],
+  state: readAlert,
+  sync: readAlert,
+  api: () => ({}),
+  slots: (slot) => ({ root: slot({}), title: slot({}), description: slot({}) }),
+  agent: { actions: [], shown: (state) => !state.dismissible },
 });
 
 const {
@@ -104,6 +120,12 @@ const {
   description: "div",
   dismiss: "button",
 });
+
+const {
+  Root: FixedRoot,
+  Title: FixedTitle,
+  Description: FixedDescription,
+} = createParts(fixedAlertPrimitive, { root: "div", title: "div", description: "div" });
 
 // Mixed into the card color, not transparent, so a patterned page never shows
 // through the text.
@@ -299,6 +321,9 @@ export function Alert({
         if (!next && !details.canceled) playDismiss();
       }}
       tabIndex={-1}
+      render={(part, state) => (
+        <FixedRoot {...part} open={state.open} tone={state.tone} dismissible={state.dismissible} />
+      )}
       className={(state) =>
         cn(
           "w-full outline-none transition-[margin-bottom] duration-(--accordion-exit-ms) ease-(--ease-fader-out) motion-reduce:transition-none",
@@ -343,14 +368,14 @@ export type AlertTitleProps = ComponentProps<"div">;
 
 /** Headline of an `Alert`; it also names the alert for an agent. */
 export function AlertTitle({ className, ...props }: AlertTitleProps) {
-  return <TitlePart {...props} className={cn("font-medium leading-5 text-foreground", className)} />;
+  return <TitlePart render={<FixedTitle />} {...props} className={cn("font-medium leading-5 text-foreground", className)} />;
 }
 
 export type AlertDescriptionProps = ComponentProps<"div">;
 
 /** Supporting text of an `Alert`. */
 export function AlertDescription({ className, ...props }: AlertDescriptionProps) {
-  return <DescriptionPart {...props} className={cn("leading-5 text-muted-foreground", className)} />;
+  return <DescriptionPart render={<FixedDescription />} {...props} className={cn("leading-5 text-muted-foreground", className)} />;
 }
 
 export type AlertActionsProps = ComponentProps<"div">;

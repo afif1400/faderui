@@ -81,7 +81,9 @@ describe("Badge", () => {
       { label: "Motion", count: null, removable: true },
       { label: "Sound", count: null, removable: true },
     ]);
-    expect(badges()[0]).toMatchObject({ tone: "info", actions: ["remove"] });
+    // Only a badge that can go offers its removal.
+    expect(badges()[0]).toMatchObject({ tone: "info", actions: [] });
+    expect(badges()[1]?.actions).toContain("remove");
 
     const removed = await act(() => agent.act({ steps: [{ ref: "Motion", action: "remove" }] }));
     expect(removed.ok).toBe(true);
@@ -90,8 +92,24 @@ describe("Badge", () => {
     expect(badges().map((entry) => entry.label)).toEqual(["Unread", "Design", "Sound"]);
 
     const refused = await act(() => agent.act({ steps: [{ ref: "Unread", action: "remove" }] }));
-    expect(refused.error?.message).toContain("cannot be removed");
+    expect(refused.error?.message).toContain("takes no remove now");
     expect(labels(container)).toContain("Unread");
+  });
+
+  test("the removal comes and goes with removable", () => {
+    const agent = createAgent();
+    const badges = () => agent.snapshot().filter((entry) => entry.component === "badge" && !entry.offPage);
+    const { rerender } = render(<Badge count={2}>Draft</Badge>);
+    expect(badges()).toMatchObject([{ label: "Draft", count: 2, removable: false, actions: [] }]);
+    rerender(
+      <Badge count={3} removable>
+        Draft
+      </Badge>,
+    );
+    expect(badges()).toMatchObject([{ label: "Draft", count: 3, removable: true }]);
+    expect(badges()[0]?.actions).toContain("remove");
+    rerender(<Badge count={3}>Draft</Badge>);
+    expect(badges()).toMatchObject([{ label: "Draft", count: 3, removable: false, actions: [] }]);
   });
 
   test("the app can keep a badge", async () => {

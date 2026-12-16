@@ -93,6 +93,8 @@ describe("Alert", () => {
       { label: "Payment failed", tone: "destructive", open: true, dismissible: false, buttons: ["Try again"] },
     ]);
     expect(alerts()[0]?.actions).toContain("dismiss");
+    // Its own button is all there is to do on the fixed one.
+    expect(alerts()[1]?.actions).toEqual(["press"]);
     const [storage, payment] = alerts();
     if (!storage || !payment) throw new Error("Expected two alerts in the agent snapshot");
 
@@ -104,8 +106,36 @@ describe("Alert", () => {
     const twice = await act(() => agent.act({ steps: [{ ref: storage.ref, action: "dismiss" }] }));
     expect(twice.error?.message).toContain("already dismissed");
     const refused = await act(() => agent.act({ steps: [{ ref: payment.ref, action: "dismiss" }] }));
-    expect(refused.error?.message).toContain("cannot be dismissed");
+    expect(refused.error?.message).toContain("takes no dismiss now");
     expect(getAllByRole("alert")[1]?.hasAttribute("data-open")).toBe(true);
+  });
+
+  test("becoming dismissible in place keeps the element and only then offers an agent the dismissal", async () => {
+    const agent = createAgent();
+    const ui = (done: boolean) => (
+      <Alert tone={done ? "success" : "info"} dismissible={done}>
+        <AlertTitle>{done ? "Upload finished" : "Uploading"}</AlertTitle>
+      </Alert>
+    );
+    const { container, rerender } = render(ui(false));
+    const alerts = () => agent.snapshot().filter((entry) => entry.component === "alert" && !entry.offPage);
+    const region = within(container).getByRole("status");
+    expect(alerts()).toHaveLength(1);
+    expect(alerts()[0]).toMatchObject({ label: "Uploading", open: true, dismissible: false, actions: [] });
+
+    rerender(ui(true));
+    expect(within(container).getByRole("status")).toBe(region);
+    expect(alerts()).toHaveLength(1);
+    expect(alerts()[0]).toMatchObject({ label: "Upload finished", tone: "success", dismissible: true });
+    expect(alerts()[0]?.actions).toContain("dismiss");
+    const done = await act(() => agent.act({ steps: [{ ref: "Upload finished", action: "dismiss" }] }));
+    expect(done.ok).toBe(true);
+    expect(region.hasAttribute("data-closed")).toBe(true);
+
+    // Dismissed stays dismissed when it stops being dismissible.
+    rerender(ui(false));
+    expect(alerts()).toHaveLength(1);
+    expect(alerts()[0]).toMatchObject({ open: false, dismissible: false, actions: [] });
   });
 
   test("the app can keep an alert open", async () => {

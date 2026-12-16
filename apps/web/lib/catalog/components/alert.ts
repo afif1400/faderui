@@ -37,7 +37,7 @@ export const alertMeta = defineCatalogItem({
       {
         question: "Can an agent dismiss every alert?",
         answer:
-          "Only one with dismissible set. Any other answers the agent with a clear refusal, and your onOpenChange can cancel a dismissal too.",
+          "Only one with dismissible set. Any other is there for the agent to read, with no dismiss among its actions, and your onOpenChange can cancel a dismissal too.",
       },
     ],
   },

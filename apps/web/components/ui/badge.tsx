@@ -33,70 +33,70 @@ type BadgePrimitiveOptions = {
   onRemove?: (value: undefined, details: BadgeRemoveDetails) => void;
 };
 
-const badgePrimitive = definePrimitive({
-  name: "badge",
-  options: { count: "number", tone: "string", removable: "boolean", onRemove: "callback" },
-  controlled: ["count", "tone", "removable"],
-  state: (options: BadgePrimitiveOptions) => ({
-    count: options.count ?? null,
-    tone: options.tone,
-    removable: options.removable,
-    removed: false,
-  }),
-  sync: (options: BadgePrimitiveOptions) => ({
-    count: options.count ?? null,
-    tone: options.tone,
-    removable: options.removable,
-  }),
-  api: (context) => ({
-    /** Takes the badge off the page, when it is removable. */
-    remove: (event?: Event) => {
-      const { removable, removed } = context.store.get();
-      if (!removable) throw new Error("This badge cannot be removed.");
-      if (removed) throw new Error("This badge is already removed.");
-      const canceled = dispatch(context, "onRemove", undefined, {
-        reason: event ? "close-press" : "imperative",
-        event,
-      });
-      if (canceled) throw new Error("The app kept this badge.");
-      context.store.set({ removed: true });
-    },
-  }),
-  slots: (slot) => ({
-    root: slot({
-      state: (state) => ({ count: state.count, removed: state.removed, removable: state.removable }),
-      attrs: (state) => ({
-        "data-tone": state.tone,
-        "data-removed": state.removed ? "" : undefined,
-      }),
+const defineBadge = (actions: "remove"[]) =>
+  definePrimitive({
+    name: "badge",
+    options: { count: "number", tone: "string", removable: "boolean", onRemove: "callback" },
+    controlled: ["count", "tone", "removable"],
+    state: (options: BadgePrimitiveOptions) => ({
+      count: options.count ?? null,
+      tone: options.tone,
+      removable: options.removable,
+      removed: false,
     }),
-    label: slot({
-      attrs: (_state, part) => ({ id: `${part.id}-label` }),
+    sync: (options: BadgePrimitiveOptions) => ({
+      count: options.count ?? null,
+      tone: options.tone,
+      removable: options.removable,
     }),
-    remove: slot({
-      // Named "Remove" plus the badge's own label, so ten badges are ten names.
-      attrs: (_state, part) => ({
-        type: "button",
-        id: `${part.id}-remove`,
-        "aria-labelledby": `${part.id}-remove ${part.id}-label`,
-      }),
-      press: ({ api }, event) => {
-        try {
-          api.remove(event);
-        } catch {
-          // Kept by the app, or a second press while it leaves. The reason is for an agent.
-        }
+    api: (context) => ({
+      /** Takes the badge off the page. */
+      remove: (event?: Event) => {
+        if (context.store.get().removed) throw new Error("This badge is already removed.");
+        const canceled = dispatch(context, "onRemove", undefined, {
+          reason: event ? "close-press" : "imperative",
+          event,
+        });
+        if (canceled) throw new Error("The app kept this badge.");
+        context.store.set({ removed: true });
       },
     }),
-  }),
-  agent: { actions: ["remove"] },
-});
+    slots: (slot) => ({
+      root: slot({
+        state: (state) => ({ count: state.count, removed: state.removed, removable: state.removable }),
+        attrs: (state) => ({
+          "data-tone": state.tone,
+          "data-removed": state.removed ? "" : undefined,
+        }),
+      }),
+      label: slot({
+        attrs: (_state, part) => ({ id: `${part.id}-label` }),
+      }),
+      remove: slot({
+        // Named "Remove" plus the badge's own label, so ten badges are ten names.
+        attrs: (_state, part) => ({
+          type: "button",
+          id: `${part.id}-remove`,
+          "aria-labelledby": `${part.id}-remove ${part.id}-label`,
+        }),
+        press: ({ api }, event) => {
+          try {
+            api.remove(event);
+          } catch {
+            // Kept by the app, or a second press while it leaves. The reason is for an agent.
+          }
+        },
+      }),
+    }),
+    agent: { actions },
+  });
 
-const {
-  Root: BadgeRoot,
-  Label: LabelPart,
-  Remove: RemovePart,
-} = createParts(badgePrimitive, { root: "span", label: "span", remove: "button" });
+const BADGE_TAGS = { root: "span", label: "span", remove: "button" } as const;
+
+// UI SDK fixes a primitive's actions when it is defined. So there are two that
+// differ in nothing else, and an agent is only offered a removal that can happen.
+const FixedBadge = createParts(defineBadge([]), BADGE_TAGS);
+const RemovableBadge = createParts(defineBadge(["remove"]), BADGE_TAGS);
 
 // A tone's text leans toward the page's text color, so thin type keeps its contrast on a tint.
 const TEXT_CLASSES: Record<BadgeTone, string> = {
@@ -228,10 +228,12 @@ export function Badge({
 
   if (gone) return null;
 
+  // A badge on its way out stays the kind it was, so it can finish leaving.
+  const Parts = removable || leaving ? RemovableBadge : FixedBadge;
   const shown = count === undefined ? "" : count > max ? `${max}+` : String(count);
 
   return (
-    <BadgeRoot
+    <Parts.Root
       {...props}
       count={count}
       tone={tone}
@@ -279,7 +281,7 @@ export function Badge({
           className={cn("size-1.5 shrink-0 rounded-full bg-current", tone === "neutral" && "opacity-60")}
         />
       ) : null}
-      <LabelPart>{children}</LabelPart>
+      <Parts.Label>{children}</Parts.Label>
       {count !== undefined ? (
         <span
           className={cn(
@@ -306,7 +308,7 @@ export function Badge({
         </span>
       ) : null}
       {removable ? (
-        <RemovePart
+        <Parts.Remove
           className={cn(
             // The circle is small; the pseudo-element makes the press area 24 px.
             "relative -mr-1 inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full after:absolute after:-inset-1",
@@ -317,8 +319,8 @@ export function Badge({
         >
           <span className="sr-only">{t("remove")}</span>
           <X aria-hidden="true" className="size-3" strokeWidth={2.25} />
-        </RemovePart>
+        </Parts.Remove>
       ) : null}
-    </BadgeRoot>
+    </Parts.Root>
   );
 }
