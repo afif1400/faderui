@@ -194,7 +194,7 @@ const SETTLE_MS = 400;
 export type AgentConfirmPlacement = "bottom" | "inline";
 
 export type AgentConfirmProps = Omit<ComponentProps<"div">, "children"> & {
-  /** Link to the agent, from `createAgentConfirm`. */
+  /** Link to the agent, from `createAgentConfirm({ when })`, made once beside the bridge. Pass its `allow` to `createAgent`. Steps marked with `data-agent-confirm` always ask, and `when(step)` returns true for other steps that should ask too. */
   controller: AgentConfirmController;
   /** `bottom` floats over the page and open dialogs, `inline` sits where you render it. Default: "bottom" */
   placement?: AgentConfirmPlacement;
