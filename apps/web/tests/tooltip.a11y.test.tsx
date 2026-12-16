@@ -10,6 +10,7 @@ import {
   TooltipShortcut,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import { getComponentProps } from "@/lib/props-extractor";
 
 afterEach(cleanup);
 
@@ -61,5 +62,33 @@ describe("Tooltip", () => {
     );
     expect(closed.ok).toBe(true);
     expect(tooltip?.hasAttribute("data-closed")).toBe(true);
+  });
+
+  test("takes className as a function of its state on every part", () => {
+    render(
+      <Tooltip shortcut="mod+d" defaultOpen>
+        <TooltipTrigger className={(state) => (state.open ? "fn-trigger-open" : "fn-trigger")}>
+          Bookmark
+        </TooltipTrigger>
+        <TooltipContent className={(state) => (state.open ? "fn-content-open" : "fn-content")}>
+          <TooltipArrow className={() => "fn-arrow"} />
+          Save
+          <TooltipShortcut className={() => "fn-shortcut"} />
+        </TooltipContent>
+      </Tooltip>,
+    );
+    expect(document.querySelector(".fn-trigger-open")?.className).toContain("rounded-full");
+    expect(document.querySelector(".fn-content-open")?.className).toContain("rounded-lg");
+    expect(document.querySelector(".fn-arrow")?.className).toContain("rotate-45");
+    expect(document.querySelector(".fn-shortcut")?.className).toContain("font-mono");
+  });
+
+  test("documents the default gap the component really uses", () => {
+    const content = getComponentProps("components/ui/tooltip.tsx").find(
+      (component) => component.displayName === "TooltipContent",
+    );
+    const sideOffset = content?.props.find((prop) => prop.name === "sideOffset");
+    expect(sideOffset?.defaultValue).toBe("6");
+    expect(sideOffset?.description).not.toContain("4");
   });
 });

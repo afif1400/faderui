@@ -40,7 +40,7 @@ export const tooltipMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-10" },
+  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-16" },
   picker: [
     {
       ask: "A brief hover or focus hint with an optional shortcut",
