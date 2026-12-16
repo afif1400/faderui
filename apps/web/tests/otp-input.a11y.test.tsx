@@ -62,4 +62,19 @@ describe("OTPInput", () => {
     expect(clearRes.ok).toBe(true);
     expect(input.value).toBe("");
   });
+
+  test("takes className as a function of its state on every part", () => {
+    render(
+      <OTPInput aria-label="Code" maxLength={1} className={() => "fn-root"}>
+        <OTPInputGroup className={() => "fn-group"}>
+          <OTPInputSlot index={0} className={() => "fn-slot"} />
+        </OTPInputGroup>
+        <OTPInputSeparator className={() => "fn-separator"} />
+      </OTPInput>,
+    );
+
+    for (const part of ["root", "group", "slot", "separator"]) {
+      expect(document.querySelector(`.fn-${part}`), part).toBeTruthy();
+    }
+  });
 });
