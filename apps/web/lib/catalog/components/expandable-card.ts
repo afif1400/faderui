@@ -41,4 +41,11 @@ export const expandableCardMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  picker: [
+    {
+      ask: "a card that expands in place to show more detail",
+      install: ["expandable-card"],
+      avoid: "Avoid `accordion` for a single card; it is for a stacked list of sections.",
+    },
+  ],
 });

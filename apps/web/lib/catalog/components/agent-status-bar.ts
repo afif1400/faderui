@@ -52,4 +52,11 @@ export const agentStatusBarMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  picker: [
+    {
+      ask: "show what an AI agent is doing now, with a Stop button",
+      install: ["agent-status-bar"],
+      avoid: "Avoid `save-indicator` for agent state; it is for autosave. Use `agent-cursor` to point at the control being changed.",
+    },
+  ],
 });

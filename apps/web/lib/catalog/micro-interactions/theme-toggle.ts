@@ -52,4 +52,11 @@ export const themeToggleMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  picker: [
+    {
+      ask: "a light, dark and system theme switch",
+      install: ["theme-toggle"],
+      avoid: "Avoid a plain `switch` for theme; it has no system option.",
+    },
+  ],
 });

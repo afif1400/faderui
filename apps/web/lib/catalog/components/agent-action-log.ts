@@ -62,4 +62,11 @@ export const agentActionLogMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  picker: [
+    {
+      ask: "agent activity log, undo what the AI changed, history of agent and human changes",
+      install: ["agent-action-log"],
+      avoid: "Avoid `timeline` for live page changes; it shows events you pass in and cannot undo them.",
+    },
+  ],
 });

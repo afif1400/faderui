@@ -67,4 +67,11 @@ export const agentPermissionsMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  picker: [
+    {
+      ask: "agent permissions, what the AI may touch, allow ask deny per control",
+      install: ["agent-permissions", "agent-confirm"],
+      avoid: "Avoid hand-building switches for agent access; they do not enforce anything on the agent bridge.",
+    },
+  ],
 });

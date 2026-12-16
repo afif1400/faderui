@@ -46,4 +46,11 @@ export const badgeMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  picker: [
+    {
+      ask: "a small label, tag or count, with optional remove",
+      install: ["badge"],
+      avoid: "Avoid `status-dot` for labels and counts; it is for live presence.",
+    },
+  ],
 });

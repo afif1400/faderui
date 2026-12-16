@@ -41,4 +41,11 @@ export const statCardMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  picker: [
+    {
+      ask: "a KPI or metric tile with a change figure and sparkline",
+      install: ["stat-card"],
+      avoid: "Avoid `meter` for a headline number; it shows a value inside a range.",
+    },
+  ],
 });

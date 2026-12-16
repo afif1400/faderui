@@ -53,4 +53,11 @@ export const codeBlockMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  picker: [
+    {
+      ask: "code with copy, file tabs, line numbers or marked lines",
+      install: ["code-block"],
+      avoid: "Avoid `tabs` for code files; use it for panels that are not code.",
+    },
+  ],
 });

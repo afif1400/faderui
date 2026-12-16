@@ -47,11 +47,20 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | User asks for | Install `@faderui/...` | Avoid |
 | --- | --- | --- |
 | A stacked list of expandable FAQ or settings sections | `accordion` | Use `collapsible` for a single standalone disclosure section. |
+| agent activity log, undo what the AI changed, history of agent and human changes | `agent-action-log` | Avoid `timeline` for live page changes; it shows events you pass in and cannot undo them. |
+| approve an agent's step, human in the loop, confirm before the AI pays, sends or deletes | `agent-confirm` | Avoid `alert-dialog` for an agent's step; it confirms the person's own action and does not answer the agent bridge. |
+| show a person where an AI agent is acting on the live page, agent cursor, agent presence | `agent-cursor` | Avoid `tool-call-card` for this; it lists calls in a chat. Use `agent-status-bar` for the state of the whole turn. |
+| agent permissions, what the AI may touch, allow ask deny per control | `agent-permissions`, `agent-confirm` | Avoid hand-building switches for agent access; they do not enforce anything on the agent bridge. |
+| show what an AI agent is doing now, with a Stop button | `agent-status-bar` | Avoid `save-indicator` for agent state; it is for autosave. Use `agent-cursor` to point at the control being changed. |
 | AI chat input, prompt composer, message box with attachments | `ai-prompt-input` | Avoid bare `textarea` when you need attachment chips and send/stop morphing. |
+| an inline message about a problem, a warning or good news | `alert` | Avoid `toast` for a message that must stay on the page, and `alert-dialog` unless you are asking for confirmation. |
 | A confirmation dialog for destructive or irreversible actions | `alert-dialog` | Use `dialog` for general modals and `hold-to-confirm` for inline hold confirmations. |
 | AI artifact panel, split code and preview workbench with version switcher | `artifact-split-view` | Avoid manually wiring `resizable` and `segmented-control` for code/preview artifact panels. |
 | A freeform text input with filtered autocomplete suggestions | `autocomplete` | Use `combobox` when values must come from a known option set. |
+| a small label, tag or count, with optional remove | `badge` | Avoid `status-dot` for labels and counts; it is for live presence. |
+| a trail that shows where the page sits, breadcrumbs | `breadcrumb` | Avoid `pagination` for a path; it moves between pages of one list. |
 | A button with press motion and async loading state | `button` | Use `copy-button` for clipboard copy and `like-button` for stateful favorites. |
+| code with copy, file tabs, line numbers or marked lines | `code-block` | Avoid `tabs` for code files; use it for panels that are not code. |
 | A color picker with 2D color area, hue/alpha sliders, and swatches | `color-picker` | Use `slider` for generic numeric ranges. |
 | A searchable single- or multi-select dropdown with chips | `combobox` | Use `select` for short fixed option lists without typing and `autocomplete` for freeform text. |
 | A searchable command palette or quick-jump launcher | `command`, `dialog` | Use `combobox` for form option selection and `autocomplete` for freeform text suggestions. |
@@ -59,6 +68,8 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | A date or date-range picker with a popup calendar | `date-picker` | Use `date-input` for keyboard-only segmented entry and `calendar` for an inline always-visible calendar. |
 | A modal dialog for focused tasks or forms | `dialog` | Use `toast` for non-blocking status notifications. |
 | A slide-over sheet or draggable bottom drawer | `drawer` | Use `dialog` for centered modal forms. |
+| what a list or search shows when it has nothing, empty state | `empty-state` | Avoid `alert` for an empty list; it is for a problem on a page that has content. |
+| a card that expands in place to show more detail | `expandable-card` | Avoid `accordion` for a single card; it is for a stacked list of sections. |
 | floating dock, macOS-style magnified action bar, icon toolbar with tooltips | `floating-dock` | Avoid `toolbar` or `menubar` when you want a floating icon dock with pointer spring magnification. |
 | An interactive image cropper with zoom, rotation, aspect ratio, and export helper | `image-cropper` | Use `file-input` for file selection and drag-and-drop uploads. |
 | inline edit, click-to-edit heading or title, rename text in place | `inline-edit` | Avoid bare `input` when a heading or label should read like static text until clicked. |
@@ -68,8 +79,11 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | AI thinking indicator, chain-of-thought disclosure, reasoning steps | `reasoning-trace` | Avoid plain `collapsible` or `accordion` when displaying timed AI thinking steps. |
 | A compact segmented pill switcher with a gliding active indicator | `segmented-control` | Use `tabs` when each option reveals its own content panel and `radio` for vertical form lists. |
 | A dropdown select menu to pick from options | `select` | Use `tabs` for switching between visible views in place. |
+| a loading placeholder in the shape of the content | `skeleton` | Avoid `spinner` when you know the shape of what is loading. |
 | A single- or dual-thumb range slider with keyboard stepping | `slider` | Use `number-input` for exact numeric typing and `meter` for read-only threshold gauges. |
 | sortable list, drag-and-drop list, reorderable rows with keyboard support | `sortable-list` | Avoid plain `listbox` when users need to reorder items rather than pick a value. |
+| a small loading indicator for work with no known length | `spinner` | Avoid `spinner` when you know how far along the work is; use `progress`. |
+| a KPI or metric tile with a change figure and sparkline | `stat-card` | Avoid `meter` for a headline number; it shows a value inside a range. |
 | stepper, multi-step wizard bar, horizontal or vertical workflow steps | `stepper` | Avoid `progress` or `timeline` when users need clickable workflow steps with completion state. |
 | AI streaming text, token reveal, LLM response typewriter with pause and skip | `streaming-text` | Avoid unguarded setInterval typewriter effects that ignore prefers-reduced-motion. |
 | An on/off toggle switch for settings | `switch` | Use `like-button` for social favorites or `button` for one-shot actions. |
@@ -89,6 +103,7 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | A submit or save button that morphs through loading, success, and error states | `morph-button` | Use `button` for a plain action and `hold-to-confirm` for destructive confirmations. |
 | A drag-to-scrub number field for an inspector or studio panel | `scrub-number` | Use `number-input` for a typed field with plus and minus buttons and `slider` for a visible track. |
 | A field that records a keyboard shortcut or hotkey chord | `shortcut-recorder` | Use `input` for free text and `command` for running commands by keyboard. |
+| a light, dark and system theme switch | `theme-toggle` | Avoid a plain `switch` for theme; it has no system option. |
 | A crisp synthesized UI button click sound with zero audio files | `click` | Use `tick` for slider detents and `snap` for toggles or checkboxes. |
 | A bright two-note Web Audio success chime for completed tasks | `success-chime` | Use `confirm` for subtle single confirmations and `notify` for neutral alerts. |
 

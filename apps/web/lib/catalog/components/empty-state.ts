@@ -45,4 +45,11 @@ export const emptyStateMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  picker: [
+    {
+      ask: "what a list or search shows when it has nothing, empty state",
+      install: ["empty-state"],
+      avoid: "Avoid `alert` for an empty list; it is for a problem on a page that has content.",
+    },
+  ],
 });

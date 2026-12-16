@@ -2,6 +2,104 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    date: "2026-12-16",
+    title: "Agent-side pieces and ten everyday components",
+    summary:
+      "Five components that show a person what an agent is doing on the live page and let them steer it, plus ten everyday pieces. Each one gives the UI SDK agent bridge an entry of its own.",
+    items: [
+      {
+        type: "new",
+        text: "Added Agent Cursor, an on-page cursor that glides to each control an AI agent changes or presses, rings it, and says what happened.",
+        href: "/components/agent-cursor",
+        label: "Agent Cursor",
+      },
+      {
+        type: "new",
+        text: "Added Agent Status Bar, a pill that shows what an AI agent is doing, when it waits for you, and a Stop button that ends the turn.",
+        href: "/components/agent-status-bar",
+        label: "Agent Status Bar",
+      },
+      {
+        type: "new",
+        text: "Added Agent Action Log, a live list of what an agent, a person and the app changed and which buttons the agent pressed, with step back and forward and undo for only the agent's changes.",
+        href: "/components/agent-action-log",
+        label: "Agent Action Log",
+      },
+      {
+        type: "new",
+        text: "Added Agent Confirm, an on-page banner that holds an agent's step until a person allows or denies it.",
+        href: "/components/agent-confirm",
+        label: "Agent Confirm",
+      },
+      {
+        type: "new",
+        text: "Added Agent Permissions, a panel where a person sets Allow, Ask or Deny for each control an agent can use.",
+        href: "/components/agent-permissions",
+        label: "Agent Permissions",
+      },
+      {
+        type: "new",
+        text: "Added Code Block with file tabs, copy, line numbers, marked lines that glide, a fold for long files, optional Shiki highlighting that follows the theme, and UI SDK agent actions.",
+        href: "/components/code-block",
+        label: "Code Block",
+      },
+      {
+        type: "new",
+        text: "Added Alert, an inline callout in four tones with an icon that draws itself, a dismiss that folds the space away, and UI SDK agent actions.",
+        href: "/components/alert",
+        label: "Alert",
+      },
+      {
+        type: "new",
+        text: "Added Badge with five tones, three variants, a rolling count, a remove that closes its gap, and UI SDK agent actions.",
+        href: "/components/badge",
+        label: "Badge",
+      },
+      {
+        type: "new",
+        text: "Added Breadcrumb with router links, a menu for the middle of long paths, crumbs that slide as you move, and UI SDK agent actions.",
+        href: "/components/breadcrumb",
+        label: "Breadcrumb",
+      },
+      {
+        type: "new",
+        text: "Added Empty State with an icon on a small mixing desk or your own picture, a title, help text and actions that arrive in order, and UI SDK agent actions.",
+        href: "/components/empty-state",
+        label: "Empty State",
+      },
+      {
+        type: "new",
+        text: "Added Skeleton with one beam of light crossing every shape, a soft hand-over to the real content, and a loading state agents can read.",
+        href: "/components/skeleton",
+        label: "Skeleton",
+      },
+      {
+        type: "new",
+        text: "Added Spinner, three small faders riding in turn, with a still glyph under reduced motion and a pending label agents can read.",
+        href: "/components/spinner",
+        label: "Spinner",
+      },
+      {
+        type: "new",
+        text: "Added Stat Card with rolling digits, a change figure with direction and tone, an inline trend line, and values agents can read.",
+        href: "/components/stat-card",
+        label: "Stat Card",
+      },
+      {
+        type: "new",
+        text: "Added Theme Toggle for light, system and dark, with a thumb that turns from sun to crescent, an optional reveal that opens the new theme across the page, and a value agents can set.",
+        href: "/micro-interactions/theme-toggle",
+        label: "Theme Toggle",
+      },
+      {
+        type: "new",
+        text: "Added Expandable Card, which grows over what follows it so the page never shifts, closes on Escape, and can be opened and closed by an agent.",
+        href: "/components/expandable-card",
+        label: "Expandable Card",
+      },
+    ],
+  },
+  {
     date: "2026-12-15",
     title: "A new home page and one control shape",
     summary:

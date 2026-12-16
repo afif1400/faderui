@@ -52,4 +52,11 @@ export const agentConfirmMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  picker: [
+    {
+      ask: "approve an agent's step, human in the loop, confirm before the AI pays, sends or deletes",
+      install: ["agent-confirm"],
+      avoid: "Avoid `alert-dialog` for an agent's step; it confirms the person's own action and does not answer the agent bridge.",
+    },
+  ],
 });
