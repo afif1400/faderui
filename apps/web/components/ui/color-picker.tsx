@@ -26,6 +26,7 @@ import {
   useState,
 } from "react";
 import {
+  createPopoverController,
   Popover,
   PopoverContent,
   type PopoverContentProps,
@@ -37,6 +38,8 @@ import { useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { withClasses } from "@/lib/with-classes";
+
+export { createPopoverController };
 
 /** Stable color editing spaces supported by `ColorPicker`. */
 export type ColorPickerSpace = "hsv" | "hsl" | "srgb" | "oklch";
@@ -83,7 +86,22 @@ export const colorPickerMessages = {
   green: "Green",
   blue: "Blue",
   alpha: "Alpha",
+  areaThumb: "{x} and {y}",
 };
+
+/** Each space's channels: the area's across, the area's up, and the one a slider or input edits by default. */
+const SPACE_CHANNELS: Record<ColorPickerSpace, [ColorPickerChannel, ColorPickerChannel, ColorPickerChannel]> = {
+  hsv: ["saturation", "brightness", "hue"],
+  hsl: ["saturation", "lightness", "hue"],
+  srgb: ["red", "green", "blue"],
+  oklch: ["chroma", "lightness", "hue"],
+};
+
+/** The channel a part edits: UI SDK uses the slider's default for one the space does not have. */
+function channelIn(space: ColorPickerSpace, channel: ColorPickerChannel): ColorPickerChannel {
+  const channels = SPACE_CHANNELS[space];
+  return channel === "alpha" || channels.includes(channel) ? channel : channels[2];
+}
 
 const CHECKERBOARD_BG =
   "repeating-conic-gradient(var(--surface-3) 0% 25%, var(--card) 0% 50%)";
@@ -101,10 +119,17 @@ function withStyle<State>(
 type ColorPickerContextValue = {
   labels?: Partial<typeof colorPickerMessages>;
   color?: string;
-  space?: ColorPickerSpace;
+  space: ColorPickerSpace;
 };
 
-const ColorPickerContext = createContext<ColorPickerContextValue>({});
+const ColorPickerContext = createContext<ColorPickerContextValue>({ space: "hsv" });
+
+/** The channels of the area or slider around a thumb, so the thumb can name them. */
+const ColorPickerAxesContext = createContext<{
+  x?: ColorPickerChannel;
+  y?: ColorPickerChannel;
+  channel?: ColorPickerChannel;
+}>({});
 
 /** Whether the picker is disabled, by itself, its field, or a fieldset. */
 const ColorPickerDisabledContext = createContext(false);
@@ -119,9 +144,9 @@ export type ColorPickerProps = Omit<
   format?: ColorPickerFormat;
   /** Gamut boundary for clamping colors, or `false` to disable clamping. Default: "srgb" */
   gamut?: ColorPickerGamut | false;
-  /** Play subtle pitch-mapped tick audio when picking or dragging colors. Default: false */
+  /** Play a quiet tick when picking or dragging colors. Default: false */
   sound?: boolean;
-  /** Localized accessible label overrides for inputs, swatches, trigger, and eye dropper. */
+  /** Localized accessible label overrides for the thumbs, inputs, swatches, trigger, and eye dropper. The thumbs' spoken values stay in English unless you pass `aria-valuetext` to them. */
   labels?: Partial<typeof colorPickerMessages>;
 };
 
@@ -214,19 +239,25 @@ export type ColorPickerAreaProps = Omit<ComponentProps<typeof UiColorPickerArea>
 };
 
 /** Interactive 2D color surface for dragging two channels simultaneously. */
-export function ColorPickerArea({ className, style, ...props }: ColorPickerAreaProps) {
+export function ColorPickerArea({ x, y, className, style, ...props }: ColorPickerAreaProps) {
+  const axes = useMemo(() => ({ x, y }), [x, y]);
+
   return (
-    <UiColorPickerArea
-      {...props}
-      style={withStyle(style, {
-        background: "var(--color-area-background)",
-      })}
-      className={withClasses(
-        className,
-        "relative h-40 w-full cursor-crosshair touch-none select-none rounded-xl border border-border bg-surface-2 shadow-inner",
-        "data-[disabled]:cursor-not-allowed",
-      )}
-    />
+    <ColorPickerAxesContext.Provider value={axes}>
+      <UiColorPickerArea
+        {...props}
+        x={x}
+        y={y}
+        style={withStyle(style, {
+          background: "var(--color-area-background)",
+        })}
+        className={withClasses(
+          className,
+          "relative h-40 w-full cursor-crosshair touch-none select-none rounded-xl border border-border bg-surface-2 shadow-inner",
+          "data-[disabled]:cursor-not-allowed",
+        )}
+      />
+    </ColorPickerAxesContext.Provider>
   );
 }
 
@@ -261,10 +292,28 @@ export type ColorPickerAreaThumbProps = Omit<
 };
 
 /** Draggable thumb indicator positioned over `ColorPickerArea`. */
-export function ColorPickerAreaThumb({ className, style, ...props }: ColorPickerAreaThumbProps) {
+export function ColorPickerAreaThumb({
+  x: xProp,
+  y: yProp,
+  className,
+  style,
+  "aria-label": ariaLabel,
+  ...props
+}: ColorPickerAreaThumbProps) {
+  const { labels, space } = useContext(ColorPickerContext);
+  const axes = useContext(ColorPickerAxesContext);
+  const t = useMessages("color-picker", colorPickerMessages, labels);
+  const x = channelIn(space, xProp ?? axes.x ?? SPACE_CHANNELS[space][0]);
+  const y = channelIn(space, yProp ?? axes.y ?? SPACE_CHANNELS[space][1]);
+  // English writes the second name in lower case. Other languages keep their own, as German does.
+  const yName = t(y) === colorPickerMessages[y] ? t(y).toLowerCase() : t(y);
+
   return (
     <UiColorPickerAreaThumb
       {...props}
+      x={xProp}
+      y={yProp}
+      aria-label={ariaLabel ?? t("areaThumb", { x: t(x), y: yName })}
       style={withStyle(style, {
         backgroundColor: "var(--color-picker-color)",
       })}
@@ -297,23 +346,27 @@ export function ColorPickerSlider({
   style,
   ...props
 }: ColorPickerSliderProps) {
+  const axes = useMemo(() => ({ channel }), [channel]);
+
   return (
-    <UiColorPickerSlider
-      {...props}
-      channel={channel}
-      orientation={orientation}
-      style={withStyle(style, {
-        backgroundImage: `var(--color-slider-background), ${CHECKERBOARD_BG}`,
-        backgroundSize: "100% 100%, 8px 8px",
-      })}
-      className={withClasses(
-        className,
-        "relative cursor-pointer touch-none select-none rounded-full border border-border shadow-inner",
-        "data-[orientation=horizontal]:h-3.5 data-[orientation=horizontal]:w-full",
-        "data-[orientation=vertical]:h-40 data-[orientation=vertical]:w-3.5",
-        "data-[disabled]:cursor-not-allowed",
-      )}
-    />
+    <ColorPickerAxesContext.Provider value={axes}>
+      <UiColorPickerSlider
+        {...props}
+        channel={channel}
+        orientation={orientation}
+        style={withStyle(style, {
+          backgroundImage: `var(--color-slider-background), ${CHECKERBOARD_BG}`,
+          backgroundSize: "100% 100%, 8px 8px",
+        })}
+        className={withClasses(
+          className,
+          "relative cursor-pointer touch-none select-none rounded-full border border-border shadow-inner",
+          "data-[orientation=horizontal]:h-3.5 data-[orientation=horizontal]:w-full",
+          "data-[orientation=vertical]:h-40 data-[orientation=vertical]:w-3.5",
+          "data-[disabled]:cursor-not-allowed",
+        )}
+      />
+    </ColorPickerAxesContext.Provider>
   );
 }
 
@@ -327,13 +380,22 @@ export type ColorPickerSliderThumbProps = Omit<
 
 /** Draggable handle positioned along `ColorPickerSlider`. */
 export function ColorPickerSliderThumb({
+  channel: channelProp,
   className,
   style,
+  "aria-label": ariaLabel,
   ...props
 }: ColorPickerSliderThumbProps) {
+  const { labels, space } = useContext(ColorPickerContext);
+  const axes = useContext(ColorPickerAxesContext);
+  const t = useMessages("color-picker", colorPickerMessages, labels);
+  const channel = channelIn(space, channelProp ?? axes.channel ?? SPACE_CHANNELS[space][2]);
+
   return (
     <UiColorPickerSliderThumb
       {...props}
+      channel={channelProp}
+      aria-label={ariaLabel ?? t(channel)}
       style={withStyle(style, {
         backgroundColor: "var(--color-picker-color)",
       })}
@@ -421,7 +483,7 @@ export function ColorPickerChannelInput({
 }: ColorPickerChannelInputProps) {
   const { labels: inheritedLabels, space } = useContext(ColorPickerContext);
   const t = useMessages("color-picker", colorPickerMessages, labels ?? inheritedLabels);
-  const channel = channelProp ?? (space === "srgb" ? "blue" : "hue");
+  const channel = channelIn(space, channelProp ?? SPACE_CHANNELS[space][2]);
 
   return (
     <UiColorPickerChannelInput
