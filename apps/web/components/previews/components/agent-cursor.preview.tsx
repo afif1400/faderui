@@ -3,7 +3,7 @@
 import { type AgentStep, createAgent } from "@ui-sdk/react/agent";
 import { Play } from "lucide-react";
 import { useEffect, useState } from "react";
-import { AgentCursor } from "@/components/ui/agent-cursor";
+import { AgentCursor, allowWithCursor } from "@/components/ui/agent-cursor";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
@@ -25,6 +25,7 @@ const TURNS: AgentStep[][] = [
     { ref: "Region", action: "setValue", args: ["Europe"] },
     { ref: "Deploy previews", action: "setChecked", args: [true] },
     { ref: "Memory limit", action: "setValue", args: [768] },
+    { ref: "Clear cache", action: "press" },
   ],
   [
     { ref: "Memory limit", action: "setValue", args: [256] },
@@ -33,22 +34,28 @@ const TURNS: AgentStep[][] = [
   ],
 ];
 
+/**
+ * Runs before each step, so a short wait here lets a person follow along, longer
+ * before a press. A step marked `data-agent-confirm` is refused. The wrapper lets
+ * the cursor see presses.
+ */
+const allow = allowWithCursor(
+  ({ action, confirm }) =>
+    new Promise((resolve) => setTimeout(() => resolve(!confirm), action === "press" ? 1600 : 750)),
+);
+
 let bridge: Agent | null = null;
 
-/**
- * One bridge for the page. `allow` runs before each step, so a short wait there
- * lets a person follow along. A step marked `data-agent-confirm` is refused.
- */
+/** One bridge for the page. */
 function getAgent() {
-  bridge ??= createAgent({
-    allow: ({ confirm }) => new Promise((resolve) => setTimeout(() => resolve(!confirm), 750)),
-  });
+  bridge ??= createAgent({ allow });
   return bridge;
 }
 
 export function AgentCursorPreview() {
   const [agent, setAgent] = useState<Agent | null>(null);
   const [turn, setTurn] = useState(0);
+  const [cache, setCache] = useState(312);
 
   useEffect(() => setAgent(getAgent()), []);
 
@@ -60,12 +67,13 @@ export function AgentCursorPreview() {
 
   return (
     <div className="flex w-full max-w-sm flex-col items-center gap-5">
-      <AgentCursor agent={agent} />
+      <AgentCursor agent={agent} steps={allow} />
 
       <div className="flex w-full flex-col gap-5 rounded-2xl border border-border bg-card p-5 shadow-xs">
         <Field>
           <FieldLabel>Region</FieldLabel>
-          <Select items={REGIONS} defaultValue="us">
+          {/* Each region keeps a cache of its own. */}
+          <Select items={REGIONS} defaultValue="us" onValueChange={() => setCache(312)}>
             <SelectTrigger />
             <SelectContent>
               {REGIONS.map((region) => (
@@ -95,6 +103,13 @@ export function AgentCursorPreview() {
         <div className="flex items-center justify-between gap-4">
           <Label htmlFor="agent-cursor-previews">Deploy previews</Label>
           <Switch id="agent-cursor-previews" />
+        </div>
+
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-sm text-muted-foreground tabular-nums">{cache} MB cached</span>
+          <Button variant="outline" size="sm" onClick={() => setCache(0)}>
+            Clear cache
+          </Button>
         </div>
       </div>
 

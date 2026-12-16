@@ -1,7 +1,7 @@
 "use client";
 
-import { bindPersistentLayer, definePrimitive, supportsTopLayer } from "@ui-sdk/core";
-import type { createAgent } from "@ui-sdk/react/agent";
+import { bindPersistentLayer, definePrimitive, dispatch, supportsTopLayer } from "@ui-sdk/core";
+import type { AgentAction, createAgent } from "@ui-sdk/react/agent";
 import { elementOf, type ObservedChange } from "@ui-sdk/react/observe";
 import { createParts } from "@ui-sdk/react/primitive";
 import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
@@ -22,10 +22,137 @@ export const agentCursorMessages = {
   cleared: "Cleared {label}",
   filled: "Filled in {label}",
   changed: "Changed {label}",
+  press: "Press {label}",
+  pressed: "Pressed {label}",
+  pressIn: "Press “{button}” in {label}",
+  pressedIn: "Pressed “{button}” in {label}",
+  change: "Change {label}",
+  step: "{action} on {label}",
+  privateControl: "a private control",
 };
 
 /** The part of the `createAgent()` bridge the cursor listens to. */
 export type AgentCursorBridge = Pick<ReturnType<typeof createAgent>, "snapshot" | "subscribe">;
+
+type AllowContext = {
+  /** Aborts when the step stops waiting, because the turn was stopped or nobody answered in time. */
+  signal: AbortSignal;
+};
+
+type Allow = (step: AgentAction, context: AllowContext) => boolean | Promise<boolean>;
+
+/** Where a step is: waiting for `allow`, let through, turned down, or, for a press, done. */
+type StepPhase = "asked" | "allowed" | "refused" | "pressed";
+
+type StepEvent = {
+  phase: StepPhase;
+  step: AgentAction;
+  /** The button the agent pressed, once it has. */
+  button?: HTMLElement;
+};
+
+/** The `allow` callback `allowWithCursor` returns. Give it to the bridge and to the cursor's `steps`. */
+export type AgentCursorAllow = Allow & {
+  /** Calls the listener as each step is asked about, answered, and pressed. Returns the unsubscribe function. */
+  subscribe: (listener: (event: StepEvent) => void) => () => void;
+};
+
+/** Whether UI SDK puts this event down to the agent, read from the details it gives any callback. */
+function isByAgent(event: Event) {
+  let by = "";
+  const onPress = (_value: null, { source }: { source: string }) => {
+    by = source;
+  };
+  dispatch({ options: () => ({ onPress }) }, "onPress", null, { reason: "press", event });
+  return by === "agent";
+}
+
+/**
+ * Wraps the `allow` callback of `createAgent` so `AgentCursor` sees every step,
+ * also a press, which changes no value. It only watches: the rule you pass
+ * decides, and gets the step and its signal as they came. Without a rule, it
+ * answers as a bridge without `allow` does, so a step on a control marked with
+ * `data-agent-confirm` still fails because it needs a person.
+ */
+export function allowWithCursor(allow?: Allow): AgentCursorAllow {
+  const listeners = new Set<(event: StepEvent) => void>();
+  let forget = () => {};
+
+  const tell = (event: StepEvent) => {
+    for (const listener of listeners) {
+      try {
+        listener(event);
+      } catch (error) {
+        // A broken listener is reported, and never reaches the step's answer.
+        queueMicrotask(() => {
+          throw error;
+        });
+      }
+    }
+  };
+
+  const decide: Allow = (step, context) => {
+    if (allow) return allow(step, context);
+    if (step.confirm === undefined) return true;
+    const what = step.action === "press" ? `press "${step.label ?? step.component}"` : "make this change";
+    throw new Error(`Needs a person: "${step.confirm}". Ask them to ${what} themselves.`);
+  };
+
+  const watched: Allow = (step, context) => {
+    // Steps run one at a time, so a press still expected here never happened.
+    forget();
+    const { signal } = context;
+    const stop = () => {
+      signal.removeEventListener("abort", refuse);
+      document.removeEventListener("click", onClick, true);
+      forget = () => {};
+    };
+    const refuse = () => {
+      stop();
+      tell({ phase: "refused", step });
+    };
+    // A yes is not the press yet: `registerTools` may ask a rule of its own
+    // after this one, and the button can be disabled by then. The click is.
+    const onClick = (event: MouseEvent) => {
+      if (!isByAgent(event)) return;
+      stop();
+      tell({ phase: "pressed", step, button: event.target instanceof HTMLElement ? event.target : undefined });
+    };
+    let answered = false;
+    const settle = (allowed: boolean) => {
+      if (answered || signal.aborted) return;
+      answered = true;
+      if (!allowed) {
+        refuse();
+        return;
+      }
+      if (step.action === "press") document.addEventListener("click", onClick, true);
+      tell({ phase: "allowed", step });
+    };
+
+    forget = stop;
+    signal.addEventListener("abort", refuse, { once: true });
+    tell({ phase: "asked", step });
+    try {
+      const answer = decide(step, context);
+      if (typeof answer === "boolean") settle(answer);
+      else Promise.resolve(answer).then(settle, () => settle(false));
+      return answer;
+    } catch (error) {
+      settle(false);
+      throw error;
+    }
+  };
+
+  return Object.assign(watched, {
+    subscribe: (listener: (event: StepEvent) => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  });
+}
 
 type AgentCursorPrimitiveOptions = {
   active: boolean;
@@ -85,10 +212,19 @@ type CursorStep = {
   target: string;
   text: string;
   element: HTMLElement | null;
+  /** The button a press landed on. */
+  button?: HTMLElement;
+  /** The step has no answer yet, so the cursor stays and claims nothing. */
+  waiting?: boolean;
 };
 
 /** Wait before showing a change, so a list that opens and closes around a choice counts once. */
 const SETTLE_MS = 60;
+/**
+ * How long an unmarked value step may wait for `allow` before the cursor points
+ * at it. Under this the app is only pacing the agent, and the change speaks for itself.
+ */
+const LONG_WAIT_MS = 1000;
 /** How long the cursor stays on a control while more changes wait. */
 const DWELL_MS = 640;
 /** The shortest stay, reached when many changes wait. */
@@ -104,6 +240,10 @@ const TAG_ROOM = { x: 290, y: 64 };
 
 type Translate = ReturnType<typeof useMessages<typeof agentCursorMessages>>;
 
+function short(text: string) {
+  return text.length > MAX_VALUE_LENGTH ? `${text.slice(0, MAX_VALUE_LENGTH - 1).trimEnd()}…` : text;
+}
+
 /** The label of a list's value, such as "Europe" for "eu", or the value itself. */
 function valueText(change: ObservedChange, agent: AgentCursorBridge) {
   const values = Array.isArray(change.value) ? change.value : [change.value];
@@ -114,7 +254,7 @@ function valueText(change: ObservedChange, agent: AgentCursorBridge) {
   const text = values
     .map((value) => items?.find((item) => item.value === value)?.label ?? String(value))
     .join(", ");
-  return text.length > MAX_VALUE_LENGTH ? `${text.slice(0, MAX_VALUE_LENGTH - 1).trimEnd()}…` : text;
+  return short(text);
 }
 
 function describeChange(change: ObservedChange, label: string, agent: AgentCursorBridge, t: Translate) {
@@ -133,12 +273,45 @@ function describeChange(change: ObservedChange, label: string, agent: AgentCurso
   return text === undefined ? t("changed", { label }) : t("set", { label, value: text });
 }
 
+/** Actions that change state, which the bridge reports once it happened. */
+const REPORTED_ACTION = /^(set[A-Z]|(open|close)$)/;
+
+/**
+ * Words for a step itself, before it runs or when it changes no state. Never
+ * quotes a value the step carries, nor the text of a button in a private region.
+ */
+function describeStep({ step, button, phase }: StepEvent, t: Translate) {
+  const { action, args, component, label = component.replaceAll("-", " ") } = step;
+  const element = button ?? (elementOf(step.ref) as HTMLElement | undefined);
+  if (action !== "press") {
+    const words = action.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`);
+    return {
+      target: label,
+      text: REPORTED_ACTION.test(action)
+        ? t("change", { label })
+        : t("step", { action: words.charAt(0).toUpperCase() + words.slice(1), label }),
+    };
+  }
+  const done = phase === "pressed";
+  const target = element?.closest("[data-agent-secret]") ? t("privateControl") : label;
+  const marked = element?.closest("[data-agent-secret]") || element?.querySelector("[data-agent-secret], [data-agent-hidden]");
+  // The agent may name a button loosely. Once pressed, the button's own words count.
+  const asked = typeof args[0] === "string" && !marked ? args[0] : "";
+  const own = asked && button ? (button.getAttribute("aria-label") ?? button.textContent ?? "") : asked;
+  const name = short(own.replace(/\s+/g, " ").trim());
+  const text = name && name.toLowerCase() !== label.toLowerCase()
+    ? t(done ? "pressedIn" : "pressIn", { button: name, label })
+    : t(done ? "pressed" : "press", { label: target });
+  return { target, text };
+}
+
 /**
  * The element to point at. `elementOf` gives a component's root or its first
  * part, and for a labelled Select the first part is the label, so a label hands
  * over to the control it names.
  */
-function targetElement(ref: string): HTMLElement | null {
+function targetElement(ref: string, button?: HTMLElement): HTMLElement | null {
+  if (button?.isConnected && button.checkVisibility?.() !== false) return button;
   const found = elementOf(ref) as HTMLElement | undefined;
   if (!found?.isConnected) return null;
   let element = found;
@@ -159,6 +332,13 @@ function enqueue(queue: CursorStep[], step: CursorStep) {
     queue.push(step);
     return;
   }
+  if (last.key === "press" || last.key === "step") {
+    // What opens or closes with a press is part of it. A value says more than the press that set it.
+    if (step.key === "open") return;
+    if ((step.key !== "press" && step.key !== "step") || step.text === last.text) queue.pop();
+    queue.push(step);
+    return;
+  }
   // A list that closes after its value was chosen is part of the choice.
   if (step.key === "open" && step.value === false && last.key !== "open") return;
   if (last.key !== step.key && last.key !== "open") {
@@ -174,6 +354,7 @@ function enqueue(queue: CursorStep[], step: CursorStep) {
 /** Follows the agent's changes one at a time, however fast they arrive. */
 function useAgentSteps(
   agent: AgentCursorBridge | null | undefined,
+  steps: AgentCursorAllow | null | undefined,
   hideAfter: number,
   describe: AgentCursorProps["describe"],
   t: Translate,
@@ -191,7 +372,21 @@ function useAgentSteps(
     let shownAt = Number.NEGATIVE_INFINITY;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let pumping = false;
+    let shown: CursorStep | null = null;
+    /** The step `allow` was last asked about, until it runs or is refused. */
+    let asked: CursorStep | null = null;
+    let askTimer: ReturnType<typeof setTimeout> | undefined;
 
+    const show = (next: CursorStep | null) => {
+      shown = next;
+      // Nothing on screen needs its time, so the next step can show at once.
+      if (!next) shownAt = Number.NEGATIVE_INFINITY;
+      setStep(next);
+    };
+    const rest = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => show(null), latest.current.hideAfter);
+    };
     const schedule = () => {
       if (pumping) return;
       pumping = true;
@@ -204,13 +399,73 @@ function useAgentSteps(
       const next = queue.shift();
       if (next) {
         shownAt = performance.now();
-        setStep({ ...next, element: targetElement(next.ref) });
+        show({ ...next, element: targetElement(next.ref, next.button) });
         if (queue.length > 0) {
           schedule();
           return;
         }
+        // Stays on the control until the step is answered.
+        if (next.waiting) return;
       }
-      timer = setTimeout(() => setStep(null), latest.current.hideAfter);
+      rest();
+    };
+    const add = (next: CursorStep) => {
+      enqueue(queue, next);
+      if (queue.length > 0) schedule();
+    };
+
+    /** Ends the wait for the step that was asked about, and says whether the cursor is on it. */
+    const settleAsked = () => {
+      clearTimeout(askTimer);
+      if (!asked) return false;
+      const at = queue.indexOf(asked);
+      if (at >= 0) queue.splice(at, 1);
+      return shown?.id === asked.id && !pumping;
+    };
+    const onStep = (event: StepEvent) => {
+      const { phase, step } = event;
+      const { target, text } = describeStep(event, latest.current.t);
+      const make = (key: string): CursorStep => {
+        count += 1;
+        return { id: count, ref: step.ref, key, value: null, previous: null, target, text, element: null, button: event.button };
+      };
+
+      if (phase === "asked") {
+        const isOnIt = settleAsked();
+        // Asked twice about one step, as for a marked button in a closed menu: stay.
+        if (isOnIt && asked?.ref === step.ref && asked.text === text) {
+          clearTimeout(timer);
+          return;
+        }
+        if (isOnIt) show(null);
+        const waiting = { ...make("asked"), waiting: true };
+        asked = waiting;
+        // An answer that comes at once needs no pointing at the question.
+        const isQuiet = REPORTED_ACTION.test(step.action) && step.confirm === undefined;
+        askTimer = setTimeout(() => add(waiting), isQuiet ? LONG_WAIT_MS : SETTLE_MS);
+        return;
+      }
+
+      const isOnIt = settleAsked();
+      if (phase === "refused") {
+        asked = null;
+        if (!isOnIt) return;
+        clearTimeout(timer);
+        show(null);
+        return;
+      }
+      if (isOnIt) {
+        // The wait was its time on screen: what happened takes its place at once.
+        shownAt = Number.NEGATIVE_INFINITY;
+        rest();
+      }
+      if (phase === "pressed") {
+        asked = null;
+        add(make("press"));
+      } else if (step.action !== "press") {
+        asked = null;
+        if (!REPORTED_ACTION.test(step.action)) add(make("step"));
+      }
     };
 
     const stop = agent.subscribe((change) => {
@@ -219,7 +474,7 @@ function useAgentSteps(
       const custom = latest.current.describe?.(change);
       if (custom === null) return;
       count += 1;
-      enqueue(queue, {
+      add({
         id: count,
         ref: change.ref,
         key: change.key,
@@ -229,14 +484,16 @@ function useAgentSteps(
         text: custom ?? describeChange(change, target, agent, latest.current.t),
         element: null,
       });
-      if (queue.length > 0) schedule();
     });
+    const stopSteps = steps?.subscribe(onStep);
     return () => {
       stop();
+      stopSteps?.();
       clearTimeout(timer);
+      clearTimeout(askTimer);
       setStep(null);
     };
-  }, [agent]);
+  }, [agent, steps]);
 
   return step;
 }
@@ -351,8 +608,9 @@ function Marker({ step, element, reduced }: { step: CursorStep; element: HTMLEle
       style={{ x, y }}
       className="absolute top-0 left-0 block size-0"
     >
-      {reduced ? null : (
-        // One ripple from the tip as it lands, the cursor's press.
+      {reduced || step.waiting ? null : (
+        // One ripple from the tip as it lands, the cursor's press. A step that
+        // still waits has not happened, so it gets none.
         <motion.span
           key={`ripple-${step.id}`}
           initial={{ opacity: 0, scale: 0.5 }}
@@ -396,6 +654,8 @@ function Marker({ step, element, reduced }: { step: CursorStep; element: HTMLEle
 export type AgentCursorProps = Omit<ComponentProps<"div">, "children" | "role"> & {
   /** The app's bridge, the object `createAgent()` returns. Pass null until it exists. */
   agent: AgentCursorBridge | null | undefined;
+  /** The callback from `allowWithCursor`, the same one the bridge got. Adds presses, and points at a step while it waits for an answer. */
+  steps?: AgentCursorAllow | null;
   /** Quiet time after the last action before the cursor fades out, in milliseconds. Default: 1800 */
   hideAfter?: number;
   /** Scroll the changed control into view before pointing at it. Default: false */
@@ -409,10 +669,12 @@ export type AgentCursorProps = Omit<ComponentProps<"div">, "children" | "role"> 
 /**
  * On-page cursor that follows what an agent does through the UI SDK bridge:
  * it glides to each control the agent changes, rings it, says what happened,
- * and fades out when the agent goes quiet. Never takes the pointer or focus.
+ * and fades out when the agent goes quiet. With `steps` it also follows presses
+ * and waits at a control until a person has answered. Never takes the pointer or focus.
  */
 export function AgentCursor({
   agent,
+  steps,
   hideAfter = 1800,
   scrollIntoView = false,
   describe,
@@ -423,7 +685,7 @@ export function AgentCursor({
 }: AgentCursorProps) {
   const t = useMessages("agent-cursor", agentCursorMessages, labels);
   const { reduced } = useMotionPresets();
-  const step = useAgentSteps(agent, hideAfter, describe, t);
+  const step = useAgentSteps(agent, steps, hideAfter, describe, t);
   const element = step?.element ?? null;
 
   useEffect(() => {
