@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
@@ -160,5 +160,31 @@ describe("AgentStatusBar", () => {
     const refused = await act(() => agent.act({ steps: [{ ref: "Agent status", action: "stop" }] }));
     expect(refused.ok).toBe(false);
     expect((await axe(container)).violations).toEqual([]);
+  });
+
+  test("the time is the whole turn's, also when it is shown halfway or after the end", () => {
+    const now = spyOn(performance, "now");
+    try {
+      const time = (container: HTMLElement) => container.querySelector("time")?.textContent;
+      now.mockReturnValue(1_000);
+      const { container, rerender } = render(<AgentStatusBar status="working" />);
+      expect(time(container)).toBeUndefined();
+      now.mockReturnValue(66_000);
+      rerender(<AgentStatusBar status="waiting" showElapsed />);
+      expect(time(container)).toBe("1:05");
+
+      rerender(<AgentStatusBar status="waiting" />);
+      now.mockReturnValue(71_000);
+      rerender(<AgentStatusBar status="done" />);
+      now.mockReturnValue(99_000);
+      rerender(<AgentStatusBar status="done" showElapsed />);
+      expect([...container.querySelectorAll("time")].at(-1)?.textContent).toBe("1:10");
+
+      // The next turn starts from zero.
+      rerender(<AgentStatusBar status="working" showElapsed />);
+      expect([...container.querySelectorAll("time")].map((el) => el.textContent)).toContain("0:00");
+    } finally {
+      now.mockRestore();
+    }
   });
 });
