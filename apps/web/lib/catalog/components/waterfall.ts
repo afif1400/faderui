@@ -40,7 +40,7 @@ export const waterfallMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-10" },
+  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-16" },
   picker: [
     {
       ask: "A nested request trace or performance span waterfall chart",
