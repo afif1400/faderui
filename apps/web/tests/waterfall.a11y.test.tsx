@@ -234,4 +234,12 @@ describe("Waterfall", () => {
       ["metrics", 0, false],
     ]);
   });
+
+  test("places the bar in the timeline column when items render the rows with three columns", () => {
+    const { container, rerender } = render(<Waterfall items={TRACE} columns={3} />);
+    const bar = () => container.querySelector('[data-slot="waterfall-bar"]');
+    expect(bar()?.classList.contains("col-start-3")).toBe(true);
+    rerender(<Waterfall items={TRACE} />);
+    expect(bar()?.classList.contains("col-start-3")).toBe(false);
+  });
 });
