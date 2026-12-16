@@ -326,7 +326,7 @@ function CopyIcon({ state }: { state: "idle" | "copied" | "failed" }) {
 }
 
 export type CodeBlockProps = Omit<ComponentProps<"figure">, "children" | "defaultValue" | "onCopy"> & {
-  /** Files to show; more than one puts their names in tabs. */
+  /** Files to show; more than one puts their names in tabs. They show as plain text: pass them through `useHighlightedCode(files)` first to color them by `language` with Shiki. */
   files: CodeBlockFile[];
   /** Name of the file on show, when the app controls it. */
   value?: string;
@@ -344,11 +344,11 @@ export type CodeBlockProps = Omit<ComponentProps<"figure">, "children" | "defaul
   collapsedLines?: number;
   /** Show line numbers beside the code. Default: false */
   lineNumbers?: boolean;
-  /** Milliseconds before the copied checkmark turns back into the copy icon. Default: 1600 */
+  /** Milliseconds before the copied checkmark turns back into the copy icon; 0 keeps it. Default: 1600 */
   resetMs?: number;
   /** Callback fired with the copied code and its file name. */
   onCopy?: (code: string, name: string) => void;
-  /** Play a confirm chime on copy and a tick on unfolding. Default: false */
+  /** Play a confirm chime on copy, and a tick on unfolding, folding and switching file. Default: false */
   sound?: boolean;
   /** Localized visible and accessible label overrides. */
   labels?: Partial<typeof codeBlockMessages>;

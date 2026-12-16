@@ -88,14 +88,14 @@ const alertPrimitive = definePrimitive({
       },
     }),
   }),
-  agent: { actions: ["dismiss"], shown: (state) => state.dismissible },
+  agent: { actions: ["dismiss"], shown: (state) => state.dismissible && state.open },
 });
 
 type FixedAlertOptions = { open: boolean; tone: AlertTone; dismissible: boolean };
 const readAlert = ({ open, tone, dismissible }: FixedAlertOptions) => ({ open, tone, dismissible });
 
 // UI SDK fixes a primitive's actions when it is defined, so an alert that cannot
-// be dismissed answers an agent through this one, which has nothing to call. Both
+// be dismissed, or already is, answers an agent through this one, which has nothing to call. Both
 // sit on the same elements and `shown` picks one, so an alert can become dismissible
 // in place: a new element would lose the live region and the color change.
 const fixedAlertPrimitive = definePrimitive({
@@ -106,7 +106,7 @@ const fixedAlertPrimitive = definePrimitive({
   sync: readAlert,
   api: () => ({}),
   slots: (slot) => ({ root: slot({}), title: slot({}), description: slot({}) }),
-  agent: { actions: [], shown: (state) => !state.dismissible },
+  agent: { actions: [], shown: (state) => !state.dismissible || !state.open },
 });
 
 const {
@@ -262,7 +262,7 @@ function AlertSurface({
   );
 }
 
-export type AlertProps = Omit<ComponentProps<"div">, "children" | "role"> & {
+export type AlertProps = Omit<ComponentProps<"div">, "children" | "role" | "tabIndex"> & {
   /** What the message is about; warning and destructive interrupt a screen reader, the others wait. Default: "info" */
   tone?: AlertTone;
   /** Show a dismiss button and let an agent dismiss the alert. Default: false */

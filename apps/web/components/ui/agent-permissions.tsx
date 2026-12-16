@@ -42,11 +42,14 @@ export type AgentPermission = "allow" | "ask" | "deny";
 export type AgentPolicy = {
   /** Applies to every component without a rule of its own. */
   default: AgentPermission;
-  /** Choices for single components, by `agentPermissionKey`, like `{ "select:Region": "deny" }`. */
+  /** Choices for single components, like `{ "select:Region": "deny" }`. The key is the kind and the name, which `agentPermissionKey({ component, label })` puts together. */
   rules: Record<string, AgentPermission>;
 };
 
 type Agent = ReturnType<typeof createAgent>;
+
+/** The part of the `createAgent()` bridge the panel reads. */
+export type AgentPermissionsBridge = Pick<Agent, "snapshot" | "subscribe">;
 
 type AllowContext = {
   /** Aborts when the step stops waiting, because the turn was stopped or nobody answered in time. */
@@ -412,7 +415,7 @@ type Row = {
 
 type PageView = { rows: Row[]; more: number };
 
-function readPage(agent: Agent, container: Element | null | undefined): PageView {
+function readPage(agent: AgentPermissionsBridge, container: Element | null | undefined): PageView {
   const rows = new Map<string, Row>();
   let more = 0;
   for (const item of agent.snapshot()) {
@@ -439,7 +442,7 @@ function readPage(agent: Agent, container: Element | null | undefined): PageView
 const REFRESH_MS = 250;
 
 /** The page's components as the agent lists them, kept current while the panel is mounted. */
-function usePageView(agent: Agent | (() => Agent), within: AgentPermissionsProps["within"]) {
+function usePageView(agent: AgentPermissionsProps["agent"], within: AgentPermissionsProps["within"]) {
   const [view, setView] = useState<PageView | null>(null);
   const latest = useRef({ agent, within });
   latest.current = { agent, within };
@@ -584,9 +587,9 @@ function PermissionControl({
 }
 
 export type AgentPermissionsProps = Omit<ComponentProps<"section">, "children"> & {
-  /** The bridge whose components to list, or a function that returns it when it is made in the browser on first use. */
-  agent: Agent | (() => Agent);
-  /** Controlled policy. */
+  /** The bridge whose components to list, or a function that returns it when it is made in the browser on first use. A long page lists its first 100 components. The count of the rest can be a little high, because it includes the panel and components that have left the page. */
+  agent: AgentPermissionsBridge | (() => AgentPermissionsBridge);
+  /** Controlled policy. The panel only edits it: `allowFromPolicy(policy, { ask })` turns it into the `allow` callback for `createAgent`, where `ask` asks a person, such as `createAgentConfirm().ask`. Pass `() => policy` to follow later changes. */
   policy?: AgentPolicy;
   /** Uncontrolled initial policy. Reset returns to it, also when `policy` is controlled. Default: ask for everything */
   defaultPolicy?: AgentPolicy;
@@ -594,7 +597,7 @@ export type AgentPermissionsProps = Omit<ComponentProps<"section">, "children"> 
   onPolicyChange?: (policy: AgentPolicy) => void;
   /** Lists only the components inside this element. Default: the whole page */
   within?: Element | null | (() => Element | null);
-  /** Play the tick sound when a permission changes. Default: false */
+  /** Play the tick sound when a person picks a permission, and the click sound on Reset. Default: false */
   sound?: boolean;
   /** Localized accessible and visible label overrides. */
   labels?: Partial<typeof agentPermissionsMessages>;

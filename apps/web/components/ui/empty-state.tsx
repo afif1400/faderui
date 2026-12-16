@@ -7,42 +7,55 @@ import { type ComponentProps, createContext, useContext, useEffect, useMemo, use
 import { EASE_OUT, SPRING_LAYOUT, SPRING_PANEL } from "@/lib/ease";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMotionPresets } from "@/lib/motion";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 /** What a button or link is called, the way a screen reader says it. */
 const nameOf = (el: HTMLElement) => (el.getAttribute("aria-label") ?? el.textContent ?? "").replace(/\s+/g, " ").trim();
 
-const emptyStatePrimitive = definePrimitive({
-  name: "empty-state",
-  options: {},
-  state: () => ({}),
-  api: (context) => {
-    const actions = () => [...(context.element("actions")?.querySelectorAll<HTMLElement>("button, a[href]") ?? [])];
-    return {
-      /** The actions on offer, read from the page. */
-      actions: () => actions().map((el) => ({ value: nameOf(el), label: nameOf(el) })),
-      /** Presses one of the actions, by its name. */
-      run: (name: string) => {
-        const action = actions().find((el) => nameOf(el) === name);
-        if (!action) {
-          const names = actions().map(nameOf);
-          throw new Error(`No action "${name}". ${names.length > 0 ? `Actions: ${names.join(", ")}.` : "There are none."}`);
-        }
-        if (action.getAttribute("aria-busy") === "true") throw new Error(`"${name}" is still running.`);
-        if (action.matches(":disabled, [aria-disabled=true]")) throw new Error(`"${name}" is not available now.`);
-        action.click();
-      },
-    };
-  },
-  slots: (slot) => ({
-    root: slot({}),
-    media: slot({}),
-    title: slot({}),
-    description: slot({}),
-    actions: slot({}),
-  }),
-  agent: { actions: ["run"], items: (api) => api.actions(), closed: true },
-});
+const defineEmptyState = (offered: "run"[]) =>
+  definePrimitive({
+    name: "empty-state",
+    options: {},
+    state: () => ({ hasActions: false }),
+    api: (context) => {
+      const actions = () => [...(context.element("actions")?.querySelectorAll<HTMLElement>("button, a[href]") ?? [])];
+      return {
+        /** The actions on offer, read from the page. */
+        actions: () => actions().map((el) => ({ value: nameOf(el), label: nameOf(el) })),
+        /** Presses one of the actions, by its name. */
+        run: (name: string) => {
+          const action = actions().find((el) => nameOf(el) === name);
+          if (!action) {
+            const names = actions().map(nameOf);
+            throw new Error(`No action "${name}". ${names.length > 0 ? `Actions: ${names.join(", ")}.` : "There are none."}`);
+          }
+          if (action.getAttribute("aria-busy") === "true") throw new Error(`"${name}" is still running.`);
+          if (action.matches(":disabled, [aria-disabled=true]")) throw new Error(`"${name}" is not available now.`);
+          action.click();
+        },
+      };
+    },
+    slots: (slot) => ({
+      root: slot({}),
+      media: slot({}),
+      title: slot({}),
+      description: slot({}),
+      actions: slot({
+        bind: (_el, { store }) => {
+          store.set({ hasActions: true });
+          return () => store.set({ hasActions: false });
+        },
+      }),
+    }),
+    agent: {
+      actions: offered,
+      items: (api) => api.actions(),
+      closed: true,
+      shown: (state) => state.hasActions === offered.length > 0,
+    },
+  });
+
+const PART_TAGS = { root: "div", media: "div", title: "h3", description: "p", actions: "div" } as const;
 
 const {
   Root: RootPart,
@@ -50,19 +63,12 @@ const {
   Title: TitlePart,
   Description: DescriptionPart,
   Actions: ActionsPart,
-} = createParts(emptyStatePrimitive, {
-  root: "div",
-  media: "div",
-  title: "h3",
-  description: "p",
-  actions: "div",
-});
+} = createParts(defineEmptyState(["run"]), PART_TAGS);
 
-type ClassName = PartProps<"div">["className"];
-
-/** The part's own classes, then the app's. `cn` alone drops a className that is a function. */
-const withClasses = (own: string, className: ClassName): ClassName =>
-  typeof className === "function" ? (state) => cn(own, className(state)) : cn(own, className);
+// UI SDK fixes a primitive's actions when it is defined. So there are two that
+// differ in nothing else and sit on the same elements, and `shown` picks one: an
+// agent is only offered `run` where EmptyStateActions is there.
+const FixedParts = createParts(defineEmptyState([]), PART_TAGS);
 
 /** Draws the element the app gave `render`, or a div, so the arrival plays on either one. */
 const MotionElement = motion.create(({ render, ...props }: PartProps<"div">) => renderElement("div", props, render));
@@ -177,15 +183,19 @@ export function EmptyState({ arrive = true, render, className, children, ...prop
       <RootPart
         {...props}
         render={
-          <MotionElement
-            render={render}
-            variants={sequence}
-            initial={arrive ? "hidden" : false}
-            animate="shown"
-            whileHover={settled && hoverCapable && !reduced ? "lean" : undefined}
+          <FixedParts.Root
+            render={
+              <MotionElement
+                render={render}
+                variants={sequence}
+                initial={arrive ? "hidden" : false}
+                animate="shown"
+                whileHover={settled && hoverCapable && !reduced ? "lean" : undefined}
+              />
+            }
           />
         }
-        className={withClasses("flex w-full flex-col items-center px-6 py-10 text-center", className)}
+        className={withClasses(className, "flex w-full flex-col items-center px-6 py-10 text-center")}
       >
         {children}
       </RootPart>
@@ -207,8 +217,8 @@ export function EmptyStateMedia({ tile = true, render, className, children, ...p
       {...props}
       render={<MotionElement render={render} variants={tile ? TOGETHER : reduced ? FADE : LAND} />}
       className={withClasses(
-        tile ? "relative mb-5 flex h-20 w-45 items-center justify-center" : "relative mb-6",
         className,
+        tile ? "relative mb-5 flex h-20 w-45 items-center justify-center" : "relative mb-6",
       )}
     >
       {tile ? (
@@ -257,14 +267,14 @@ export type EmptyStateTitleProps = ComponentProps<typeof TitlePart> & {
 };
 
 /** What is missing, in a few words. */
-export function EmptyStateTitle({ level = 3, className, ...props }: EmptyStateTitleProps) {
+export function EmptyStateTitle({ level = 3, render, className, ...props }: EmptyStateTitleProps) {
   const reduced = useContext(ReducedContext);
   const Heading = HEADINGS[level];
   return (
     <TitlePart
-      render={<Heading variants={reduced ? FADE : RISE} />}
       {...props}
-      className={withClasses("text-balance font-semibold text-base text-foreground", className)}
+      render={<FixedParts.Title render={render ?? <Heading variants={reduced ? FADE : RISE} />} />}
+      className={withClasses(className, "text-balance font-semibold text-base text-foreground")}
     />
   );
 }
@@ -272,13 +282,13 @@ export function EmptyStateTitle({ level = 3, className, ...props }: EmptyStateTi
 export type EmptyStateDescriptionProps = ComponentProps<typeof DescriptionPart>;
 
 /** What to do next, in a sentence. */
-export function EmptyStateDescription({ className, ...props }: EmptyStateDescriptionProps) {
+export function EmptyStateDescription({ render, className, ...props }: EmptyStateDescriptionProps) {
   const reduced = useContext(ReducedContext);
   return (
     <DescriptionPart
-      render={<motion.p variants={reduced ? FADE : RISE} />}
       {...props}
-      className={withClasses("mt-1.5 max-w-xs text-pretty text-muted-foreground text-sm", className)}
+      render={<FixedParts.Description render={render ?? <motion.p variants={reduced ? FADE : RISE} />} />}
+      className={withClasses(className, "mt-1.5 max-w-xs text-pretty text-muted-foreground text-sm")}
     />
   );
 }
@@ -286,13 +296,13 @@ export function EmptyStateDescription({ className, ...props }: EmptyStateDescrip
 export type EmptyStateActionsProps = ComponentProps<typeof ActionsPart>;
 
 /** One or two buttons or links. An agent presses them by the names they show. */
-export function EmptyStateActions({ className, ...props }: EmptyStateActionsProps) {
+export function EmptyStateActions({ render, className, ...props }: EmptyStateActionsProps) {
   const reduced = useContext(ReducedContext);
   return (
     <ActionsPart
-      render={<motion.div variants={reduced ? FADE : RISE} />}
       {...props}
-      className={withClasses("mt-5 flex flex-wrap items-center justify-center gap-2", className)}
+      render={<FixedParts.Actions render={render ?? <motion.div variants={reduced ? FADE : RISE} />} />}
+      className={withClasses(className, "mt-5 flex flex-wrap items-center justify-center gap-2")}
     />
   );
 }

@@ -39,10 +39,17 @@ type BreadcrumbPrimitiveOptions = {
 const keyOf = (item: BreadcrumbItem, index: number) => `${index}:${item.href ?? item.label}`;
 const addressOf = (item: BreadcrumbItem) => item.href ?? item.label;
 
-const describe = ({ items }: BreadcrumbPrimitiveOptions) => ({
+type TrailOptions = Pick<BreadcrumbPrimitiveOptions, "items">;
+
+const describe = ({ items }: TrailOptions) => ({
   current: items.at(-1)?.label ?? "",
   path: items.map((item) => item.label).join(" / "),
+  // Whether any page before the current one has an address.
+  canGo: items.slice(0, -1).some((item) => item.href),
 });
+
+const crumbsOf = ({ items }: TrailOptions) =>
+  items.map((item) => ({ value: addressOf(item), label: item.label }));
 
 /** A click that asks for a new tab or window is the browser's, not the app's. */
 const isPlainClick = (event: Event) => {
@@ -54,13 +61,13 @@ const breadcrumbPrimitive = definePrimitive({
   name: "breadcrumb",
   options: { items: "value", onNavigate: "callback" },
   controlled: ["current", "path"],
-  state: describe,
+  state: (options: BreadcrumbPrimitiveOptions) => describe(options),
   sync: describe,
   api: (context) => {
     // True while an agent's step clicks the link, which the app has already answered.
     let answered = false;
     return {
-      crumbs: () => context.options().items.map((item) => ({ value: addressOf(item), label: item.label })),
+      crumbs: () => crumbsOf(context.options()),
       /** Tells the app about a press and keeps the browser still when the app moves by itself. */
       follow: (key: string, event: Event, reason: BreadcrumbReason = "link-press") => {
         const item = context.options().items.find((entry, index) => keyOf(entry, index) === key);
@@ -98,8 +105,24 @@ const breadcrumbPrimitive = definePrimitive({
       attrs: () => ({ "aria-current": "page", tabindex: "-1" }),
     }),
   }),
-  agent: { actions: ["go"], items: (api) => api.crumbs(), closed: true },
+  agent: { actions: ["go"], items: (api) => api.crumbs(), closed: true, shown: (state) => state.canGo },
 });
+
+// UI SDK fixes a primitive's actions when it is defined, so a trail with no page
+// to go to answers an agent through this one, which has nothing to call. Both sit
+// on the same element and `shown` picks one, so crumbs still slide as the trail grows.
+const fixedBreadcrumbPrimitive = definePrimitive({
+  name: "breadcrumb",
+  options: { items: "value" },
+  controlled: ["current", "path"],
+  state: describe,
+  sync: describe,
+  api: (context) => ({ crumbs: () => crumbsOf(context.options()) }),
+  slots: (slot) => ({ root: slot({}) }),
+  agent: { actions: [], items: (api) => api.crumbs(), shown: (state) => !state.canGo },
+});
+
+const { Root: FixedRoot } = createParts(fixedBreadcrumbPrimitive, { root: "nav" });
 
 const { Link: LinkPart, Page: PagePart } = createParts(breadcrumbPrimitive, {
   root: "nav",
@@ -151,9 +174,9 @@ export type BreadcrumbProps = Omit<ComponentProps<"nav">, "children"> & {
   maxItems?: number;
   /** Draws a crumb's link with your router. Default: a plain `<a href>` */
   renderLink?: (item: BreadcrumbItem) => ReactElement;
-  /** Callback fired when a person or an agent goes to a crumb; `details.cancel()` lets you move there yourself. */
+  /** Callback fired when a person or an agent goes to a crumb; `details.cancel()` lets you move there yourself. A press your own link from `renderLink` already stopped with `preventDefault()` is not reported. */
   onNavigate?: (item: BreadcrumbItem, details: BreadcrumbNavigateDetails) => void;
-  /** Sign between two crumbs. Default: a chevron */
+  /** Sign between two crumbs; `null` shows none. Default: a chevron */
   separator?: ReactNode;
   /** Localized accessible label overrides. */
   labels?: Partial<typeof breadcrumbMessages>;
@@ -218,7 +241,7 @@ export function Breadcrumb({
 
   const sign = (
     <span aria-hidden="true" className="inline-flex shrink-0 text-muted-foreground/60">
-      {separator ?? <ChevronRight className="size-3.5 rtl:rotate-180" />}
+      {separator === undefined ? <ChevronRight className="size-3.5 rtl:rotate-180" /> : separator}
     </span>
   );
 
@@ -302,6 +325,7 @@ export function Breadcrumb({
     {},
     {
       ...props,
+      render: <FixedRoot items={items} />,
       "aria-label": props["aria-label"] ?? t("trail"),
       className: cn("min-w-0 text-sm", className),
       children: (
