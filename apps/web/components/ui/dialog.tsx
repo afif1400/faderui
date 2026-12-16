@@ -17,6 +17,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useMemo,
   useRef,
   useState,
 } from "react";
@@ -51,7 +52,8 @@ export type DialogProps = Omit<ComponentProps<typeof UiDialog>, "container"> & {
 
 /**
  * Animated modal dialog built on `@ui-sdk/react/dialog`.
- * Pointer openings rise on Fader UI's popup spring; keyboard Escape closes instantaneously.
+ * Pointer openings rise on Fader UI's popup spring; keyboard Escape closes instantaneously,
+ * also when it shows as a sheet.
  */
 export function Dialog({
   open: controlledOpen,
@@ -64,6 +66,7 @@ export function Dialog({
   const [uncontrolledOpen, setUncontrolledOpen] = useState(Boolean(defaultOpen));
   const resolvedOpen = controlledOpen ?? uncontrolledOpen;
   const body = useBody();
+  const contentNodeRef = useRef<HTMLElement | null>(null);
   const backdropNodeRef = useRef<HTMLElement | null>(null);
   const backdropInstantRef = useRef(false);
 
@@ -71,6 +74,7 @@ export function Dialog({
   const refuseClose = useLayerBridge(resolvedOpen, DIALOG_CONTENT, { pressAbove: true });
   useKeepLayersAbove(resolvedOpen);
 
+  const contentRef = useMemo(() => mergeRefs(panel.ref, contentNodeRef), [panel.ref]);
   const backdropRef = useCallback((node: HTMLElement | null) => {
     backdropNodeRef.current = node;
     if (!node) {
@@ -93,13 +97,26 @@ export function Dialog({
       backdropInstantRef.current = instant;
       backdropNodeRef.current?.toggleAttribute("data-instant", instant);
       panel.change(next, details as unknown as OpenChange);
+
+      // UI SDK moves a sheet with the Web Animations API, which `data-instant` does not reach.
+      // Finish that exit once it has started, as `Drawer` does, so Escape is instant here too.
+      const content = contentNodeRef.current;
+      const backdrop = backdropNodeRef.current;
+      if (!next && instant && content?.dataset.presentation === "sheet") {
+        queueMicrotask(() => {
+          for (const node of [content, backdrop]) {
+            for (const animation of node?.getAnimations?.() ?? []) animation.finish();
+          }
+        });
+      }
+
       if (controlledOpen === undefined) setUncontrolledOpen(next);
     },
     [controlledOpen, onOpenChange, panel, refuseClose],
   );
 
   return (
-    <DialogMotionContext.Provider value={{ contentRef: panel.ref, backdropRef }}>
+    <DialogMotionContext.Provider value={{ contentRef, backdropRef }}>
       <UiDialog
         {...props}
         container={container ?? body}

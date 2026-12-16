@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, within } from "@testing-library/react"
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { TimeInput, TimeInputSegment } from "@/components/ui/time-input";
+import { TimeInput, TimeInputSegment, timeInputMessages } from "@/components/ui/time-input";
 
 afterEach(cleanup);
 
@@ -105,14 +105,23 @@ describe("TimeInput", () => {
 
   test("uses a label that equals the English default, and keeps the locale's name for the rest", () => {
     const { getAllByRole } = render(
-      <TimeInput aria-label="Start" locale="de" labels={{ hour: "Hour" }} />,
+      <TimeInput aria-label="Start" locale="de" labels={{ hour: timeInputMessages.hour }} />,
     );
     const names = getAllByRole("spinbutton").map((segment) => segment.getAttribute("aria-label"));
-    expect(names[0]).toBe("Hour");
+    expect(names[0]).toBe(timeInputMessages.hour);
     expect(names[1]).toBe("Minute");
     cleanup();
 
     const unlabelled = render(<TimeInput aria-label="Start" locale="de" />);
     expect(unlabelled.getAllByRole("spinbutton")[0]?.getAttribute("aria-label")).toBe("Stunde");
+  });
+
+  test("exports the names English segments really get", () => {
+    const { getAllByRole } = render(
+      <TimeInput aria-label="Start" locale="en-US" hourCycle={12} granularity="second" />,
+    );
+    expect(
+      getAllByRole("spinbutton").map((segment) => segment.getAttribute("aria-label")),
+    ).toEqual(Object.values(timeInputMessages));
   });
 });

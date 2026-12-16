@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  createTabsController,
   Tabs as UiTabs,
   TabsIndicator as UiTabsIndicator,
   TabsList as UiTabsList,
@@ -11,6 +12,8 @@ import { type ComponentProps, createContext, useContext } from "react";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { withClasses } from "@/lib/with-classes";
+
+export { createTabsController };
 
 export type TabsVariant = "pill" | "underline";
 

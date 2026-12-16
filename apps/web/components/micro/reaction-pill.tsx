@@ -75,7 +75,7 @@ const reactionPillPrimitive = definePrimitive({
 
 const { Root: ReactionRoot } = createParts(reactionPillPrimitive, { root: "button" });
 
-export type ReactionPillProps = Omit<ComponentProps<"button">, "onChange"> & {
+export type ReactionPillProps = Omit<ComponentProps<"button">, "onChange" | "children"> & {
   /** Emoji or short glyph rendered inside the reaction chip. */
   emoji: string;
   /** Accessible name describing the reaction. */

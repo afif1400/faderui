@@ -55,12 +55,19 @@ type DrawerMotionContextValue = {
 
 const DrawerMotionContext = createContext<DrawerMotionContextValue | null>(null);
 
-export type DrawerProps = Omit<ComponentProps<typeof UiDrawer>, "container"> & {
+export type DrawerProps = Omit<ComponentProps<typeof UiDrawer>, "container" | "themeColor"> & {
   /**
    * Renders the popup into this element instead of `document.body`, like a container inside a shadow root
    * or an iframe. Nested popups render into it too, unless they set their own.
    */
   container?: ComponentProps<typeof UiDrawer>["container"];
+  /**
+   * Whether an existing `<meta name="theme-color">` darkens while the drawer is open, so Safari's
+   * toolbars darken too. It goes 20% darker, less than the 45% black of `DrawerBackdrop`; pass
+   * `physics={{ dim: 0.45 }}` to match the two. Written where motion starts and ends, never per frame.
+   * @defaultValue false
+   */
+  themeColor?: boolean;
 };
 
 /**

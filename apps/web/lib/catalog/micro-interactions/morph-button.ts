@@ -39,7 +39,7 @@ export const morphButtonMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-13" },
+  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-16" },
   picker: [
     {
       ask: "A submit or save button that morphs through loading, success, and error states",

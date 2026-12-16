@@ -84,7 +84,7 @@ export function Radio({ size = "md", className, children, ...props }: RadioProps
 }
 
 export type RadioIndicatorProps = ComponentProps<typeof UiRadioIndicator> & {
-  /** Inner dot dimensions matching the parent `Radio`. Default: "md" */
+  /** Inner dot diameter. The dot `Radio` draws itself follows its `size`; one you place by hand does not, so give it the same `size`. Default: "md" */
   size?: RadioSize;
 };
 

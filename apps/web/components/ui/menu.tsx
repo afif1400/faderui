@@ -247,8 +247,14 @@ export function MenuContextTrigger({ className, ...props }: MenuContextTriggerPr
 
 export type MenuContentProps<Payload = unknown> = Omit<
   ComponentProps<typeof UiMenuContent<Payload>>,
-  "sideOffset"
+  "arrowPadding" | "sideOffset"
 > & {
+  /**
+   * Space to keep between the arrow and the menu's corners, in pixels. This menu draws no arrow, so it
+   * only matters with a `MenuArrow` from `@ui-sdk/react/menu` inside.
+   * @defaultValue 6
+   */
+  arrowPadding?: number;
   /**
    * Gap between the trigger and the menu, in pixels.
    * @defaultValue 6
@@ -526,8 +532,14 @@ export function MenuSubTrigger({
 
 export type MenuSubContentProps<Payload = unknown> = Omit<
   ComponentProps<typeof UiMenuSubContent<Payload>>,
-  "container" | "finalFocus" | "side" | "sideOffset"
+  "arrowPadding" | "container" | "finalFocus" | "side" | "sideOffset"
 > & {
+  /**
+   * Space to keep between the arrow and the menu's corners, in pixels. This menu draws no arrow, so it
+   * only matters with a `MenuArrow` from `@ui-sdk/react/menu` inside.
+   * @defaultValue 6
+   */
+  arrowPadding?: number;
   /**
    * Which side of its trigger the submenu opens on. Flips to the other side when there isn't room.
    * Without it, the submenu opens to the right, or to the left in right-to-left layouts.

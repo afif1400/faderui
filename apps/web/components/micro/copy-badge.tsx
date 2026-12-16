@@ -104,12 +104,12 @@ const { Root: CopyBadgeRoot } = createParts(copyBadgePrimitive, { root: "button"
 
 export type CopyBadgeVariant = "subtle" | "outline";
 
-export type CopyBadgeProps = Omit<ComponentProps<"button">, "value" | "onCopy"> & {
+export type CopyBadgeProps = Omit<ComponentProps<"button">, "value" | "onCopy" | "children"> & {
   /** Token, code, or identifier copied to the clipboard on activation. */
   value: string;
   /** Optional display label rendered inside the chip instead of `value`. */
   label?: string;
-  /** Duration in milliseconds before the checkmark resets to the copy icon. Default: 1500 */
+  /** Duration in milliseconds before the checkmark resets to the copy icon; 0 keeps it. Default: 1500 */
   resetMs?: number;
   /** Surface style of the inline chip. Default: "subtle" */
   variant?: CopyBadgeVariant;

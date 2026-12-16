@@ -58,4 +58,16 @@ describe("ReasoningTrace", () => {
     rerender(<ReasoningTrace defaultOpen steps={STEPS.slice(0, 1)} labels={labels} />);
     expect(getByRole("list", { name: "1 Schritt" })).toBeTruthy();
   });
+
+  test("puts its own data-slot on the root, also with a custom element", () => {
+    const { container, rerender } = render(<ReasoningTrace steps={STEPS} className="mine" />);
+    const root = () => container.querySelector('[data-slot="reasoning-trace"]');
+    expect(root()?.tagName).toBe("DIV");
+    expect(root()?.className).toContain("mine");
+    rerender(<ReasoningTrace steps={STEPS} className="mine" render={<section />} />);
+    expect(root()?.tagName).toBe("SECTION");
+    expect(root()?.className).toContain("mine");
+    rerender(<ReasoningTrace steps={STEPS} render={(part) => <article {...part} />} />);
+    expect(root()?.tagName).toBe("ARTICLE");
+  });
 });

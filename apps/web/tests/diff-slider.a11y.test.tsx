@@ -119,4 +119,15 @@ describe("DiffSlider", () => {
     fireEvent.keyDown(handle, { key: "End" });
     expect(stage.style.getPropertyValue("--diff-position")).toBe("100");
   });
+
+  test("a step finer than two decimals still moves the handle", () => {
+    const { getByRole } = render(
+      <DiffSlider before={<Before />} after={<After />} defaultValue={10} step={0.001} />,
+    );
+    const handle = getByRole("slider", { name: "Comparison position" });
+    fireEvent.keyDown(handle, { key: "ArrowRight" });
+    expect(handle.getAttribute("aria-valuenow")).toBe("10.001");
+    fireEvent.keyDown(handle, { key: "ArrowRight", altKey: true });
+    expect(handle.getAttribute("aria-valuenow")).toBe("10.0011");
+  });
 });

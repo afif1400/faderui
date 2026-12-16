@@ -116,6 +116,8 @@ const TriggerMenuMotionContext =
 export type TriggerMenuProps<T = string> = ComponentProps<
   typeof UiTriggerMenu<T>
 > & {
+  /** Whether the menu is open. To control it, start at `false` and set it from `onOpenChange`. It shows only while there's a match, and a constant `true` never shows it. */
+  open?: boolean;
   /** Play the mechanical tick sound when a suggestion is chosen. Default: false */
   sound?: boolean;
   /** Localized screen-reader announcement overrides. */

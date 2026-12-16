@@ -36,7 +36,7 @@ export type {
   HourCycle,
 };
 
-/** Default English accessible label overrides for `DateInput` spinbutton segments. */
+/** English names for `DateInput` segments, to start a translation from. A segment without a label keeps the browser's name in the input's language, such as "month". */
 export const dateInputMessages = {
   year: "Year",
   month: "Month",
@@ -57,6 +57,18 @@ const ROOT_SIZE_CLASSES: Record<DateInputSize, string> = {
   lg: "h-11 px-4.5 text-sm rounded-full",
 };
 
+// An unset message reads as an empty string here, so a label equal to the English default still
+// counts as set. Unset segments keep the name UI SDK builds for the input's locale.
+const UNSET_MESSAGES: typeof dateInputMessages = {
+  year: "",
+  month: "",
+  day: "",
+  hour: "",
+  minute: "",
+  second: "",
+  dayPeriod: "",
+};
+
 type DateInputSegmentKey = keyof typeof dateInputMessages;
 
 function isSegmentMessageKey(type: DateInputSegmentType): type is DateInputSegmentKey {
@@ -70,7 +82,7 @@ const DateInputLabelsContext = createContext<DateInputLabelsContextValue>(undefi
 export type DateInputProps = Omit<ComponentProps<typeof UiDateInput>, "size"> & {
   /** Control height and text density. Default: "md" */
   size?: DateInputSize;
-  /** Localized accessible label overrides for individual date/time spinbutton segments. */
+  /** Accessible names for the segments. One you leave out is named by the browser in the input's language, in that language's own case, such as "month" or "Monat". */
   labels?: Partial<typeof dateInputMessages>;
 };
 
@@ -132,14 +144,11 @@ export function DateInputSegment({
   ...props
 }: DateInputSegmentProps) {
   const inheritedLabels = useContext(DateInputLabelsContext);
-  const t = useMessages("date-input", dateInputMessages, labels ?? inheritedLabels);
+  const t = useMessages("date-input", UNSET_MESSAGES, labels ?? inheritedLabels);
 
   let resolvedAriaLabel = ariaLabel;
   if (resolvedAriaLabel === undefined && segment.editable && isSegmentMessageKey(segment.type)) {
-    const translated = t(segment.type);
-    if (translated !== dateInputMessages[segment.type]) {
-      resolvedAriaLabel = translated;
-    }
+    resolvedAriaLabel = t(segment.type) || undefined;
   }
 
   return (

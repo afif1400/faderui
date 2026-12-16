@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
-import { ToolCallCard } from "@/components/ui/tool-call-card";
+import { createCollapsibleController, ToolCallCard } from "@/components/ui/tool-call-card";
 
 afterEach(cleanup);
 
@@ -97,5 +97,57 @@ describe("ToolCallCard", () => {
       />,
     );
     expect(getByText("BOOM").closest(".text-destructive")).toBeTruthy();
+  });
+
+  test("puts its own data-slot on the root, also with a custom element", () => {
+    const { container, rerender } = render(<ToolCallCard toolName="read_file" className="mine" />);
+    const root = () => container.querySelector('[data-slot="tool-call-card"]');
+    expect(root()?.tagName).toBe("DIV");
+    expect(root()?.className).toContain("mine");
+    rerender(<ToolCallCard toolName="read_file" className="mine" render={<section />} />);
+    expect(root()?.tagName).toBe("SECTION");
+    expect(root()?.className).toContain("mine");
+    rerender(
+      <ToolCallCard
+        toolName="read_file"
+        defaultOpen
+        render={(part, state) => <article {...part} data-open-state={String(state.open)} />}
+      />,
+    );
+    expect(root()?.tagName).toBe("ARTICLE");
+    expect(root()?.getAttribute("data-open-state")).toBe("false");
+  });
+
+  test("copies only a recorded payload, never the empty placeholder", async () => {
+    const written: string[] = [];
+    const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText: async (text: string) => void written.push(text) },
+    });
+    try {
+      const { getByRole } = render(<ToolCallCard toolName="read_file" defaultOpen result="RES" />);
+      const copy = getByRole("button", { name: "Copy payload JSON" }) as HTMLButtonElement;
+      expect(copy.disabled).toBe(true);
+      fireEvent.click(copy);
+      expect(written).toEqual([]);
+
+      fireEvent.click(getByRole("tab", { name: "Result" }));
+      expect(copy.disabled).toBe(false);
+      await act(async () => {
+        fireEvent.click(copy);
+      });
+      expect(written).toEqual(["RES"]);
+    } finally {
+      if (original) Object.defineProperty(navigator, "clipboard", original);
+      else Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+
+  test("opens from the controller it exports", () => {
+    const controller = createCollapsibleController();
+    const { getByRole } = render(<ToolCallCard toolName="read_file" controller={controller} />);
+    act(() => void controller.open());
+    expect(getByRole("button", { name: /read_file/ }).getAttribute("aria-expanded")).toBe("true");
   });
 });

@@ -49,7 +49,7 @@ export type ArtifactVersion = {
 };
 
 export type ArtifactSplitViewProps = Omit<ComponentProps<"section">, "children" | "title"> & {
-  /** Artifact title displayed in the top workbench bar. */
+  /** Artifact title displayed in the top workbench bar. It also names the region for screen readers, unless you pass `aria-label`. */
   title: string;
   /** Optional filename badge shown beside the title (overridden by active version filename). */
   filename?: string;
@@ -71,13 +71,16 @@ export type ArtifactSplitViewProps = Omit<ComponentProps<"section">, "children" 
   defaultMode?: ArtifactViewMode;
   /** Callback fired when the layout mode changes. */
   onModeChange?: (mode: ArtifactViewMode) => void;
-  /** Initial horizontal split percentages `[code, preview]`. Default: [56, 44] */
+  /** Initial horizontal split percentages `[code, preview]`. Dragging stops at 28 percent for each pane, or at its starting share when that is smaller. Default: [56, 44] */
   defaultLayout?: number[];
   /** Play synthesized tick and confirm audio cues on mode/version switch and copy. Default: false */
   sound?: boolean;
   /** Localized accessible and visible label overrides. */
   labels?: Partial<typeof artifactSplitViewMessages>;
 };
+
+/** Smallest share of the width, in percent, a pane can be dragged to. */
+const MIN_PANE_SIZE = 28;
 
 const CODE_TOKEN_RE =
   /(\/\/.*$|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\b(?:import|export|from|function|const|let|return|type|interface|true|false|null)\b|<\/?[A-Za-z][A-Za-z0-9]*|\b\d+(?:\.\d+)?\b)/g;
@@ -147,6 +150,7 @@ export function ArtifactSplitView({
   sound = false,
   labels,
   className,
+  "aria-label": ariaLabel,
   ...props
 }: ArtifactSplitViewProps) {
   const t = useMessages("artifact-split-view", artifactSplitViewMessages, labels);
@@ -191,14 +195,19 @@ export function ArtifactSplitView({
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard?.writeText(resolvedCode);
+      await navigator.clipboard.writeText(resolvedCode);
     } catch {
-      // Clipboard may be unavailable in restricted contexts.
+      // Refused, or missing outside a secure context: nothing was copied, so don't say it was.
+      return;
     }
     setCopied(true);
     if (sound) playConfirm();
     setTimeout(() => setCopied(false), 1600);
   };
+
+  const [codeMinSize, previewMinSize] = [0, 1].map((pane) =>
+    Math.min(MIN_PANE_SIZE, defaultLayout[pane] ?? MIN_PANE_SIZE),
+  );
 
   const codeEntries = resolvedCode.split("\n").map((text, idx) => ({
     lineNo: idx + 1,
@@ -243,7 +252,7 @@ export function ArtifactSplitView({
   return (
     <section
       {...props}
-      aria-label={title}
+      aria-label={ariaLabel ?? title}
       data-slot="artifact-split-view"
       data-mode={activeMode}
       className={cn(
@@ -341,9 +350,9 @@ export function ArtifactSplitView({
             defaultLayout={defaultLayout}
             labels={{ handle: t("resizeHandle") }}
           >
-            <ResizablePanel minSize={28}>{codePane}</ResizablePanel>
+            <ResizablePanel minSize={codeMinSize}>{codePane}</ResizablePanel>
             <ResizableHandle withHandle />
-            <ResizablePanel minSize={28}>{previewPane}</ResizablePanel>
+            <ResizablePanel minSize={previewMinSize}>{previewPane}</ResizablePanel>
           </Resizable>
         ) : activeMode === "code" ? (
           codePane

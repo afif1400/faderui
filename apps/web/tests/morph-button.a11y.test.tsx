@@ -121,4 +121,14 @@ describe("MorphButton", () => {
     expect(runs).toBe(2);
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   });
+
+  test("keeps an app's own aria-labelledby", () => {
+    const { getByRole } = render(
+      <div>
+        <h2 id="billing-heading">Save billing details</h2>
+        <MorphButton aria-labelledby="billing-heading">Save</MorphButton>
+      </div>,
+    );
+    expect(getByRole("button", { name: "Save billing details" }).textContent).toContain("Save");
+  });
 });

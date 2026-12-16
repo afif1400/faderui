@@ -7,6 +7,8 @@ import {
   PopoverClose as UiPopoverClose,
   PopoverContent as UiPopoverContent,
   PopoverDescription as UiPopoverDescription,
+  type PopoverFinalFocus,
+  type PopoverInitialFocus,
   PopoverShortcut as UiPopoverShortcut,
   PopoverTitle as UiPopoverTitle,
   PopoverTrigger as UiPopoverTrigger,
@@ -108,8 +110,22 @@ export function PopoverTrigger({ className, ...props }: PopoverTriggerProps) {
 
 export type PopoverContentProps<Payload = unknown> = Omit<
   ComponentProps<typeof UiPopoverContent<Payload>>,
-  "sideOffset"
+  "finalFocus" | "initialFocus" | "sideOffset"
 > & {
+  /**
+   * Where focus goes when the popover opens. `"auto"` picks the first control inside, or the popover
+   * itself when it has none or a touch opened it. `"content"` picks the popover itself and `"none"`
+   * leaves focus where it is. A CSS selector, an element or a function picks a specific element.
+   * Opening on hover never moves focus.
+   * @defaultValue "auto"
+   */
+  initialFocus?: PopoverInitialFocus;
+  /**
+   * Where focus goes when the popover closes while focus is inside it. `"trigger"` returns it to the
+   * trigger and `"none"` leaves it. A CSS selector, an element or a function picks a specific element.
+   * @defaultValue "trigger"
+   */
+  finalFocus?: PopoverFinalFocus;
   /**
    * Gap between the trigger and the popover, in pixels.
    * @defaultValue 8

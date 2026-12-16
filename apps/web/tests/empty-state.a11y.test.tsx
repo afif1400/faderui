@@ -94,6 +94,35 @@ describe("Empty State", () => {
     expect(container.textContent).toContain("No projects yet");
   });
 
+  test("an agent is offered run only while there are actions to press", () => {
+    const agent = createAgent();
+    const ui = (actions: boolean) => (
+      <EmptyState>
+        <EmptyStateTitle>Nothing found</EmptyStateTitle>
+        <EmptyStateDescription>Try another word.</EmptyStateDescription>
+        {actions ? (
+          <EmptyStateActions>
+            <Button>Clear search</Button>
+          </EmptyStateActions>
+        ) : null}
+      </EmptyState>
+    );
+    const entries = () => agent.snapshot().filter((item) => item.component === "empty-state" && !item.offPage);
+    const { rerender } = render(ui(false));
+    const words = { label: "Nothing found", text: ["Nothing found", "Try another word."] };
+    expect(entries()).toHaveLength(1);
+    expect(entries()[0]).toMatchObject({ ...words, actions: [] });
+
+    rerender(ui(true));
+    expect(entries()).toHaveLength(1);
+    expect(entries()[0]).toMatchObject({ ...words, actions: ["run"] });
+    expect(entries()[0]?.items?.map((item) => item.label)).toEqual(["Clear search"]);
+
+    rerender(ui(false));
+    expect(entries()).toHaveLength(1);
+    expect(entries()[0]).toMatchObject({ ...words, actions: [] });
+  });
+
   test("className as a function adds to the classes of every part", () => {
     const { container } = render(
       <EmptyState className={() => "my-root"}>

@@ -131,4 +131,47 @@ describe("SortableList", () => {
     expect(onPage).toEqual(["Lint", "Test", "Build"]);
     expect(entry()).toMatchObject({ order: ["first", "second", "third"] });
   });
+
+  test("announces a keyboard or step-button move only once the page shows it", () => {
+    let latest: SortableListItemData[] = [];
+    const ask = (next: SortableListItemData[]) => {
+      latest = next;
+    };
+    const { getByRole, rerender } = render(<SortableList items={ITEMS} onReorder={ask} />);
+    const said = () => getByRole("status").textContent;
+
+    // The app keeps its order, so there is no move to announce.
+    fireEvent.click(getByRole("button", { name: "Move down: Lint" }));
+    expect(latest.map((item) => item.id)).toEqual(["second", "first", "third"]);
+    expect(said()).toBe("");
+    const handle = getByRole("button", { name: "Reorder Lint" });
+    fireEvent.keyDown(handle, { key: " " });
+    fireEvent.keyDown(handle, { key: "ArrowDown" });
+    expect(said()).toStartWith("Picked up Lint, 1 of 3.");
+
+    // An app that takes the move later, like after a request, still gets it announced.
+    rerender(<SortableList items={latest} onReorder={ask} />);
+    expect(said()).toBe("Lint moved to position 2 of 3.");
+  });
+
+  test("onReorder stays quiet when a pick-up is cancelled without a move", () => {
+    const orders: string[] = [];
+    const { getByRole } = render(
+      <SortableList
+        defaultItems={ITEMS}
+        onReorder={(next) => orders.push(next.map((item) => item.id).join(","))}
+      />,
+    );
+    const handle = getByRole("button", { name: "Reorder Lint" });
+    fireEvent.keyDown(handle, { key: " " });
+    fireEvent.keyDown(handle, { key: "Escape" });
+    expect(orders).toEqual([]);
+    expect(getByRole("status").textContent).toBe("Reordering cancelled.");
+
+    fireEvent.keyDown(handle, { key: " " });
+    fireEvent.keyDown(handle, { key: "ArrowDown" });
+    expect(getByRole("status").textContent).toBe("Lint moved to position 2 of 3.");
+    fireEvent.keyDown(handle, { key: "Escape" });
+    expect(orders).toEqual(["second,first,third", "first,second,third"]);
+  });
 });

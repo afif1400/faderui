@@ -157,7 +157,7 @@ const {
   close: "button",
 });
 
-export type ExpandableSearchProps = Omit<ComponentProps<"div">, "onSubmit"> & {
+export type ExpandableSearchProps = Omit<ComponentProps<"div">, "onSubmit" | "children"> & {
   /** Controlled expanded state of the search field. */
   open?: boolean;
   /** Initial uncontrolled expanded state. Default: false */

@@ -120,11 +120,26 @@ function StatusGlyph({ status, reduced }: { status: AgentStatus; reduced: boolea
 /** Seconds since the turn started. Waiting for the person counts; the total stays when the turn ends. */
 function useElapsedSeconds(running: boolean, enabled: boolean) {
   const [seconds, setSeconds] = useState(0);
+  // Kept while the time is hidden too, so it is right when it is shown halfway.
+  const turn = useRef<{ startedAt: number; endedAt?: number } | null>(null);
   useEffect(() => {
-    if (!enabled || !running) return;
-    const startedAt = performance.now();
-    setSeconds(0);
-    const timer = setInterval(() => setSeconds(Math.floor((performance.now() - startedAt) / 1000)), 250);
+    if (!running) return;
+    const current: { startedAt: number; endedAt?: number } = { startedAt: performance.now() };
+    turn.current = current;
+    return () => {
+      current.endedAt = performance.now();
+    };
+  }, [running]);
+  useEffect(() => {
+    if (!enabled) return;
+    const read = () => {
+      if (!turn.current) return;
+      const { startedAt, endedAt = performance.now() } = turn.current;
+      setSeconds(Math.floor((endedAt - startedAt) / 1000));
+    };
+    read();
+    if (!running) return;
+    const timer = setInterval(read, 250);
     return () => clearInterval(timer);
   }, [enabled, running]);
   return seconds;

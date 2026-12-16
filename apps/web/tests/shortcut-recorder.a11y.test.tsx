@@ -113,4 +113,40 @@ describe("ShortcutRecorder", () => {
     fireEvent.click(lockedRecorder);
     expect(lockedRecorder.hasAttribute("data-recording")).toBe(false);
   });
+
+  test("announces a controlled chord only once the app takes it", async () => {
+    const agent = createAgent();
+    const asked: string[][] = [];
+    const field = (value: string[]) => (
+      <ShortcutRecorder label="Search" value={value} onValueChange={(next) => asked.push(next)} />
+    );
+    const { container, rerender } = render(field(["Meta", "J"]));
+    const status = () => container.querySelector("[data-shortcut-status]")?.textContent;
+    const ask = (chord: string) =>
+      act(() => agent.act({ steps: [{ ref: "Search", action: "setValue", args: [chord] }] }));
+
+    // The app keeps its value: nothing was set, so nothing is announced.
+    await ask("Ctrl+K");
+    rerender(field(["Meta", "J"]));
+    expect(asked).toEqual([["Control", "K"]]);
+    expect(status()).toBe("");
+
+    // The app takes it, here in a later render.
+    await ask("Ctrl+K");
+    rerender(field(["Control", "K"]));
+    expect(status()).toBe("Shortcut set to Ctrl + K");
+
+    // A change nobody asked for in the field stays silent.
+    rerender(field(["Alt", "L"]));
+    expect(status()).toBe("Shortcut set to Ctrl + K");
+  });
+
+  test("a canceled change is not announced", async () => {
+    const { container, getByRole } = render(
+      <ShortcutRecorder defaultValue={["Meta", "J"]} onValueChange={(_next, details) => details.cancel()} />,
+    );
+    fireEvent.click(getByRole("button", { name: "Clear shortcut" }));
+    expect(container.querySelectorAll("kbd").length).toBe(2);
+    expect(container.querySelector("[data-shortcut-status]")?.textContent).toBe("");
+  });
 });

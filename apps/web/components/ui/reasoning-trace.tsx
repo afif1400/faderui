@@ -7,7 +7,7 @@ import {
   CollapsibleTrigger as UiCollapsibleTrigger,
 } from "@ui-sdk/react/collapsible";
 import { AlertCircle, ChevronRight, Sparkles } from "lucide-react";
-import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
+import { type ComponentProps, cloneElement, type ReactNode, useEffect, useRef, useState } from "react";
 import { useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
@@ -101,6 +101,7 @@ export function ReasoningTrace({
   defaultOpen = false,
   onOpenChange,
   className,
+  render,
   ...props
 }: ReasoningTraceProps) {
   const t = useMessages("reasoning-trace", reasoningTraceMessages, labels);
@@ -154,7 +155,12 @@ export function ReasoningTrace({
           playTick({ pitch: next ? 1.08 : 0.92 });
         }
       }}
-      data-slot="reasoning-trace"
+      // UI SDK names the root "collapsible" and only lets the rendered element change that.
+      render={
+        typeof render === "function"
+          ? (part, state) => render({ ...part, "data-slot": "reasoning-trace" }, state)
+          : cloneElement(render ?? <div />, { "data-slot": "reasoning-trace" })
+      }
       data-status={status}
       data-variant={variant}
       className={withClasses(

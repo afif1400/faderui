@@ -109,6 +109,10 @@ export const datePickerMessages = {
   rangeSeparator: "to",
 };
 
+// Reads as an empty string while unset, so a label equal to the English default still counts as
+// set. An unset trigger keeps the name UI SDK builds, which also says the chosen date.
+const UNSET_TRIGGER = { trigger: "" };
+
 export type DatePickerSize = "sm" | "md" | "lg";
 
 const INPUT_SIZE_CLASSES: Record<DatePickerSize, string> = {
@@ -285,7 +289,7 @@ export function DatePickerInput({
 }
 
 export type DatePickerTriggerProps = ComponentProps<typeof UiDatePickerTrigger> & {
-  /** Localized accessible label overrides for the calendar toggle button. */
+  /** Localized accessible label overrides for the calendar toggle button. Without `trigger`, its name is in English and also says the chosen date. */
   labels?: Partial<typeof datePickerMessages>;
 };
 
@@ -298,11 +302,9 @@ export function DatePickerTrigger({
   ...props
 }: DatePickerTriggerProps) {
   const ctx = useContext(DatePickerContext);
-  const t = useMessages("date-picker", datePickerMessages, labels ?? ctx?.labels);
-
-  const translatedTrigger = t("trigger");
-  const resolvedAriaLabel =
-    ariaLabel ?? (translatedTrigger !== datePickerMessages.trigger ? translatedTrigger : undefined);
+  const ownLabels: Partial<typeof UNSET_TRIGGER> | undefined = labels ?? ctx?.labels;
+  const t = useMessages("date-picker", UNSET_TRIGGER, ownLabels);
+  const resolvedAriaLabel = ariaLabel ?? (t("trigger") || undefined);
 
   return (
     <UiDatePickerTrigger

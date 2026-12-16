@@ -61,6 +61,8 @@ export type ExpandableCardProps = Omit<
   ComponentProps<typeof Collapsible>,
   "title" | "children" | "className" | "controller" | "render"
 > & {
+  /** Runs when the card wants to open or close; `details.cancel()` stops it. `details.reason` is "trigger-press" for the card's button, and "imperative" for Escape, a press outside, focus moving past the card, and an agent, whose `details.source` is "agent". */
+  onOpenChange?: ComponentProps<typeof Collapsible>["onOpenChange"];
   /** The card's heading. It names the button that opens the card. */
   title: ReactNode;
   /** One line under the title, shown open and closed. */

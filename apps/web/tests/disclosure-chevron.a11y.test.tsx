@@ -62,4 +62,17 @@ describe("DisclosureChevron", () => {
     rerender(<DisclosureChevron expanded={false}>Controlled section</DisclosureChevron>);
     expect(btn.getAttribute("aria-expanded")).toBe("false");
   });
+
+  test("keeps a native aria-controls, and controls wins when both are set", () => {
+    const { getByRole } = render(
+      <div>
+        <DisclosureChevron aria-controls="panel-a">Native</DisclosureChevron>
+        <DisclosureChevron aria-controls="panel-a" controls="panel-b">
+          Both
+        </DisclosureChevron>
+      </div>,
+    );
+    expect(getByRole("button", { name: "Native" }).getAttribute("aria-controls")).toBe("panel-a");
+    expect(getByRole("button", { name: "Both" }).getAttribute("aria-controls")).toBe("panel-b");
+  });
 });

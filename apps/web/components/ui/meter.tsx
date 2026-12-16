@@ -88,7 +88,7 @@ export type MeterProps = ComponentProps<typeof UiMeter> & {
   high?: number;
   /** Target value marking the optimal region (`success`), with adjacent (`warning`) and opposite (`destructive`) regions. */
   optimum?: number;
-  /** Indicator color override; `"auto"` derives `success`, `warning`, or `destructive` from `low`/`high`/`optimum`. Default: "auto" */
+  /** Indicator color override; `"auto"` derives `success`, `warning`, or `destructive` from `low`/`high`/`optimum`, and is `accent` when none of the three is set. Default: "auto" */
   tone?: MeterTone;
   /** Track height preset. Default: "md" */
   size?: MeterSize;

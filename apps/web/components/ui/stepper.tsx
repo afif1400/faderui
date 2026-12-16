@@ -212,6 +212,13 @@ const stepperPrimitive = definePrimitive({
       if (opts.disabledIndices.includes(target)) {
         throw new Error(`Step ${target + 1} is disabled.`);
       }
+      // A completed step unlocks the one after it, so completing a step ahead would let an agent
+      // skip it.
+      if (opts.linear && target > opts.activeStep && !opts.completedSteps.includes(target)) {
+        throw new Error(
+          `Cannot complete step ${target + 1} before going to it while linear mode is active.`,
+        );
+      }
       const nextCompleted = Array.from(new Set([...opts.completedSteps, target])).sort(
         (a, b) => a - b,
       );
@@ -264,15 +271,15 @@ export type StepperProps = Omit<ComponentProps<"nav">, "children"> & {
   defaultActiveStep?: number;
   /** Callback fired with the step index each time a click, the keyboard, or an agent action picks a step, including the step that is already active. */
   onStepChange?: (stepIndex: number) => void;
-  /** Controlled array of 0-based completed step indices (defaults to steps before `activeStep`). */
+  /** Controlled array of 0-based completed step indices. Without it the stepper keeps its own list: a click or agent action that moves forward adds the enabled steps it passes, one that moves back removes none, and an agent `reset` clears it. With a controlled `activeStep`, the steps before it always count as completed too. */
   completedSteps?: number[];
-  /** Initial uncontrolled array of completed step indices. */
+  /** Initial uncontrolled array of 0-based completed step indices. Without it, every step before `defaultActiveStep` starts completed. */
   defaultCompletedSteps?: number[];
-  /** Callback fired when completed step indices change via step completion or agent actions. */
+  /** Callback fired with the full list of completed step indices when a click, the keyboard, or an agent `goTo` moves forward past steps that were not completed yet, and on every agent `next`, `complete`, and `reset`. */
   onCompletedStepsChange?: (completedSteps: number[]) => void;
   /** Visual layout axis for the progress rail and step labels. Default: "horizontal" */
   orientation?: StepperOrientation;
-  /** Require completing earlier steps before jumping ahead. Default: false */
+  /** Lock the steps ahead, for clicks and agent actions alike, except the next enabled step and any step right after a completed one. An agent has to go to a step before it can complete it. Default: false */
   linear?: boolean;
   /** Disable clicking, keyboard activation, and agent transitions across all steps. Default: false */
   disabled?: boolean;

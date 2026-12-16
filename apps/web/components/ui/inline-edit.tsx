@@ -168,7 +168,7 @@ export type InlineEditProps = Omit<
   onValueChange?: (value: string) => void;
   /** Callback fired when an edit session commits (Enter, Save button, blur, or agent). */
   onCommit?: (value: string) => void;
-  /** Callback fired when an edit session is cancelled (Escape or Cancel button). */
+  /** Callback fired when an edit session ends without a new value: Escape, the Cancel button, saving blank text while `allowEmpty` is off, or leaving the input while `submitOnBlur` is off. */
   onCancel?: () => void;
   /** Typographic size preset matching headings (`"lg"`) or body fields (`"md"`, `"sm"`). Default: "md" */
   size?: InlineEditSize;
@@ -176,15 +176,15 @@ export type InlineEditProps = Omit<
   placeholder?: string;
   /** Select the existing text automatically when entering edit mode. Default: true */
   selectOnEdit?: boolean;
-  /** Commit pending changes when the input loses focus. Default: true */
+  /** Commit pending changes when the input loses focus. When off, leaving the input discards the draft and calls `onCancel`. Default: true */
   submitOnBlur?: boolean;
-  /** Allow committing an empty or whitespace-only string. Default: false */
+  /** Allow committing an empty or whitespace-only string. When off, saving blank text restores the last value and calls `onCancel`. Default: false */
   allowEmpty?: boolean;
   /** Render explicit Save and Cancel icon buttons beside the active input. Default: true */
   showActions?: boolean;
   /** Disable entering edit mode and modifying the value. Default: false */
   disabled?: boolean;
-  /** Play synthesized confirm and dismiss Web Audio sounds on commit and cancel. Default: false */
+  /** Play synthesized Web Audio sounds: a tick when editing starts, confirm on commit, and dismiss on cancel. Default: false */
   sound?: boolean;
   /** Localized accessible and visible label overrides. */
   labels?: Partial<typeof inlineEditMessages>;

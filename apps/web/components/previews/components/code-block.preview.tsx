@@ -22,7 +22,7 @@ export async function turnOn() {
       { ref: control.ref, action: "setChecked", args: [true] },
     ],
   });
-  if (!result.ok) throw new Error(result.error.message);
+  if (!result.ok) throw new Error(result.error?.message);
   return agent.snapshot();
 }
 `;

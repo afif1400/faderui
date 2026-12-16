@@ -130,6 +130,7 @@ export const comboboxMessages = {
   empty: "No options found.",
   pending: "Saving new option...",
   more: "{count} more",
+  selectAll: "Select all",
 };
 
 export type ComboboxSize = "sm" | "md" | "lg";
@@ -175,6 +176,15 @@ export type ComboboxProps<T = string, Multiple extends boolean | undefined = fal
    * @defaultValue "Saving new option..."
    */
   pendingAnnouncement?: string;
+  /**
+   * Whether several items can be selected. The value is then a list, the list stays open as items toggle, and the input empties after each choice.
+   * @defaultValue false
+   */
+  multiple?: boolean;
+  /** The selected value, or a list of values with `multiple`. Pass it to control the combobox. Without `multiple`, `null` selects nothing. */
+  value?: T | T[] | null;
+  /** The value selected at first, or a list of values with `multiple`, when uncontrolled. A form reset returns to it. */
+  defaultValue?: T | T[] | null;
   /** Play the mechanical tick sound when options are selected, removed, or cleared. Default: false */
   sound?: boolean;
   /** Localized accessible label and assistive message overrides. */
@@ -748,20 +758,26 @@ export function ComboboxItemIcon({ className, ...props }: ComboboxItemIconProps)
   );
 }
 
-export type ComboboxSelectAllProps = ComponentProps<typeof UiComboboxSelectAll>;
+export type ComboboxSelectAllProps = ComponentProps<typeof UiComboboxSelectAll> & {
+  /** The row's label, or a function of its state that returns it. Without one the row shows only its box, and screen readers hear "Select all". */
+  children?: ReactNode | ((state: ComboboxSelectAllState) => ReactNode);
+};
 
 /** Multi-select option row that toggles all matching enabled options in its scope. */
 export function ComboboxSelectAll({
   className,
   children,
+  "aria-label": ariaLabel,
   ...props
 }: ComboboxSelectAllProps) {
   const ctx = useContext(ComboboxContext);
   const listMotion = useContext(ComboboxListMotionContext);
+  const t = useMessages("combobox", comboboxMessages, ctx?.labels);
 
   return (
     <UiComboboxSelectAll
       {...props}
+      aria-label={ariaLabel ?? (children === undefined ? t("selectAll") : undefined)}
       data-menu-row=""
       className={withClasses(
         className,

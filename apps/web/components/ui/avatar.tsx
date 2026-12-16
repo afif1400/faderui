@@ -32,7 +32,8 @@ const SHAPE_CLASSES: Record<AvatarShape, string> = {
   rounded: "rounded-xl",
 };
 
-export type AvatarProps = ComponentProps<typeof UiAvatar> & {
+// `fallbackDelay` is UI SDK's internal option and does nothing here: the delay is `AvatarFallback`'s.
+export type AvatarProps = Omit<ComponentProps<typeof UiAvatar>, "fallbackDelay"> & {
   /** Diameter and fallback typography preset. Default: "md" */
   size?: AvatarSize;
   /** Corner geometry of the avatar frame. Default: "circle" */

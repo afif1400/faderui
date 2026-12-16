@@ -19,6 +19,8 @@ export const agentCursorMessages = {
   turnedOff: "Turned off {label}",
   opened: "Opened {label}",
   closed: "Closed {label}",
+  unfolded: "Unfolded {label}",
+  folded: "Folded {label}",
   cleared: "Cleared {label}",
   filled: "Filled in {label}",
   changed: "Changed {label}",
@@ -262,7 +264,10 @@ function describeChange(change: ObservedChange, label: string, agent: AgentCurso
   if (value === "[redacted]") return t("filled", { label });
   if (typeof value === "boolean") {
     if (key === "open") return t(value ? "opened" : "closed", { label });
-    return t(value ? "turnedOn" : "turnedOff", { label });
+    if (key === "expanded") return t(value ? "unfolded" : "folded", { label });
+    // Paused is the off state, so it reads the other way round.
+    const on = key === "paused" ? !value : value;
+    return t(on ? "turnedOn" : "turnedOff", { label });
   }
   if (key !== "value") return t("changed", { label });
   if (value === null || value === undefined || value === "" || (Array.isArray(value) && value.length === 0)) {
@@ -654,7 +659,7 @@ function Marker({ step, element, reduced }: { step: CursorStep; element: HTMLEle
 export type AgentCursorProps = Omit<ComponentProps<"div">, "children" | "role"> & {
   /** The app's bridge, the object `createAgent()` returns. Pass null until it exists. */
   agent: AgentCursorBridge | null | undefined;
-  /** The callback from `allowWithCursor`, the same one the bridge got. Adds presses, and points at a step while it waits for an answer. */
+  /** The callback from `allowWithCursor(rule)`, the same one the bridge got in `createAgent({ allow })`. It wraps the `allow` rule you have, or none, and never changes the answer. Adds presses, and points at a step while it waits for an answer. */
   steps?: AgentCursorAllow | null;
   /** Quiet time after the last action before the cursor fades out, in milliseconds. Default: 1800 */
   hideAfter?: number;
