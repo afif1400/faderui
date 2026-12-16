@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  createSwitchController,
   Switch as UiSwitch,
   SwitchThumb as UiSwitchThumb,
 } from "@ui-sdk/react/switch";
@@ -9,9 +10,13 @@ import { useSound } from "@/lib/sound";
 import { snapSound } from "@/lib/sounds/snap";
 import { withClasses } from "@/lib/with-classes";
 
+export { createSwitchController };
+
 export type SwitchSize = "sm" | "md";
 
 export interface SwitchProps extends ComponentProps<typeof UiSwitch> {
+  /** Whether the switch is on. Pass it to control the switch. */
+  checked?: boolean;
   /** Control dimensions. Default: "md" */
   size?: SwitchSize;
   /** Play the tactile magnetic snap sound when toggled. Default: false */

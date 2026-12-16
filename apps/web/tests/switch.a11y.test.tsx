@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { Switch, SwitchThumb } from "@/components/ui/switch";
+import { createSwitchController, Switch, SwitchThumb } from "@/components/ui/switch";
 import { snapSound } from "@/lib/sounds/snap";
 
 afterEach(cleanup);
@@ -84,5 +84,12 @@ describe("Switch", () => {
     fireEvent.click(getByRole("switch", { name: "Kept" }));
     expect(play).toHaveBeenCalledTimes(1);
     play.mockRestore();
+  });
+
+  test("toggles from the controller it exports", () => {
+    const controller = createSwitchController();
+    const { getByRole } = render(<Switch aria-label="Wi-Fi" controller={controller} />);
+    act(() => void controller.toggle());
+    expect(getByRole("switch").getAttribute("aria-checked")).toBe("true");
   });
 });
