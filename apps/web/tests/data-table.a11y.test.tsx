@@ -176,4 +176,23 @@ describe("DataTable", () => {
       if (width) Object.defineProperty(Element.prototype, "scrollWidth", width);
     }
   });
+
+  test("sorts empty values last in both directions", () => {
+    const data = [null, "Cy", undefined, "Bob"].map((name, index) => ({ id: `${index}`, name }));
+    const { container, getByRole } = render(
+      <DataTable
+        columns={[{ id: "name", header: "Name", accessor: (row: (typeof data)[number]) => row.name }]}
+        data={data}
+        getRowId={(row) => row.id}
+        selectable={false}
+      />,
+    );
+    const names = () =>
+      [...container.querySelectorAll("tbody tr")].map((row) => row.textContent?.trim() ?? "");
+
+    fireEvent.click(getByRole("button", { name: /Sort by Name/ }));
+    expect(names()).toEqual(["Bob", "Cy", "", ""]);
+    fireEvent.click(getByRole("button", { name: /Sort by Name/ }));
+    expect(names()).toEqual(["Cy", "Bob", "", ""]);
+  });
 });
