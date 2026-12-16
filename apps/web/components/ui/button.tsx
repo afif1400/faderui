@@ -5,7 +5,7 @@ import { Loader2 } from "lucide-react";
 import type { ComponentProps } from "react";
 import { useSound } from "@/lib/sound";
 import { clickSound } from "@/lib/sounds/click";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export type ButtonVariant = "primary" | "secondary" | "outline" | "ghost" | "destructive";
 export type ButtonSize = "sm" | "md" | "lg" | "icon";
@@ -30,12 +30,19 @@ const SIZE_CLASSES: Record<ButtonSize, string> = {
   icon: "size-9 rounded-full p-0",
 };
 
-export type ButtonProps = ComponentProps<typeof UiButton> & {
+export type ButtonProps = Omit<ComponentProps<typeof UiButton>, "focusableWhenDisabled"> & {
+  /**
+   * Keeps a disabled button in the tab order with `aria-disabled` instead of the native attribute,
+   * so it can hold focus while it becomes disabled. Presses still do nothing, and a disabled button
+   * ignores the pointer, so a tooltip on it opens from keyboard focus and not from hover.
+   * @defaultValue false
+   */
+  focusableWhenDisabled?: boolean;
   /** Visual emphasis of the button. Default: "primary" */
   variant?: ButtonVariant;
   /** Control height and padding preset. Default: "md" */
   size?: ButtonSize;
-  /** Play the tactile click sound on pointer activation. Default: false */
+  /** Play the tactile click sound on every press: pointer, keyboard, or agent. Default: false */
   sound?: boolean;
 };
 
@@ -61,7 +68,8 @@ export function Button({
         if (sound) playClick();
         return onClick?.(event, details);
       }}
-      className={cn(
+      className={withClasses(
+        className,
         "group/button relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center border font-medium whitespace-nowrap",
         "transition-[background-color,border-color,color,box-shadow,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "active:scale-(--press-scale) motion-reduce:active:scale-100",
@@ -70,7 +78,6 @@ export function Button({
         "data-[pending]:cursor-wait data-[pending]:opacity-85",
         VARIANT_CLASSES[variant],
         SIZE_CLASSES[size],
-        className,
       )}
     >
       {(state) => (
