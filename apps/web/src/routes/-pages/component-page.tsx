@@ -20,7 +20,7 @@ import { componentDates } from "@/lib/component-dates";
 import { categoryPath, componentPath } from "@/lib/component-paths";
 import { componentSeo } from "@/lib/component-seo";
 import { componentSummaries } from "@/lib/component-summaries";
-import { getComponentProps } from "@/lib/props-extractor";
+import { getComponentProps, getReferencedTypes } from "@/lib/props-extractor";
 import { BLOCK_CATEGORIES, findCategory, findComponent } from "@/lib/registry";
 import {
   breadcrumbJsonLd,
@@ -167,7 +167,14 @@ export const getComponentPage = createServerFn({ method: "GET" })
         ? []
         : cat.slug === "sounds"
           ? soundApiDocs(comp.slug)
-          : getComponentProps(comp.file),
+          : [
+              ...getComponentProps(comp.file),
+              // Object types the props refer to, such as a list's item shape.
+              ...getReferencedTypes(comp.file).map(({ name, fields }) => ({
+                displayName: name,
+                props: fields.map((field) => ({ ...field, defaultValue: null })),
+              })),
+            ],
       related,
       accessibility: componentAbout[comp.slug]?.accessibility ?? null,
       updatedAt: componentDates(cat.slug, comp.slug).updatedAt,
