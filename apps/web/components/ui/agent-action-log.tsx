@@ -305,8 +305,8 @@ export type AgentActionLogActor = "agent" | "person" | "app";
 /**
  * Records the page's changes for `AgentActionLog` while the component is mounted.
  * Pass the bridge, or a function that returns it when it is made in the browser
- * on first use. The options are `createHistory`'s, plus `steps` for the agent's
- * presses, and are read once.
+ * on first use. The options are `createHistory`'s (`within`, `keys`, `coalesce`),
+ * plus `steps` for the agent's presses, and are read once.
  */
 export function useAgentHistory(agent: Agent | (() => Agent), options?: AgentHistoryOptions) {
   const [history, setHistory] = useState<AgentHistory | null>(null);
@@ -409,7 +409,7 @@ const { Root: LogRoot } = createParts(agentActionLogPrimitive, { root: "section"
 const ACTOR_ICONS = { agent: Bot, person: User, app: AppWindow };
 
 export type AgentActionLogProps = Omit<ComponentProps<"section">, "children"> & {
-  /** Recorder to show, from `useAgentHistory` or your own `createHistory`; null shows the empty log. */
+  /** Recorder to show, from `useAgentHistory(agent, options)` or your own `createHistory`; null shows the empty log. Options: `steps` takes the callback from `allowWithLog(rule)`, the same one the bridge got in `createAgent({ allow })`, and adds the agent's presses. `within` records one part of the page, `keys` picks the state to record, and `coalesce: false` gives every change a row, where a run of changes to one control otherwise shares one. */
   history: AgentHistory | null;
   /** Content shown before the first change instead of the default line. */
   emptyState?: ReactNode;
