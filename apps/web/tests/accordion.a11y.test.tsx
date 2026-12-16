@@ -125,4 +125,20 @@ describe("Accordion", () => {
     fireEvent.click(first);
     expect(first.getAttribute("aria-expanded")).toBe("true");
   });
+
+  test("passes a function className to every part", () => {
+    render(
+      <Accordion defaultValue={["a"]} className={() => "fn-root"}>
+        <AccordionItem value="a" className={() => "fn-item"}>
+          <AccordionHeader className={() => "fn-header"}>
+            <AccordionTrigger className={(state) => (state.open ? "fn-trigger" : undefined)}>One</AccordionTrigger>
+          </AccordionHeader>
+          <AccordionPanel className={() => "fn-panel"}>Body</AccordionPanel>
+        </AccordionItem>
+      </Accordion>,
+    );
+
+    const parts = ["root", "item", "header", "trigger", "panel"];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
+  });
 });
