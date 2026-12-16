@@ -8,12 +8,18 @@ import {
   TriggerMenu,
   TriggerMenuContent,
   TriggerMenuEmpty,
+  TriggerMenuGroup,
+  TriggerMenuGroupLabel,
+  TriggerMenuHint,
   TriggerMenuInput,
   TriggerMenuItem,
+  TriggerMenuItemIcon,
   TriggerMenuList,
+  TriggerMenuSeparator,
   TriggerMenuStatus,
   type TriggerMenuDataItem,
 } from "@/components/ui/trigger-menu";
+import { getComponentProps } from "@/lib/props-extractor";
 
 afterEach(cleanup);
 
@@ -99,5 +105,94 @@ describe("TriggerMenu", () => {
     );
     expect(insertRes.ok).toBe(true);
     expect(textbox.value).toContain("@Kofi Mensah");
+  });
+
+  test("takes className as a function of its state on every part", () => {
+    const menu = createTriggerMenuController();
+    render(
+      <TriggerMenu
+        controller={menu}
+        triggers={[{ char: "@", type: "mention", items: PEOPLE }]}
+      >
+        <TriggerMenuInput
+          aria-label="Message"
+          className={(state) => (state.open ? "fn-input-open" : "fn-input")}
+        />
+        <TriggerMenuStatus className={() => "fn-status"} />
+        <TriggerMenuContent className={() => "fn-content"}>
+          <TriggerMenuEmpty className={() => "fn-empty"}>No matches</TriggerMenuEmpty>
+          <TriggerMenuList className={() => "fn-list"}>
+            <TriggerMenuGroup className={() => "fn-group"}>
+              <TriggerMenuGroupLabel className={() => "fn-group-label"}>People</TriggerMenuGroupLabel>
+              <TriggerMenuItem value="hollis" label="Hollis Grant" className={() => "fn-item"}>
+                <TriggerMenuItemIcon className={() => "fn-item-icon"} />
+                Hollis Grant
+              </TriggerMenuItem>
+            </TriggerMenuGroup>
+            <TriggerMenuSeparator className={() => "fn-separator"} />
+          </TriggerMenuList>
+        </TriggerMenuContent>
+      </TriggerMenu>,
+    );
+    act(() => {
+      (document.querySelector(".fn-input") as HTMLElement).focus();
+      void menu.open({ trigger: "@" });
+    });
+    expect(document.querySelector(".fn-input-open")?.className).toContain("rounded-2xl");
+    for (const part of [
+      "status",
+      "content",
+      "empty",
+      "list",
+      "group",
+      "group-label",
+      "item",
+      "item-icon",
+      "separator",
+    ]) {
+      const element = document.querySelector(`.fn-${part}`);
+      expect(element?.getAttribute("data-slot")).toBe(`trigger-menu-${part}`);
+      expect(element?.classList.length).toBeGreaterThan(1);
+    }
+  });
+
+  test("takes className as a function on the argument hint", () => {
+    render(
+      <TriggerMenu
+        triggers={[
+          {
+            char: "/",
+            items: [{ value: "m", label: "model", arguments: [{ name: "name", hint: "<name>" }] }],
+          },
+        ]}
+      >
+        <TriggerMenuInput aria-label="Command" />
+        <TriggerMenuHint className={() => "fn-hint"} />
+        <TriggerMenuContent />
+      </TriggerMenu>,
+    );
+    const input = document.querySelector("textarea") as HTMLTextAreaElement;
+    act(() => {
+      input.focus();
+      fireEvent.compositionStart(input);
+      input.value = "/mo";
+      input.setSelectionRange(3, 3);
+      fireEvent.compositionEnd(input);
+    });
+    act(() => {
+      fireEvent.keyDown(input, { key: "Tab" });
+    });
+    const hint = document.querySelector(".fn-hint");
+    expect(hint?.textContent).toContain("<name>");
+    expect(hint?.className).toContain("select-none");
+  });
+
+  test("documents the default gap the component really uses", () => {
+    const content = getComponentProps("components/ui/trigger-menu.tsx").find(
+      (component) => component.displayName === "TriggerMenuContent",
+    );
+    const sideOffset = content?.props.find((prop) => prop.name === "sideOffset");
+    expect(sideOffset?.defaultValue).toBe("6");
+    expect(sideOffset?.description).not.toContain("4");
   });
 });
