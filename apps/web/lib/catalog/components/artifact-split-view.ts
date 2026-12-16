@@ -53,5 +53,5 @@ export const artifactSplitViewMeta = defineCatalogItem({
       avoid: "Avoid manually wiring `resizable` and `segmented-control` for code/preview artifact panels.",
     },
   ],
-  dates: { publishedAt: "2026-12-12", updatedAt: "2026-12-12" },
+  dates: { publishedAt: "2026-12-12", updatedAt: "2026-12-16" },
 });
