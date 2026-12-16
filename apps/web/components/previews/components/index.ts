@@ -66,6 +66,11 @@ export const stepper = lazyPreview("components/stepper", () => import("./stepper
 export const inlineEdit = lazyPreview("components/inline-edit", () => import("./inline-edit.preview").then((m) => m.InlineEditPreview));
 export const floatingDock = lazyPreview("components/floating-dock", () => import("./floating-dock.preview").then((m) => m.FloatingDockPreview));
 export const notificationStack = lazyPreview("components/notification-stack", () => import("./notification-stack.preview").then((m) => m.NotificationStackPreview));
+export const codeBlock = lazyPreview("components/code-block", () => import("./code-block.preview").then((m) => m.CodeBlockPreview));
+export const alert = lazyPreview("components/alert", () => import("./alert.preview").then((m) => m.AlertPreview));
+export const badge = lazyPreview("components/badge", () => import("./badge.preview").then((m) => m.BadgePreview));
+export const breadcrumb = lazyPreview("components/breadcrumb", () => import("./breadcrumb.preview").then((m) => m.BreadcrumbPreview));
+export const emptyState = lazyPreview("components/empty-state", () => import("./empty-state.preview").then((m) => m.EmptyStatePreview));
 export const agentActionLog = lazyPreview("components/agent-action-log", () => import("./agent-action-log.preview").then((m) => m.AgentActionLogPreview));
 export const agentConfirm = lazyPreview("components/agent-confirm", () => import("./agent-confirm.preview").then((m) => m.AgentConfirmPreview));
 export const agentPermissions = lazyPreview("components/agent-permissions", () => import("./agent-permissions.preview").then((m) => m.AgentPermissionsPreview));
