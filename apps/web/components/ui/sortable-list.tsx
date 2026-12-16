@@ -15,6 +15,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
@@ -85,9 +86,14 @@ const sortableListPrimitive = definePrimitive({
     disabled: Boolean(options.disabled),
   }),
   api: (context) => {
-    const applyOrder = (nextOrder: string[]) => {
-      context.store.set({ order: nextOrder });
+    // Asks for the order without writing it: the list on the page is the only
+    // source of `order`, so an agent never sees a move the app did not make.
+    // `false` says the page still shows another order. The agent then waits a
+    // moment for a late update, and fails the step if none comes.
+    const applyOrder = (nextOrder: string[]): false | undefined => {
       context.options().onOrderChange?.(nextOrder);
+      const { order } = context.options();
+      return nextOrder.every((id, index) => order[index] === id) ? undefined : false;
     };
 
     const reorder = (id: string, toIndex: number) => {
@@ -105,7 +111,7 @@ const sortableListPrimitive = definePrimitive({
         );
       }
       if (fromIndex === toIndex) return;
-      applyOrder(moveArrayItem(order, fromIndex, toIndex));
+      return applyOrder(moveArrayItem(order, fromIndex, toIndex));
     };
 
     const moveUp = (id: string) => {
@@ -120,7 +126,7 @@ const sortableListPrimitive = definePrimitive({
       if (fromIndex === 0) {
         throw new Error(`Item "${id}" is already first in the list.`);
       }
-      applyOrder(moveArrayItem(order, fromIndex, fromIndex - 1));
+      return applyOrder(moveArrayItem(order, fromIndex, fromIndex - 1));
     };
 
     const moveDown = (id: string) => {
@@ -135,13 +141,13 @@ const sortableListPrimitive = definePrimitive({
       if (fromIndex === order.length - 1) {
         throw new Error(`Item "${id}" is already last in the list.`);
       }
-      applyOrder(moveArrayItem(order, fromIndex, fromIndex + 1));
+      return applyOrder(moveArrayItem(order, fromIndex, fromIndex + 1));
     };
 
     const moveToStart = (id: string) => reorder(id, 0);
     const moveToEnd = (id: string) => {
       const { order } = context.options();
-      reorder(id, Math.max(0, order.length - 1));
+      return reorder(id, Math.max(0, order.length - 1));
     };
 
     return { reorder, moveUp, moveDown, moveToStart, moveToEnd };
@@ -274,7 +280,8 @@ export function SortableList<TItem extends { id: string } = SortableListItemData
         .map((id) => lookup.get(id))
         .filter((item): item is TItem => item !== undefined);
       if (next.length === itemsRef.current.length) {
-        commitItems(next);
+        // Rendered at once, so the primitive can tell whether the list took the move.
+        flushSync(() => commitItems(next));
       }
     },
     [commitItems],
