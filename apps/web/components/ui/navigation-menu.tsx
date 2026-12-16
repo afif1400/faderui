@@ -32,7 +32,7 @@ import {
   useLayerBridge,
   usePanelMotion,
 } from "@/lib/ui-sdk-popup";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createNavigationMenuController };
 export type {
@@ -133,10 +133,10 @@ export function NavigationMenu<T extends string = string>({
         value={controlledValue}
         defaultValue={controlledValue === undefined ? defaultValue : undefined}
         onValueChange={handleValueChange}
-        className={cn(
+        className={withClasses(
+          className,
           "relative inline-flex max-w-full items-center",
           "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch",
-          className,
         )}
       >
         {children}
@@ -152,11 +152,11 @@ export function NavigationMenuList({ className, ...props }: NavigationMenuListPr
   return (
     <UiNavigationMenuList
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "relative m-0 flex list-none items-center gap-1 rounded-full border border-border bg-card p-1 text-card-foreground shadow-xs",
         // A tall pill would clip the first and last items, so a vertical list uses a 24 px curve.
         "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[orientation=vertical]:rounded-3xl",
-        className,
       )}
     />
   );
@@ -169,7 +169,7 @@ export function NavigationMenuItem({ className, ...props }: NavigationMenuItemPr
   return (
     <UiNavigationMenuItem
       {...props}
-      className={cn("relative flex items-center", className)}
+      className={withClasses(className, "relative flex items-center")}
     />
   );
 }
@@ -192,14 +192,14 @@ export function NavigationMenuTrigger({
   return (
     <UiNavigationMenuTrigger
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "group/trigger relative z-10 inline-flex h-8 cursor-pointer select-none items-center justify-between gap-1.5 whitespace-nowrap rounded-full px-3.5 text-sm font-medium text-foreground",
         "transition-[background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:bg-surface-2 data-[open]:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "disabled:cursor-not-allowed disabled:opacity-45 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
         vertical && "w-full",
-        className,
       )}
     >
       {(state) => (
@@ -224,7 +224,16 @@ export function NavigationMenuTrigger({
   );
 }
 
-export type NavigationMenuContentProps = ComponentProps<typeof UiNavigationMenuContent>;
+export type NavigationMenuContentProps = Omit<
+  ComponentProps<typeof UiNavigationMenuContent>,
+  "sideOffset"
+> & {
+  /**
+   * Gap between the trigger and the panel, in pixels.
+   * @defaultValue 8
+   */
+  sideOffset?: number;
+};
 
 /**
  * Panel content rendered inside `NavigationMenuViewport` (with directional slide/crossfade)
@@ -244,7 +253,8 @@ export function NavigationMenuContent({
       {...props}
       sideOffset={sideOffset}
       ref={mergeRefs(ref, ctx?.contentRef)}
-      className={cn(
+      className={withClasses(
+        className,
         "p-3 text-popover-foreground outline-none",
         // Inside a NavigationMenuViewport: pinned to corner with directional crossfade/slide
         "in-data-[slot=navigation-menu-viewport]:absolute in-data-[slot=navigation-menu-viewport]:top-0 in-data-[slot=navigation-menu-viewport]:start-0 in-data-[slot=navigation-menu-viewport]:max-h-[var(--available-height,var(--panel-height))] in-data-[slot=navigation-menu-viewport]:overflow-y-auto",
@@ -258,13 +268,21 @@ export function NavigationMenuContent({
         standalone && POPUP_MOTION_CLASS,
         standalone &&
           "z-50 max-h-(--available-height) overflow-y-auto rounded-2xl border border-border bg-popover shadow-[0_16px_40px_-14px_rgb(0_0_0/0.24)]",
-        className,
       )}
     />
   );
 }
 
-export type NavigationMenuViewportProps = ComponentProps<typeof UiNavigationMenuViewport>;
+export type NavigationMenuViewportProps = Omit<
+  ComponentProps<typeof UiNavigationMenuViewport>,
+  "sideOffset"
+> & {
+  /**
+   * Gap between the trigger and the panel, in pixels.
+   * @defaultValue 8
+   */
+  sideOffset?: number;
+};
 
 /** Shared animated popup viewport that smoothly resizes and glides between open `NavigationMenuContent` panels. */
 export function NavigationMenuViewport({
@@ -280,7 +298,8 @@ export function NavigationMenuViewport({
       {...props}
       sideOffset={sideOffset}
       ref={mergeRefs(ref, ctx?.viewportRef)}
-      className={cn(
+      className={withClasses(
+        className,
         POPUP_MOTION_CLASS,
         "z-50 [--panel-height:var(--available-height)] w-(--viewport-width) h-(--viewport-height) max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-border bg-popover text-popover-foreground shadow-[0_16px_40px_-14px_rgb(0_0_0/0.24)] outline-none",
         "[transition-property:opacity,filter,translate,scale,width,height,left,top]",
@@ -290,7 +309,6 @@ export function NavigationMenuViewport({
         "data-instant:transition-none",
         "motion-reduce:[transition-property:opacity]! motion-reduce:[translate:0_0]! motion-reduce:[scale:1]! motion-reduce:[filter:none]!",
         "motion-reduce:[transition-duration:var(--popup-fade-ms)]! motion-reduce:data-ending-style:[transition-duration:var(--popup-exit-ms)]!",
-        className,
       )}
     />
   );
@@ -303,14 +321,14 @@ export function NavigationMenuLink({ className, ...props }: NavigationMenuLinkPr
   return (
     <UiNavigationMenuLink
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "relative z-10 flex cursor-pointer select-none items-center gap-2 rounded-lg px-3 py-2 text-sm text-foreground no-underline outline-none",
         "transition-colors duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "in-data-[slot=navigation-menu-list]:h-8 in-data-[slot=navigation-menu-list]:rounded-full in-data-[slot=navigation-menu-list]:px-3.5 in-data-[slot=navigation-menu-list]:py-0 in-data-[slot=navigation-menu-list]:font-medium",
         "in-data-[has-icons]:not-data-[has-icon]:ps-9",
         "data-[current]:bg-surface-2 data-[current]:font-medium data-[current]:text-foreground",
-        className,
       )}
     />
   );
@@ -323,9 +341,9 @@ export function NavigationMenuLinkIcon({ className, ...props }: NavigationMenuLi
   return (
     <UiNavigationMenuLinkIcon
       {...props}
-      className={cn(
-        "inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4 data-[mirror]:rtl:-scale-x-100",
+      className={withClasses(
         className,
+        "inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4 data-[mirror]:rtl:-scale-x-100",
       )}
     />
   );
@@ -341,14 +359,14 @@ export function NavigationMenuIndicator({
   return (
     <UiNavigationMenuIndicator
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "pointer-events-none absolute z-20 left-0 bottom-0 h-0.5 rounded-full bg-fader-accent opacity-0 data-[visible]:opacity-100",
         // Inset from the item's ends so the line stays clear of the list's curved edge.
         "[translate:calc(var(--active-item-left,0px)+0.875rem)_0] [width:max(0px,calc(var(--active-item-width,0px)-1.75rem))]",
         "data-[orientation=vertical]:bottom-auto data-[orientation=vertical]:top-0 data-[orientation=vertical]:left-0 data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:[translate:0_calc(var(--active-item-top,0px)+0.625rem)] data-[orientation=vertical]:[height:max(0px,calc(var(--active-item-height,0px)-1.25rem))]",
         "transition-[translate,width,height,opacity] duration-[var(--spring-layout-duration)] ease-[var(--spring-layout)]",
         "motion-reduce:transition-none",
-        className,
       )}
     />
   );

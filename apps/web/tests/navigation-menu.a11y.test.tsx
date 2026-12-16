@@ -8,6 +8,7 @@ import {
   NavigationMenuIndicator,
   NavigationMenuItem,
   NavigationMenuLink,
+  NavigationMenuLinkIcon,
   NavigationMenuList,
   NavigationMenuTrigger,
   NavigationMenuViewport,
@@ -91,5 +92,30 @@ describe("NavigationMenu", () => {
     );
     expect(closeRes.ok).toBe(true);
     expect(queryByRole("link", { name: "Menu" })).toBeNull();
+  });
+
+  test("takes className as a function of the state on every part", () => {
+    render(
+      <NavigationMenu aria-label="Site" defaultValue="guides" className={() => "fn-root"}>
+        <NavigationMenuList className={() => "fn-list"}>
+          <NavigationMenuItem value="guides" className={() => "fn-item"}>
+            <NavigationMenuTrigger className={(state) => `fn-trigger-${state.open}`}>
+              Guides
+            </NavigationMenuTrigger>
+            <NavigationMenuContent className={() => "fn-content"}>
+              <NavigationMenuLink href="#motion" className={() => "fn-link"}>
+                <NavigationMenuLinkIcon className={() => "fn-icon"}>*</NavigationMenuLinkIcon>
+                Motion
+              </NavigationMenuLink>
+            </NavigationMenuContent>
+          </NavigationMenuItem>
+          <NavigationMenuIndicator className={() => "fn-indicator"} />
+        </NavigationMenuList>
+        <NavigationMenuViewport className={() => "fn-viewport"} />
+      </NavigationMenu>,
+    );
+
+    const parts = ["root", "list", "item", "trigger-true", "content", "link", "icon", "indicator", "viewport"];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
   });
 });
