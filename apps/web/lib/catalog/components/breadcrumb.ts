@@ -42,7 +42,7 @@ export const breadcrumbMeta = defineCatalogItem({
       {
         question: "When do pages fold into the menu?",
         answer:
-          "When the trail is longer than maxItems, which is 4 by default and counts the menu. The menu always holds at least two pages.",
+          "When the trail is longer than maxItems, which is 4 by default and counts the menu. The smallest limit is 3, for the first page, the menu and the current page, so a smaller number counts as 3 and a trail of three pages never folds. The menu always holds at least two pages.",
       },
     ],
   },

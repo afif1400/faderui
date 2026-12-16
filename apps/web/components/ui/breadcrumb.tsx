@@ -147,7 +147,7 @@ function CrumbBody({ item }: { item: BreadcrumbItem }) {
 export type BreadcrumbProps = Omit<ComponentProps<"nav">, "children"> & {
   /** The trail from the first page to the current one, which comes last. */
   items: BreadcrumbItem[];
-  /** Places in the trail. A longer one keeps its first and last pages and puts the middle in a menu. Default: 4 */
+  /** Places in the trail, at least 3: the first page, the menu and the current page. A longer trail keeps its first and last pages and puts the middle in the menu. A smaller number counts as 3. Default: 4 */
   maxItems?: number;
   /** Draws a crumb's link with your router. Default: a plain `<a href>` */
   renderLink?: (item: BreadcrumbItem) => ReactElement;
