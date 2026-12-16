@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import { useTranslations } from "use-intl";
 import { AnchorHeading } from "@/components/app/docs/heading-anchor";
 import type { ComponentPropsDoc } from "@/lib/props-extractor";
@@ -23,6 +24,23 @@ function tableIds(docs: ComponentPropsDoc[], prefix: string) {
     seen.set(base, count + 1);
     return count ? `${base}-${count + 1}` : base;
   });
+}
+
+// About five lines of the type column: what still reads at a glance.
+const LONG_TYPE = 160;
+
+/** The type, cut to a few lines when it is long and opened in full with a press. */
+function PropType({ type }: { type: string }) {
+  const className = "min-w-0 font-mono text-[12px] wrap-anywhere text-muted-foreground max-sm:order-1";
+  if (type.length <= LONG_TYPE) return <code className={className}>{type}</code>;
+  return (
+    <details className={`group ${className}`}>
+      <summary className="flex cursor-pointer list-none items-start gap-1.5 rounded-sm hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+        <code className="line-clamp-4 min-w-0 flex-1 group-open:line-clamp-none">{type}</code>
+        <ChevronDown aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 group-open:rotate-180" />
+      </summary>
+    </details>
+  );
 }
 
 export function PropsTable({
@@ -86,9 +104,7 @@ export function PropsTable({
                       </p>
                     ) : null}
                   </div>
-                  <code className="min-w-0 font-mono text-[12px] wrap-anywhere text-muted-foreground max-sm:order-1">
-                    {prop.type}
-                  </code>
+                  <PropType type={prop.type} />
                 </div>
               ))}
             </div>
