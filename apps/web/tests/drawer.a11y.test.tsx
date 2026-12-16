@@ -11,6 +11,8 @@ import {
   DrawerFooter,
   DrawerHandle,
   DrawerHeader,
+  DrawerOutlet,
+  DrawerShortcut,
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
@@ -70,5 +72,28 @@ describe("Drawer", () => {
     );
     expect(closed.ok).toBe(true);
     expect(queryByRole("dialog")).toBeNull();
+  });
+
+  test("takes className as a function of the state on every part", () => {
+    render(
+      <div>
+        <Drawer defaultOpen snapPoints={[0.5, 1]}>
+          <DrawerTrigger shortcut="mod+k" className={(state) => `fn-trigger-${state.open}`}>
+            Filters <DrawerShortcut className={() => "fn-shortcut"} />
+          </DrawerTrigger>
+          <DrawerOutlet className={() => "fn-outlet"}>Page</DrawerOutlet>
+          <DrawerBackdrop className={() => "fn-backdrop"} />
+          <DrawerContent className={(state) => `fn-content-${state.side}`}>
+            <DrawerHandle className={() => "fn-handle"} />
+            <DrawerTitle className={() => "fn-title"}>Filters</DrawerTitle>
+            <DrawerDescription className={() => "fn-description"}>Narrow the list.</DrawerDescription>
+            <DrawerClose className={() => "fn-close"}>Done</DrawerClose>
+          </DrawerContent>
+        </Drawer>
+      </div>,
+    );
+
+    const parts = ["trigger-true", "shortcut", "outlet", "backdrop", "content-bottom", "handle", "title", "description", "close"];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
   });
 });

@@ -30,6 +30,7 @@ import { mergeRefs } from "@/lib/merge-refs";
 import { useBody, useKeepLayersAbove } from "@/lib/ui-sdk-dialog";
 import { byKeyboard, type OpenChange, useLayerBridge } from "@/lib/ui-sdk-popup";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createDrawerController, sheetPhysics };
 
@@ -54,7 +55,13 @@ type DrawerMotionContextValue = {
 
 const DrawerMotionContext = createContext<DrawerMotionContextValue | null>(null);
 
-export type DrawerProps = ComponentProps<typeof UiDrawer>;
+export type DrawerProps = Omit<ComponentProps<typeof UiDrawer>, "container"> & {
+  /**
+   * Renders the popup into this element instead of `document.body`, like a container inside a shadow root
+   * or an iframe. Nested popups render into it too, unless they set their own.
+   */
+  container?: ComponentProps<typeof UiDrawer>["container"];
+};
 
 /**
  * Animated edge sheet built on `@ui-sdk/react/drawer`.
@@ -169,13 +176,13 @@ export function DrawerTrigger({ className, ...props }: DrawerTriggerProps) {
       className={
         props.render
           ? className
-          : cn(
+          : withClasses(
+              className,
               "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground shadow-xs",
               "transition-[background-color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
               "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
-              className,
             )
       }
     />
@@ -192,16 +199,24 @@ export function DrawerBackdrop({ className, ref, ...props }: DrawerBackdropProps
     <UiDrawerBackdrop
       {...props}
       ref={mergeRefs(ref, motion?.backdropRef)}
-      className={cn(
+      className={withClasses(
+        className,
         "fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px]",
         "data-instant:transition-none data-interactive:pointer-events-none",
-        className,
       )}
     />
   );
 }
 
-export type DrawerContentProps<Payload = unknown> = ComponentProps<typeof UiDrawerContent<Payload>> & {
+export type DrawerContentProps<Payload = unknown> = Omit<
+  ComponentProps<typeof UiDrawerContent<Payload>>,
+  "container"
+> & {
+  /**
+   * Renders the popup into this element instead of the `container` of `Drawer`, or `document.body`
+   * without one. Nested popups render into it too, unless they set their own.
+   */
+  container?: ComponentProps<typeof UiDrawerContent<Payload>>["container"];
   /** Show a top-right icon close button inside the sheet. Default: false */
   showCloseButton?: boolean;
   /** Show a subtle decorative drag bar on bottom and top sheets. Default: false */
@@ -258,7 +273,8 @@ export function DrawerContent<Payload = unknown>({
     <UiDrawerContent<Payload>
       {...props}
       ref={mergeRefs(ref, motion?.contentRef)}
-      className={cn(
+      className={withClasses(
+        className,
         "relative z-50 flex flex-col gap-4 border border-border bg-card p-6 text-card-foreground shadow-[0_20px_50px_-16px_rgb(0_0_0/0.28)] outline-none",
         "[scale:calc(1-var(--drawer-stack,0)*0.04)] transition-[scale] duration-250 ease-[var(--ease-drawer)]",
         "data-dragging:select-none data-dragging:transition-none data-swiping:transition-none data-instant:transition-none",
@@ -269,7 +285,6 @@ export function DrawerContent<Payload = unknown>({
         "data-[side=top]:mx-auto data-[side=top]:h-fit data-[side=top]:max-h-[85dvh] data-[side=top]:w-full data-[side=top]:max-w-lg data-[side=top]:rounded-b-2xl data-[side=top]:border-t-0 data-[side=top]:after:inset-x-[-1px] data-[side=top]:after:bottom-full data-[side=top]:after:h-24",
         "data-[side=right]:ml-auto data-[side=right]:h-full data-[side=right]:w-[min(22rem,85vw)] data-[side=right]:rounded-l-2xl data-[side=right]:border-r-0 data-[side=right]:after:inset-y-0 data-[side=right]:after:left-full data-[side=right]:after:w-24",
         "data-[side=left]:mr-auto data-[side=left]:h-full data-[side=left]:w-[min(22rem,85vw)] data-[side=left]:rounded-r-2xl data-[side=left]:border-l-0 data-[side=left]:after:inset-y-0 data-[side=left]:after:right-full data-[side=left]:after:w-24",
-        className,
       )}
     >
       {(state) =>
@@ -298,10 +313,10 @@ export function DrawerHandle({
     <UiDrawerHandle
       {...props}
       aria-label={ariaLabel ?? t("resize")}
-      className={cn(
+      className={withClasses(
+        className,
         "group/handle mx-auto -mt-2 flex h-6 w-16 shrink-0 cursor-grab items-center justify-center rounded-full active:cursor-grabbing",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        className,
       )}
     >
       {children ?? (
@@ -340,7 +355,7 @@ export function DrawerTitle({ className, ...props }: DrawerTitleProps) {
   return (
     <UiDrawerTitle
       {...props}
-      className={cn("text-base font-semibold tracking-tight text-foreground", className)}
+      className={withClasses(className, "text-base font-semibold tracking-tight text-foreground")}
     />
   );
 }
@@ -352,7 +367,7 @@ export function DrawerDescription({ className, ...props }: DrawerDescriptionProp
   return (
     <UiDrawerDescription
       {...props}
-      className={cn("text-sm leading-relaxed text-muted-foreground", className)}
+      className={withClasses(className, "text-sm leading-relaxed text-muted-foreground")}
     />
   );
 }
@@ -367,7 +382,8 @@ export function DrawerClose({ variant = "outline", className, ...props }: Drawer
   return (
     <UiDrawerClose
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex h-9 cursor-pointer select-none items-center justify-center rounded-full border px-4 text-sm font-medium",
         "transition-[background-color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "active:scale-(--press-scale) motion-reduce:active:scale-100",
@@ -375,7 +391,6 @@ export function DrawerClose({ variant = "outline", className, ...props }: Drawer
         variant === "primary"
           ? "border-transparent bg-primary text-primary-foreground shadow-xs hover:bg-primary/90"
           : "border-border bg-card text-foreground hover:border-border-strong hover:bg-surface-2",
-        className,
       )}
     />
   );
@@ -388,17 +403,25 @@ export function DrawerShortcut({ className, ...props }: DrawerShortcutProps) {
   return (
     <UiDrawerShortcut
       {...props}
-      className={cn(
-        "rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground",
+      className={withClasses(
         className,
+        "rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground",
       )}
     />
   );
 }
 
-export type DrawerOutletProps = ComponentProps<typeof UiDrawerOutlet>;
+export type DrawerOutletProps = Omit<ComponentProps<typeof UiDrawerOutlet>, "keyframes"> & {
+  /**
+   * Keyframes it plays as the drawer expands, like `{ scale: [1, 0.94] }`: the first while collapsed,
+   * the last at the largest snap point. They run on the compositor when they're transforms or
+   * opacity. An outlet outside the drawer skips them when the drawer starts out open (`open` or
+   * `defaultOpen`) and plays them from the next open on. One inside `Drawer` always plays them.
+   */
+  keyframes?: ComponentProps<typeof UiDrawerOutlet>["keyframes"];
+};
 
 /** Background surface wrapper whose keyframes follow the drawer's expansion progress. */
 export function DrawerOutlet({ className, ...props }: DrawerOutletProps) {
-  return <UiDrawerOutlet {...props} className={cn("origin-top will-change-transform", className)} />;
+  return <UiDrawerOutlet {...props} className={withClasses(className, "origin-top will-change-transform")} />;
 }
