@@ -8,6 +8,7 @@ import {
   ListboxGroup,
   ListboxGroupLabel,
   ListboxItem,
+  ListboxItemIcon,
   ListboxItemIndicator,
   ListboxSeparator,
 } from "@/components/ui/listbox";
@@ -110,5 +111,68 @@ describe("Listbox", () => {
       }),
     );
     expect(refused.ok).toBe(false);
+  });
+
+  test("takes className as a function of the state on every part", () => {
+    render(
+      <Listbox aria-label="Presets" defaultValue="press" className={() => "fn-root"}>
+        <ListboxGroup className={() => "fn-group"}>
+          <ListboxGroupLabel className={() => "fn-label"}>Motion</ListboxGroupLabel>
+          <ListboxItem value="press" className={(state) => `fn-item-${state.selected}`}>
+            <ListboxItemIcon className={() => "fn-icon"}>*</ListboxItemIcon>
+            Press
+            <ListboxItemIndicator className={() => "fn-indicator"} />
+          </ListboxItem>
+        </ListboxGroup>
+        <ListboxSeparator className={() => "fn-separator"} />
+      </Listbox>,
+    );
+
+    const parts = ["root", "group", "label", "item-true", "icon", "indicator", "separator"];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
+  });
+
+  test("draws data items with the same markup as composed parts", () => {
+    const { container, rerender } = render(
+      <Listbox
+        aria-label="Presets"
+        defaultValue="glide"
+        items={[
+          { value: "press", label: "Press" },
+          { value: "glide", label: "Glide" },
+          { type: "separator" },
+          { type: "group", label: "More", items: ["snap", { value: "drift", label: "Drift", disabled: true }] },
+        ]}
+      />,
+    );
+    const markup = () => container.innerHTML.replace(/ (id|aria-labelledby)="[^"]*"/g, "");
+    const data = markup();
+    expect(data).toContain("Drift");
+
+    rerender(
+      <Listbox key="composed" aria-label="Presets" defaultValue="glide">
+        <ListboxItem value="press">
+          Press
+          <ListboxItemIndicator />
+        </ListboxItem>
+        <ListboxItem value="glide">
+          Glide
+          <ListboxItemIndicator />
+        </ListboxItem>
+        <ListboxSeparator />
+        <ListboxGroup>
+          <ListboxGroupLabel>More</ListboxGroupLabel>
+          <ListboxItem value="snap">
+            snap
+            <ListboxItemIndicator />
+          </ListboxItem>
+          <ListboxItem value="drift" disabled>
+            Drift
+            <ListboxItemIndicator />
+          </ListboxItem>
+        </ListboxGroup>
+      </Listbox>,
+    );
+    expect(data).toBe(markup());
   });
 });
