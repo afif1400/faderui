@@ -2,7 +2,7 @@ import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
-import { Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
+import { createTabsController, Tabs, TabsIndicator, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { tickSound } from "@/lib/sounds/tick";
 
 afterEach(cleanup);
@@ -97,5 +97,21 @@ describe("Tabs", () => {
     expect(getByRole("tab", { name: "B" }).getAttribute("aria-selected")).toBe("true");
     expect(play).toHaveBeenCalledTimes(1);
     play.mockRestore();
+  });
+
+  test("selects a tab from the controller it exports", () => {
+    const controller = createTabsController();
+    const { getByRole } = render(
+      <Tabs defaultValue="a" controller={controller}>
+        <TabsList aria-label="Sections">
+          <TabsTab value="a">A</TabsTab>
+          <TabsTab value="b">B</TabsTab>
+        </TabsList>
+        <TabsPanel value="a">One</TabsPanel>
+        <TabsPanel value="b">Two</TabsPanel>
+      </Tabs>,
+    );
+    act(() => void controller.select("b"));
+    expect(getByRole("tab", { name: "B" }).getAttribute("aria-selected")).toBe("true");
   });
 });
