@@ -41,26 +41,30 @@ type SelectMotionContextValue = {
 
 const SelectMotionContext = createContext<SelectMotionContextValue | null>(null);
 
+type UiSelectProps<T, Multiple extends boolean | undefined> = ComponentProps<typeof UiSelect<T, Multiple>>;
+
 export type SelectProps<T = string, Multiple extends boolean | undefined = false> =
-  ComponentProps<typeof UiSelect<T, Multiple>> & {
+  UiSelectProps<T, Multiple> & {
     /** Play the mechanical tick sound when a new option is chosen. Default: false */
     sound?: boolean;
-    // UI SDK types and describes the props below. `unknown` adds nothing to a type it
-    // is intersected with, so each comment only adds to UI SDK's description.
-    /** Add an empty `SelectContent` and it renders them as `SelectItem` rows. With no `SelectContent` at all, the list opens without Fader UI's styles. */
-    items?: unknown;
-    /** Needs `SelectInput` and `SelectList` from `@ui-sdk/react/select`. This component ships no search field, so without those it does nothing. */
-    emptyItems?: unknown;
-    /** Needs `SelectInput` and `SelectList` from `@ui-sdk/react/select`. This component ships no search field, so without those it does nothing. */
-    query?: unknown;
-    /** Needs `SelectInput` and `SelectList` from `@ui-sdk/react/select`. This component ships no search field, so without those it does nothing. */
-    defaultQuery?: unknown;
-    /** Needs `SelectInput` and `SelectList` from `@ui-sdk/react/select`. This component ships no search field, so without those it does nothing. */
-    onQueryChange?: unknown;
-    /** Needs `SelectInput` and `SelectList` from `@ui-sdk/react/select`. This component ships no search field, so without those it does nothing. */
-    filter?: unknown;
-    /** Needs `SelectInput` and `SelectList` from `@ui-sdk/react/select`. This component ships no search field, so without those it does nothing. */
-    announcement?: unknown;
+    // Declared again so each row can say what the prop needs here; the types are UI SDK's own.
+    /** The items as data. Add an empty `SelectContent` and it renders them as `SelectItem` rows, and the trigger can show labels and find items by typing before the list has ever opened. With no `SelectContent` at all, the list opens without Fader UI's styles. */
+    items?: UiSelectProps<T, Multiple>["items"];
+    /** Items shown instead of `items` while the search field is empty, like recent choices. This component ships no search field: add `SelectInput` and `SelectList` from `@ui-sdk/react/select`, or it does nothing. */
+    emptyItems?: UiSelectProps<T, Multiple>["emptyItems"];
+    /** The text in the search field, which filters the list. Pass it to control it. This component ships no search field: add `SelectInput` and `SelectList` from `@ui-sdk/react/select`, or it does nothing. */
+    query?: UiSelectProps<T, Multiple>["query"];
+    /** The search field's text at first, when uncontrolled. This component ships no search field: add `SelectInput` and `SelectList` from `@ui-sdk/react/select`, or it does nothing. */
+    defaultQuery?: UiSelectProps<T, Multiple>["defaultQuery"];
+    /** Runs when the search field's text wants to change. This component ships no search field: add `SelectInput` and `SelectList` from `@ui-sdk/react/select`, or it does nothing. */
+    onQueryChange?: UiSelectProps<T, Multiple>["onQueryChange"];
+    /**
+     * How a search field narrows the list: `"contains"`, `"startsWith"`, a function of the item and the text, or `false` to keep every item. This component ships no search field: add `SelectInput` and `SelectList` from `@ui-sdk/react/select`, or it does nothing.
+     * @defaultValue "contains"
+     */
+    filter?: UiSelectProps<T, Multiple>["filter"];
+    /** What screen readers hear after typing pauses in the search field. Return null for nothing. This component ships no search field: add `SelectInput` and `SelectList` from `@ui-sdk/react/select`, or it does nothing. */
+    announcement?: UiSelectProps<T, Multiple>["announcement"];
   };
 
 /**
