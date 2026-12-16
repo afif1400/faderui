@@ -1,7 +1,7 @@
 "use client";
 
 import { bindDrag, type ChangeDetails, createChange, definePrimitive } from "@ui-sdk/core";
-import { stepFromKey } from "@ui-sdk/core/number";
+import { decimalsOf, roundTo, stepFromKey } from "@ui-sdk/core/number";
 import { createParts } from "@ui-sdk/react/primitive";
 import { ChevronsLeftRight } from "lucide-react";
 import { type ComponentProps, type CSSProperties, type ReactNode, useEffect, useRef } from "react";
@@ -105,7 +105,8 @@ const diffSliderPrimitive = definePrimitive({
     const commit = (next: number, reason: DiffReason, event?: Event) => {
       if (context.options().disabled) throw new Error("Diff slider is disabled.");
       const previous = context.store.get().value;
-      const value = Math.round(clampShare(next) * 100) / 100;
+      // Two decimals, or as many as the Alt step needs when `step` is finer.
+      const value = roundTo(clampShare(next), Math.max(2, decimalsOf(stepOf()) + 1));
       if (value === previous) return value;
       change("value", value, { reason, event });
       if (reason !== "input") {
@@ -233,7 +234,7 @@ export type DiffSliderProps = Omit<ComponentProps<"div">, "onChange" | "defaultV
   value?: number;
   /** Initial uncontrolled handle position. Default: 50 */
   defaultValue?: number;
-  /** Arrow-key step in percent; Shift and Page Up or Page Down move 10. Default: 1 */
+  /** Arrow-key step in percent, and the grid a drag lands on. Alt moves a tenth of it; Shift and Page Up or Page Down move 10. Default: 1 */
   step?: number;
   /** Distance in percent from the centre within which a drag snaps to it. Default: 2.5 */
   snapThreshold?: number;
