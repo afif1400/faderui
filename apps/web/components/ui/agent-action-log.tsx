@@ -1,14 +1,14 @@
 "use client";
 
-import { definePrimitive } from "@ui-sdk/core";
-import type { createAgent } from "@ui-sdk/react/agent";
+import { definePrimitive, dispatch } from "@ui-sdk/core";
+import type { AgentAction, createAgent } from "@ui-sdk/react/agent";
 import {
   createHistory,
   describeEntry,
   type HistoryEntry,
   type HistoryOptions,
 } from "@ui-sdk/react/history";
-import { withSource } from "@ui-sdk/react/observe";
+import { elementOf, withSource } from "@ui-sdk/react/observe";
 import { createParts } from "@ui-sdk/react/primitive";
 import { AppWindow, Bot, Redo2, TriangleAlert, Undo2, User, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
@@ -18,6 +18,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -40,6 +41,11 @@ import { cn } from "@/lib/utils";
 export const agentActionLogMessages = {
   heading: "Activity",
   sentence: "{who} set {label} to {value}",
+  pressed: "{who} pressed {label}",
+  pressedIn: "{who} pressed “{button}” in {label}",
+  asked: "{who} asked for {action} on {label}",
+  privateControl: "a private control",
+  notUndoable: "Cannot be undone",
   agent: "Agent",
   person: "You",
   app: "The app",
@@ -59,8 +65,239 @@ export const agentActionLogMessages = {
 
 type Agent = ReturnType<typeof createAgent>;
 
+type AllowContext = {
+  /** Aborts when the step stops waiting, because the turn was stopped or nobody answered in time. */
+  signal: AbortSignal;
+};
+
+type Allow = (step: AgentAction, context: AllowContext) => boolean | Promise<boolean>;
+
+/** Where a step is: waiting for `allow`, let through, turned down, or, for a press, done. */
+type StepPhase = "asked" | "allowed" | "refused" | "pressed";
+
+type StepEvent = {
+  phase: StepPhase;
+  step: AgentAction;
+  /** The button the agent pressed, once it has. */
+  button?: HTMLElement;
+};
+
+/** The `allow` callback `allowWithLog` returns. Give it to the bridge and to `useAgentHistory` as `steps`. */
+export type AgentLogAllow = Allow & {
+  /** Calls the listener as each step is asked about, answered, and pressed. Returns the unsubscribe function. */
+  subscribe: (listener: (event: StepEvent) => void) => () => void;
+};
+
+/** Whether UI SDK puts this event down to the agent, read from the details it gives any callback. */
+function isByAgent(event: Event) {
+  let by = "";
+  const onPress = (_value: null, { source }: { source: string }) => {
+    by = source;
+  };
+  dispatch({ options: () => ({ onPress }) }, "onPress", null, { reason: "press", event });
+  return by === "agent";
+}
+
+/**
+ * Wraps the `allow` callback of `createAgent` so `AgentActionLog` sees every step,
+ * also a press, which changes no value. It only watches: the rule you pass
+ * decides, and gets the step and its signal as they came. Without a rule, it
+ * answers as a bridge without `allow` does, so a step on a control marked with
+ * `data-agent-confirm` still fails because it needs a person.
+ */
+export function allowWithLog(allow?: Allow): AgentLogAllow {
+  const listeners = new Set<(event: StepEvent) => void>();
+  let forget = () => {};
+
+  const tell = (event: StepEvent) => {
+    for (const listener of listeners) {
+      try {
+        listener(event);
+      } catch (error) {
+        // A broken listener is reported, and never reaches the step's answer.
+        queueMicrotask(() => {
+          throw error;
+        });
+      }
+    }
+  };
+
+  const decide: Allow = (step, context) => {
+    if (allow) return allow(step, context);
+    if (step.confirm === undefined) return true;
+    const what = step.action === "press" ? `press "${step.label ?? step.component}"` : "make this change";
+    throw new Error(`Needs a person: "${step.confirm}". Ask them to ${what} themselves.`);
+  };
+
+  const watched: Allow = (step, context) => {
+    // Steps run one at a time, so a press still expected here never happened.
+    forget();
+    const { signal } = context;
+    const stop = () => {
+      signal.removeEventListener("abort", refuse);
+      document.removeEventListener("click", onClick, true);
+      forget = () => {};
+    };
+    const refuse = () => {
+      stop();
+      tell({ phase: "refused", step });
+    };
+    // A yes is not the press yet: `registerTools` may ask a rule of its own
+    // after this one, and the button can be disabled by then. The click is.
+    const onClick = (event: MouseEvent) => {
+      if (!isByAgent(event)) return;
+      stop();
+      tell({ phase: "pressed", step, button: event.target instanceof HTMLElement ? event.target : undefined });
+    };
+    let answered = false;
+    const settle = (allowed: boolean) => {
+      if (answered || signal.aborted) return;
+      answered = true;
+      if (!allowed) {
+        refuse();
+        return;
+      }
+      if (step.action === "press") document.addEventListener("click", onClick, true);
+      tell({ phase: "allowed", step });
+    };
+
+    forget = stop;
+    signal.addEventListener("abort", refuse, { once: true });
+    tell({ phase: "asked", step });
+    try {
+      const answer = decide(step, context);
+      if (typeof answer === "boolean") settle(answer);
+      else Promise.resolve(answer).then(settle, () => settle(false));
+      return answer;
+    } catch (error) {
+      settle(false);
+      throw error;
+    }
+  };
+
+  return Object.assign(watched, {
+    subscribe: (listener: (event: StepEvent) => void) => {
+      listeners.add(listener);
+      return () => {
+        listeners.delete(listener);
+      };
+    },
+  });
+}
+
+type Recorder = ReturnType<typeof createHistory>;
+
+/** Something the agent did that changed no recorded value, such as a press. The history cannot undo it. */
+export type AgentLogStep = {
+  /** Identifies the step in the log. */
+  id: string;
+  /** The component's ref, as in the agent's snapshot. */
+  ref: string;
+  /** `press` once the agent's click reached the button, or the name of another action it asked for. */
+  action: string;
+  /** The component's name, left out for a button in a private region. */
+  label?: string;
+  /** Text of the button, when it was pressed inside a component such as a menu. */
+  button?: string;
+  /** The history's entries at that moment, which place the step among them. */
+  after: readonly HistoryEntry[];
+};
+
 /** The recorder `createHistory` returns: its entries, its position, and the calls that put values back. */
-export type AgentHistory = ReturnType<typeof createHistory>;
+export type AgentHistory = Recorder & {
+  /** Presses and other steps that changed no value, oldest first. Only from `useAgentHistory` with `steps`. */
+  steps?: () => readonly AgentLogStep[];
+};
+
+type AgentHistoryOptions = HistoryOptions & {
+  /** The callback from `allowWithLog`, the same one the bridge got. Adds the agent's presses to the log. */
+  steps?: AgentLogAllow;
+};
+
+/** Actions that change state. The history records the ones worth a row. */
+const STATE_ACTION = /^(set[A-Z]|(open|close)$)/;
+
+/** What a row may say about a step. Never a value it carries, nor the text of a button in a private region. */
+function wordsFor({ step, button }: StepEvent): Pick<AgentLogStep, "label" | "button"> {
+  const { args, component, label = component.replaceAll("-", " ") } = step;
+  if (step.action !== "press") return { label };
+  if (button?.closest("[data-agent-secret]")) return {};
+  // The agent may name a button loosely, so the button's own words count.
+  const isInside = typeof args[0] === "string" && !button?.querySelector("[data-agent-secret], [data-agent-hidden]");
+  const own = isInside ? (button?.getAttribute("aria-label") ?? button?.textContent ?? "") : "";
+  const text = own.replace(/\s+/g, " ").trim();
+  return text && text.toLowerCase() !== label.toLowerCase() ? { label, button: text } : { label };
+}
+
+/** Adds the steps the history does not record to it, in the order they happened. */
+function withSteps(recorder: Recorder, { steps: allow, within }: AgentHistoryOptions): AgentHistory {
+  if (!allow) return recorder;
+  const listeners = new Set<() => void>();
+  let steps: readonly AgentLogStep[] = [];
+  let count = 0;
+  const update = (next: readonly AgentLogStep[]) => {
+    steps = next;
+    for (const listener of listeners) listener();
+  };
+  // An action such as `increment` sets a value, and the history's own row says it better.
+  const isRecorded = ({ ref, after }: AgentLogStep) => {
+    const entries = recorder.entries();
+    const newest = entries.at(-1);
+    return entries !== after && newest?.ref === ref && newest.source === "agent";
+  };
+  const isWithin = (elements: (Element | undefined)[]) => {
+    if (!within) return true;
+    const area = typeof within === "function" ? within() : within;
+    return elements.some((element) => element && area?.contains(element));
+  };
+
+  const stopSteps = allow.subscribe((event) => {
+    const { phase, step, button } = event;
+    const isPress = step.action === "press";
+    const isDone = isPress ? phase === "pressed" : phase === "allowed" && !STATE_ACTION.test(step.action);
+    // The log has its own way to show what its action undid.
+    if (!isDone || step.component === "agent-action-log") return;
+    if (!isWithin([button, elementOf(step.ref) as HTMLElement | undefined])) return;
+    count += 1;
+    const next: AgentLogStep = {
+      id: `step-${count}`,
+      ref: step.ref,
+      action: step.action,
+      ...wordsFor(event),
+      after: recorder.entries(),
+    };
+    if (isPress) {
+      update([...steps, next]);
+      return;
+    }
+    // The action runs once this answer is back, so look right after that.
+    setTimeout(() => {
+      if (!isRecorded(next)) update([...steps, next]);
+    });
+  });
+
+  return {
+    ...recorder,
+    steps: () => steps,
+    subscribe: (listener) => {
+      listeners.add(listener);
+      const stop = recorder.subscribe(listener);
+      return () => {
+        listeners.delete(listener);
+        return stop();
+      };
+    },
+    clear: () => {
+      steps = [];
+      recorder.clear();
+    },
+    destroy: () => {
+      stopSteps();
+      listeners.clear();
+      recorder.destroy();
+    },
+  };
+}
 
 /** Who made a change: the agent, the person at the page, or the app's own code. */
 export type AgentActionLogActor = "agent" | "person" | "app";
@@ -68,14 +305,19 @@ export type AgentActionLogActor = "agent" | "person" | "app";
 /**
  * Records the page's changes for `AgentActionLog` while the component is mounted.
  * Pass the bridge, or a function that returns it when it is made in the browser
- * on first use. The options are `createHistory`'s and are read once.
+ * on first use. The options are `createHistory`'s, plus `steps` for the agent's
+ * presses, and are read once.
  */
-export function useAgentHistory(agent: Agent | (() => Agent), options?: HistoryOptions) {
+export function useAgentHistory(agent: Agent | (() => Agent), options?: AgentHistoryOptions) {
   const [history, setHistory] = useState<AgentHistory | null>(null);
   const first = useRef({ agent, options });
   useEffect(() => {
     const { agent: source, options: given } = first.current;
-    const recorder = createHistory(typeof source === "function" ? source() : source, given);
+    const { steps, ...recorded } = given ?? {};
+    const recorder = withSteps(
+      createHistory(typeof source === "function" ? source() : source, recorded),
+      { steps, within: recorded.within },
+    );
     setHistory(recorder);
     return () => recorder.destroy();
   }, []);
@@ -83,6 +325,24 @@ export function useAgentHistory(agent: Agent | (() => Agent), options?: HistoryO
 }
 
 const NO_ENTRIES: readonly HistoryEntry[] = [];
+const NO_STEPS: readonly AgentLogStep[] = [];
+
+type LogRow =
+  | { id: string; entry: HistoryEntry; index: number; step?: undefined }
+  | { id: string; step: AgentLogStep };
+
+/** Changes and steps in one list, in the order they happened. */
+function rowsOf(entries: readonly HistoryEntry[], steps: readonly AgentLogStep[]): LogRow[] {
+  const rows: LogRow[] = entries.map((entry, index) => ({ id: entry.id, entry, index }));
+  // From the last, so each place still counts entries only. Entries dropped
+  // since the step leave the ones before it, and newer ones come after.
+  for (const step of steps.toReversed()) {
+    const known = new Set(step.after.map((entry) => entry.id));
+    const at = entries.findLastIndex((entry) => known.has(entry.id)) + 1;
+    rows.splice(at, 0, { id: step.id, step });
+  }
+  return rows;
+}
 
 function actorOf(entry: HistoryEntry): AgentActionLogActor {
   if (entry.source === "agent") return "agent";
@@ -111,7 +371,7 @@ const agentActionLogPrimitive = definePrimitive({
     agentChanges: "number",
     onUndoAgent: "action",
   },
-  // Counts only. The log also hears controls inside `data-agent-hidden`, so a
+  // Counts only, and only of changes: a press is not one the agent can undo. The log also hears controls inside `data-agent-hidden`, so a
   // sentence here would tell the agent what those hold.
   controlled: ["changes", "applied", "agentChanges"],
   state: ({ changes, applied, agentChanges }: LogPrimitiveOptions) => ({
@@ -163,7 +423,7 @@ export type AgentActionLogProps = Omit<ComponentProps<"section">, "children"> & 
 
 /**
  * Live list of what changed on the page and who changed it, read from UI SDK's
- * `createHistory`. A person can step back and forward or undo only the agent's
+ * `createHistory`, with the agent's presses between the changes. A person can step back and forward or undo only the agent's
  * changes, and is told which values could not go back.
  */
 export function AgentActionLog({
@@ -184,6 +444,7 @@ export function AgentActionLog({
     text: string;
     failed: string[];
     entries: readonly HistoryEntry[];
+    steps: readonly AgentLogStep[];
   } | null>(null);
 
   const subscribe = useCallback(
@@ -205,6 +466,12 @@ export function AgentActionLog({
     () => history?.position() ?? 0,
     () => 0,
   );
+  const steps = useSyncExternalStore(
+    subscribe,
+    () => history?.steps?.() ?? NO_STEPS,
+    () => NO_STEPS,
+  );
+  const rows = useMemo(() => rowsOf(entries, steps), [entries, steps]);
 
   const applied = entries.slice(0, position).filter((entry) => !entry.reverted);
   const agentChanges = applied.filter((entry) => entry.source === "agent").length;
@@ -216,6 +483,13 @@ export function AgentActionLog({
       label: entry.label,
       value: entry.redacted ? t("privateValue") : valueText(entry),
     });
+
+  const stepSentenceOf = ({ action, label = t("privateControl"), button }: AgentLogStep) => {
+    const who = t("agent");
+    if (action === "press") return button ? t("pressedIn", { who, button, label }) : t("pressed", { who, label });
+    const words = action.replace(/[A-Z]/g, (letter) => ` ${letter.toLowerCase()}`);
+    return t("asked", { who, action: words, label });
+  };
 
   const restore = async (run: (recorder: AgentHistory) => ReturnType<AgentHistory["seek"]>, done: () => string) => {
     if (!history) return;
@@ -232,6 +506,7 @@ export function AgentActionLog({
         text: unique.length ? t("notPutBack", { labels: unique.join(", ") }) : done(),
         failed: unique,
         entries: now,
+        steps: history.steps?.() ?? NO_STEPS,
       });
       onRestore?.(failed);
     } finally {
@@ -267,10 +542,16 @@ export function AgentActionLog({
   // Read out: the result of the person's own press, then whatever the agent
   // does next. A person's own changes are announced by the controls they used.
   const last = entries.at(-1);
+  const lastStep = rows.at(-1)?.step;
   const spoken =
-    outcome?.entries === entries
+    outcome?.entries === entries && outcome.steps === steps
       ? outcome.text
-      : last?.source === "agent" && !last.reverted && position === entries.length
+      : lastStep
+        ? // Not read again each time the person steps or undoes under it.
+          restoring > 0
+          ? ""
+          : stepSentenceOf(lastStep)
+        : last?.source === "agent" && !last.reverted && position === entries.length
         ? sentenceOf(last)
         : "";
 
@@ -367,7 +648,7 @@ export function AgentActionLog({
         stickToEnd
         className="flex min-h-28 flex-1 flex-col"
       >
-        {entries.length === 0 ? (
+        {rows.length === 0 ? (
           <div className="absolute inset-0 flex items-center justify-center px-4 text-center text-sm text-muted-foreground">
             {emptyState ?? t("empty")}
           </div>
@@ -381,17 +662,20 @@ export function AgentActionLog({
             <ol className="flex flex-col py-1.5">
               {/* Newest last, so a new row never moves the ones being read. */}
               <AnimatePresence initial={false}>
-                {entries.map((entry, index) => {
-                  const who = actorOf(entry);
+                {rows.map((row) => {
+                  const entry = row.step ? undefined : row.entry;
+                  const who = entry ? actorOf(entry) : "agent";
                   const Icon = ACTOR_ICONS[who];
-                  const ahead = index >= position;
-                  const status = entry.reverted ? t("undone") : ahead ? t("steppedBack") : null;
+                  // A step stays as it is: no stepping or undoing reaches it.
+                  const ahead = !row.step && row.index >= position;
+                  const status = entry?.reverted ? t("undone") : ahead ? t("steppedBack") : null;
                   return (
                     <motion.li
-                      key={entry.id}
+                      key={row.id}
                       data-slot="agent-action-log-row"
                       data-actor={who}
-                      data-reverted={entry.reverted ? "" : undefined}
+                      data-step={row.step ? "" : undefined}
+                      data-reverted={entry?.reverted ? "" : undefined}
                       data-ahead={ahead ? "" : undefined}
                       initial={reduced ? { opacity: 0 } : { opacity: 0, y: 6 }}
                       animate={{ opacity: 1, y: 0 }}
@@ -414,11 +698,25 @@ export function AgentActionLog({
                         className={cn(
                           "line-clamp-3 min-w-0 flex-1 pt-0.5 break-words transition-colors duration-200",
                           status ? "text-muted-foreground" : "text-foreground",
-                          entry.reverted && "line-through decoration-border-strong",
+                          entry?.reverted && "line-through decoration-border-strong",
                         )}
                       >
-                        {sentenceOf(entry)}
+                        {row.step ? stepSentenceOf(row.step) : sentenceOf(row.entry)}
                       </span>
+                      {row.step ? (
+                        <span
+                          title={t("notUndoable")}
+                          className="relative mt-1 flex size-4 shrink-0 items-center justify-center text-muted-foreground"
+                        >
+                          <Undo2 aria-hidden="true" className="size-4" />
+                          {/* Struck through, over a gap in the row's own color. */}
+                          <span
+                            aria-hidden="true"
+                            className="absolute h-[1.5px] w-5 -rotate-45 rounded-full bg-current ring-1 ring-card"
+                          />
+                          <span className="sr-only">{t("notUndoable")}</span>
+                        </span>
+                      ) : null}
                       {status ? (
                         <span className="shrink-0 pt-0.5 text-xs leading-5 text-muted-foreground">
                           {status}

@@ -2,8 +2,8 @@
 
 import { createAgent } from "@ui-sdk/react/agent";
 import { Play } from "lucide-react";
-import { useRef } from "react";
-import { AgentActionLog, useAgentHistory } from "@/components/ui/agent-action-log";
+import { useRef, useState } from "react";
+import { AgentActionLog, allowWithLog, useAgentHistory } from "@/components/ui/agent-action-log";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
@@ -29,11 +29,12 @@ const REGIONS = [
   { value: "Oregon", label: "Oregon" },
 ];
 
-/** What the model would send. Each turn moves the same three controls. */
+/** What the model would send. Each turn moves the same controls. */
 const TURNS = [
   [
     { ref: "Server location", action: "setValue", args: ["Mumbai"] },
     { ref: "Auto deploy", action: "setChecked", args: [true] },
+    { ref: "Flush queue", action: "press" },
     { ref: "Traffic", action: "setValue", args: [80] },
   ],
   [
@@ -42,17 +43,21 @@ const TURNS = [
   ],
 ];
 
+/** Lets the log see presses. Pass your own rule, such as Agent Confirm's `allow`, to wrap it. */
+const allow = allowWithLog();
+
 let bridge: ReturnType<typeof createAgent> | undefined;
 /** One bridge for the page, made in the browser the first time it is needed. */
 function getAgent() {
-  bridge ??= createAgent();
+  bridge ??= createAgent({ allow });
   return bridge;
 }
 
 export function AgentActionLogPreview() {
   const panel = useRef<HTMLDivElement>(null);
   const turn = useRef(0);
-  const history = useAgentHistory(getAgent, { within: () => panel.current });
+  const [jobs, setJobs] = useState(18);
+  const history = useAgentHistory(getAgent, { within: () => panel.current, steps: allow });
 
   const runAgent = async () => {
     const steps = TURNS[turn.current % TURNS.length] ?? [];
@@ -68,7 +73,8 @@ export function AgentActionLogPreview() {
       <div ref={panel} className="flex flex-col gap-4 rounded-xl border border-border bg-card p-4 shadow-xs">
         <Field layout="horizontal">
           <FieldLabel>Server location</FieldLabel>
-          <Select items={REGIONS} defaultValue="Frankfurt">
+          {/* Each location has a queue of its own. */}
+          <Select items={REGIONS} defaultValue="Frankfurt" onValueChange={() => setJobs(18)}>
             <SelectTrigger className="w-40">
               <SelectValue />
             </SelectTrigger>
@@ -99,6 +105,12 @@ export function AgentActionLogPreview() {
             </SliderControl>
           </Slider>
         </Field>
+        <div className="flex items-center justify-between gap-4">
+          <span className="text-sm text-muted-foreground tabular-nums">{jobs} jobs waiting</span>
+          <Button variant="outline" size="sm" onClick={() => setJobs(0)}>
+            Flush queue
+          </Button>
+        </div>
       </div>
 
       <AgentActionLog history={history} className="h-64" />
