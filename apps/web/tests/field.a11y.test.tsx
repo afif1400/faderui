@@ -4,6 +4,7 @@ import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
 import {
   Field,
+  FieldControl,
   FieldDescription,
   FieldError,
   FieldGroup,
@@ -47,5 +48,24 @@ describe("Field", () => {
     );
     expect(res.ok).toBe(true);
     expect(textbox.value).toBe("fader");
+  });
+
+  test("takes className as a function of the state on every part", () => {
+    render(
+      <FieldSet className={() => "fn-set"}>
+        <FieldLegend className={() => "fn-legend"}>Account</FieldLegend>
+        <FieldGroup className={() => "fn-group"}>
+          <Field name="email" invalid className={(state) => `fn-field-${state.invalid}`}>
+            <FieldLabel className={() => "fn-label"}>Email</FieldLabel>
+            <FieldControl className={() => "fn-control"} />
+            <FieldDescription className={() => "fn-description"}>Work address.</FieldDescription>
+            <FieldError className={() => "fn-error"}>Enter an email.</FieldError>
+          </Field>
+        </FieldGroup>
+      </FieldSet>,
+    );
+
+    const parts = ["set", "legend", "group", "field-true", "label", "control", "description", "error"];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
   });
 });
