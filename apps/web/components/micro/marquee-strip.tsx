@@ -220,7 +220,7 @@ function MarqueeTrack({ running, speed, direction, gap, children }: TrackProps) 
 export type MarqueeStripProps = Omit<ComponentProps<"div">, "children"> & {
   /** Items to scroll; keep them short and text-like. */
   children: ReactNode;
-  /** Scroll speed in CSS pixels per second; 0 keeps the strip still. Default: 40 */
+  /** Scroll speed in CSS pixels per second; 0 keeps the strip still and leaves out the pause button. Default: 40 */
   speed?: number;
   /** Direction the items travel. Default: "left" */
   direction?: "left" | "right";
@@ -291,22 +291,25 @@ export function MarqueeStrip({
                 {children}
               </MarqueeTrack>
             </MarqueeViewport>
-            <MarqueeToggle
-              aria-label={state.paused ? t("play") : t("pause")}
-              className={cn(
-                "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground",
-                "transition-[background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
-                hoverCapable && "hover:bg-surface-2 hover:text-foreground",
-                "active:scale-(--press-scale) motion-reduce:active:scale-100",
-                "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-              )}
-            >
-              {state.paused ? (
-                <Play className="size-3" aria-hidden="true" />
-              ) : (
-                <Pause className="size-3" aria-hidden="true" />
-              )}
-            </MarqueeToggle>
+            {/* At speed 0 nothing scrolls, so a pause button would do nothing. */}
+            {speed > 0 ? (
+              <MarqueeToggle
+                aria-label={state.paused ? t("play") : t("pause")}
+                className={cn(
+                  "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground",
+                  "transition-[background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
+                  hoverCapable && "hover:bg-surface-2 hover:text-foreground",
+                  "active:scale-(--press-scale) motion-reduce:active:scale-100",
+                  "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                )}
+              >
+                {state.paused ? (
+                  <Play className="size-3" aria-hidden="true" />
+                ) : (
+                  <Pause className="size-3" aria-hidden="true" />
+                )}
+              </MarqueeToggle>
+            ) : null}
           </>
         )
       }

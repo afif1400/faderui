@@ -284,6 +284,12 @@ export const changelogEntries: ChangelogEntry[] = [
         label: "Audio Meter",
       },
       {
+        type: "fixed",
+        text: "Marquee Strip no longer shows its pause button at speed 0, where nothing scrolls and the button did nothing.",
+        href: "/micro-interactions/marquee-strip",
+        label: "Marquee Strip",
+      },
+      {
         type: "improved",
         text: "Tabs, Switch, Input and Tool Call Card export the controller creator their docs name, and Color Picker exports createPopoverController. Image Cropper stays silent while its image loads.",
         href: "/components/tabs",
