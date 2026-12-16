@@ -4,7 +4,7 @@ import { type ChangeDetails, createChange, definePrimitive } from "@ui-sdk/core"
 import { createParts } from "@ui-sdk/react/primitive";
 import { X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { type ComponentProps, type ReactNode, useId, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
@@ -371,6 +371,20 @@ export function ShortcutRecorder({
     return key in shortcutRecorderMessages ? t(key) : token;
   };
   const spoken = (chord: readonly string[]) => chord.map(keyName).join(" + ");
+  const announce = (chord: readonly string[]) =>
+    setAnnouncement(chord.length ? t("announceSet", { shortcut: spoken(chord) }) : t("announceCleared"));
+
+  // A controlled value changes only when the app takes the new chord, so it is
+  // announced once the prop has changed and not when the chord is asked for.
+  const askedRef = useRef(false);
+  const heldRef = useRef(value && chordId(value));
+  useEffect(() => {
+    const held = value && chordId(value);
+    if (held === heldRef.current) return;
+    heldRef.current = held;
+    if (value && askedRef.current) announce(value);
+    askedRef.current = false;
+  });
 
   const caps = (chord: readonly string[], muted: boolean) => (
     <AnimatePresence mode="popLayout" initial={false}>
@@ -402,8 +416,9 @@ export function ShortcutRecorder({
       disabled={disabled}
       aria-labelledby={label ? labelId : props["aria-labelledby"]}
       onValueChange={(next, details) => {
-        setAnnouncement(next.length ? t("announceSet", { shortcut: spoken(next) }) : t("announceCleared"));
+        askedRef.current = value !== undefined;
         onValueChange?.(next, details);
+        if (value === undefined && !details.canceled) announce(next);
       }}
       onFeedback={(feedback) => {
         if (!sound) return;
