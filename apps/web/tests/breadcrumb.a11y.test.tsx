@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
-import { type ComponentProps, useState } from "react";
+import { type ComponentProps, type ReactNode, useState } from "react";
 import { Breadcrumb, type BreadcrumbNavigateDetails } from "@/components/ui/breadcrumb";
 
 afterEach(cleanup);
@@ -111,6 +111,48 @@ describe("Breadcrumb", () => {
     expect(asked).toEqual(["Atlas imperative"]);
     expect(currentPage(container)).toBe("Atlas");
     expect(entry()).toMatchObject({ current: "Atlas", path: "Home / Projects / Atlas" });
+  });
+
+  test("an agent is offered go only while there is a page to go to", async () => {
+    const agent = createAgent();
+    const entries = () => agent.snapshot().filter((item) => item.component === "breadcrumb" && !item.offPage);
+    const { container, rerender } = render(<Breadcrumb items={trail(["Home"])} />);
+    const nav = container.querySelector("nav");
+    expect(entries()).toHaveLength(1);
+    expect(entries()[0]).toMatchObject({ label: "Breadcrumb", current: "Home", path: "Home", actions: [] });
+
+    rerender(<Breadcrumb items={[{ label: "Home" }, { label: "Projects" }]} />);
+    expect(entries()).toHaveLength(1);
+    expect(entries()[0]).toMatchObject({ path: "Home / Projects", actions: [] });
+    expect(entries()[0]?.items?.map((item) => item.label)).toEqual(["Home", "Projects"]);
+
+    rerender(<Breadcrumb items={trail(["Home", "Projects"])} />);
+    expect(entries()).toHaveLength(1);
+    expect(entries()[0]).toMatchObject({ current: "Projects", actions: ["go"] });
+    expect(container.querySelector("nav")).toBe(nav);
+  });
+
+  test("an agent's step to the first page succeeds, though nothing is left to go to", async () => {
+    const agent = createAgent();
+    const { container } = render(<Folders />);
+    const gone = await act(() => agent.act({ steps: [{ ref: "Breadcrumb", action: "go", args: ["Home"] }] }));
+    expect(gone.ok).toBe(true);
+    expect(currentPage(container)).toBe("Home");
+    const entry = agent.snapshot().find((item) => item.component === "breadcrumb" && !item.offPage);
+    expect(entry).toMatchObject({ current: "Home", actions: [] });
+  });
+
+  test("separator draws a chevron by default, its own sign, or with null nothing", () => {
+    const signs = (separator?: ReactNode) => {
+      const { container } = render(<Breadcrumb items={trail(["Home", "Projects"])} separator={separator} />);
+      const sign = container.querySelector("li:last-child > [aria-hidden=true]");
+      const found = { svg: Boolean(sign?.querySelector("svg")), text: sign?.textContent };
+      cleanup();
+      return found;
+    };
+    expect(signs()).toEqual({ svg: true, text: "" });
+    expect(signs("/")).toEqual({ svg: false, text: "/" });
+    expect(signs(null)).toEqual({ svg: false, text: "" });
   });
 
   test("an agent follows the app's own link, and is refused where a crumb has none", async () => {
