@@ -8,6 +8,7 @@ import {
   AlertDialogClose,
   AlertDialogContent,
   AlertDialogDescription,
+  AlertDialogShortcut,
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
@@ -70,5 +71,25 @@ describe("AlertDialog", () => {
     );
     expect(closed.ok).toBe(true);
     expect(queryByRole("alertdialog")).toBeNull();
+  });
+
+  test("passes a function className to every part", () => {
+    render(
+      <AlertDialog defaultOpen>
+        <AlertDialogTrigger className={() => "fn-trigger"} shortcut="mod+d">
+          Delete
+          <AlertDialogShortcut className={() => "fn-shortcut"} />
+        </AlertDialogTrigger>
+        <AlertDialogBackdrop className={() => "fn-backdrop"} />
+        <AlertDialogContent className={() => "fn-content"}>
+          <AlertDialogTitle className={() => "fn-title"}>Delete it?</AlertDialogTitle>
+          <AlertDialogDescription className={() => "fn-description"}>No undo.</AlertDialogDescription>
+          <AlertDialogClose className={() => "fn-close"}>Cancel</AlertDialogClose>
+        </AlertDialogContent>
+      </AlertDialog>,
+    );
+
+    const parts = ["trigger", "shortcut", "backdrop", "content", "title", "description", "close"];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
   });
 });
