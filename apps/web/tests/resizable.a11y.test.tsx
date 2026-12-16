@@ -87,4 +87,18 @@ describe("Resizable", () => {
     fireEvent.keyDown(handle, { key: "ArrowDown" });
     expect(handle.getAttribute("aria-valuenow")).toBe("60");
   });
+
+  test("takes className as a function of its state on every part", () => {
+    render(
+      <Resizable className={() => "fn-root"}>
+        <ResizablePanel className={() => "fn-panel"}>One</ResizablePanel>
+        <ResizableHandle className={() => "fn-handle"} />
+        <ResizablePanel>Two</ResizablePanel>
+      </Resizable>,
+    );
+
+    for (const part of ["root", "panel", "handle"]) {
+      expect(document.querySelector(`.fn-${part}`), part).toBeTruthy();
+    }
+  });
 });
