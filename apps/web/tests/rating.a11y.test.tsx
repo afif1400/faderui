@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, within } from "@testing-library/react"
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { Rating } from "@/components/ui/rating";
+import { Rating, RatingItem } from "@/components/ui/rating";
 
 afterEach(cleanup);
 
@@ -69,5 +69,17 @@ describe("Rating", () => {
       }),
     );
     expect(refused.ok).toBe(false);
+  });
+
+  test("takes className as a function of its state on every part", () => {
+    render(
+      <Rating aria-label="Score" max={1} className={() => "fn-root"}>
+        <RatingItem className={() => "fn-item"} />
+      </Rating>,
+    );
+
+    for (const part of ["root", "item"]) {
+      expect(document.querySelector(`.fn-${part}`), part).toBeTruthy();
+    }
   });
 });

@@ -17,7 +17,7 @@ import {
 } from "react";
 import { useSound } from "@/lib/sound";
 import { clickSound } from "@/lib/sounds/click";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createToggleController, createToggleGroupController };
 
@@ -102,7 +102,8 @@ export function Toggle({
           playClick({ pitch: pressed ? 1.06 : 0.92 });
         }
       }}
-      className={cn(
+      className={withClasses(
+        className,
         "group/toggle relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center border font-medium whitespace-nowrap",
         "transition-[background-color,border-color,color,box-shadow,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "active:scale-(--press-scale) motion-reduce:active:scale-100",
@@ -110,7 +111,6 @@ export function Toggle({
         "disabled:cursor-not-allowed disabled:opacity-45 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
         VARIANT_CLASSES[resolvedVariant],
         isIconOnly(props.children) ? ICON_SIZE_CLASSES[resolvedSize] : SIZE_CLASSES[resolvedSize],
-        className,
       )}
     />
   );
@@ -123,9 +123,9 @@ export function ToggleIcon({ className, ...props }: ToggleIconProps) {
   return (
     <UiToggleIcon
       {...props}
-      className={cn(
-        "inline-flex shrink-0 items-center justify-center [&>svg]:size-4 data-[mirror]:rtl:-scale-x-100",
+      className={withClasses(
         className,
+        "inline-flex shrink-0 items-center justify-center [&>svg]:size-4 data-[mirror]:rtl:-scale-x-100",
       )}
     />
   );
@@ -169,11 +169,11 @@ export function ToggleGroup<T extends string = string>({
         // pill toggles. Upright, a full pill would round to half the tray's width and cut the
         // first and last toggles, so it takes rounded-3xl, close to the 21 to 27 px radius that
         // stays concentric with the toggles 5 px inside.
-        className={cn(
+        className={withClasses(
+          className,
           "inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-surface-2 p-1",
           "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[orientation=vertical]:rounded-3xl",
           "data-[disabled]:opacity-50",
-          className,
         )}
       />
     </ToggleGroupStyleContext.Provider>

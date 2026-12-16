@@ -113,4 +113,15 @@ describe("Stepper", () => {
     expect(buttons[2]?.getAttribute("aria-current")).toBe("step");
     expect(items[1]?.getAttribute("data-status")).toBe("completed");
   });
+
+  test("reports every picked step, including the step that is already active", () => {
+    const picked: number[] = [];
+    const { getAllByRole } = render(
+      <Stepper steps={STEPS} onStepChange={(index) => picked.push(index)} />,
+    );
+    const [first, second] = getAllByRole("button");
+    fireEvent.click(first as HTMLElement);
+    fireEvent.click(second as HTMLElement);
+    expect(picked).toEqual([0, 1]);
+  });
 });

@@ -45,7 +45,7 @@ export type StatusDotProps = Omit<ComponentProps<"span">, "children"> & {
   showLabel?: boolean;
   /** Enable the ambient pulse halo for active states. Default: true */
   pulse?: boolean;
-  /** Pill height and text scale. Default: "md" */
+  /** Pill height and side padding; the text size stays the same. Default: "md" */
   size?: StatusDotSize;
   /** Localized status name overrides. */
   labels?: Partial<typeof statusDotMessages>;

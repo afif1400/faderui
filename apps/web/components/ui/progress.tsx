@@ -9,7 +9,7 @@ import {
   ProgressValue as UiProgressValue,
 } from "@ui-sdk/react/progress";
 import { type ComponentProps, createContext, useContext } from "react";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export type { NumberFormat };
 
@@ -64,7 +64,7 @@ export function Progress({
     <ProgressStyleContext.Provider value={{ variant, size }}>
       <UiProgress
         {...props}
-        className={cn("flex w-full flex-col gap-2", className)}
+        className={withClasses(className, "flex w-full flex-col gap-2")}
       >
         {children ?? (
           <ProgressTrack>
@@ -83,7 +83,7 @@ export function ProgressLabel({ className, ...props }: ProgressLabelProps) {
   return (
     <UiProgressLabel
       {...props}
-      className={cn("text-sm font-medium text-foreground", className)}
+      className={withClasses(className, "text-sm font-medium text-foreground")}
     />
   );
 }
@@ -95,7 +95,7 @@ export function ProgressValue({ className, ...props }: ProgressValueProps) {
   return (
     <UiProgressValue
       {...props}
-      className={cn("text-xs font-medium tabular-nums text-muted-foreground", className)}
+      className={withClasses(className, "text-xs font-medium tabular-nums text-muted-foreground")}
     />
   );
 }
@@ -109,10 +109,10 @@ export function ProgressTrack({ className, ...props }: ProgressTrackProps) {
   return (
     <UiProgressTrack
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "relative w-full overflow-hidden rounded-full bg-surface-3 shadow-inner",
         TRACK_SIZE_CLASSES[size],
-        className,
       )}
     />
   );
@@ -127,13 +127,13 @@ export function ProgressIndicator({ className, ...props }: ProgressIndicatorProp
   return (
     <UiProgressIndicator
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "h-full rounded-full",
         "transition-[width,background-color] duration-[var(--spring-glide-duration)] ease-[var(--spring-glide)]",
         "data-[indeterminate]:w-full data-[indeterminate]:bg-[length:200%_100%] data-[indeterminate]:animate-shimmer",
         "motion-reduce:transition-none motion-reduce:data-[indeterminate]:animate-none motion-reduce:data-[indeterminate]:bg-none motion-reduce:data-[indeterminate]:opacity-65",
         INDICATOR_VARIANT_CLASSES[variant],
-        className,
       )}
     />
   );

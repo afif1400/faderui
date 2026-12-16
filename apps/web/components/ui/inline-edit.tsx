@@ -156,7 +156,10 @@ const { Root: InlineEditRoot } = createParts(inlineEditPrimitive, {
   root: "div",
 });
 
-export type InlineEditProps = Omit<ComponentProps<"div">, "children" | "onChange"> & {
+export type InlineEditProps = Omit<
+  ComponentProps<"div">,
+  "children" | "defaultValue" | "onChange"
+> & {
   /** Controlled committed text value. */
   value?: string;
   /** Initial uncontrolled text value. Default: "" */

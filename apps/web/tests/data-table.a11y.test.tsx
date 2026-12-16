@@ -144,4 +144,36 @@ describe("DataTable", () => {
     expect(rows.length).toBe(ROWS.length);
     expect(rows.filter((row) => row.hasAttribute("data-selected")).length).toBe(1);
   });
+
+  test("keeps the filter while disabled, and names the scroll hint", () => {
+    const filters: string[] = [];
+    const table = (disabled: boolean) => (
+      <DataTable
+        columns={COLUMNS}
+        data={ROWS}
+        getRowId={(r) => r.id}
+        disabled={disabled}
+        defaultFilter="zzz"
+        onFilterChange={(next) => filters.push(next)}
+        labels={{ scrollHint: "More columns" }}
+      />
+    );
+    const width = Object.getOwnPropertyDescriptor(Element.prototype, "scrollWidth");
+    Object.defineProperty(Element.prototype, "scrollWidth", { configurable: true, value: 900 });
+
+    try {
+      const { getByRole, getByText, rerender } = render(table(true));
+      const reset = getByRole("button", { name: "Reset filter" }) as HTMLButtonElement;
+      expect(reset.disabled).toBe(true);
+      fireEvent.click(reset);
+      expect(filters).toEqual([]);
+      expect(getByText("More columns")).toBeTruthy();
+
+      rerender(table(false));
+      fireEvent.click(getByRole("button", { name: "Reset filter" }));
+      expect(filters).toEqual([""]);
+    } finally {
+      if (width) Object.defineProperty(Element.prototype, "scrollWidth", width);
+    }
+  });
 });

@@ -14,7 +14,7 @@ import {
 import { ArrowDown } from "lucide-react";
 import type { ComponentProps, CSSProperties } from "react";
 import { useMessages } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createScrollAreaController };
 export type { ScrollAreaType };
@@ -27,7 +27,10 @@ export const scrollAreaMessages = {
 export type ScrollAreaFade = boolean | "vertical" | "horizontal" | "both";
 
 export type ScrollAreaProps = ComponentProps<typeof UiScrollArea> & {
-  /** Show soft edge fade masks scaled from UI SDK's overflow variables. Default: false */
+  /**
+   * Show soft edge fade masks scaled from UI SDK's overflow variables. `true` and `"vertical"` fade the top and
+   * bottom edges, `"horizontal"` the left and right edges, and `"both"` all four. Default: false
+   */
   fade?: ScrollAreaFade;
 };
 
@@ -68,7 +71,7 @@ export function ScrollArea({
   return (
     <UiScrollArea
       {...props}
-      className={cn("relative overflow-hidden", className)}
+      className={withClasses(className, "relative overflow-hidden")}
     >
       {(state) => (
         <>
@@ -118,10 +121,10 @@ export function ScrollAreaViewport({ className, ...props }: ScrollAreaViewportPr
   return (
     <UiScrollAreaViewport
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "size-full rounded-[inherit] outline-none",
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-        className,
       )}
     />
   );
@@ -131,7 +134,7 @@ export type ScrollAreaContentProps = ComponentProps<typeof UiScrollAreaContent>;
 
 /** Inner content wrapper measured by `ScrollArea` to track overflow along both axes. */
 export function ScrollAreaContent({ className, ...props }: ScrollAreaContentProps) {
-  return <UiScrollAreaContent {...props} className={cn("min-w-full", className)} />;
+  return <UiScrollAreaContent {...props} className={withClasses(className, "min-w-full")} />;
 }
 
 export type ScrollAreaScrollbarProps = ComponentProps<typeof UiScrollAreaScrollbar>;
@@ -141,13 +144,13 @@ export function ScrollAreaScrollbar({ className, ...props }: ScrollAreaScrollbar
   return (
     <UiScrollAreaScrollbar
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "z-20 flex touch-none select-none opacity-0 pointer-events-none",
         "transition-opacity duration-200 ease-[var(--ease-fader-out)] motion-reduce:transition-none",
         "data-[visible]:opacity-100 data-[visible]:pointer-events-auto",
         "data-[orientation=vertical]:w-2.5 data-[orientation=vertical]:p-0.5",
         "data-[orientation=horizontal]:h-2.5 data-[orientation=horizontal]:p-0.5",
-        className,
       )}
     />
   );
@@ -160,13 +163,13 @@ export function ScrollAreaThumb({ className, ...props }: ScrollAreaThumbProps) {
   return (
     <UiScrollAreaThumb
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "relative cursor-pointer rounded-full bg-border-strong/75",
         "transition-colors duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-muted-foreground/60 data-[dragging]:bg-fader-accent",
         "data-[orientation=vertical]:w-full",
         "data-[orientation=horizontal]:h-full",
-        className,
       )}
     />
   );
@@ -176,7 +179,7 @@ export type ScrollAreaCornerProps = ComponentProps<typeof UiScrollAreaCorner>;
 
 /** Corner filler rendered where vertical and horizontal scrollbars intersect. */
 export function ScrollAreaCorner({ className, ...props }: ScrollAreaCornerProps) {
-  return <UiScrollAreaCorner {...props} className={cn("z-20 bg-surface-2/60", className)} />;
+  return <UiScrollAreaCorner {...props} className={withClasses(className, "z-20 bg-surface-2/60")} />;
 }
 
 export type ScrollAreaScrollToEndProps = ComponentProps<typeof UiScrollAreaScrollToEnd> & {
@@ -196,14 +199,14 @@ export function ScrollAreaScrollToEnd({
   return (
     <UiScrollAreaScrollToEnd
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "absolute bottom-3 left-1/2 z-20 inline-flex h-8 -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground shadow-sm",
         "opacity-0 scale-95 transition-[opacity,scale,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "data-[visible]:opacity-100 data-[visible]:scale-100",
         "hover:bg-surface-2 active:scale-(--press-scale)",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "motion-reduce:transition-none motion-reduce:scale-100 motion-reduce:active:scale-100",
-        className,
       )}
     >
       {(state) =>

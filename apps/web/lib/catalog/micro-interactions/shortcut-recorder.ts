@@ -20,7 +20,7 @@ export const shortcutRecorderMeta = defineCatalogItem({
   },
   about: {
     overview:
-      "A focused UI SDK primitive records modifiers and one key while the field listens, checks every chord against one rule set (a key plus Ctrl, Alt or Meta, and not one already in use), and shares that rule set with agent actions.",
+      "A focused UI SDK primitive records modifiers and one key while the field listens, checks every chord against one rule set (a key plus Ctrl, Alt or Meta, or a function key on its own, and not one already in use), and shares that rule set with agent actions.",
     useWhen: [
       "Settings screens where people rebind keyboard shortcuts.",
       "Command palettes and editors that let people choose their own hotkeys.",
@@ -40,7 +40,7 @@ export const shortcutRecorderMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-13" },
+  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-16" },
   picker: [
     {
       ask: "A field that records a keyboard shortcut or hotkey chord",

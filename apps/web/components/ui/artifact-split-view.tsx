@@ -48,7 +48,7 @@ export type ArtifactVersion = {
   filename?: string;
 };
 
-export type ArtifactSplitViewProps = Omit<ComponentProps<"section">, "children"> & {
+export type ArtifactSplitViewProps = Omit<ComponentProps<"section">, "children" | "title"> & {
   /** Artifact title displayed in the top workbench bar. */
   title: string;
   /** Optional filename badge shown beside the title (overridden by active version filename). */
@@ -155,11 +155,19 @@ export function ArtifactSplitView({
   const [uncontrolledMode, setUncontrolledMode] = useState<ArtifactViewMode>(defaultMode);
   const activeMode = mode ?? uncontrolledMode;
 
-  const fallbackVersionId = versions?.[versions.length - 1]?.id ?? "";
-  const [uncontrolledVersionId, setUncontrolledVersionId] = useState<string>(
-    defaultVersionId ?? fallbackVersionId,
-  );
-  const activeVersionId = versionId ?? uncontrolledVersionId;
+  // Until a version is picked, the starting version follows the latest one as versions arrive.
+  const latestVersionId = versions?.[versions.length - 1]?.id ?? "";
+  const [startVersionId, setStartVersionId] = useState(defaultVersionId ?? latestVersionId);
+  const [pickedVersionId, setPickedVersionId] = useState<string>();
+  if (
+    versionId === undefined &&
+    defaultVersionId === undefined &&
+    pickedVersionId === undefined &&
+    startVersionId !== latestVersionId
+  ) {
+    setStartVersionId(latestVersionId);
+  }
+  const activeVersionId = versionId ?? pickedVersionId ?? startVersionId;
   const activeVersion = versions?.find((v) => v.id === activeVersionId) ?? versions?.[0];
 
   const resolvedCode = activeVersion ? activeVersion.code : code;
@@ -177,7 +185,7 @@ export function ArtifactSplitView({
 
   const handleVersionChange = (next: string | null) => {
     if (!next) return;
-    if (versionId === undefined) setUncontrolledVersionId(next);
+    if (versionId === undefined) setPickedVersionId(next);
     onVersionChange?.(next);
   };
 
@@ -264,11 +272,13 @@ export function ArtifactSplitView({
         <div className="flex flex-wrap items-center gap-1.5">
           {versions && versions.length > 1 ? (
             <SegmentedControl
+              // UI SDK holds the picked version, so a new starting version needs a new switcher.
+              key={versionId === undefined ? startVersionId : undefined}
               size="sm"
               sound={sound}
               aria-label={t("versionLabel")}
               value={versionId}
-              defaultValue={versionId === undefined ? (defaultVersionId ?? fallbackVersionId) : undefined}
+              defaultValue={versionId === undefined ? startVersionId : undefined}
               onValueChange={handleVersionChange}
               className="rounded-full p-0.5"
             >

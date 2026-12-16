@@ -83,7 +83,7 @@ export type LikeButtonProps = Omit<ComponentProps<"button">, "onChange"> & {
   liked?: boolean;
   /** Initial uncontrolled liked state. Default: false */
   defaultLiked?: boolean;
-  /** Optional base count displayed beside the heart and incremented when liked. */
+  /** Optional count shown beside the heart. Uncontrolled, it shows 1 more while liked; with `defaultLiked` it already includes that like, so it shows 1 less while not liked. With `liked` set it is shown as given, so update both together. */
   count?: number;
   /** Play synthesized sound cues on toggle. Default: false */
   sound?: boolean;

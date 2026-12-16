@@ -36,7 +36,7 @@ import {
 import { useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 /** Stable color editing spaces supported by `ColorPicker`. */
 export type ColorPickerSpace = "hsv" | "hsl" | "srgb" | "oklch";
@@ -88,12 +88,26 @@ export const colorPickerMessages = {
 const CHECKERBOARD_BG =
   "repeating-conic-gradient(var(--surface-3) 0% 25%, var(--card) 0% 50%)";
 
+/** A part's own styles, then the app's `style`, which may be a function of the part's state. */
+function withStyle<State>(
+  style: CSSProperties | ((state: State) => CSSProperties | undefined) | undefined,
+  own: CSSProperties,
+): CSSProperties | ((state: State) => CSSProperties) {
+  return typeof style === "function"
+    ? (state: State) => ({ ...own, ...style(state) })
+    : { ...own, ...style };
+}
+
 type ColorPickerContextValue = {
   labels?: Partial<typeof colorPickerMessages>;
   color?: string;
+  space?: ColorPickerSpace;
 };
 
 const ColorPickerContext = createContext<ColorPickerContextValue>({});
+
+/** Whether the picker is disabled, by itself, its field, or a fieldset. */
+const ColorPickerDisabledContext = createContext(false);
 
 export type ColorPickerProps = Omit<
   ComponentProps<typeof UiColorPicker>,
@@ -126,6 +140,7 @@ export function ColorPicker({
   onValueChange,
   onValueCommit,
   className,
+  children,
   ...props
 }: ColorPickerProps) {
   const [uncontrolledColor, setUncontrolledColor] = useState<string | undefined>(defaultValue);
@@ -160,8 +175,8 @@ export function ColorPicker({
   );
 
   const contextValue = useMemo<ColorPickerContextValue>(
-    () => ({ labels, color: activeColor }),
-    [labels, activeColor],
+    () => ({ labels, color: activeColor, space }),
+    [labels, activeColor, space],
   );
 
   return (
@@ -175,12 +190,18 @@ export function ColorPicker({
         defaultValue={controlledValue === undefined ? defaultValue : undefined}
         onValueChange={handleValueChange}
         onValueCommit={onValueCommit}
-        className={cn(
+        className={withClasses(
+          className,
           "flex flex-col gap-3",
           "data-[disabled]:opacity-55",
-          className,
         )}
-      />
+      >
+        {(state) => (
+          <ColorPickerDisabledContext.Provider value={state.disabled}>
+            {typeof children === "function" ? children(state) : children}
+          </ColorPickerDisabledContext.Provider>
+        )}
+      </UiColorPicker>
     </ColorPickerContext.Provider>
   );
 }
@@ -197,14 +218,13 @@ export function ColorPickerArea({ className, style, ...props }: ColorPickerAreaP
   return (
     <UiColorPickerArea
       {...props}
-      style={{
+      style={withStyle(style, {
         background: "var(--color-area-background)",
-        ...style,
-      }}
-      className={cn(
+      })}
+      className={withClasses(
+        className,
         "relative h-40 w-full cursor-crosshair touch-none select-none rounded-xl border border-border bg-surface-2 shadow-inner",
         "data-[disabled]:cursor-not-allowed",
-        className,
       )}
     />
   );
@@ -225,7 +245,7 @@ export function ColorPickerAreaCanvas({ className, ...props }: ColorPickerAreaCa
   return (
     <UiColorPickerAreaCanvas
       {...props}
-      className={cn("pointer-events-none rounded-[inherit]", className)}
+      className={withClasses(className, "pointer-events-none rounded-[inherit]")}
     />
   );
 }
@@ -245,18 +265,17 @@ export function ColorPickerAreaThumb({ className, style, ...props }: ColorPicker
   return (
     <UiColorPickerAreaThumb
       {...props}
-      style={{
+      style={withStyle(style, {
         backgroundColor: "var(--color-picker-color)",
-        ...style,
-      }}
-      className={cn(
+      })}
+      className={withClasses(
+        className,
         "block size-4.5 cursor-grab rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.35),0_2px_6px_rgb(0_0_0/0.25)] outline-none",
         "[translate:-50%_-50%]",
         "transition-[scale,box-shadow] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:scale-110 active:cursor-grabbing active:scale-115 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[out-of-gamut]:border-dashed data-[disabled]:cursor-not-allowed",
-        className,
       )}
     />
   );
@@ -283,17 +302,16 @@ export function ColorPickerSlider({
       {...props}
       channel={channel}
       orientation={orientation}
-      style={{
+      style={withStyle(style, {
         backgroundImage: `var(--color-slider-background), ${CHECKERBOARD_BG}`,
         backgroundSize: "100% 100%, 8px 8px",
-        ...style,
-      }}
-      className={cn(
+      })}
+      className={withClasses(
+        className,
         "relative cursor-pointer touch-none select-none rounded-full border border-border shadow-inner",
         "data-[orientation=horizontal]:h-3.5 data-[orientation=horizontal]:w-full",
         "data-[orientation=vertical]:h-40 data-[orientation=vertical]:w-3.5",
         "data-[disabled]:cursor-not-allowed",
-        className,
       )}
     />
   );
@@ -316,11 +334,11 @@ export function ColorPickerSliderThumb({
   return (
     <UiColorPickerSliderThumb
       {...props}
-      style={{
+      style={withStyle(style, {
         backgroundColor: "var(--color-picker-color)",
-        ...style,
-      }}
-      className={cn(
+      })}
+      className={withClasses(
+        className,
         "block size-4.5 cursor-grab rounded-full border-2 border-white shadow-[0_0_0_1px_rgb(0_0_0/0.35),0_2px_6px_rgb(0_0_0/0.25)] outline-none",
         "data-[orientation=horizontal]:top-1/2 data-[orientation=horizontal]:[translate:-50%_-50%]",
         "data-[orientation=vertical]:left-1/2 data-[orientation=vertical]:[translate:-50%_50%]",
@@ -328,7 +346,6 @@ export function ColorPickerSliderThumb({
         "hover:scale-110 active:cursor-grabbing active:scale-115 motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[disabled]:cursor-not-allowed",
-        className,
       )}
     />
   );
@@ -341,14 +358,13 @@ export function ColorPickerSwatch({ className, style, ...props }: ColorPickerSwa
   return (
     <UiColorPickerSwatch
       {...props}
-      style={{
+      style={withStyle(style, {
         backgroundImage: `linear-gradient(var(--color-picker-color), var(--color-picker-color)), ${CHECKERBOARD_BG}`,
         backgroundSize: "100% 100%, 8px 8px",
-        ...style,
-      }}
-      className={cn(
-        "size-7 shrink-0 rounded-md border border-border shadow-xs",
+      })}
+      className={withClasses(
         className,
+        "size-7 shrink-0 rounded-md border border-border shadow-xs",
       )}
     />
   );
@@ -373,13 +389,13 @@ export function ColorPickerInput({
     <UiColorPickerInput
       {...props}
       aria-label={ariaLabel ?? t("colorInput")}
-      className={cn(
+      className={withClasses(
+        className,
         "h-8 w-full min-w-0 rounded-full border border-border bg-card px-3.5 font-mono text-xs text-foreground tabular-nums shadow-xs outline-none",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
         "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",
         "data-[readonly]:bg-surface-2/60",
-        className,
       )}
     />
   );
@@ -397,27 +413,28 @@ export type ColorPickerChannelInputProps = Omit<
 
 /** Numeric input editing a single color channel in human-readable units. */
 export function ColorPickerChannelInput({
-  channel = "hue",
+  channel: channelProp,
   labels,
   className,
   "aria-label": ariaLabel,
   ...props
 }: ColorPickerChannelInputProps) {
-  const { labels: inheritedLabels } = useContext(ColorPickerContext);
+  const { labels: inheritedLabels, space } = useContext(ColorPickerContext);
   const t = useMessages("color-picker", colorPickerMessages, labels ?? inheritedLabels);
+  const channel = channelProp ?? (space === "srgb" ? "blue" : "hue");
 
   return (
     <UiColorPickerChannelInput
       {...props}
       channel={channel}
       aria-label={ariaLabel ?? t(channel)}
-      className={cn(
+      className={withClasses(
+        className,
         "h-8 w-16 min-w-0 rounded-full border border-border bg-card px-2 text-center font-mono text-xs text-foreground tabular-nums shadow-xs outline-none",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
         "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",
         "data-[readonly]:bg-surface-2/60",
-        className,
       )}
     />
   );
@@ -442,7 +459,7 @@ export function ColorPickerSwatches({
     <UiColorPickerSwatches
       {...props}
       aria-label={ariaLabel ?? t("swatches")}
-      className={cn("flex flex-wrap items-center gap-1.5 outline-none", className)}
+      className={withClasses(className, "flex flex-wrap items-center gap-1.5 outline-none")}
     />
   );
 }
@@ -458,19 +475,18 @@ export function ColorPickerSwatchItem({
   return (
     <UiColorPickerSwatchItem
       {...props}
-      style={{
+      style={withStyle(style, {
         backgroundImage: `linear-gradient(var(--color-picker-color), var(--color-picker-color)), ${CHECKERBOARD_BG}`,
         backgroundSize: "100% 100%, 8px 8px",
-        ...style,
-      }}
-      className={cn(
+      })}
+      className={withClasses(
+        className,
         "size-6 shrink-0 cursor-pointer rounded-md border border-border shadow-xs outline-none",
         "transition-[scale,box-shadow] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:scale-108 active:scale-(--press-scale) motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[selected]:ring-2 data-[selected]:ring-foreground data-[selected]:ring-offset-2 data-[selected]:ring-offset-card",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
-        className,
       )}
     />
   );
@@ -496,13 +512,13 @@ export function ColorPickerEyeDropper({
     <UiColorPickerEyeDropper
       {...props}
       aria-label={ariaLabel ?? t("eyeDropper")}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs outline-none",
         "transition-[border-color,background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[unsupported]:hidden data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
-        className,
       )}
     >
       {children ?? <Pipette className="size-3.5" aria-hidden="true" />}
@@ -527,23 +543,26 @@ export function ColorPickerTrigger({
   labels,
   className,
   children,
+  disabled,
   "aria-label": ariaLabel,
   ...props
 }: ColorPickerTriggerProps) {
   const { labels: inheritedLabels } = useContext(ColorPickerContext);
+  const pickerDisabled = useContext(ColorPickerDisabledContext);
   const t = useMessages("color-picker", colorPickerMessages, labels ?? inheritedLabels);
 
   return (
     <PopoverTrigger
       {...props}
+      disabled={disabled || pickerDisabled}
       aria-label={ariaLabel ?? (children === undefined ? t("trigger") : undefined)}
       // On its own the swatch is the trigger's icon, so the trigger is a circle and the swatch
       // a round dot inside it. With a label, the start padding sets a leading swatch dot
       // concentric with the pill's rounded end and the label ends clear of the other end.
-      className={cn(
+      className={withClasses(
+        className,
         "rounded-full",
         children === undefined ? "size-9 p-0" : "h-9 gap-2 ps-2 pe-4",
-        className,
       )}
     >
       {children ?? <ColorPickerSwatch className="size-5 rounded-full" />}
@@ -551,7 +570,13 @@ export function ColorPickerTrigger({
   );
 }
 
-export type ColorPickerContentProps = PopoverContentProps;
+export type ColorPickerContentProps = Omit<PopoverContentProps, "sideOffset"> & {
+  /**
+   * Gap between the trigger and the popover, in pixels.
+   * @defaultValue 8
+   */
+  sideOffset?: number;
+};
 
 /** Anchored popover panel holding color picker controls with directional popup spring motion. */
 export function ColorPickerContent({ className, style, ...props }: ColorPickerContentProps) {
@@ -570,7 +595,7 @@ export function ColorPickerContent({ className, style, ...props }: ColorPickerCo
             ? { ...colorStyle, ...style }
             : style
       }
-      className={cn("w-72 gap-3 p-3.5", className)}
+      className={withClasses(className, "w-72 gap-3 p-3.5")}
     />
   );
 }

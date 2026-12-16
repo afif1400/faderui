@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  type CollapsibleController,
   Collapsible as UiCollapsible,
   CollapsiblePanel as UiCollapsiblePanel,
   CollapsibleTrigger as UiCollapsibleTrigger,
@@ -11,6 +12,7 @@ import { useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 /** Default English labels for `ReasoningTrace`. */
 export const reasoningTraceMessages = {
@@ -42,7 +44,12 @@ export type ReasoningStep = {
   durationMs?: number;
 };
 
-export type ReasoningTraceProps = Omit<ComponentProps<typeof UiCollapsible>, "children"> & {
+export type ReasoningTraceProps = Omit<
+  ComponentProps<typeof UiCollapsible>,
+  "children" | "controller"
+> & {
+  /** Opens and closes the panel from anywhere. Create one with `createCollapsibleController()` from `@ui-sdk/react/collapsible`. */
+  controller?: CollapsibleController;
   /** Overall reasoning lifecycle state controlling header indicator and label. Default: "done" */
   status?: ReasoningStatus;
   /** Visual chrome style (`"ghost"` inline Claude/ChatGPT style or `"surface"` framed card). Default: "ghost" */
@@ -150,11 +157,11 @@ export function ReasoningTrace({
       data-slot="reasoning-trace"
       data-status={status}
       data-variant={variant}
-      className={cn(
+      className={withClasses(
+        className,
         "flex w-full flex-col",
         !isGhost && "overflow-hidden rounded-xl border border-border bg-card/85 shadow-xs",
         "data-[disabled]:opacity-60",
-        className,
       )}
     >
       <UiCollapsibleTrigger
@@ -248,6 +255,7 @@ export function ReasoningTrace({
 
             {steps.length > 0 ? (
               <ol
+                aria-label={`${steps.length} ${t(steps.length === 1 ? "stepLabel" : "stepsLabel")}`}
                 className={cn(
                   "flex flex-col gap-2.5",
                   !isGhost &&

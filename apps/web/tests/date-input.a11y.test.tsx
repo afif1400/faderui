@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
-import { DateInput } from "@/components/ui/date-input";
+import { DateInput, DateInputSegment } from "@/components/ui/date-input";
 import { Field, FieldLabel } from "@/components/ui/field";
 
 afterEach(cleanup);
@@ -71,5 +71,20 @@ describe("DateInput", () => {
       }),
     );
     expect(refused.ok).toBe(false);
+  });
+
+  test("passes a function className to every part", () => {
+    const { container } = render(
+      <DateInput aria-label="Launch" locale="en-US" className={() => "fn-root"}>
+        {(state) =>
+          state.segments.map((segment) => (
+            <DateInputSegment key={segment.key} segment={segment} className={() => `fn-${segment.type}`} />
+          ))
+        }
+      </DateInput>,
+    );
+
+    const parts = ["root", "month", "day", "year"];
+    expect(parts.filter((part) => !container.querySelector(`.fn-${part}`))).toEqual([]);
   });
 });

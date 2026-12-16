@@ -34,7 +34,7 @@ export const dialogMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-10" },
+  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-16" },
   picker: [
     {
       ask: "A modal dialog for focused tasks or forms",

@@ -40,7 +40,7 @@ export const audioMeterMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-13" },
+  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-16" },
   picker: [
     {
       ask: "An audio level meter, VU meter, or oscilloscope readout",

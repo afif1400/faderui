@@ -1,5 +1,6 @@
 "use client";
 
+import { announce } from "@ui-sdk/core";
 import {
   createPasswordInputController,
   type InputValueChangeReason,
@@ -11,11 +12,11 @@ import {
   PasswordInputToggle as UiPasswordInputToggle,
 } from "@ui-sdk/react/password-input";
 import { Eye, EyeOff } from "lucide-react";
-import { type ComponentProps, useCallback } from "react";
+import { type ComponentProps, useCallback, useEffect } from "react";
 import { useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createPasswordInputController };
 export type {
@@ -85,7 +86,8 @@ export function PasswordInput({
       visible={visible}
       defaultVisible={visible === undefined ? defaultVisible : undefined}
       onVisibleChange={handleVisibleChange}
-      className={cn(
+      className={withClasses(
+        className,
         "group/password flex w-full items-center gap-1.5 border border-border bg-card text-foreground shadow-xs",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25",
@@ -94,7 +96,6 @@ export function PasswordInput({
         "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",
         "data-[readonly]:bg-surface-2/60",
         SIZE_CLASSES[size],
-        className,
       )}
     />
   );
@@ -112,10 +113,10 @@ export function PasswordInputControl({
   return (
     <UiPasswordInputControl
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "h-full w-full min-w-0 flex-1 bg-transparent text-foreground outline-none",
         "placeholder:text-muted-foreground/75 disabled:cursor-not-allowed",
-        className,
       )}
     />
   );
@@ -124,9 +125,18 @@ export function PasswordInputControl({
 export type PasswordInputToggleProps = ComponentProps<
   typeof UiPasswordInputToggle
 > & {
-  /** Localized accessible label overrides for the visibility toggle button. */
+  /** Localized overrides for the toggle's accessible name (`show`) and for what screen readers hear when Caps Lock is on while typing (`capsLock`). */
   labels?: Partial<typeof passwordInputMessages>;
 };
+
+/** Has screen readers read `message` each time Caps Lock turns on in the field. */
+function CapsLockAnnouncement({ on, message }: { on: boolean; message: string }) {
+  useEffect(() => {
+    if (on) announce(message);
+  }, [on, message]);
+
+  return null;
+}
 
 /** Toggle button that reveals or hides the password while preserving caret position. */
 export function PasswordInputToggle({
@@ -142,28 +152,31 @@ export function PasswordInputToggle({
     <UiPasswordInputToggle
       {...props}
       aria-label={ariaLabel ?? t("show")}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground",
         "transition-[color,background-color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
         "disabled:pointer-events-none disabled:opacity-40 data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
-        className,
       )}
     >
-      {(state) =>
-        children !== undefined ? (
-          typeof children === "function" ? (
-            children(state)
+      {(state) => (
+        <>
+          <CapsLockAnnouncement on={state.capsLock} message={t("capsLock")} />
+          {children !== undefined ? (
+            typeof children === "function" ? (
+              children(state)
+            ) : (
+              children
+            )
+          ) : state.visible ? (
+            <EyeOff className="size-4" aria-hidden="true" />
           ) : (
-            children
-          )
-        ) : state.visible ? (
-          <EyeOff className="size-4" aria-hidden="true" />
-        ) : (
-          <Eye className="size-4" aria-hidden="true" />
-        )
-      }
+            <Eye className="size-4" aria-hidden="true" />
+          )}
+        </>
+      )}
     </UiPasswordInputToggle>
   );
 }

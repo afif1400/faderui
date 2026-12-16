@@ -7,6 +7,7 @@ import { useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 /** Default English accessible labels for `Rating` choices and read-only readouts. */
 export const ratingMessages = {
@@ -38,7 +39,15 @@ const TONE_CLASSES: Record<RatingTone, string> = {
   warning: "fill-warning text-warning",
 };
 
-export type RatingProps = Omit<ComponentProps<typeof UiRating>, "controller" | "debug"> & {
+export type RatingProps = Omit<
+  ComponentProps<typeof UiRating>,
+  "controller" | "debug" | "getValueLabel"
+> & {
+  /**
+   * Names a score, for each star's radio and for a read-only rating. Replaces `labels`.
+   * @defaultValue the `labels` messages, like "2 of 5 stars", or "Rated 4.2 out of 5" when read-only
+   */
+  getValueLabel?: (value: number, max: number) => string;
   /** Star icon dimensions. Default: "md" */
   size?: RatingSize;
   /** Fill color token for active stars. Default: "accent" */
@@ -92,10 +101,10 @@ export function Rating({
             playTick({ pitch });
           }
         }}
-        className={cn(
+        className={withClasses(
+          className,
           "inline-flex items-center gap-1",
           "data-[disabled]:opacity-45",
-          className,
         )}
       >
         {children ?? <RatingItem />}
@@ -114,13 +123,13 @@ export function RatingItem({ className, children, ...props }: RatingItemProps) {
   return (
     <UiRatingItem
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "group/star relative inline-flex shrink-0 items-center justify-center rounded-sm text-border-strong",
         "transition-[scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "data-[highlighted]:scale-110 motion-reduce:transition-none motion-reduce:data-[highlighted]:scale-100",
         "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
         "[&>button]:cursor-pointer [&>button]:outline-none data-[disabled]:[&>button]:cursor-not-allowed data-[readonly]:[&>button]:cursor-default",
-        className,
       )}
     >
       {(state) =>

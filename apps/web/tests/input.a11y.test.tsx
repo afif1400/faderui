@@ -38,4 +38,16 @@ describe("Input", () => {
     fireEvent.click(getByRole("button", { name: "Clear input" }));
     expect(textbox.value).toBe("");
   });
+
+  test("takes className as a function of the state on every part", () => {
+    render(
+      <InputGroup className={() => "fn-group"}>
+        <Input aria-label="Search" defaultValue="spring" className={() => "fn-input"} />
+        <InputClear className={() => "fn-clear"} />
+      </InputGroup>,
+    );
+
+    const parts = ["group", "input", "clear"];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
+  });
 });

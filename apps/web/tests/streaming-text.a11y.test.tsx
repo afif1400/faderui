@@ -62,4 +62,49 @@ describe("StreamingText", () => {
     expect(restartRes.ok).toBe(true);
     expect((await axe(container)).violations).toEqual([]);
   });
+
+  test("runs onComplete once for instant text, again for new text, and on an instant replay", async () => {
+    const agent = createAgent();
+    let calls = 0;
+    const onComplete = () => {
+      calls += 1;
+    };
+    const { rerender } = render(<StreamingText text="" instant onComplete={onComplete} />);
+    expect(calls).toBe(0);
+    rerender(<StreamingText text="one two" instant onComplete={onComplete} />);
+    expect(calls).toBe(1);
+    rerender(<StreamingText text="one two" instant onComplete={onComplete} />);
+    expect(calls).toBe(1);
+    rerender(<StreamingText text="one two three" instant onComplete={onComplete} />);
+    expect(calls).toBe(2);
+
+    const entry = agent.snapshot().find((item) => item.component === "streaming-text");
+    if (!entry) throw new Error("Expected streaming-text entry in agent snapshot");
+    await act(() => agent.act({ steps: [{ ref: entry.ref, action: "restart", args: [] }] }));
+    expect(calls).toBe(3);
+  });
+
+  test("runs onComplete when a stream that is still running becomes instant, and not twice", async () => {
+    let calls = 0;
+    const props = { text: "one two", intervalMs: 5000, onComplete: () => (calls += 1) };
+    const { rerender } = render(<StreamingText {...props} />);
+    expect(calls).toBe(0);
+    rerender(<StreamingText {...props} instant />);
+    expect(calls).toBe(1);
+    rerender(<StreamingText {...props} />);
+    rerender(<StreamingText {...props} instant />);
+    expect(calls).toBe(1);
+  });
+
+  test("names its group with regionLabel unless the app names it", async () => {
+    const { container, getByRole } = render(
+      <div>
+        <StreamingText text="one" instant labels={{ regionLabel: "Answer" }} />
+        <StreamingText text="two" instant aria-label="Summary" />
+      </div>,
+    );
+    expect(getByRole("group", { name: "Answer" }).textContent).toContain("one");
+    expect(getByRole("group", { name: "Summary" }).textContent).toContain("two");
+    expect((await axe(container)).violations).toEqual([]);
+  });
 });

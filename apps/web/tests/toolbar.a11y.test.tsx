@@ -77,4 +77,31 @@ describe("Toolbar", () => {
     expect(res.ok).toBe(true);
     expect(getByRole("button", { name: "Italic" }).getAttribute("aria-pressed")).toBe("true");
   });
+
+  test("takes className as a function of its state on every part", () => {
+    const { container } = render(
+      <Toolbar aria-label="Styled" className={(state) => `fn-root-${state.orientation}`}>
+        <ToolbarGroup aria-label="Group" className={() => "fn-group"}>
+          <ToolbarButton
+            disabled
+            className={(state) => (state.disabled ? "fn-button-disabled" : "fn-button")}
+          >
+            Undo
+          </ToolbarButton>
+        </ToolbarGroup>
+        <ToolbarSeparator className={() => "fn-separator"} />
+        <ToolbarInput aria-label="Find" className={() => "fn-input"} />
+        <ToolbarLink href="#help" className={() => "fn-link"}>
+          Help
+        </ToolbarLink>
+      </Toolbar>,
+    );
+    expect(container.querySelector(".fn-root-horizontal")?.className).toContain("rounded-3xl");
+    expect(container.querySelector(".fn-button-disabled")?.className).toContain("rounded-full");
+    for (const part of ["group", "separator", "input", "link"]) {
+      const element = container.querySelector(`.fn-${part}`);
+      expect(element?.getAttribute("data-slot")).toBe(`toolbar-${part}`);
+      expect(element?.classList.length).toBeGreaterThan(1);
+    }
+  });
 });

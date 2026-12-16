@@ -63,4 +63,23 @@ describe("ScrollArea", () => {
     const jumpBtn = container.querySelector('[data-slot="scroll-area-scroll-to-end"]');
     expect(jumpBtn?.textContent).toContain("Scroll to bottom");
   });
+
+  test("takes className as a function of its state on every part", () => {
+    render(
+      <ScrollArea type="always" className={() => "fn-root"}>
+        <ScrollAreaViewport className={() => "fn-viewport"}>
+          <ScrollAreaContent className={() => "fn-content"}>Log</ScrollAreaContent>
+        </ScrollAreaViewport>
+        <ScrollAreaScrollbar className={() => "fn-scrollbar"}>
+          <ScrollAreaThumb className={() => "fn-thumb"} />
+        </ScrollAreaScrollbar>
+        <ScrollAreaCorner className={() => "fn-corner"} />
+        <ScrollAreaScrollToEnd className={() => "fn-to-end"} />
+      </ScrollArea>,
+    );
+
+    for (const part of ["root", "viewport", "content", "scrollbar", "thumb", "corner", "to-end"]) {
+      expect(document.querySelector(`.fn-${part}`), part).toBeTruthy();
+    }
+  });
 });

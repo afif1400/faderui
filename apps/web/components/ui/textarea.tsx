@@ -9,7 +9,7 @@ import {
   type TextareaSubmitDetails,
 } from "@ui-sdk/react/textarea";
 import type { ComponentProps } from "react";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createInputController };
 export type {
@@ -63,7 +63,8 @@ export function Textarea({
       autoResize={autoResize}
       value={value}
       defaultValue={value === undefined ? defaultValue : undefined}
-      className={cn(
+      className={withClasses(
+        className,
         "w-full min-w-0 border border-border bg-card text-foreground shadow-xs outline-none",
         "placeholder:text-muted-foreground/75",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
@@ -73,7 +74,6 @@ export function Textarea({
         "read-only:bg-surface-2/60",
         SIZE_CLASSES[size],
         autoResize ? "max-h-64 resize-none" : RESIZE_CLASSES[resize],
-        className,
       )}
     />
   );

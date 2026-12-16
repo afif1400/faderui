@@ -27,7 +27,7 @@ export const dataTableMeta = defineCatalogItem({
   },
   about: {
     overview:
-      "Combines multi-column sorting, live search filtering, row selection checkboxes, and a Popover-backed column visibility menu on top of a UI SDK primitive so humans and AI agents can sort, filter, and select rows through the same contract.",
+      "Combines sorting by one column at a time, live search filtering, row selection checkboxes, and a Popover-backed column visibility menu on top of a UI SDK primitive so humans and AI agents can sort, filter, and select rows through the same contract.",
     useWhen: [
       "Presenting structured records such as deployments, users, orders, or logs where visitors need sorting, quick filtering, and row selection.",
       "Exposing programmatic sort, filter, selectRow, selectAll, clearSelection, and toggleColumn actions through createAgent().",
@@ -54,5 +54,5 @@ export const dataTableMeta = defineCatalogItem({
       avoid: "Avoid hand-rolling raw HTML `<table>` when you need sorting, filtering, selection, and agent actions.",
     },
   ],
-  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-13" },
+  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-16" },
 });

@@ -20,6 +20,7 @@ import { useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createNumberInputController };
 export type {
@@ -89,7 +90,7 @@ export function NumberInput({
       value={value}
       defaultValue={value === undefined ? defaultValue : undefined}
       onValueChange={handleValueChange}
-      className={cn("flex w-full flex-col gap-1.5", className)}
+      className={withClasses(className, "flex w-full flex-col gap-1.5")}
     />
   );
 }
@@ -108,7 +109,8 @@ export function NumberInputGroup({
   return (
     <UiNumberInputGroup
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex w-full items-center overflow-hidden border border-border bg-card text-foreground shadow-xs",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25",
@@ -116,7 +118,6 @@ export function NumberInputGroup({
         "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",
         "data-[readonly]:bg-surface-2/60",
         GROUP_SIZE_CLASSES[size],
-        className,
       )}
     />
   );
@@ -134,10 +135,10 @@ export function NumberInputControl({
   return (
     <UiNumberInputControl
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "h-full w-full min-w-0 flex-1 bg-transparent px-2.5 text-center font-medium tabular-nums text-foreground outline-none",
         "placeholder:text-muted-foreground/75 disabled:cursor-not-allowed",
-        className,
       )}
     />
   );
@@ -174,7 +175,7 @@ export function NumberInputDecrement({
     <UiNumberInputDecrement
       {...props}
       aria-label={ariaLabel ?? t("decrement")}
-      className={cn(STEP_BUTTON_CLASS, "rounded-s-full border-e border-border", className)}
+      className={withClasses(className, STEP_BUTTON_CLASS, "rounded-s-full border-e border-border")}
     >
       {(state) =>
         children !== undefined ? (
@@ -212,7 +213,7 @@ export function NumberInputIncrement({
     <UiNumberInputIncrement
       {...props}
       aria-label={ariaLabel ?? t("increment")}
-      className={cn(STEP_BUTTON_CLASS, "rounded-e-full border-s border-border", className)}
+      className={withClasses(className, STEP_BUTTON_CLASS, "rounded-e-full border-s border-border")}
     >
       {(state) =>
         children !== undefined ? (
@@ -241,11 +242,11 @@ export function NumberInputScrubArea({
   return (
     <UiNumberInputScrubArea
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex w-fit cursor-ew-resize select-none items-center gap-1.5 text-sm font-medium text-foreground",
         "transition-colors duration-150 ease-[var(--ease-fader-out)]",
         "data-[orientation=vertical]:cursor-ns-resize data-[scrubbing]:text-fader-accent data-[disabled]:cursor-not-allowed data-[disabled]:opacity-55",
-        className,
       )}
     />
   );
@@ -264,9 +265,9 @@ export function NumberInputScrubAreaCursor({
   return (
     <UiNumberInputScrubAreaCursor
       {...props}
-      className={cn(
-        "pointer-events-none fixed top-0 left-0 z-50 -ms-2.5 -mt-2.5 inline-flex size-5 items-center justify-center text-foreground drop-shadow-xs",
+      className={withClasses(
         className,
+        "pointer-events-none fixed top-0 left-0 z-50 -ms-2.5 -mt-2.5 inline-flex size-5 items-center justify-center text-foreground drop-shadow-xs",
       )}
     >
       {(state) =>

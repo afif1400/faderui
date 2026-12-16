@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, within } from "@testing-library/react"
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { TimeInput } from "@/components/ui/time-input";
+import { TimeInput, TimeInputSegment } from "@/components/ui/time-input";
 
 afterEach(cleanup);
 
@@ -76,5 +76,43 @@ describe("TimeInput", () => {
       }),
     );
     expect(refused.ok).toBe(false);
+  });
+
+  test("takes className as a function of its state on both parts", () => {
+    const { container } = render(
+      <TimeInput
+        aria-label="Styled"
+        locale="en-US"
+        defaultValue="09:30"
+        disabled
+        className={(state) => (state.disabled ? "fn-root-disabled" : "fn-root")}
+      >
+        {({ segments }) =>
+          segments.map((segment) => (
+            <TimeInputSegment
+              key={segment.key}
+              segment={segment}
+              className={() => `fn-segment-${segment.type}`}
+            />
+          ))
+        }
+      </TimeInput>,
+    );
+    expect(container.querySelector(".fn-root-disabled")?.className).toContain("inline-flex");
+    expect(container.querySelector(".fn-segment-hour")?.className).toContain("tabular-nums");
+    expect(container.querySelector(".fn-segment-literal")?.className).toContain("select-none");
+  });
+
+  test("uses a label that equals the English default, and keeps the locale's name for the rest", () => {
+    const { getAllByRole } = render(
+      <TimeInput aria-label="Start" locale="de" labels={{ hour: "Hour" }} />,
+    );
+    const names = getAllByRole("spinbutton").map((segment) => segment.getAttribute("aria-label"));
+    expect(names[0]).toBe("Hour");
+    expect(names[1]).toBe("Minute");
+    cleanup();
+
+    const unlabelled = render(<TimeInput aria-label="Start" locale="de" />);
+    expect(unlabelled.getAllByRole("spinbutton")[0]?.getAttribute("aria-label")).toBe("Stunde");
   });
 });

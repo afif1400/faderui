@@ -34,6 +34,7 @@ import { useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createCommandController };
 export type {
@@ -59,14 +60,29 @@ export const commandMessages = {
   loading: "Searching...",
   error: "Could not load commands.",
   pending: "Running command...",
-  resultsCount: "{count, plural, =0 {No results} one {# result} other {# results}}",
+  noResults: "No results",
+  oneResult: "1 result",
+  resultsCount: "{count} results",
 };
+
+/** Message for a number of matches. Your own `resultsCount` also covers zero and one, unless they have their own text. */
+function countMessage(count: number, t: (key: keyof typeof commandMessages) => string) {
+  const exact = count === 0 ? "noResults" : count === 1 ? "oneResult" : "resultsCount";
+  const ownCount = t("resultsCount") !== commandMessages.resultsCount;
+  return ownCount && t(exact) === commandMessages[exact] ? "resultsCount" : exact;
+}
 
 type CommandMessagesContextValue = Partial<typeof commandMessages> | undefined;
 
 const CommandMessagesContext = createContext<CommandMessagesContextValue>(undefined);
 
-export type CommandProps = ComponentProps<typeof UiCommand> & {
+export type CommandProps = Omit<ComponentProps<typeof UiCommand>, "pendingAnnouncement"> & {
+  /**
+   * What screen readers hear once a command has been pending for a second, so a slow action
+   * doesn't pass in silence. Set it in the page's language. An empty string says nothing.
+   * @defaultValue "Running command..."
+   */
+  pendingAnnouncement?: string;
   /** Play the mechanical tick sound when a command runs. Default: false */
   sound?: boolean;
   /** Localized text and screen-reader overrides for search, empty, and status parts. */
@@ -115,16 +131,16 @@ export function Command({
         defaultPages={pages === undefined ? defaultPages : undefined}
         pendingAnnouncement={pendingAnnouncement ?? t("pending")}
         onAction={handleAction}
-        className={cn(
-          "flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-xs",
+        className={withClasses(
           className,
+          "flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-xs",
         )}
       />
     </CommandMessagesContext.Provider>
   );
 }
 
-export type CommandInputProps = ComponentProps<typeof UiCommandInput> & {
+export type CommandInputProps = Omit<ComponentProps<typeof UiCommandInput>, "children"> & {
   /** Show the leading search icon in the input bar. Default: true */
   showIcon?: boolean;
   /** Localized accessible label and placeholder overrides. */
@@ -160,11 +176,11 @@ export function CommandInput({
         {...props}
         aria-label={ariaLabel ?? t("searchLabel")}
         placeholder={placeholder ?? t("searchPlaceholder")}
-        className={cn(
+        className={withClasses(
+          className,
           "h-11 w-full min-w-0 bg-transparent text-sm text-foreground outline-none",
           "placeholder:text-muted-foreground/75",
           "disabled:cursor-not-allowed disabled:opacity-50",
-          className,
         )}
       />
     </div>
@@ -178,10 +194,10 @@ export function CommandList({ className, ...props }: CommandListProps) {
   return (
     <UiCommandList
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "flex max-h-72 flex-col overflow-y-auto overscroll-contain p-1.5 outline-none",
         "transition-opacity duration-150 ease-[var(--ease-fader-out)] aria-busy:opacity-60",
-        className,
       )}
     />
   );
@@ -200,9 +216,9 @@ export function CommandEmpty({ labels, className, children, ...props }: CommandE
   return (
     <UiCommandEmpty
       {...props}
-      className={cn(
-        "px-4 py-7 text-center text-sm text-muted-foreground empty:h-0 empty:overflow-hidden empty:p-0",
+      className={withClasses(
         className,
+        "px-4 py-7 text-center text-sm text-muted-foreground empty:h-0 empty:overflow-hidden empty:p-0",
       )}
     >
       {children ?? ((state) => (state.empty && !state.loading ? t("empty") : null))}
@@ -231,11 +247,11 @@ export function CommandStatus({
   return (
     <UiCommandStatus
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         visuallyHidden
           ? "sr-only"
           : "flex items-center gap-2 border-b border-border px-3.5 py-2 text-xs text-muted-foreground empty:h-0 empty:overflow-hidden empty:border-0 empty:p-0",
-        className,
       )}
     >
       {children ??
@@ -251,7 +267,7 @@ export function CommandStatus({
           ) : state.status === "error" ? (
             <span className="text-destructive">{t("error")}</span>
           ) : (
-            <span>{t("resultsCount", { count: state.count })}</span>
+            <span>{t(countMessage(state.count, t), { count: state.count })}</span>
           ))}
     </UiCommandStatus>
   );
@@ -268,7 +284,7 @@ export type CommandGroupProps = ComponentProps<typeof UiCommandGroup>;
 
 /** Groups related `CommandItem` entries under an optional `CommandGroupLabel`. */
 export function CommandGroup({ className, ...props }: CommandGroupProps) {
-  return <UiCommandGroup {...props} className={cn("flex flex-col py-0.5", className)} />;
+  return <UiCommandGroup {...props} className={withClasses(className, "flex flex-col py-0.5")} />;
 }
 
 export type CommandGroupLabelProps = ComponentProps<typeof UiCommandGroupLabel>;
@@ -278,9 +294,9 @@ export function CommandGroupLabel({ className, ...props }: CommandGroupLabelProp
   return (
     <UiCommandGroupLabel
       {...props}
-      className={cn(
-        "px-2.5 py-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase",
+      className={withClasses(
         className,
+        "px-2.5 py-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase",
       )}
     />
   );
@@ -290,7 +306,7 @@ export type CommandSeparatorProps = ComponentProps<typeof UiCommandSeparator>;
 
 /** Visual divider between command groups; hides automatically while filtered. */
 export function CommandSeparator({ className, ...props }: CommandSeparatorProps) {
-  return <UiCommandSeparator {...props} className={cn("my-1 h-px bg-border", className)} />;
+  return <UiCommandSeparator {...props} className={withClasses(className, "my-1 h-px bg-border")} />;
 }
 
 export type CommandItemProps = ComponentProps<typeof UiCommandItem>;
@@ -300,14 +316,14 @@ export function CommandItem({ className, ...props }: CommandItemProps) {
   return (
     <UiCommandItem
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "relative flex cursor-pointer select-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm text-foreground outline-none",
         "transition-colors duration-100 ease-[var(--ease-fader-out)]",
         "in-data-[has-icons]:not-data-[has-icon]:ps-8",
         "data-[highlighted]:bg-surface-2",
         "data-[pending]:opacity-70",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
-        className,
       )}
     />
   );
@@ -320,9 +336,9 @@ export function CommandItemText({ className, ...props }: CommandItemTextProps) {
   return (
     <UiCommandItemText
       {...props}
-      className={cn(
-        "truncate [&_mark]:rounded-xs [&_mark]:bg-fader-accent/15 [&_mark]:px-0.5 [&_mark]:font-medium [&_mark]:text-foreground",
+      className={withClasses(
         className,
+        "truncate [&_mark]:rounded-xs [&_mark]:bg-fader-accent/15 [&_mark]:px-0.5 [&_mark]:font-medium [&_mark]:text-foreground",
       )}
     />
   );
@@ -335,9 +351,9 @@ export function CommandItemIcon({ className, ...props }: CommandItemIconProps) {
   return (
     <UiCommandItemIcon
       {...props}
-      className={cn(
-        "inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4 data-[mirror]:rtl:-scale-x-100",
+      className={withClasses(
         className,
+        "inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4 data-[mirror]:rtl:-scale-x-100",
       )}
     />
   );
@@ -350,9 +366,9 @@ export function CommandShortcut({ className, ...props }: CommandShortcutProps) {
   return (
     <UiCommandShortcut
       {...props}
-      className={cn(
-        "ml-auto rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] leading-3.5 text-muted-foreground",
+      className={withClasses(
         className,
+        "ml-auto rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] leading-3.5 text-muted-foreground",
       )}
     />
   );

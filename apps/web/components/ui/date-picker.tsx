@@ -28,6 +28,7 @@ import {
   DatePickerPreset as UiDatePickerPreset,
   DatePickerTrigger as UiDatePickerTrigger,
 } from "@ui-sdk/react/date-picker";
+import { useFieldControl } from "@ui-sdk/react/field";
 import { Calendar as CalendarIcon, X } from "lucide-react";
 import {
   type ComponentProps,
@@ -60,7 +61,7 @@ import {
   useLayerBridge,
   usePanelMotion,
 } from "@/lib/ui-sdk-popup";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export {
   CalendarDay,
@@ -119,6 +120,8 @@ const INPUT_SIZE_CLASSES: Record<DatePickerSize, string> = {
 type DatePickerContextValue = {
   contentRef: (node: HTMLElement | null) => void;
   months: number;
+  range: boolean;
+  inField: boolean;
   labels?: Partial<typeof datePickerMessages>;
 };
 
@@ -154,6 +157,7 @@ export function DatePicker({
 }: DatePickerProps) {
   const { locale: providerLocale } = useLocale();
   const t = useMessages("date-picker", datePickerMessages, labels);
+  const inField = useFieldControl() !== null;
   const [uncontrolledOpen, setUncontrolledOpen] = useState(Boolean(defaultOpen));
   const resolvedOpen = controlledOpen ?? uncontrolledOpen;
   const playTick = useSound(tickSound, { enabled: sound });
@@ -189,8 +193,14 @@ export function DatePicker({
   );
 
   const contextValue = useMemo<DatePickerContextValue>(
-    () => ({ contentRef: panel.ref, months: Math.max(1, months), labels }),
-    [panel.ref, months, labels],
+    () => ({
+      contentRef: panel.ref,
+      months: Math.max(1, months),
+      range: props.mode === "range",
+      inField,
+      labels,
+    }),
+    [panel.ref, months, props.mode, inField, labels],
   );
 
   return (
@@ -207,7 +217,7 @@ export function DatePicker({
         defaultMonth={controlledMonth === undefined ? defaultMonth : undefined}
         onOpenChange={handleOpenChange}
         onValueChange={handleValueChange}
-        className={cn("flex flex-col gap-1.5", className)}
+        className={withClasses(className, "flex flex-col gap-1.5")}
       >
         {children ??
           ((state) => (
@@ -247,15 +257,20 @@ export function DatePickerInput({
 }: DatePickerInputProps) {
   const ctx = useContext(DatePickerContext);
   const t = useMessages("date-picker", datePickerMessages, ctx?.labels);
+  // A field's label names the start, so only your own `startDate` text replaces it there.
+  const startLabel = ctx?.range
+    ? (ctx.labels?.startDate ?? (ctx.inField ? undefined : t("startDate")))
+    : undefined;
   const resolvedAriaLabel =
-    ariaLabel ?? (ariaLabelledBy ? undefined : props.end ? t("endDate") : undefined);
+    ariaLabel ?? (ariaLabelledBy ? undefined : props.end ? t("endDate") : startLabel);
 
   return (
     <UiDatePickerInput
       {...props}
       aria-label={resolvedAriaLabel}
       aria-labelledby={ariaLabelledBy}
-      className={cn(
+      className={withClasses(
+        className,
         "w-full min-w-0 border border-border bg-card font-mono text-foreground tabular-nums shadow-xs outline-none",
         "placeholder:font-sans placeholder:text-muted-foreground/75",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
@@ -264,7 +279,6 @@ export function DatePickerInput({
         "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",
         "read-only:bg-surface-2/60",
         INPUT_SIZE_CLASSES[size],
-        className,
       )}
     />
   );
@@ -294,14 +308,14 @@ export function DatePickerTrigger({
     <UiDatePickerTrigger
       {...props}
       aria-label={resolvedAriaLabel}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs outline-none",
         "transition-[border-color,background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[open]:border-border-strong data-[open]:bg-surface-2 data-[open]:text-foreground",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
-        className,
       )}
     >
       {children ?? <CalendarIcon className="size-4" aria-hidden="true" />}
@@ -329,13 +343,13 @@ export function DatePickerClear({
     <UiDatePickerClear
       {...props}
       aria-label={ariaLabel ?? t("clear")}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none",
         "transition-[color,background-color,scale,opacity] duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
         "data-[empty]:hidden data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
-        className,
       )}
     >
       {children ?? <X className="size-3.5" aria-hidden="true" />}
@@ -350,12 +364,18 @@ export function DatePickerHint({ className, ...props }: DatePickerHintProps) {
   return (
     <UiDatePickerHint
       {...props}
-      className={cn("text-xs text-muted-foreground", className)}
+      className={withClasses(className, "text-xs text-muted-foreground")}
     />
   );
 }
 
-export type DatePickerContentProps = ComponentProps<typeof UiDatePickerContent>;
+export type DatePickerContentProps = Omit<ComponentProps<typeof UiDatePickerContent>, "sideOffset"> & {
+  /**
+   * Gap between the input and the popup, in pixels.
+   * @defaultValue 8
+   */
+  sideOffset?: number;
+};
 
 /** Positioned popup panel holding the calendar grid with directional spring arrival and exit. */
 export function DatePickerContent({
@@ -377,11 +397,11 @@ export function DatePickerContent({
       {...props}
       sideOffset={sideOffset}
       ref={mergeRefs(ref, ctx?.contentRef)}
-      className={cn(
+      className={withClasses(
+        className,
         POPUP_MOTION_CLASS,
         "z-50 flex w-fit max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-2xl border border-border bg-popover p-3.5 text-popover-foreground shadow-[0_16px_40px_-14px_rgb(0_0_0/0.24)] outline-none",
         "data-[presentation=sheet]:w-full data-[presentation=sheet]:max-w-lg data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:border-b-0",
-        className,
       )}
     >
       {children ?? (
@@ -409,14 +429,14 @@ export function DatePickerPreset({ className, ...props }: DatePickerPresetProps)
   return (
     <UiDatePickerPreset
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex h-8 cursor-pointer select-none items-center justify-center rounded-full border border-border bg-background px-3.5 text-xs font-medium text-foreground outline-none",
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[selected]:border-primary data-[selected]:bg-primary data-[selected]:text-primary-foreground",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
-        className,
       )}
     />
   );

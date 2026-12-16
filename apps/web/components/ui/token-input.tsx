@@ -26,11 +26,11 @@ import {
   type UndoStackOptions,
 } from "@ui-sdk/react/token-input";
 import { X } from "lucide-react";
-import { type ComponentProps, useCallback } from "react";
+import { type ComponentProps, useCallback, useRef } from "react";
 import { useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createTokenInputController, defaultCodec, fromText, toLabel, toText };
 export type {
@@ -68,6 +68,10 @@ const EDITOR_SIZE_CLASSES: Record<TokenInputSize, string> = {
   lg: "min-h-11 rounded-2xl px-5 py-2.25 text-sm leading-6",
 };
 
+function countTokens(value: TokenInputValue | undefined): number {
+  return value?.filter((part) => typeof part !== "string").length ?? 0;
+}
+
 export type TokenInputProps = ComponentProps<typeof UiTokenInput> & {
   /** Play the mechanical tick sound when tokens are inserted or removed. Default: false */
   sound?: boolean;
@@ -86,20 +90,22 @@ export function TokenInput({
 }: TokenInputProps) {
   const playTick = useSound(tickSound, { enabled: sound });
 
+  // UI SDK reports the tokens a change removed but not the ones it added, so compare the counts.
+  const uncontrolledCount = useRef(countTokens(defaultValue));
+
   const handleValueChange = useCallback<
     NonNullable<TokenInputProps["onValueChange"]>
   >(
     (next, details) => {
       onValueChange?.(next, details);
       if (details.canceled) return;
-      if (
-        sound &&
-        (details.reason === "item-press" || details.reason === "remove-press")
-      ) {
-        playTick();
-      }
+      const before = value === undefined ? uncontrolledCount.current : countTokens(value);
+      const after = countTokens(next);
+      uncontrolledCount.current = after;
+      const inserted = after > before - details.removed.length;
+      if (sound && (inserted || details.removed.length > 0)) playTick();
     },
-    [onValueChange, playTick, sound],
+    [onValueChange, playTick, sound, value],
   );
 
   return (
@@ -126,7 +132,8 @@ export function TokenInputEditor({
   return (
     <UiTokenInputEditor
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "w-full min-w-0 border border-border bg-card text-foreground shadow-xs outline-none",
         "whitespace-pre-wrap break-words",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
@@ -137,7 +144,6 @@ export function TokenInputEditor({
         "data-[empty]:before:pointer-events-none data-[empty]:before:text-muted-foreground/75 data-[empty]:before:content-[attr(aria-placeholder)]",
         "[&_[data-slot=token-input-host]]:mx-0.5 [&_[data-slot=token-input-host]]:inline-flex [&_[data-slot=token-input-host]]:align-baseline",
         EDITOR_SIZE_CLASSES[size],
-        className,
       )}
     />
   );
@@ -150,7 +156,8 @@ export function TokenInputToken({ className, ...props }: TokenInputTokenProps) {
   return (
     <UiTokenInputToken
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex select-none items-center gap-1 rounded-full border border-border bg-surface-2 px-2 py-0.5 text-xs font-medium leading-4 text-foreground",
         // A trailing remove circle sits concentric with the token's rounded end.
         "has-[>[data-slot=token-input-token-remove]:last-child]:pe-0.5",
@@ -159,7 +166,6 @@ export function TokenInputToken({ className, ...props }: TokenInputTokenProps) {
         "data-[pending]:animate-pulse data-[pending]:opacity-75 motion-reduce:data-[pending]:animate-none",
         "data-[unresolved]:border-warning data-[unresolved]:bg-warning/15",
         "data-[disabled]:opacity-55",
-        className,
       )}
     />
   );
@@ -186,12 +192,12 @@ export function TokenInputTokenRemove({
     <UiTokenInputTokenRemove
       {...props}
       title={title ?? t("remove")}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground",
         "transition-[color,background-color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-3 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-40 data-[readonly]:pointer-events-none data-[readonly]:opacity-40",
-        className,
       )}
     >
       {children ?? <X className="size-3" aria-hidden="true" />}

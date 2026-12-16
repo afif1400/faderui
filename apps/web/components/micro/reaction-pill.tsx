@@ -80,7 +80,7 @@ export type ReactionPillProps = Omit<ComponentProps<"button">, "onChange"> & {
   emoji: string;
   /** Accessible name describing the reaction. */
   label: string;
-  /** Optional base count displayed beside the emoji and incremented when active. */
+  /** Optional count shown beside the emoji. Uncontrolled, it shows 1 more while reacted; with `defaultReacted` it already includes that reaction, so it shows 1 less while not reacted. With `reacted` set it is shown as given, so update both together. */
   count?: number;
   /** Controlled reacted state. */
   reacted?: boolean;

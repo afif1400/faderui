@@ -40,4 +40,22 @@ describe("ReasoningTrace", () => {
     expect(closeRes.ok).toBe(true);
     expect(trigger.getAttribute("aria-expanded")).toBe("false");
   });
+
+  test("takes className as a function of its state", () => {
+    const { container } = render(
+      <ReasoningTrace defaultOpen className={(state) => (state.open ? "fn-open" : "fn-closed")} />,
+    );
+    expect(container.querySelector(".fn-open")).toBeTruthy();
+  });
+
+  test("labels.stepLabel and labels.stepsLabel name the list of steps with its count", () => {
+    const labels = { stepLabel: "Schritt", stepsLabel: "Schritte" };
+    const { getByRole, rerender } = render(
+      <ReasoningTrace defaultOpen steps={STEPS} labels={labels} />,
+    );
+    expect(getByRole("list", { name: "2 Schritte" })).toBeTruthy();
+
+    rerender(<ReasoningTrace defaultOpen steps={STEPS.slice(0, 1)} labels={labels} />);
+    expect(getByRole("list", { name: "1 Schritt" })).toBeTruthy();
+  });
 });

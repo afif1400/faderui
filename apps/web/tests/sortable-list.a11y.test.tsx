@@ -107,4 +107,28 @@ describe("SortableList", () => {
     fireEvent.click(atEnd);
     expect(getByTestId("order").textContent).toBe("first,third,second");
   });
+
+  test("an agent's move fails when a controlled list keeps its order", async () => {
+    const agent = createAgent();
+    const asked: string[] = [];
+    const { container } = render(
+      <SortableList
+        items={ITEMS}
+        onReorder={(next) => asked.push(next.map((item) => item.id).join(","))}
+      />,
+    );
+    const entry = () => agent.snapshot().find((item) => item.component === "sortable-list");
+    const ref = entry()?.ref;
+    if (!ref) throw new Error("Expected sortable-list in agent snapshot");
+
+    const refused = await act(() =>
+      agent.act({ steps: [{ ref, action: "moveDown", args: ["first"] }] }),
+    );
+    expect(asked).toEqual(["second,first,third"]);
+    expect(refused.ok).toBe(false);
+
+    const onPage = [...container.querySelectorAll("li p:first-child")].map((el) => el.textContent);
+    expect(onPage).toEqual(["Lint", "Test", "Build"]);
+    expect(entry()).toMatchObject({ order: ["first", "second", "third"] });
+  });
 });

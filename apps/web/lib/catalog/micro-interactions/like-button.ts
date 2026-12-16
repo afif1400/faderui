@@ -22,7 +22,7 @@ export const likeButtonMeta = defineCatalogItem({
       "Bookmarking, favoriting, or reacting to items in feeds, galleries, and cards.",
       "Binary reaction toggles that deserve celebratory tactile feedback without blocking interaction.",
     ],
-    accessibility: "Exposes aria-pressed and localized like/unlike labels via useMessages, strips radial sparks and vertical count travel under reduced motion, and exposes toggle and setLiked to UI SDK agents.",
+    accessibility: "Exposes aria-pressed and one localized label via useMessages that stays the same when liked, strips radial sparks and vertical count travel under reduced motion, and exposes toggle and setLiked to UI SDK agents.",
     faq: [
       {
         question: "Can LikeButton be controlled from server or form state?",
@@ -30,7 +30,7 @@ export const likeButtonMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-10" },
+  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-16" },
   picker: [
     {
       ask: "An animated heart or favorite toggle button",

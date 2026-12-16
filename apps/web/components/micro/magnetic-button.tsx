@@ -10,7 +10,7 @@ import { useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { clickSound } from "@/lib/sounds/click";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 /** Default English labels for MagneticButton. */
 export const magneticButtonMessages = {
@@ -125,7 +125,8 @@ export function MagneticButton({
             if (sound) playClick();
             return onClick?.(event, details);
           }}
-          className={cn(
+          className={withClasses(
+            className,
             "group/magnetic relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center border font-medium whitespace-nowrap",
             "transition-[background-color,border-color,color,box-shadow,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
             "active:scale-(--press-scale) motion-reduce:active:scale-100",
@@ -134,7 +135,6 @@ export function MagneticButton({
             "data-[pending]:cursor-wait data-[pending]:opacity-85",
             VARIANT_CLASSES[variant],
             SIZE_CLASSES[size],
-            className,
           )}
         >
           {(state) => (

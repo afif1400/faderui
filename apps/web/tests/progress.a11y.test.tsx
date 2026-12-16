@@ -56,4 +56,20 @@ describe("Progress", () => {
     expect(indeterminateBar.hasAttribute("data-indeterminate")).toBe(true);
     expect(indeterminateBar.getAttribute("aria-valuenow")).toBeNull();
   });
+
+  test("takes className as a function of its state on every part", () => {
+    render(
+      <Progress value={40} className={() => "fn-root"}>
+        <ProgressLabel className={() => "fn-label"}>Uploading</ProgressLabel>
+        <ProgressValue className={() => "fn-value"} />
+        <ProgressTrack className={() => "fn-track"}>
+          <ProgressIndicator className={() => "fn-indicator"} />
+        </ProgressTrack>
+      </Progress>,
+    );
+
+    for (const part of ["root", "label", "value", "track", "indicator"]) {
+      expect(document.querySelector(`.fn-${part}`), part).toBeTruthy();
+    }
+  });
 });

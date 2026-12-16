@@ -32,7 +32,7 @@ export const sortableListMeta = defineCatalogItem({
       "Exposing programmatic reorder, moveUp, moveDown, moveToStart, and moveToEnd actions through createAgent().",
     ],
     accessibility:
-      "Supports keyboard grab/move/drop/cancel (Space or Enter, ArrowUp/ArrowDown/Home/End, Escape) plus one-tap Move Up and Move Down controls, announces every pickup, move, and drop via an assertive live region, and respects prefers-reduced-motion.",
+      "Supports keyboard grab/move/drop/cancel (Space or Enter, ArrowUp/ArrowDown/Home/End, Escape) plus one-tap Move Up and Move Down controls, announces pickups, drops, and each move made with the keyboard or the step buttons via an assertive live region, and respects prefers-reduced-motion.",
     faq: [
       {
         question: "How does keyboard reordering work?",
@@ -53,5 +53,5 @@ export const sortableListMeta = defineCatalogItem({
       avoid: "Avoid plain `listbox` when users need to reorder items rather than pick a value.",
     },
   ],
-  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-13" },
+  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-16" },
 });

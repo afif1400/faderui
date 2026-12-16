@@ -25,6 +25,7 @@ import { clickSound } from "@/lib/sounds/click";
 import { confirmSound } from "@/lib/sounds/confirm";
 import { tickSound } from "@/lib/sounds/tick";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 /** Default English labels for `ToolCallCard`. */
 export const toolCallCardMessages = {
@@ -82,7 +83,7 @@ export type ToolCallCardProps = Omit<ComponentProps<typeof UiCollapsible>, "chil
   args?: unknown;
   /** Structured return value or serialized string shown in the Result tab. */
   result?: unknown;
-  /** Error message highlighted in the Result tab when `status === "error"`. */
+  /** Error message shown in the Result tab in place of `result`, with error styling when `status` is `"error"`. */
   error?: string;
   /** Initial active payload tab when expanded. Default: "args" */
   defaultTab?: "args" | "result";
@@ -225,11 +226,11 @@ export function ToolCallCard({
       }}
       data-slot="tool-call-card"
       data-status={status}
-      className={cn(
+      className={withClasses(
+        className,
         "flex w-full flex-col",
         !inGroup && "overflow-hidden rounded-xl border border-border bg-card/90 shadow-xs",
         "data-[disabled]:opacity-60",
-        className,
       )}
     >
       <UiCollapsibleTrigger
@@ -284,11 +285,17 @@ export function ToolCallCard({
             <span className="font-mono text-[11px] text-muted-foreground">{t("running")}</span>
           ) : status === "pending" ? (
             <span className="font-mono text-[11px] text-ink-3">{t("pending")}</span>
-          ) : durationMs !== undefined ? (
-            <span className="font-mono text-[11px] text-ink-3 tabular-nums">
-              {Math.round(durationMs)}ms
-            </span>
-          ) : null}
+          ) : (
+            <>
+              {/* Sighted users read the check mark; screen readers get the status in the row's name. */}
+              <span className="sr-only">{t("success")}</span>
+              {durationMs !== undefined ? (
+                <span className="font-mono text-[11px] text-ink-3 tabular-nums">
+                  {Math.round(durationMs)}ms
+                </span>
+              ) : null}
+            </>
+          )}
 
           <ChevronRight
             aria-hidden="true"

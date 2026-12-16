@@ -38,4 +38,15 @@ describe("Label", () => {
     expect(result.ok).toBe(true);
     expect(toggle.getAttribute("aria-checked")).toBe("false");
   });
+
+  test("takes className as a function of the state", () => {
+    const { getByText } = render(
+      <Label htmlFor="volume" className={() => "fn-label"}>
+        Volume
+      </Label>,
+    );
+
+    expect(getByText("Volume").classList.contains("fn-label")).toBe(true);
+    expect(getByText("Volume").classList.contains("font-medium")).toBe(true);
+  });
 });

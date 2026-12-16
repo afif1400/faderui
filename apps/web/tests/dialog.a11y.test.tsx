@@ -10,6 +10,7 @@ import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogShortcut,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
@@ -53,5 +54,48 @@ describe("Dialog", () => {
     );
     expect(closed.ok).toBe(true);
     expect(queryByRole("dialog")).toBeNull();
+  });
+
+  test("takes className as a function of the state on every part", () => {
+    render(
+      <Dialog defaultOpen>
+        <DialogTrigger shortcut="mod+k" className={(state) => `fn-trigger-${state.open}`}>
+          Share <DialogShortcut className={() => "fn-shortcut"} />
+        </DialogTrigger>
+        <DialogBackdrop className={() => "fn-backdrop"} />
+        <DialogContent className={(state) => `fn-content-${state.presentation}`}>
+          <DialogTitle className={() => "fn-title"}>Share prototype</DialogTitle>
+          <DialogDescription className={() => "fn-description"}>Copy the link.</DialogDescription>
+          <DialogClose className={() => "fn-close"}>Done</DialogClose>
+        </DialogContent>
+      </Dialog>,
+    );
+
+    const parts = ["trigger-true", "shortcut", "backdrop", "content-dialog", "title", "description", "close"];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
+  });
+
+  test("styles a sheet for the bottom edge instead of centering it", () => {
+    const { getByRole, rerender } = render(
+      <Dialog key="dialog" defaultOpen>
+        <DialogContent className="mine">
+          <DialogTitle>Share prototype</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    );
+    const centered = getByRole("dialog").classList;
+    expect(["mine", "inset-0", "m-auto"].filter((name) => !centered.contains(name))).toEqual([]);
+
+    rerender(
+      <Dialog key="sheet" defaultOpen presentation="sheet">
+        <DialogContent className="mine">
+          <DialogTitle>Share prototype</DialogTitle>
+        </DialogContent>
+      </Dialog>,
+    );
+    const sheet = document.querySelector('[data-slot="dialog-content"]')?.classList;
+    expect(sheet?.contains("mine")).toBe(true);
+    expect(sheet?.contains("rounded-t-2xl")).toBe(true);
+    expect(["fixed", "inset-0", "m-auto"].filter((name) => sheet?.contains(name))).toEqual([]);
   });
 });

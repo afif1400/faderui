@@ -79,6 +79,14 @@ const holdToConfirmPrimitive = definePrimitive({
       rejectPending = undefined;
     });
 
+    // Disabling mid-hold ends the hold here: a disabled button refuses the
+    // release that would end it, so it would stay stuck in the holding state.
+    context.onOptions(({ disabled }) => {
+      if (!disabled || !context.store.get().holding) return;
+      clearHoldTimer();
+      context.store.set({ holding: false });
+    });
+
     const confirm = async () => {
       const { disabled, resetMs = 1800, onConfirm } = context.options();
       if (disabled) {
@@ -222,7 +230,7 @@ export type HoldToConfirmProps = Omit<ComponentProps<"button">, "onChange"> & {
   sound?: boolean;
   /** Callback invoked when the hold completes or an agent confirms. */
   onConfirm?: () => void | Promise<void>;
-  /** Callback invoked when an active hold is released before completion. */
+  /** Callback invoked when an active hold is released before completion; not when `disabled` ends the hold. */
   onCancel?: () => void;
   /** Localized accessible and status label overrides. */
   labels?: Partial<typeof holdToConfirmMessages>;

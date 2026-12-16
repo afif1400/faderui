@@ -58,4 +58,21 @@ describe("HoverCard", () => {
     expect(closed.ok).toBe(true);
     expect(queryByText("Maya Lin")).toBeNull();
   });
+
+  test("takes className as a function of the state on every part", () => {
+    render(
+      <HoverCard defaultOpen>
+        <HoverCardTrigger href="#profile" className={(state) => `fn-trigger-${state.open}`}>
+          Profile
+        </HoverCardTrigger>
+        <HoverCardContent className={() => "fn-content"}>
+          <HoverCardArrow className={() => "fn-arrow"} />
+          Preview
+        </HoverCardContent>
+      </HoverCard>,
+    );
+
+    const parts = ["trigger-true", "content", "arrow"];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
+  });
 });

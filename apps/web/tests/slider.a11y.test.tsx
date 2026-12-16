@@ -120,4 +120,46 @@ describe("Slider", () => {
     expect(refused.ok).toBe(false);
     expect(valueNow(locked)).toBe(30);
   });
+
+  test("takes className as a function of its state on every part", () => {
+    render(
+      <Slider defaultValue={5} className={() => "fn-root"}>
+        <SliderValue className={() => "fn-value"} />
+        <SliderControl className={() => "fn-control"}>
+          <SliderTrack className={() => "fn-track"}>
+            <SliderIndicator className={() => "fn-indicator"} />
+            <SliderThumb aria-label="Volume" className={() => "fn-thumb"} />
+          </SliderTrack>
+        </SliderControl>
+      </Slider>,
+    );
+
+    for (const part of ["root", "value", "control", "track", "indicator", "thumb"]) {
+      expect(document.querySelector(`.fn-${part}`), part).toBeTruthy();
+    }
+  });
+
+  test("names the thumbs it renders, and lets a label on the page win", async () => {
+    const { container, getByRole } = render(
+      <div>
+        <Slider defaultValue={5} />
+        <Slider defaultValue={5} labels={{ thumb: "Wert" }} />
+        <Slider defaultValue={[2, 8]} labels={{ rangeThumb: "Griff {index}" }} />
+        <Field>
+          <FieldLabel>Volume</FieldLabel>
+          <Slider defaultValue={5} labels={{ thumb: "Not this" }} />
+        </Field>
+        {/* biome-ignore lint/a11y/noLabelWithoutControl: Slider renders the input this label wraps. */}
+        <label>
+          Balance
+          <Slider defaultValue={5} />
+        </label>
+      </div>,
+    );
+
+    for (const name of ["Value", "Wert", "Griff 1", "Griff 2", "Volume", "Balance"]) {
+      expect(getByRole("slider", { name })).toBeTruthy();
+    }
+    expect((await axe(container)).violations).toEqual([]);
+  });
 });

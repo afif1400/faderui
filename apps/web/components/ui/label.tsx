@@ -2,7 +2,7 @@
 
 import { Label as UiLabel } from "@ui-sdk/react/label";
 import type { ComponentProps } from "react";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export type LabelSize = "sm" | "md";
 
@@ -27,11 +27,11 @@ export function Label({
   return (
     <UiLabel
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex select-none items-center gap-1 font-medium text-foreground transition-colors",
         "peer-disabled:cursor-not-allowed peer-disabled:opacity-50",
         size === "sm" ? "text-xs leading-4" : "text-sm leading-5",
-        className,
       )}
     >
       {(state) => (

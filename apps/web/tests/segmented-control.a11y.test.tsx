@@ -3,7 +3,11 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
+import {
+  SegmentedControl,
+  SegmentedControlIndicator,
+  SegmentedControlItem,
+} from "@/components/ui/segmented-control";
 
 afterEach(cleanup);
 
@@ -65,5 +69,20 @@ describe("SegmentedControl", () => {
       }),
     );
     expect(refused.ok).toBe(false);
+  });
+
+  test("takes className as a function of its state on every part", () => {
+    render(
+      <SegmentedControl aria-label="View" defaultValue="list" showIndicator={false} className={() => "fn-root"}>
+        <SegmentedControlIndicator className={() => "fn-indicator"} />
+        <SegmentedControlItem value="list" className={() => "fn-item"}>
+          List
+        </SegmentedControlItem>
+      </SegmentedControl>,
+    );
+
+    for (const part of ["root", "item", "indicator"]) {
+      expect(document.querySelector(`.fn-${part}`), part).toBeTruthy();
+    }
   });
 });
