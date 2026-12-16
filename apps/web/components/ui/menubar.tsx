@@ -8,7 +8,7 @@ import {
   Menubar as UiMenubar,
 } from "@ui-sdk/react/menubar";
 import type { ComponentProps } from "react";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createMenubarController };
 export type { MenubarController, MenubarOrientation, MenubarState };
@@ -51,7 +51,15 @@ export {
   type MenuTriggerProps,
 } from "@/components/ui/menu";
 
-export type MenubarProps = ComponentProps<typeof UiMenubar>;
+export type MenubarProps = Omit<ComponentProps<typeof UiMenubar>, "disabled"> & {
+  /**
+   * Stops clicks, keys and hover from opening any menu. An agent or a menu's controller can still
+   * open one. Triggers stay focusable with `aria-disabled`, so the menubar keeps its tab stop and
+   * stays discoverable.
+   * @defaultValue false
+   */
+  disabled?: boolean;
+};
 
 /**
  * Desktop-style application menu bar built on `@ui-sdk/react/menubar`.
@@ -61,12 +69,12 @@ export function Menubar({ className, ...props }: MenubarProps) {
   return (
     <UiMenubar
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex items-center gap-0.5 rounded-full border border-border bg-card p-1 text-card-foreground shadow-xs",
         // A tall pill would clip the first and last items, so a vertical bar uses a 24 px curve.
         "data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[orientation=vertical]:rounded-3xl",
         "data-[disabled]:opacity-50",
-        className,
       )}
     />
   );
