@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { Input, InputClear, InputGroup } from "@/components/ui/input";
+import { createInputController, Input, InputClear, InputGroup } from "@/components/ui/input";
 
 afterEach(cleanup);
 
@@ -49,5 +49,14 @@ describe("Input", () => {
 
     const parts = ["group", "input", "clear"];
     expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
+  });
+
+  test("exports the controller factory its `controller` prop asks for", () => {
+    const controller = createInputController();
+    const { getByRole } = render(<Input aria-label="Website" controller={controller} />);
+    act(() => {
+      controller.setValue("faderui");
+    });
+    expect((getByRole("textbox") as HTMLInputElement).value).toBe("faderui");
   });
 });
