@@ -4,6 +4,7 @@ import {
   Collapsible as UiCollapsible,
   CollapsiblePanel as UiCollapsiblePanel,
   CollapsibleTrigger as UiCollapsibleTrigger,
+  createCollapsibleController,
 } from "@ui-sdk/react/collapsible";
 import {
   Tabs as UiTabs,
@@ -13,6 +14,7 @@ import {
 } from "@ui-sdk/react/tabs";
 import { AlertCircle, Check, ChevronRight, Copy, Loader2 } from "lucide-react";
 import {
+  cloneElement,
   type ComponentProps,
   createContext,
   type ReactNode,
@@ -26,6 +28,8 @@ import { confirmSound } from "@/lib/sounds/confirm";
 import { tickSound } from "@/lib/sounds/tick";
 import { cn } from "@/lib/utils";
 import { withClasses } from "@/lib/with-classes";
+
+export { createCollapsibleController };
 
 /** Default English labels for `ToolCallCard`. */
 export const toolCallCardMessages = {
@@ -186,6 +190,7 @@ export function ToolCallCard({
   open,
   defaultOpen = false,
   onOpenChange,
+  render,
   className,
   ...props
 }: ToolCallCardProps) {
@@ -203,9 +208,8 @@ export function ToolCallCard({
   const currentPayload = activeTab === "result" ? resultText : argsText;
 
   const handleCopy = async () => {
-    const text = currentPayload || t("emptyPayload");
     try {
-      await navigator.clipboard?.writeText(text);
+      await navigator.clipboard?.writeText(currentPayload);
     } catch {
       // Clipboard may be unavailable in restricted contexts; still give feedback.
     }
@@ -224,7 +228,12 @@ export function ToolCallCard({
         if (details.canceled) return;
         if (sound) playTick({ pitch: next ? 1.06 : 0.92 });
       }}
-      data-slot="tool-call-card"
+      // UI SDK names the root "collapsible" and only lets the rendered element change that.
+      render={
+        typeof render === "function"
+          ? (part, state) => render({ ...part, "data-slot": "tool-call-card" }, state)
+          : cloneElement(render ?? <div />, { "data-slot": "tool-call-card" })
+      }
       data-status={status}
       className={withClasses(
         className,
@@ -361,8 +370,10 @@ export function ToolCallCard({
             <button
               type="button"
               aria-label={copied ? t("copied") : t("copyPayload")}
+              // An empty payload has nothing to copy.
+              disabled={!currentPayload}
               onClick={() => void handleCopy()}
-              className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2.5 font-mono text-[11px] text-ink-3 transition-colors hover:bg-surface-2 hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+              className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2.5 font-mono text-[11px] text-ink-3 transition-colors enabled:hover:bg-surface-2 enabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default"
             >
               {copied ? (
                 <Check className="size-3 text-success" aria-hidden="true" />
