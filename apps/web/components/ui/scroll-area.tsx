@@ -27,7 +27,10 @@ export const scrollAreaMessages = {
 export type ScrollAreaFade = boolean | "vertical" | "horizontal" | "both";
 
 export type ScrollAreaProps = ComponentProps<typeof UiScrollArea> & {
-  /** Show soft edge fade masks scaled from UI SDK's overflow variables. Default: false */
+  /**
+   * Show soft edge fade masks scaled from UI SDK's overflow variables. `true` and `"vertical"` fade the top and
+   * bottom edges, `"horizontal"` the left and right edges, and `"both"` all four. Default: false
+   */
   fade?: ScrollAreaFade;
 };
 
