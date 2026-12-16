@@ -20,6 +20,7 @@ type MarqueePrimitiveOptions = {
   paused?: boolean;
   defaultPaused?: boolean;
   still?: boolean;
+  stopped?: boolean;
   onPausedChange?: (paused: boolean, details: ChangeDetails<"press" | "input">) => void;
 };
 
@@ -29,26 +30,34 @@ const marqueeStripPrimitive = definePrimitive({
     paused: "boolean",
     defaultPaused: "boolean",
     still: "boolean",
+    stopped: "boolean",
     onPausedChange: "callback",
   },
   controlled: ["paused"],
   state: (options: MarqueePrimitiveOptions) => ({
     paused: options.paused ?? options.defaultPaused ?? false,
     still: Boolean(options.still),
+    stopped: Boolean(options.stopped),
     held: false,
   }),
   sync: (options: MarqueePrimitiveOptions) => ({
     still: Boolean(options.still),
+    stopped: Boolean(options.stopped),
     ...(options.paused !== undefined ? { paused: options.paused } : {}),
   }),
   api: (context) => {
     const change = createChange(context);
 
     // One gate for the button and an agent: under reduced motion the strip
-    // is a static list with no button, so there is nothing to pause or play.
+    // is a static list with no button, and at speed 0 it does not scroll and
+    // has no button either, so there is nothing to pause or play.
     const setPaused = (paused: boolean, event?: Event) => {
-      if (context.store.get().still) {
+      const { still, stopped } = context.store.get();
+      if (still) {
         throw new Error("Marquee strip is static because reduced motion is on, so it cannot pause or play.");
+      }
+      if (stopped) {
+        throw new Error("Marquee strip is not scrolling because its speed is 0, so it cannot pause or play.");
       }
       change("paused", paused, { reason: event ? "press" : "input", event });
       return paused;
@@ -271,6 +280,7 @@ export function MarqueeStrip({
       paused={paused}
       defaultPaused={paused === undefined ? defaultPaused : undefined}
       still={still}
+      stopped={speed <= 0}
       onPausedChange={onPausedChange}
       className={cn("flex w-full min-w-0 items-center gap-2 text-sm text-muted-foreground", className)}
     >
