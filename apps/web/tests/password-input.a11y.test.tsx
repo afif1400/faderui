@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { act, cleanup, fireEvent, render } from "@testing-library/react";
+import { act, cleanup, createEvent, fireEvent, render, waitFor } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
@@ -62,5 +62,40 @@ describe("PasswordInput", () => {
     );
     expect(toggleRes.ok).toBe(true);
     expect(input.type).toBe("text");
+  });
+
+  test("takes className as a function of its state on every part", () => {
+    render(
+      <PasswordInput className={() => "fn-root"}>
+        <PasswordInputControl aria-label="Password" className={() => "fn-control"} />
+        <PasswordInputToggle className={() => "fn-toggle"} />
+      </PasswordInput>,
+    );
+
+    for (const part of ["root", "control", "toggle"]) {
+      expect(document.querySelector(`.fn-${part}`), part).toBeTruthy();
+    }
+  });
+
+  test("labels.capsLock is announced when Caps Lock is on while typing", async () => {
+    const { getByLabelText } = render(
+      <PasswordInput>
+        <PasswordInputControl aria-label="Password" />
+        <PasswordInputToggle labels={{ capsLock: "Feststelltaste ist an" }} />
+      </PasswordInput>,
+    );
+    const input = getByLabelText("Password");
+    expect(document.body.textContent).not.toContain("Feststelltaste ist an");
+
+    const press = createEvent.keyDown(input, { key: "A" });
+    Object.defineProperty(press, "getModifierState", {
+      value: (name: string) => name === "CapsLock",
+    });
+    fireEvent(input, press);
+
+    await waitFor(() => {
+      const spoken = [...document.querySelectorAll("[aria-live]")].map((el) => el.textContent);
+      expect(spoken.join(" ")).toContain("Feststelltaste ist an");
+    });
   });
 });
