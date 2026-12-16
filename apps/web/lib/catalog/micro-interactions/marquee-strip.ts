@@ -26,7 +26,7 @@ export const marqueeStripMeta = defineCatalogItem({
       "Landing strips of short text items where a static row would overflow.",
     ],
     accessibility:
-      "The strip is a labelled group with a pause and play button, so motion that runs longer than five seconds can be stopped (WCAG 2.2.2). It also holds still while the items are hovered or one of them has focus; the button itself does not hold it, so Play starts the scroll at once. Under prefers-reduced-motion it renders one static wrapping list with no animation and no button.",
+      "The strip is a labelled group with a pause and play button, so motion that runs longer than five seconds can be stopped (WCAG 2.2.2). It also holds still while the items are hovered or one of them has focus; the button itself does not hold it, so Play starts the scroll at once. Under prefers-reduced-motion it renders one static wrapping list with no animation and no button. At a speed of 0 nothing scrolls, so the button is left out there too.",
     faq: [
       {
         question: "Can items inside the strip be links?",

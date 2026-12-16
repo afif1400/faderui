@@ -112,4 +112,12 @@ describe("MarqueeStrip", () => {
       expect(await positionAfterAWhile(40)).toBe(true);
       expect(await positionAfterAWhile(0)).toBe(false);
     }));
+
+  test("a speed of 0 shows no pause button, because there is nothing to pause", () =>
+    withReducedMotion(false, async () => {
+      const { queryByRole, rerender } = render(<MarqueeStrip speed={0}>{items}</MarqueeStrip>);
+      expect(queryByRole("button")).toBeNull();
+      rerender(<MarqueeStrip speed={40}>{items}</MarqueeStrip>);
+      expect(queryByRole("button", { name: "Pause ticker" })).toBeTruthy();
+    }));
 });
