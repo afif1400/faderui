@@ -18,12 +18,13 @@ export function AppearanceSetting() {
   // Read the saved choice after the first render, so server and client agree.
   useEffect(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === "light" || saved === "dark") setChoice(saved);
+    const initial = saved === "light" || saved === "dark" ? saved : "system";
+    setChoice(initial);
+    applyTheme(initial);
   }, []);
 
-  // Apply the choice, and follow the device for as long as it is "system".
+  // Follow the device for as long as the choice is "system".
   useEffect(() => {
-    applyTheme(choice);
     if (choice !== "system") return;
     const device = window.matchMedia("(prefers-color-scheme: dark)");
     const follow = () => applyTheme("system");
@@ -38,6 +39,10 @@ export function AppearanceSetting() {
         setChoice(next);
         localStorage.setItem(STORAGE_KEY, next);
       }}
+      // The toggle calls this inside the page transition, so the new theme opens
+      // from the chosen option. Keep it out of an effect on `choice`: that would
+      // change the page before the transition starts.
+      applyTheme={applyTheme}
     />
   );
 }

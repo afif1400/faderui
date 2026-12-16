@@ -18,6 +18,33 @@ async function operate(agent: ReturnType<typeof createAgent>, ref: string, args:
   }
 }
 
+/** Runs `body` with motion allowed and a browser that has View Transitions: the update waits for a picture of the old page. */
+async function withViewTransitions(body: (settle: () => Promise<void>) => Promise<void>) {
+  const { matchMedia } = window;
+  const updates: (() => void)[] = [];
+  const ends: (() => void)[] = [];
+  window.matchMedia = ((query: string) => ({ ...matchMedia.call(window, query), matches: false })) as typeof matchMedia;
+  Object.assign(document, {
+    getAnimations: () => [],
+    startViewTransition: (update: () => void) => {
+      updates.push(update);
+      return { ready: Promise.resolve(), finished: new Promise<void>((resolve) => ends.push(resolve)) };
+    },
+  });
+  try {
+    await body(async () => {
+      await act(async () => {
+        for (const update of updates.splice(0)) update();
+      });
+      for (const end of ends.splice(0)) end();
+      await Promise.resolve();
+    });
+  } finally {
+    window.matchMedia = matchMedia;
+    for (const name of ["getAnimations", "startViewTransition"]) Reflect.deleteProperty(document, name);
+  }
+}
+
 const thumbPhase = (container: HTMLElement) =>
   container.querySelector('[data-slot="segmented-control-indicator"] [data-phase]')?.getAttribute("data-phase");
 
@@ -99,5 +126,56 @@ describe("ThemeToggle", () => {
     const locked = await operate(agent, read("Locked theme")?.ref ?? "", ["dark"]);
     expect(locked.ok).toBe(false);
     expect(getAllByRole("radio", { name: "Light" })[1]?.getAttribute("aria-checked")).toBe("true");
+  });
+
+  test("applyTheme runs inside the page transition, for a person and an agent, and the page is left clean", async () => {
+    await withViewTransitions(async (settle) => {
+      const agent = createAgent();
+      const root = document.documentElement;
+      const applied: ThemeChoice[] = [];
+      function App() {
+        const [choice, setChoice] = useState<ThemeChoice>("system");
+        return <ThemeToggle value={choice} onValueChange={setChoice} applyTheme={(next) => applied.push(next)} />;
+      }
+      const { getByRole } = render(<App />);
+
+      fireEvent.click(getByRole("radio", { name: "Dark" }));
+      expect(getByRole("radio", { name: "Dark" }).getAttribute("aria-checked")).toBe("true");
+      expect(applied).toEqual([]);
+      expect(root.hasAttribute("data-theme-reveal")).toBe(true);
+      await settle();
+      expect(applied).toEqual(["dark"]);
+      expect(root.hasAttribute("data-theme-reveal")).toBe(false);
+
+      const ref = agent.snapshot().find((item) => item.label === "Theme" && !item.offPage)?.ref ?? "";
+      expect((await operate(agent, ref, ["light"])).ok).toBe(true);
+      await settle();
+      expect((await operate(agent, ref, ["sepia"])).ok).toBe(false);
+      await settle();
+      expect(applied).toEqual(["dark", "light"]);
+    });
+  });
+
+  test("applyTheme runs at once without View Transitions or under reduced motion, and not for a cancelled change", async () => {
+    const applied: ThemeChoice[] = [];
+    const { getByRole } = render(
+      <ThemeToggle
+        defaultValue="light"
+        onValueChange={(next, details) => {
+          if (next === "system") details.cancel();
+        }}
+        applyTheme={(next) => applied.push(next)}
+      />,
+    );
+    fireEvent.click(getByRole("radio", { name: "System" }));
+    expect(applied).toEqual([]);
+    fireEvent.click(getByRole("radio", { name: "Dark" }));
+    expect(applied).toEqual(["dark"]);
+
+    await withViewTransitions(async () => {
+      window.matchMedia = ((query: string) => ({ matches: query.includes("reduce") })) as typeof window.matchMedia;
+      fireEvent.click(getByRole("radio", { name: "Light" }));
+      expect(applied).toEqual(["dark", "light"]);
+    });
   });
 });
