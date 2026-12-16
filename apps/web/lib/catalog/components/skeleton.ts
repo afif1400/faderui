@@ -31,7 +31,7 @@ export const skeletonMeta = defineCatalogItem({
       {
         question: "How do I match the size of my content?",
         answer:
-          "Lay the shapes out with the same flex, gap, and padding classes as the content. A SkeletonLine takes the room of one line of text-xs, text-sm, or text-lg, so the page does not jump at the hand-over.",
+          "Lay the shapes out with the same flex, gap, and padding classes as the content. A SkeletonLine takes the room of one line of text-xs, text-sm, or text-lg. Stack several lines in a flex column, as the demo does, so each keeps that room and the page does not jump at the hand-over; in a plain block their margins collapse and the stack comes out a few pixels short.",
       },
       {
         question: "What does an agent see?",

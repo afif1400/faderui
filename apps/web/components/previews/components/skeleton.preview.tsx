@@ -29,12 +29,12 @@ export function SkeletonPreview() {
               <SkeletonBlock height={128} />
               <div className="flex items-center gap-3">
                 <SkeletonCircle size={40} />
-                <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 flex-1 flex-col">
                   <SkeletonLine width="46%" />
                   <SkeletonLine width="72%" size="sm" />
                 </div>
               </div>
-              <div>
+              <div className="flex flex-col">
                 <SkeletonLine />
                 <SkeletonLine width="84%" />
               </div>
