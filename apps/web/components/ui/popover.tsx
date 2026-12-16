@@ -22,6 +22,7 @@ import {
   usePanelMotion,
 } from "@/lib/ui-sdk-popup";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createPopoverController };
 
@@ -92,22 +93,28 @@ export function PopoverTrigger({ className, ...props }: PopoverTriggerProps) {
       className={
         props.render
           ? className
-          : cn(
+          : withClasses(
+              className,
               "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground shadow-xs",
               "transition-[background-color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
               "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
-              className,
             )
       }
     />
   );
 }
 
-export type PopoverContentProps<Payload = unknown> = ComponentProps<
-  typeof UiPopoverContent<Payload>
+export type PopoverContentProps<Payload = unknown> = Omit<
+  ComponentProps<typeof UiPopoverContent<Payload>>,
+  "sideOffset"
 > & {
+  /**
+   * Gap between the trigger and the popover, in pixels.
+   * @defaultValue 8
+   */
+  sideOffset?: number;
   /** Show a built-in top-right icon close button. Default: false */
   showCloseButton?: boolean;
   /** Localized accessible label overrides for the built-in close button. */
@@ -151,11 +158,11 @@ export function PopoverContent<Payload = unknown>({
       {...props}
       sideOffset={sideOffset}
       ref={mergeRefs(ref, motion?.contentRef)}
-      className={cn(
+      className={withClasses(
+        className,
         POPUP_MOTION_CLASS,
         "z-50 flex w-72 max-w-[calc(100vw-2rem)] flex-col gap-3 rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-[0_16px_40px_-14px_rgb(0_0_0/0.24)] outline-none",
         "data-[presentation=sheet]:w-full data-[presentation=sheet]:max-w-lg data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:border-b-0",
-        className,
       )}
     >
       {typeof children === "function"
@@ -172,13 +179,13 @@ export function PopoverArrow({ className, ...props }: PopoverArrowProps) {
   return (
     <UiPopoverArrow
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "pointer-events-none size-2.5 rotate-45 border border-border bg-popover",
         "data-[side=bottom]:-top-[5px] data-[side=bottom]:border-r-0 data-[side=bottom]:border-b-0",
         "data-[side=top]:-bottom-[5px] data-[side=top]:border-t-0 data-[side=top]:border-l-0",
         "data-[side=left]:-right-[5px] data-[side=left]:border-b-0 data-[side=left]:border-l-0",
         "data-[side=right]:-left-[5px] data-[side=right]:border-t-0 data-[side=right]:border-r-0",
-        className,
       )}
     />
   );
@@ -205,7 +212,7 @@ export function PopoverTitle({ className, ...props }: PopoverTitleProps) {
   return (
     <UiPopoverTitle
       {...props}
-      className={cn("text-sm font-semibold tracking-tight text-foreground", className)}
+      className={withClasses(className, "text-sm font-semibold tracking-tight text-foreground")}
     />
   );
 }
@@ -217,12 +224,17 @@ export function PopoverDescription({ className, ...props }: PopoverDescriptionPr
   return (
     <UiPopoverDescription
       {...props}
-      className={cn("text-xs leading-relaxed text-muted-foreground", className)}
+      className={withClasses(className, "text-xs leading-relaxed text-muted-foreground")}
     />
   );
 }
 
-export type PopoverCloseProps = ComponentProps<typeof UiPopoverClose> & {
+export type PopoverCloseProps = Omit<ComponentProps<typeof UiPopoverClose>, "disabled"> & {
+  /**
+   * Stops the button from closing the popover. It can't be focused or pressed.
+   * @defaultValue false
+   */
+  disabled?: boolean;
   /** Visual emphasis for the close button. Default: "outline" */
   variant?: "outline" | "primary";
 };
@@ -232,7 +244,8 @@ export function PopoverClose({ variant = "outline", className, ...props }: Popov
   return (
     <UiPopoverClose
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex h-8 cursor-pointer select-none items-center justify-center rounded-full border px-3.5 text-xs font-medium",
         "transition-[background-color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "active:scale-(--press-scale) motion-reduce:active:scale-100",
@@ -240,7 +253,6 @@ export function PopoverClose({ variant = "outline", className, ...props }: Popov
         variant === "primary"
           ? "border-transparent bg-primary text-primary-foreground shadow-xs hover:bg-primary/90"
           : "border-border bg-card text-foreground hover:border-border-strong hover:bg-surface-2",
-        className,
       )}
     />
   );
@@ -253,9 +265,9 @@ export function PopoverShortcut({ className, ...props }: PopoverShortcutProps) {
   return (
     <UiPopoverShortcut
       {...props}
-      className={cn(
-        "rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground",
+      className={withClasses(
         className,
+        "rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground",
       )}
     />
   );

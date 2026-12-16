@@ -10,6 +10,7 @@ import {
   PopoverDescription,
   PopoverFooter,
   PopoverHeader,
+  PopoverShortcut,
   PopoverTitle,
   PopoverTrigger,
 } from "@/components/ui/popover";
@@ -64,5 +65,25 @@ describe("Popover", () => {
     );
     expect(closed.ok).toBe(true);
     expect(queryByRole("dialog")).toBeNull();
+  });
+
+  test("takes className as a function of its state on every part", () => {
+    render(
+      <Popover defaultOpen>
+        <PopoverTrigger shortcut="mod+i" className={() => "fn-trigger"}>
+          Share <PopoverShortcut className={() => "fn-shortcut"} />
+        </PopoverTrigger>
+        <PopoverContent className={() => "fn-content"}>
+          <PopoverArrow className={() => "fn-arrow"} />
+          <PopoverTitle className={() => "fn-title"}>Share document</PopoverTitle>
+          <PopoverDescription className={() => "fn-description"}>Anyone can view it.</PopoverDescription>
+          <PopoverClose className={() => "fn-close"}>Done</PopoverClose>
+        </PopoverContent>
+      </Popover>,
+    );
+
+    for (const part of ["trigger", "content", "arrow", "title", "description", "close", "shortcut"]) {
+      expect(document.querySelector(`.fn-${part}`), part).toBeTruthy();
+    }
   });
 });
