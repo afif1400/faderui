@@ -4,20 +4,30 @@ import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
 import {
   Combobox,
+  ComboboxArrow,
   ComboboxChip,
   ComboboxChipRemove,
   ComboboxChips,
+  ComboboxChipsOverflow,
   ComboboxClear,
   ComboboxContent,
+  ComboboxCreate,
   ComboboxEmpty,
+  ComboboxGroup,
+  ComboboxGroupLabel,
   ComboboxInput,
   ComboboxItem,
+  ComboboxItemIcon,
   ComboboxItemIndicator,
   ComboboxItemText,
   ComboboxLabel,
   ComboboxList,
+  ComboboxSelectAll,
+  ComboboxSeparator,
+  ComboboxStatus,
   ComboboxTrigger,
   ComboboxValue,
+  ComboboxValueIcon,
 } from "@/components/ui/combobox";
 
 afterEach(cleanup);
@@ -124,5 +134,88 @@ describe("Combobox", () => {
       }),
     );
     expect(refused.ok).toBe(false);
+  });
+
+  test("passes a function className to every part", () => {
+    render(
+      <div>
+        <Combobox multiple defaultOpen defaultValue={["react"]} defaultQuery="a" filter={false}>
+          <ComboboxLabel className={() => "fn-label"}>Stack</ComboboxLabel>
+          <ComboboxChips className={() => "fn-chips"}>
+            <ComboboxChip value="react" className={() => "fn-chip"}>
+              React
+              <ComboboxChipRemove className={() => "fn-chip-remove"} />
+            </ComboboxChip>
+            <ComboboxChipsOverflow className={() => "fn-overflow"} />
+            <ComboboxInput className={() => "fn-input"} />
+          </ComboboxChips>
+          <ComboboxTrigger className={() => "fn-trigger"} />
+          <ComboboxClear className={() => "fn-clear"} />
+          <ComboboxContent className={() => "fn-content"}>
+            <ComboboxArrow className={() => "fn-arrow"} />
+            <ComboboxStatus className={() => "fn-status"} />
+            <ComboboxEmpty className={() => "fn-empty"} />
+            <ComboboxList className={() => "fn-list"}>
+              <ComboboxSelectAll className={() => "fn-select-all"}>All</ComboboxSelectAll>
+              <ComboboxGroup className={() => "fn-group"}>
+                <ComboboxGroupLabel className={() => "fn-group-label"}>Web</ComboboxGroupLabel>
+                <ComboboxItem value="react" label="React" className={() => "fn-item"}>
+                  <ComboboxItemIcon className={() => "fn-item-icon"}>*</ComboboxItemIcon>
+                  <ComboboxItemText className={() => "fn-item-text"} />
+                  <ComboboxItemIndicator className={() => "fn-item-indicator"} />
+                </ComboboxItem>
+              </ComboboxGroup>
+              <ComboboxSeparator className={() => "fn-separator"} />
+              <ComboboxItem value="astro" label="Astro" />
+              <ComboboxCreate onCreate={() => {}} className={() => "fn-create"} />
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+        <Combobox defaultOpen defaultValue="astro">
+          <ComboboxValueIcon className={() => "fn-value-icon"} />
+          <ComboboxInput aria-label="Framework" />
+          <ComboboxContent>
+            <ComboboxList>
+              <ComboboxItem value="astro" label="Astro">
+                <ComboboxItemIcon>*</ComboboxItemIcon>
+                <ComboboxItemText />
+              </ComboboxItem>
+            </ComboboxList>
+          </ComboboxContent>
+        </Combobox>
+      </div>,
+    );
+
+    const parts = [
+      "label", "input", "trigger", "clear", "chips", "chip", "chip-remove", "overflow",
+      "content", "list", "item", "item-text", "item-indicator", "item-icon", "select-all",
+      "create", "group", "group-label", "separator", "empty", "status", "arrow", "value-icon",
+    ];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
+  });
+
+  test("shows the kept check only on selected options", () => {
+    const { getByRole } = render(
+      <Combobox defaultOpen defaultValue="react" onValueChange={(value) => value?.toUpperCase()}>
+        <ComboboxInput aria-label="Framework" />
+        <ComboboxContent>
+          <ComboboxList>
+            {OPTIONS.map((item) => (
+              <ComboboxItem key={item.value} value={item.value} label={item.label}>
+                <ComboboxItemText />
+                <ComboboxItemIndicator keepMounted />
+              </ComboboxItem>
+            ))}
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+
+    const checkHidden = (name: string) =>
+      getByRole("option", { name })
+        .querySelector('[data-slot="combobox-item-indicator"] svg')
+        ?.classList.contains("invisible");
+    expect(checkHidden("React")).toBe(false);
+    expect(checkHidden("Astro")).toBe(true);
   });
 });
