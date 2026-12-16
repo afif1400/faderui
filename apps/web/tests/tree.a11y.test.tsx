@@ -117,4 +117,35 @@ describe("Tree", () => {
       expect(refused.ok).toBe(false);
     }
   });
+
+  test("takes className as a function of its state on every part", () => {
+    const { container } = render(
+      <Tree
+        aria-label="Styled"
+        items={FILES}
+        checkable
+        defaultExpanded={["src"]}
+        className={() => "fn-root"}
+      >
+        <TreeItem value="src" className={(state) => (state.expanded ? "fn-item-open" : "fn-item")}>
+          <TreeItemLabel className={(state) => (state.expanded ? "fn-label-open" : "fn-label")}>
+            <TreeItemIndicator className={() => "fn-indicator"} />
+            <TreeItemCheckbox className={() => "fn-checkbox"} />
+            src
+          </TreeItemLabel>
+          <TreeGroup className={() => "fn-children"}>
+            <TreeItem value="src/index.ts">
+              <TreeItemLabel>index.ts</TreeItemLabel>
+            </TreeItem>
+          </TreeGroup>
+        </TreeItem>
+      </Tree>,
+    );
+    expect(container.querySelector(".fn-root")?.className).toContain("rounded-xl");
+    expect(container.querySelector(".fn-item-open")?.className).toContain("flex-col");
+    expect(container.querySelector(".fn-label-open")?.className).toContain("rounded-lg");
+    expect(container.querySelector(".fn-indicator")?.className).toContain("size-4");
+    expect(container.querySelector(".fn-checkbox")?.className).toContain("size-4");
+    expect(container.querySelector(".fn-children")?.className).toContain("overflow-hidden");
+  });
 });
