@@ -150,6 +150,23 @@ describe("ColorPicker", () => {
     expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
   });
 
+  test("passes a function className to the popover parts", () => {
+    render(
+      <ColorPicker aria-label="Brand" defaultValue="#0ea5e9">
+        <ColorPickerPopover defaultOpen>
+          <ColorPickerTrigger className={() => "fn-trigger"} />
+          <ColorPickerContent className={() => "fn-content"}>
+            <ColorPickerInput />
+          </ColorPickerContent>
+        </ColorPickerPopover>
+      </ColorPicker>,
+    );
+
+    // Each keeps its own classes next to the app's.
+    expect(document.querySelector(".fn-trigger")?.className).toContain("rounded");
+    expect(document.querySelector(".fn-content")?.className).toContain("w-72");
+  });
+
   test("passes a function style to the parts that set their own styles", () => {
     const { container } = render(
       <ColorPicker aria-label="Brand" defaultValue="#0ea5e9">
