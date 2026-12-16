@@ -8,7 +8,7 @@ import {
 import { X } from "lucide-react";
 import type { ComponentProps } from "react";
 import { useMessages } from "@/lib/i18n";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export type InputSize = "sm" | "md" | "lg";
 
@@ -42,7 +42,8 @@ export function Input({ size = "md", className, ...props }: InputProps) {
   return (
     <UiInput
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "w-full min-w-0 border border-border bg-card text-foreground shadow-xs outline-none",
         "placeholder:text-muted-foreground/75",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
@@ -52,7 +53,6 @@ export function Input({ size = "md", className, ...props }: InputProps) {
         "read-only:bg-surface-2/60",
         INPUT_SIZE_CLASSES[size],
         "in-[[data-slot=input-group]]:h-full in-[[data-slot=input-group]]:border-0 in-[[data-slot=input-group]]:bg-transparent in-[[data-slot=input-group]]:px-0 in-[[data-slot=input-group]]:shadow-none in-[[data-slot=input-group]]:focus-visible:ring-0",
-        className,
       )}
     />
   );
@@ -68,14 +68,14 @@ export function InputGroup({ size = "md", className, ...props }: InputGroupProps
   return (
     <UiInputGroup
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "flex w-full items-center gap-1.5 border border-border bg-card text-sm text-foreground shadow-xs",
         "transition-[border-color,box-shadow] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25",
         "has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:focus-within:ring-destructive/25",
         "has-[input:disabled]:cursor-not-allowed has-[input:disabled]:bg-surface-2 has-[input:disabled]:opacity-55",
         GROUP_SIZE_CLASSES[size],
-        className,
       )}
     />
   );
@@ -100,12 +100,12 @@ export function InputClear({
     <UiInputClear
       {...props}
       aria-label={ariaLabel ?? t("clear")}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground",
         "transition-[color,background-color,scale,opacity] duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
-        className,
       )}
     >
       {children ?? <X className="size-3.5" aria-hidden="true" />}
