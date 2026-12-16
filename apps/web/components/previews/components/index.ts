@@ -71,3 +71,12 @@ export const alert = lazyPreview("components/alert", () => import("./alert.previ
 export const badge = lazyPreview("components/badge", () => import("./badge.preview").then((m) => m.BadgePreview));
 export const breadcrumb = lazyPreview("components/breadcrumb", () => import("./breadcrumb.preview").then((m) => m.BreadcrumbPreview));
 export const emptyState = lazyPreview("components/empty-state", () => import("./empty-state.preview").then((m) => m.EmptyStatePreview));
+export const agentActionLog = lazyPreview("components/agent-action-log", () => import("./agent-action-log.preview").then((m) => m.AgentActionLogPreview));
+export const agentConfirm = lazyPreview("components/agent-confirm", () => import("./agent-confirm.preview").then((m) => m.AgentConfirmPreview));
+export const agentPermissions = lazyPreview("components/agent-permissions", () => import("./agent-permissions.preview").then((m) => m.AgentPermissionsPreview));
+export const skeleton = lazyPreview("components/skeleton", () => import("./skeleton.preview").then((m) => m.SkeletonPreview));
+export const spinner = lazyPreview("components/spinner", () => import("./spinner.preview").then((m) => m.SpinnerPreview));
+export const statCard = lazyPreview("components/stat-card", () => import("./stat-card.preview").then((m) => m.StatCardPreview));
+export const expandableCard = lazyPreview("components/expandable-card", () => import("./expandable-card.preview").then((m) => m.ExpandableCardPreview));
+export const agentCursor = lazyPreview("components/agent-cursor", () => import("./agent-cursor.preview").then((m) => m.AgentCursorPreview));
+export const agentStatusBar = lazyPreview("components/agent-status-bar", () => import("./agent-status-bar.preview").then((m) => m.AgentStatusBarPreview));

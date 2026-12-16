@@ -19,3 +19,4 @@ export { shareBarMeta } from "./share-bar";
 export { shortcutRecorderMeta } from "./shortcut-recorder";
 export { spotlightCardMeta } from "./spotlight-card";
 export { statusDotMeta } from "./status-dot";
+export { themeToggleMeta } from "./theme-toggle";
