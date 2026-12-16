@@ -1,5 +1,6 @@
 "use client";
 
+import { useFieldControl } from "@ui-sdk/react/field";
 import {
   createSliderController,
   type NumberFormat,
@@ -10,11 +11,11 @@ import {
   SliderTrack as UiSliderTrack,
   SliderValue as UiSliderValue,
 } from "@ui-sdk/react/slider";
-import { type ComponentProps, createContext, useContext, useRef } from "react";
+import { type ComponentProps, createContext, useContext, useLayoutEffect, useRef, useState } from "react";
 import { useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createSliderController };
 export type { NumberFormat };
@@ -59,7 +60,7 @@ export type SliderProps<Value extends number | number[] = number | number[]> = C
   variant?: SliderVariant;
   /** Play subtle pitch-mapped tick audio as values change. Default: false */
   sound?: boolean;
-  /** Localized accessible label overrides for auto-rendered slider thumbs. */
+  /** Localized accessible names for auto-rendered thumbs: `thumb` for a single one, `rangeThumb` for each one of a range. A `Field` label names a single thumb in place of `thumb`. */
   labels?: Partial<typeof sliderMessages>;
 };
 
@@ -111,11 +112,11 @@ export function Slider<Value extends number | number[] = number | number[]>({
             }
           }
         }}
-        className={cn(
+        className={withClasses(
+          className,
           "group/slider flex w-full flex-col gap-2",
           "data-[orientation=vertical]:h-44 data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-row data-[orientation=vertical]:items-center",
           "data-[disabled]:opacity-50",
-          className,
         )}
       >
         {children ?? (
@@ -131,7 +132,7 @@ export function Slider<Value extends number | number[] = number | number[]>({
                   />
                 ))
               ) : (
-                <SliderThumb />
+                <DefaultThumb label={t("thumb")} />
               )}
             </SliderTrack>
           </SliderControl>
@@ -141,6 +142,24 @@ export function Slider<Value extends number | number[] = number | number[]>({
   );
 }
 
+/**
+ * The single thumb `Slider` renders for you, named by `label` unless the page
+ * already labels its input. An `aria-label` would beat a `Field` label or a
+ * wrapping `<label>`, so it goes on only when the input has neither.
+ */
+function DefaultThumb({ label }: { label: string }) {
+  // Renders this thumb again when the label of a surrounding Field comes or goes.
+  useFieldControl();
+  const thumbRef = useRef<HTMLDivElement>(null);
+  const [labelled, setLabelled] = useState(false);
+
+  useLayoutEffect(() => {
+    setLabelled(Boolean(thumbRef.current?.querySelector("input")?.labels?.length));
+  });
+
+  return <SliderThumb ref={thumbRef} aria-label={labelled ? undefined : label} />;
+}
+
 export type SliderControlProps = ComponentProps<typeof UiSliderControl>;
 
 /** Interactive hit target surrounding `SliderTrack` for pointer presses and drags. */
@@ -148,11 +167,11 @@ export function SliderControl({ className, ...props }: SliderControlProps) {
   return (
     <UiSliderControl
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "relative flex w-full cursor-pointer touch-none select-none items-center py-2.5",
         "data-[orientation=vertical]:h-full data-[orientation=vertical]:w-auto data-[orientation=vertical]:flex-col data-[orientation=vertical]:px-2.5 data-[orientation=vertical]:py-0",
         "data-[disabled]:cursor-not-allowed",
-        className,
       )}
     />
   );
@@ -167,12 +186,12 @@ export function SliderTrack({ className, ...props }: SliderTrackProps) {
   return (
     <UiSliderTrack
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "relative w-full grow overflow-visible rounded-full bg-surface-3 shadow-inner",
         size === "sm"
           ? "h-1 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1"
           : "h-1.5 data-[orientation=vertical]:h-full data-[orientation=vertical]:w-1.5",
-        className,
       )}
     />
   );
@@ -187,10 +206,10 @@ export function SliderIndicator({ className, ...props }: SliderIndicatorProps) {
   return (
     <UiSliderIndicator
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "pointer-events-none rounded-full",
         INDICATOR_VARIANT_CLASSES[variant],
-        className,
       )}
     />
   );
@@ -205,7 +224,8 @@ export function SliderThumb({ className, ...props }: SliderThumbProps) {
   return (
     <UiSliderThumb
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "block cursor-grab rounded-full border-2 bg-background shadow-sm",
         "transition-[box-shadow,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:scale-108 data-[dragging]:cursor-grabbing data-[dragging]:scale-112 data-[dragging]:shadow-md",
@@ -214,7 +234,6 @@ export function SliderThumb({ className, ...props }: SliderThumbProps) {
         "motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:data-[dragging]:scale-100",
         THUMB_BORDER_CLASSES[variant],
         size === "sm" ? "size-3.5" : "size-4",
-        className,
       )}
     />
   );
@@ -227,7 +246,7 @@ export function SliderValue({ className, ...props }: SliderValueProps) {
   return (
     <UiSliderValue
       {...props}
-      className={cn("text-xs font-medium tabular-nums text-muted-foreground", className)}
+      className={withClasses(className, "text-xs font-medium tabular-nums text-muted-foreground")}
     />
   );
 }

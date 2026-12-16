@@ -29,6 +29,7 @@ import { useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createPaginationController, paginationRange };
 export type {
@@ -100,7 +101,7 @@ export function Pagination({
         defaultPage={page === undefined ? defaultPage : undefined}
         onPageChange={handlePageChange}
         aria-label={ariaLabel ?? t("navigation")}
-        className={cn("inline-flex items-center", className)}
+        className={withClasses(className, "inline-flex items-center")}
       />
     </PaginationMessagesContext.Provider>
   );
@@ -113,7 +114,7 @@ export function PaginationList({ className, ...props }: PaginationListProps) {
   return (
     <UiPaginationList
       {...props}
-      className={cn("m-0 flex list-none flex-wrap items-center gap-1 p-0", className)}
+      className={withClasses(className, "m-0 flex list-none flex-wrap items-center gap-1 p-0")}
     />
   );
 }
@@ -122,7 +123,7 @@ export type PaginationItemProps = ComponentProps<typeof UiPaginationItem>;
 
 /** Individual list item wrapping a page link, step button, or ellipsis. */
 export function PaginationItem({ className, ...props }: PaginationItemProps) {
-  return <UiPaginationItem {...props} className={cn("flex items-center", className)} />;
+  return <UiPaginationItem {...props} className={withClasses(className, "flex items-center")} />;
 }
 
 export type PaginationLinkProps = ComponentProps<typeof UiPaginationLink>;
@@ -134,11 +135,11 @@ export function PaginationLink({ className, ...props }: PaginationLinkProps) {
       {...props}
       // A page number works like an icon: 8 px side padding keeps one and two digit pages
       // inside the 36 px circle, where the text-button padding would stretch them into pills.
-      className={cn(
+      className={withClasses(
+        className,
         CONTROL_BASE,
         "px-2 tabular-nums",
         "data-[current]:border-fader-accent data-[current]:bg-fader-accent data-[current]:text-fader-accent-foreground data-[current]:shadow-xs data-[current]:hover:bg-fader-accent",
-        className,
       )}
     />
   );
@@ -167,7 +168,7 @@ export function PaginationPrevious({
     <UiPaginationPrevious
       {...props}
       aria-label={ariaLabel ?? (iconOnly && children === undefined ? t("previous") : undefined)}
-      className={cn(CONTROL_BASE, iconOnly ? "px-0" : "px-4", className)}
+      className={withClasses(className, CONTROL_BASE, iconOnly ? "px-0" : "px-4")}
     >
       {children ?? (
         <>
@@ -202,7 +203,7 @@ export function PaginationNext({
     <UiPaginationNext
       {...props}
       aria-label={ariaLabel ?? (iconOnly && children === undefined ? t("next") : undefined)}
-      className={cn(CONTROL_BASE, iconOnly ? "px-0" : "px-4", className)}
+      className={withClasses(className, CONTROL_BASE, iconOnly ? "px-0" : "px-4")}
     >
       {children ?? (
         <>
@@ -234,7 +235,7 @@ export function PaginationFirst({
     <UiPaginationFirst
       {...props}
       aria-label={ariaLabel ?? (children === undefined ? t("first") : undefined)}
-      className={cn(CONTROL_BASE, "px-0", className)}
+      className={withClasses(className, CONTROL_BASE, "px-0")}
     >
       {children ?? <ChevronsLeft className="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />}
     </UiPaginationFirst>
@@ -261,7 +262,7 @@ export function PaginationLast({
     <UiPaginationLast
       {...props}
       aria-label={ariaLabel ?? (children === undefined ? t("last") : undefined)}
-      className={cn(CONTROL_BASE, "px-0", className)}
+      className={withClasses(className, CONTROL_BASE, "px-0")}
     >
       {children ?? <ChevronsRight className="size-4 shrink-0 rtl:rotate-180" aria-hidden="true" />}
     </UiPaginationLast>
@@ -279,9 +280,9 @@ export function PaginationEllipsis({
   return (
     <UiPaginationEllipsis
       {...props}
-      className={cn(
-        "inline-flex size-9 select-none items-center justify-center text-muted-foreground",
+      className={withClasses(
         className,
+        "inline-flex size-9 select-none items-center justify-center text-muted-foreground",
       )}
     >
       {children ?? <MoreHorizontal className="size-4" aria-hidden="true" />}

@@ -13,7 +13,10 @@ import type { ComponentProps } from "react";
 
 export { createLocalStorage, createPreference, createSessionStorage, usePreference };
 
-export interface PreferencesProps extends ComponentProps<typeof UiPreferences> {}
+export interface PreferencesProps extends ComponentProps<typeof UiPreferences> {
+  /** The preferences to show, from `createPreference`, exported beside this component, or `createColorScheme` from `@ui-sdk/core`. */
+  preferences: ComponentProps<typeof UiPreferences>["preferences"];
+}
 
 /**
  * Non-visual preference scope built on `@ui-sdk/react/preferences`.

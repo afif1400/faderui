@@ -12,6 +12,7 @@ import { GripHorizontal, GripVertical } from "lucide-react";
 import { type ComponentProps, createContext, useContext } from "react";
 import { useMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createResizableController };
 export type { ResizableSize, ResizableStorage };
@@ -58,10 +59,10 @@ export function Resizable({
         {...props}
         layout={layout}
         defaultLayout={layout === undefined ? defaultLayout : undefined}
-        className={cn(
+        className={withClasses(
+          className,
           "flex size-full overflow-hidden",
           isFramed && "rounded-xl border border-border bg-card",
-          className,
         )}
       />
     </ResizableContext.Provider>
@@ -75,7 +76,7 @@ export function ResizablePanel({ className, ...props }: ResizablePanelProps) {
   return (
     <UiResizablePanel
       {...props}
-      className={cn("min-h-0 min-w-0 overflow-hidden", className)}
+      className={withClasses(className, "min-h-0 min-w-0 overflow-hidden")}
     />
   );
 }
@@ -106,7 +107,8 @@ export function ResizableHandle({
       {...props}
       aria-label={resolvedAriaLabel}
       aria-labelledby={ariaLabelledBy}
-      className={cn(
+      className={withClasses(
+        className,
         "group/handle relative flex shrink-0 items-center justify-center bg-border outline-none",
         "transition-colors duration-150 ease-[var(--ease-fader-out)]",
         "data-[orientation=horizontal]:h-full data-[orientation=horizontal]:w-px",
@@ -114,7 +116,6 @@ export function ResizableHandle({
         "data-[hovering]:bg-fader-accent/70 data-[dragging]:bg-fader-accent",
         "focus-visible:z-10 focus-visible:bg-fader-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[disabled]:data-[hovering]:bg-border",
-        className,
       )}
     >
       {(state) =>

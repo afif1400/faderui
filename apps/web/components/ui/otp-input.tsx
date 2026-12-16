@@ -23,7 +23,7 @@ import {
 import { useSound } from "@/lib/sound";
 import { confirmSound } from "@/lib/sounds/confirm";
 import { tickSound } from "@/lib/sounds/tick";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createOTPInputController };
 export type {
@@ -109,11 +109,11 @@ export function OTPInput({
         defaultValue={value === undefined ? defaultValue : undefined}
         onValueChange={handleValueChange}
         onValueCommit={handleValueCommit}
-        className={cn(
+        className={withClasses(
+          className,
           "group/otp relative inline-flex items-center gap-2",
           ROOT_SIZE_CLASSES[size],
           "data-[disabled]:opacity-55",
-          className,
         )}
       />
     </OTPSizeContext.Provider>
@@ -127,7 +127,7 @@ export function OTPInputGroup({ className, ...props }: OTPInputGroupProps) {
   return (
     <UiOTPInputGroup
       {...props}
-      className={cn("inline-flex items-center", className)}
+      className={withClasses(className, "inline-flex items-center")}
     />
   );
 }
@@ -145,7 +145,8 @@ export function OTPInputSlot({
   return (
     <UiOTPInputSlot
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "relative -ms-px flex shrink-0 items-center justify-center border border-border bg-card font-mono font-medium tabular-nums text-foreground shadow-xs select-none",
         "first:ms-0",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
@@ -154,7 +155,6 @@ export function OTPInputSlot({
         "group-has-[input[aria-invalid=true]]/otp:border-destructive group-has-[input[aria-invalid=true]]/otp:data-[active]:ring-destructive/25",
         "data-[disabled]:bg-surface-2",
         SLOT_SIZE_CLASSES[size],
-        className,
       )}
     >
       {(state) =>
@@ -191,9 +191,9 @@ export function OTPInputSeparator({
   return (
     <UiOTPInputSeparator
       {...props}
-      className={cn(
-        "inline-flex items-center justify-center text-muted-foreground select-none",
+      className={withClasses(
         className,
+        "inline-flex items-center justify-center text-muted-foreground select-none",
       )}
     >
       {(state) =>

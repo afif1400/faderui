@@ -53,5 +53,5 @@ export const reasoningTraceMeta = defineCatalogItem({
       avoid: "Avoid plain `collapsible` or `accordion` when displaying timed AI thinking steps.",
     },
   ],
-  dates: { publishedAt: "2026-12-12", updatedAt: "2026-12-12" },
+  dates: { publishedAt: "2026-12-12", updatedAt: "2026-12-16" },
 });

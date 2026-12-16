@@ -125,4 +125,25 @@ describe("Pagination", () => {
       expect(refused.ok).toBe(false);
     }
   });
+
+  test("takes className as a function of its state on every part", () => {
+    render(
+      <Pagination pageCount={9} defaultPage={5} className={() => "fn-root"}>
+        <PaginationList className={() => "fn-list"}>
+          <PaginationItem className={() => "fn-item"}>
+            <PaginationFirst className={() => "fn-first"} />
+            <PaginationPrevious className={() => "fn-previous"} />
+            <PaginationLink page={5} className={() => "fn-link"} />
+            <PaginationEllipsis className={() => "fn-ellipsis"} />
+            <PaginationNext className={() => "fn-next"} />
+            <PaginationLast className={() => "fn-last"} />
+          </PaginationItem>
+        </PaginationList>
+      </Pagination>,
+    );
+
+    for (const part of ["root", "list", "item", "first", "previous", "link", "ellipsis", "next", "last"]) {
+      expect(document.querySelector(`.fn-${part}`), part).toBeTruthy();
+    }
+  });
 });

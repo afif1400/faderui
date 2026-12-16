@@ -9,7 +9,7 @@ import {
 import type { ComponentProps } from "react";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createRadioGroupController };
 
@@ -46,11 +46,11 @@ export function RadioGroup<T extends string = string>({
         if (details.canceled) return;
         if (sound) playTick();
       }}
-      className={cn(
+      className={withClasses(
+        className,
         "flex",
         orientation === "horizontal" ? "flex-row flex-wrap items-center gap-4" : "flex-col gap-2.5",
         "data-[disabled]:opacity-60",
-        className,
       )}
     />
   );
@@ -66,7 +66,8 @@ export function Radio({ size = "md", className, children, ...props }: RadioProps
   return (
     <UiRadio
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "group/radio relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-border-strong bg-card shadow-xs",
         "transition-[background-color,border-color,box-shadow,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-foreground/40 active:scale-(--press-scale) motion-reduce:active:scale-100",
@@ -75,7 +76,6 @@ export function Radio({ size = "md", className, children, ...props }: RadioProps
         "disabled:cursor-not-allowed disabled:opacity-45 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
         "data-[readonly]:cursor-default",
         size === "sm" ? "size-4" : "size-5",
-        className,
       )}
     >
       {children ?? <RadioIndicator size={size} />}
@@ -93,14 +93,14 @@ export function RadioIndicator({ size = "md", className, ...props }: RadioIndica
   return (
     <UiRadioIndicator
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "pointer-events-none block rounded-full bg-fader-accent-foreground",
         "[scale:1] opacity-100 transition-[opacity,scale] duration-[var(--spring-swap-duration)] ease-[var(--spring-swap)]",
         "data-starting-style:opacity-0 data-starting-style:[scale:0.35]",
         "data-ending-style:opacity-0 data-ending-style:[scale:0.35] data-ending-style:duration-100",
         "motion-reduce:transition-none motion-reduce:[scale:1]!",
         size === "sm" ? "size-1.5" : "size-2",
-        className,
       )}
     />
   );

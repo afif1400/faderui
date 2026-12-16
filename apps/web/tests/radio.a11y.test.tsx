@@ -4,7 +4,7 @@ import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
-import { Radio, RadioGroup } from "@/components/ui/radio";
+import { Radio, RadioGroup, RadioIndicator } from "@/components/ui/radio";
 
 afterEach(cleanup);
 
@@ -82,5 +82,19 @@ describe("Radio", () => {
       }),
     );
     expect(refused.ok).toBe(false);
+  });
+
+  test("takes className as a function of its state on every part", () => {
+    render(
+      <RadioGroup aria-label="Speed" defaultValue="fast" className={() => "fn-group"}>
+        <Radio value="fast" aria-label="Fast" className={() => "fn-radio"}>
+          <RadioIndicator className={() => "fn-indicator"} />
+        </Radio>
+      </RadioGroup>,
+    );
+
+    for (const part of ["group", "radio", "indicator"]) {
+      expect(document.querySelector(`.fn-${part}`), part).toBeTruthy();
+    }
   });
 });
