@@ -12,15 +12,15 @@ export const emptyStateMeta = defineCatalogItem({
     launchedAt: "2026-12-16",
     keywords: ["empty state", "blank slate", "no results", "no data", "zero state", "onboarding"],
   },
-  summary: "An icon, a title and one or two actions that arrive in order.",
+  summary: "An icon among faders pulled to zero, a title and actions that arrive in order.",
   seo: {
     title: "Empty State",
     description:
-      "Animated React Empty State with an icon on fanned cards or your own picture, a title, a description, one or two actions, and agent actions.",
+      "Animated React Empty State with an icon among faders pulled to zero or your own picture, a title, a description, one or two actions, and agent actions.",
   },
   about: {
     overview:
-      "The icon lands on a tile, two blank cards slide out from under it, and the title, description and actions rise after it. The whole arrival is over in about half a second, so it never holds anyone up. An agent gets one entry with the words on the page and the names of the actions, and it presses the same buttons a person does.",
+      "The icon is the cap of the middle fader on a small mixing desk. It lands in its channel, the faders beside it slide down to zero, because nothing is playing yet, and the title, description and actions rise after it. Under a pointer the faders come up a little, as if a hand were on the desk. The whole arrival is over in about half a second, so it never holds anyone up. An agent gets one entry with the words on the page and the names of the actions, and it presses the same buttons a person does.",
     useWhen: [
       "A list, table or inbox before its first item.",
       "A search or filter that found nothing, with a way to clear it.",
@@ -31,7 +31,7 @@ export const emptyStateMeta = defineCatalogItem({
     faq: [
       {
         question: "Can I use my own illustration?",
-        answer: "Yes. Put it in EmptyStateMedia with tile set to false, and it arrives without the tile and cards.",
+        answer: "Yes. Put it in EmptyStateMedia with tile set to false, and it arrives without the tile and the faders.",
       },
       {
         question: "Which actions can an agent press?",

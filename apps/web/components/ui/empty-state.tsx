@@ -62,11 +62,10 @@ const {
  * Reduced motion: in place from the start, only faded in. The place is spelled
  * out, because the server cannot know and sends the part where its arrival starts.
  */
-const still = (place: { x?: number; y: number; rotate?: number; scale: number }): Variants => ({
-  hidden: { opacity: 0, ...place },
-  shown: { opacity: 1, ...place, transition: { duration: 0, opacity: { duration: 0.2, ease: EASE_OUT } } },
-});
-const FADE = still({ y: 0, scale: 1 });
+const FADE: Variants = {
+  hidden: { opacity: 0, y: 0, scale: 1 },
+  shown: { opacity: 1, y: 0, scale: 1, transition: { duration: 0, opacity: { duration: 0.2, ease: EASE_OUT } } },
+};
 
 /** Text and actions rise into place one after another. */
 const RISE: Variants = {
@@ -74,25 +73,65 @@ const RISE: Variants = {
   shown: { opacity: 1, y: 0, transition: SPRING_PANEL },
 };
 
-/** Takes one turn in the order; the tile and its cards then keep their own time. */
+/** Takes one turn in the order; the faders then keep their own time. */
 const TOGETHER: Variants = { hidden: {}, shown: {}, lean: {} };
 
-/** The front tile lands first, a little large. */
+/** A picture of your own lands a little large. */
 const LAND: Variants = {
   hidden: { opacity: 0, y: 14, scale: 0.86 },
   shown: { opacity: 1, y: 0, scale: 1, transition: SPRING_PANEL },
 };
 
-/** The cards behind it slide out from under the tile, and open a little more under the pointer. */
-const fan = (side: -1 | 1): Variants => ({
-  hidden: { opacity: 0, x: 0, y: 4, rotate: 0, scale: 0.86 },
-  shown: { opacity: 1, x: side * 22, y: 3, rotate: side * 11, scale: 0.9, transition: { ...SPRING_LAYOUT, delay: 0.1 } },
-  lean: { opacity: 1, x: side * 28, y: 1, rotate: side * 15, scale: 0.9, transition: SPRING_LAYOUT },
+/** The icon comes down its channel, and gives a little under the pointer. */
+const CAP: Variants = {
+  hidden: { opacity: 0, y: -14, scale: 0.86 },
+  shown: { opacity: 1, y: 0, scale: 1, transition: SPRING_PANEL },
+  lean: { opacity: 1, y: -3, scale: 1, transition: SPRING_LAYOUT },
+};
+
+/** The channel the icon rides in. */
+const RAIL: Variants = {
+  hidden: { opacity: 0, scaleY: 0.5 },
+  shown: { opacity: 1, scaleY: 1, transition: SPRING_PANEL },
+};
+
+/** Height of a small fader's cap, px. */
+const CAP_PX = 6;
+
+/**
+ * The faders beside the icon, from the left: place from the middle and length in
+ * px, strength, and the share of the way up their cap goes under the pointer.
+ */
+const FADERS = [
+  { x: -82, length: 30, opacity: 0.4, level: 0.5 },
+  { x: -64, length: 42, opacity: 0.7, level: 0.75 },
+  { x: -46, length: 54, opacity: 1, level: 0.4 },
+  { x: 46, length: 54, opacity: 1, level: 0.65 },
+  { x: 64, length: 42, opacity: 0.7, level: 0.35 },
+  { x: 82, length: 30, opacity: 0.4, level: 0.6 },
+].map(({ x, length, opacity, level }) => {
+  // The ones next to the icon go first.
+  const delay = Math.abs(x) / 1000;
+  const up = (share: number) => -share * (length - CAP_PX);
+  const channel: Variants = {
+    hidden: { opacity: 0, scaleY: 0.5 },
+    shown: { opacity, scaleY: 1, transition: { ...SPRING_PANEL, delay } },
+    lean: { opacity, scaleY: 1 },
+  };
+  // Every fader is pulled all the way down: there is nothing to hear yet.
+  const cap: Variants = {
+    hidden: { y: up(0.9) },
+    // Later than its channel, so the way down is seen and not lost in the fade.
+    shown: { y: 0, transition: { ...SPRING_LAYOUT, delay: delay + 0.1 } },
+    lean: { y: up(level), transition: SPRING_LAYOUT },
+  };
+  const fade: Variants = {
+    hidden: { opacity: 0, scaleY: 1 },
+    shown: { opacity, scaleY: 1, transition: { duration: 0, opacity: { duration: 0.2, ease: EASE_OUT } } },
+  };
+  const down: Variants = { hidden: { y: 0 }, shown: { y: 0, transition: { duration: 0 } } };
+  return { x, length, moving: { channel, cap }, still: { channel: fade, cap: down } };
 });
-const CARDS = ([-1, 1] as const).map((side) => ({
-  moving: fan(side),
-  still: still({ x: side * 22, y: 3, rotate: side * 11, scale: 0.9 }),
-}));
 
 /** Long enough for the last part to be in place. */
 const ARRIVAL_MS = 500;
@@ -112,7 +151,7 @@ export type EmptyStateProps = ComponentProps<typeof RootPart> & {
 export function EmptyState({ arrive = true, className, children, ...props }: EmptyStateProps) {
   const { reduced } = useMotionPresets();
   const hoverCapable = useHoverCapable();
-  // A pointer that already rests here must not open the cards before the tile lands.
+  // A pointer that already rests here must not move the faders before they are down.
   // A timer, because no arrival runs, or reports its end, inside a presence that skips the first one.
   const [settled, setSettled] = useState(false);
   useEffect(() => {
@@ -144,10 +183,8 @@ export function EmptyState({ arrive = true, className, children, ...props }: Emp
   );
 }
 
-const TILE_CLASS = "rounded-2xl border border-border bg-card";
-
 export type EmptyStateMediaProps = ComponentProps<typeof MediaPart> & {
-  /** Put the icon on a tile with two cards fanned out behind it; turn it off for a picture of your own. Default: true */
+  /** Put the icon on a tile that rides the middle of a row of faders; turn it off for a picture of your own. Default: true */
   tile?: boolean;
 };
 
@@ -159,24 +196,35 @@ export function EmptyStateMedia({ tile = true, className, children, ...props }: 
       aria-hidden="true"
       {...props}
       render={<motion.div variants={tile ? TOGETHER : reduced ? FADE : LAND} />}
-      className={cn("relative mb-6", tile && "size-14", className)}
+      className={cn("relative", tile ? "mb-5 flex h-20 w-45 items-center justify-center" : "mb-6", className)}
     >
       {tile ? (
         <>
-          {CARDS.map((card, index) => (
-            <motion.span
-              // biome-ignore lint/suspicious/noArrayIndexKey: the two cards never change places
-              key={index}
-              variants={reduced ? card.still : card.moving}
-              className={cn("absolute inset-0 shadow-xs", TILE_CLASS)}
-            />
-          ))}
+          {FADERS.map(({ x, length, moving, still }) => {
+            const { channel, cap } = reduced ? still : moving;
+            return (
+              <motion.span
+                key={x}
+                variants={channel}
+                className="absolute left-1/2 flex w-4 items-end justify-center"
+                style={{ height: length, marginLeft: x - 8 }}
+              >
+                <span className="absolute inset-y-0 w-0.5 rounded-full bg-foreground/20" />
+                <motion.span
+                  variants={cap}
+                  className="relative w-full rounded-full bg-muted-foreground"
+                  style={{ height: CAP_PX }}
+                />
+              </motion.span>
+            );
+          })}
           <motion.span
-            variants={reduced ? FADE : LAND}
-            className={cn(
-              "absolute inset-0 inline-flex items-center justify-center text-foreground shadow-sm [&_svg]:size-6 [&_svg]:stroke-[1.5]",
-              TILE_CLASS,
-            )}
+            variants={reduced ? FADE : RAIL}
+            className="absolute inset-y-0 left-1/2 -ml-px w-0.5 rounded-full bg-foreground/20"
+          />
+          <motion.span
+            variants={reduced ? FADE : CAP}
+            className="relative inline-flex size-14 items-center justify-center rounded-2xl border border-border-strong bg-card text-foreground shadow-sm [&_svg]:size-6 [&_svg]:stroke-[1.5]"
           >
             {children as ComponentProps<"span">["children"]}
           </motion.span>
