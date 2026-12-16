@@ -130,4 +130,20 @@ describe("DatePicker", () => {
     expect(names).toEqual(["From day", "To day", null, null, "End date"]);
     expect(getByRole("textbox", { name: "Trip" })).toBeTruthy();
   });
+
+  test("uses a trigger label that equals the English default", () => {
+    const { container } = render(
+      <div>
+        <DatePicker mode="range" labels={{ trigger: "Choose date" }} />
+        <DatePicker mode="range">
+          <DatePickerTrigger labels={{ trigger: "Choose date" }} />
+        </DatePicker>
+        <DatePicker mode="range" />
+      </div>,
+    );
+    const names = [...container.querySelectorAll('[data-slot="date-picker-trigger"]')].map(
+      (trigger) => trigger.getAttribute("aria-label"),
+    );
+    expect(names).toEqual(["Choose date", "Choose date", "Choose dates"]);
+  });
 });
