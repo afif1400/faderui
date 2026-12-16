@@ -111,7 +111,7 @@ export type AudioMeterProps = Omit<ComponentProps<"div">, "children"> & {
   clipAt?: number;
   /** Milliseconds the peak marker holds before falling back to the level. Default: 1200 */
   peakHoldMs?: number;
-  /** Visible label that also names the meter; pass `aria-label` instead when there is none. */
+  /** Visible label that also names the meter. Without it, name the meter with `labels.level`; `aria-label` names only the group around it. */
   label?: string;
   /** Localized accessible and visible label overrides. */
   labels?: Partial<typeof audioMeterMessages>;
