@@ -53,5 +53,5 @@ export const aiPromptInputMeta = defineCatalogItem({
       avoid: "Avoid bare `textarea` when you need attachment chips and send/stop morphing.",
     },
   ],
-  dates: { publishedAt: "2026-12-12", updatedAt: "2026-12-12" },
+  dates: { publishedAt: "2026-12-12", updatedAt: "2026-12-16" },
 });

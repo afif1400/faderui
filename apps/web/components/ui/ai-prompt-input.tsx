@@ -294,6 +294,9 @@ export function AiPromptInput({
   sound = false,
   labels,
   className,
+  role = "group",
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   ...props
 }: AiPromptInputProps) {
   const t = useMessages("ai-prompt-input", aiPromptInputMessages, labels);
@@ -305,6 +308,9 @@ export function AiPromptInput({
   return (
     <PromptRoot
       {...props}
+      role={role}
+      aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : t("formLabel"))}
+      aria-labelledby={ariaLabelledBy}
       value={value}
       defaultValue={defaultValue}
       status={status}
@@ -401,12 +407,10 @@ function PromptComposerBody({
   swap,
   t,
 }: PromptComposerBodyProps) {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the height follows the text, so `value` re-runs it.
   useEffect(() => {
     const el = textareaRef.current;
     if (!el) return;
-    if (el.value !== value) {
-      el.value = value;
-    }
     el.style.height = "auto";
     el.style.height = `${Math.min(el.scrollHeight, maxHeight)}px`;
   }, [value, maxHeight, textareaRef]);
@@ -464,7 +468,7 @@ function PromptComposerBody({
         <PromptTextarea
           ref={textareaRef}
           rows={2}
-          defaultValue={value}
+          value={value}
           aria-label={t("inputLabel")}
           placeholder={t("placeholder")}
           className="block max-h-52 w-full resize-none bg-transparent text-[14.5px] leading-relaxed text-foreground placeholder:text-ink-3 focus:outline-none disabled:cursor-not-allowed"
