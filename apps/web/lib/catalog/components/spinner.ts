@@ -6,7 +6,7 @@ export const spinnerMeta = defineCatalogItem({
     slug: "spinner",
     name: "Spinner",
     description:
-      "Loading indicator drawn as three small faders that ride up and down in turn, in three sizes, with an accessible label, a still glyph under reduced motion, and a pending state agents can read.",
+      "Loading indicator drawn as three small faders that ride up and down in turn, in three sizes, with an accessible label, a gentle pulse in place of movement under reduced motion, and a pending state agents can read.",
     file: "components/ui/spinner.tsx",
     badge: "new",
     launchedAt: "2026-12-16",
@@ -16,7 +16,7 @@ export const spinnerMeta = defineCatalogItem({
   seo: {
     title: "Spinner",
     description:
-      "Animated React Spinner in three sizes: three small faders move in turn on transform alone, with an accessible label, a still reduced-motion glyph, and agent state.",
+      "Animated React Spinner in three sizes: three small faders move in turn on transform alone, with an accessible label, a soft reduced-motion pulse, and agent state.",
   },
   about: {
     overview:
@@ -26,7 +26,7 @@ export const spinnerMeta = defineCatalogItem({
       "Inside a button or a row, where a skeleton or a progress bar would be too large.",
     ],
     accessibility:
-      "Renders a status with the label as its text; the glyph is hidden from screen readers. Set showLabel to show the text beside the glyph. Under reduced motion the caps stand still at three different levels, so the glyph stays recognisable.",
+      "Renders a status with the label as its text; the glyph is hidden from screen readers. Set showLabel to show the text beside the glyph. Under reduced motion nothing moves: the caps stand level and light up softly one after another, so it still shows that something is loading.",
     faq: [
       {
         question: "When should I use Progress or Skeleton instead?",

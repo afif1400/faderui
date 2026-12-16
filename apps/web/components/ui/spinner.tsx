@@ -37,19 +37,22 @@ const CYCLE_S = 1.9;
 const STEP_S = 0.3;
 
 // A cap travels, rests at the end of its channel, travels back and rests again,
-// the way a hand rides a desk. Only `transform` moves. The reduced-motion rule
-// travels with the component, as an installed copy has no page-wide reset, and it is
-// the only switch: a server cannot know the setting, so markup must not depend on it.
+// the way a hand rides a desk. Under reduced motion nothing travels: the caps stand
+// level, as three uneven ones are the usual icon for settings, and a light passes
+// along them, a third of a cycle apart so that one is always lit. The rule travels
+// with the component, as an installed copy has no page-wide reset, and it is the
+// only switch: a server cannot know the setting, so markup must not depend on it.
 const CAP_KEYFRAMES =
-  "@keyframes faderui-spinner-cap{0%,78%,to{transform:translateY(var(--spinner-travel))}28%,50%{transform:translateY(calc(var(--spinner-travel)*-1))}}" +
-  "@media (prefers-reduced-motion: reduce){.faderui-spinner-cap{animation:none !important}}";
+  "@keyframes faderui-spinner-cap{0%,78%,to{opacity:1;transform:translateY(var(--spinner-travel))}28%,50%{opacity:1;transform:translateY(calc(var(--spinner-travel)*-1))}}" +
+  "@keyframes faderui-spinner-pulse{0%,to{opacity:1}50%{opacity:.2}}" +
+  `@media (prefers-reduced-motion: reduce){.faderui-spinner-cap{animation-name:faderui-spinner-pulse !important;animation-duration:${CYCLE_S}s !important;animation-delay:calc((var(--spinner-turn)/3 - 1)*${CYCLE_S}s) !important;animation-iteration-count:infinite !important}}`;
 
-// Where each cap stands when nothing moves: three levels, so the still glyph
-// reads as a small mixing desk and not as a broken ring. In shares of the travel.
+// How strongly each cap shows where an app's own reset stops every animation: one
+// frame of the passing light, so even that still glyph reads as loading.
 const CAPS = [
-  { name: "low", rest: 0.8 },
-  { name: "high", rest: -0.7 },
-  { name: "middle", rest: 0.1 },
+  { name: "first", still: 1 },
+  { name: "second", still: 0.55 },
+  { name: "third", still: 0.25 },
 ] as const;
 
 export type SpinnerSize = "sm" | "md" | "lg";
@@ -95,7 +98,7 @@ export type SpinnerProps = Omit<ComponentProps<"span">, "children"> & {
 
 /**
  * Loading indicator drawn as three small faders whose caps ride up and down
- * one after another, with a still glyph under reduced motion.
+ * one after another. Under reduced motion they stand level and light up in turn.
  */
 export function Spinner({ label, showLabel = false, size = "md", labels, className, ...props }: SpinnerProps) {
   const t = useMessages("spinner", spinnerMessages, labels);
@@ -110,9 +113,10 @@ export function Spinner({ label, showLabel = false, size = "md", labels, classNa
         {CAP_KEYFRAMES}
       </style>
       <span aria-hidden="true" className={cn("inline-flex shrink-0 items-center", glyph.glyph)}>
-        {CAPS.map(({ name, rest }, index) => {
-          const cap: CSSProperties = {
-            transform: `translateY(calc(var(--spinner-travel) * ${rest}))`,
+        {CAPS.map(({ name, still }, index) => {
+          const cap: CSSProperties & { "--spinner-turn": number } = {
+            "--spinner-turn": index,
+            opacity: still,
             animation: `faderui-spinner-cap ${CYCLE_S}s cubic-bezier(${EASE_IN_OUT.join(", ")}) ${index * STEP_S - CYCLE_S}s infinite`,
           };
           return (

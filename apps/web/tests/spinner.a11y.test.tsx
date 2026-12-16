@@ -41,22 +41,14 @@ describe("Spinner", () => {
     expect(read()).toEqual([]);
   });
 
-  test("the caps stand at three levels under reduced motion", () => {
-    const original = window.matchMedia;
-    window.matchMedia = ((query: string) => ({
-      ...original.call(window, query),
-      matches: query.includes("reduce"),
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    })) as typeof window.matchMedia;
-    try {
-      const { container } = render(<Spinner />);
-      const caps = [...container.querySelectorAll<HTMLElement>(".faderui-spinner-cap")];
-      expect(new Set(caps.map((cap) => cap.style.transform)).size).toBe(3);
-    } finally {
-      window.matchMedia = original;
-    }
+  test("under reduced motion the caps fade in turn and do not move", () => {
+    render(<Spinner />);
     const rules = Array.from(document.querySelectorAll("style"), (style) => style.textContent).join("");
-    expect(rules).toMatch(/prefers-reduced-motion: reduce\)\{\.faderui-spinner-cap\{animation:none/);
+    const reduced = rules.match(/prefers-reduced-motion: reduce\)\{\.faderui-spinner-cap\{([^}]*)\}/)?.[1] ?? "";
+    const name = reduced.match(/animation-name:([\w-]+)/)?.[1];
+    const frames = rules.match(new RegExp(`@keyframes ${name}\\{((?:[^{}]*\\{[^}]*\\})+)\\}`))?.[1] ?? "";
+    expect(reduced).toContain("infinite");
+    expect(frames).toContain("opacity");
+    expect(frames).not.toMatch(/transform|translate|scale|rotate/);
   });
 });
