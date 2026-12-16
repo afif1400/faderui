@@ -17,6 +17,7 @@ import {
 import { type ComponentProps, createContext, useContext } from "react";
 import { useLocale, useMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createTimeInputController };
 export type {
@@ -47,6 +48,15 @@ const ROOT_SIZE_CLASSES: Record<TimeInputSize, string> = {
   sm: "h-8 px-3 text-xs rounded-full",
   md: "h-9 px-3.5 text-sm rounded-full",
   lg: "h-11 px-4.5 text-sm rounded-full",
+};
+
+// An unset message reads as an empty string here, so a label equal to the English default still
+// counts as set. Unset segments keep the name UI SDK builds for the input's locale.
+const UNSET_MESSAGES: typeof timeInputMessages = {
+  hour: "",
+  minute: "",
+  second: "",
+  dayPeriod: "",
 };
 
 type TimeInputSegmentKey = keyof typeof timeInputMessages;
@@ -89,7 +99,8 @@ export function TimeInput({
         locale={locale ?? providerLocale}
         value={controlledValue}
         defaultValue={controlledValue === undefined ? defaultValue : undefined}
-        className={cn(
+        className={withClasses(
+          className,
           "inline-flex w-full min-w-0 items-center border border-border bg-card text-foreground shadow-xs outline-none",
           "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
           "hover:border-border-strong focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25",
@@ -97,7 +108,6 @@ export function TimeInput({
           "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",
           "data-[readonly]:bg-surface-2/60",
           ROOT_SIZE_CLASSES[size],
-          className,
         )}
       >
         {children ??
@@ -124,7 +134,7 @@ export function TimeInputSegment({
   ...props
 }: TimeInputSegmentProps) {
   const inheritedLabels = useContext(TimeInputLabelsContext);
-  const t = useMessages("time-input", timeInputMessages, labels ?? inheritedLabels);
+  const t = useMessages("time-input", UNSET_MESSAGES, labels ?? inheritedLabels);
 
   let resolvedAriaLabel = ariaLabel;
   if (
@@ -132,10 +142,7 @@ export function TimeInputSegment({
     segment.editable &&
     isTimeSegmentMessageKey(segment.type)
   ) {
-    const translated = t(segment.type);
-    if (translated !== timeInputMessages[segment.type]) {
-      resolvedAriaLabel = translated;
-    }
+    resolvedAriaLabel = t(segment.type) || undefined;
   }
 
   return (
@@ -143,7 +150,8 @@ export function TimeInputSegment({
       {...props}
       segment={segment}
       aria-label={resolvedAriaLabel}
-      className={cn(
+      className={withClasses(
+        className,
         segment.editable
           ? cn(
               "box-content rounded px-0.5 py-0.5 text-center font-mono tabular-nums text-foreground outline-none",
@@ -154,7 +162,6 @@ export function TimeInputSegment({
               segment.type === "dayPeriod" ? "w-[3.4ch] font-sans font-medium" : "w-[2.4ch]",
             )
           : "select-none px-0.5 text-muted-foreground/75",
-        className,
       )}
     />
   );
