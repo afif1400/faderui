@@ -127,4 +127,28 @@ describe("AiPromptInput", () => {
     expect(typed("Short", "abcdef")).toBe("abc");
     expect(typed("Free", "anything")).toBe("anything");
   });
+
+  test("shows the Enter hint only while Enter submits, or the app's own hint", () => {
+    const { container, rerender } = render(<AiPromptInput />);
+    expect(container.textContent).toContain("Enter to send");
+
+    rerender(<AiPromptInput submitOnEnter={false} />);
+    expect(container.textContent).not.toContain("Enter to send");
+
+    rerender(<AiPromptInput submitOnEnter={false} labels={{ shortcutHint: "Ctrl+Enter to send" }} />);
+    expect(container.textContent).toContain("Ctrl+Enter to send");
+  });
+
+  test("lets the text grow to a maxHeight above the default", () => {
+    const height = Object.getOwnPropertyDescriptor(Element.prototype, "scrollHeight");
+    Object.defineProperty(Element.prototype, "scrollHeight", { configurable: true, value: 900 });
+    try {
+      const { getByRole } = render(<AiPromptInput maxHeight={400} />);
+      const field = getByRole("textbox") as HTMLTextAreaElement;
+      expect([field.style.height, field.style.maxHeight]).toEqual(["400px", "400px"]);
+      expect(field.className).not.toContain("max-h-");
+    } finally {
+      if (height) Object.defineProperty(Element.prototype, "scrollHeight", height);
+    }
+  });
 });
