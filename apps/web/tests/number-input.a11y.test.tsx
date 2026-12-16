@@ -9,6 +9,7 @@ import {
   NumberInputDecrement,
   NumberInputGroup,
   NumberInputIncrement,
+  NumberInputScrubArea,
 } from "@/components/ui/number-input";
 
 afterEach(cleanup);
@@ -64,5 +65,21 @@ describe("NumberInput", () => {
     );
     expect(decRes.ok).toBe(true);
     expect(input.value).toBe("7");
+  });
+
+  test("takes className as a function of the state on every part", () => {
+    render(
+      <NumberInput defaultValue={1} className={() => "fn-root"}>
+        <NumberInputScrubArea className={() => "fn-scrub"}>Amount</NumberInputScrubArea>
+        <NumberInputGroup className={(state) => `fn-group-${state.disabled}`}>
+          <NumberInputDecrement className={() => "fn-decrement"} />
+          <NumberInputControl aria-label="Amount" className={() => "fn-control"} />
+          <NumberInputIncrement className={() => "fn-increment"} />
+        </NumberInputGroup>
+      </NumberInput>,
+    );
+
+    const parts = ["root", "scrub", "group-false", "decrement", "control", "increment"];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
   });
 });
