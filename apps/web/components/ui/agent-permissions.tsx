@@ -1,7 +1,8 @@
 "use client";
 
 import { definePrimitive } from "@ui-sdk/core";
-import type { AgentAction, createAgent } from "@ui-sdk/react/agent";
+import { matchRanges } from "@ui-sdk/core/text-match";
+import { type AgentAction, type AgentComponent, createAgent } from "@ui-sdk/react/agent";
 import { elementOf } from "@ui-sdk/react/observe";
 import { createParts } from "@ui-sdk/react/primitive";
 import { AnimatePresence, motion } from "motion/react";
@@ -69,9 +70,279 @@ export function agentPermissionKey({
   return `${component}:${label ?? ""}`;
 }
 
+type KeyedComponent = { ref: string; component: string; label?: string; open?: unknown };
+
+/** Popups that take their title's name while they are open, and their trigger's while closed. */
+const TITLED = new Set(["alert-dialog", "dialog", "drawer", "popover"]);
+
+/** The keys a component's rule may be under: its name now and, for an open popup, the name it has closed. */
+function keysOf({ ref, component, label, open }: KeyedComponent): string[] {
+  const keys = [agentPermissionKey({ component, label })];
+  const trigger = open === true && TITLED.has(component) ? elementOf(ref) : undefined;
+  if (trigger?.matches(PRESSABLE)) {
+    const name = trigger.getAttribute("aria-label") ?? trigger.textContent ?? "";
+    keys.push(agentPermissionKey({ component, label: name.replace(/\s+/g, " ").trim() }));
+  }
+  return [...new Set(keys)];
+}
+
+/** What the policy says about one component: its own rules, or the choice for everything else. */
+function permissionsOf(keys: string[], { default: fallback, rules }: AgentPolicy): AgentPermission[] {
+  const own = keys.flatMap((key) => rules[key] ?? []);
+  return own.length ? own : [fallback];
+}
+
+/** The strictest of several answers. An unknown value, as from old storage, counts as Deny. */
+function strictest(permissions: AgentPermission[]): AgentPermission {
+  if (permissions.every((permission) => permission === "allow")) return "allow";
+  return permissions.every((permission) => permission === "allow" || permission === "ask") ? "ask" : "deny";
+}
+
+/** A component a step reaches. */
+type Reached = {
+  keys: string[];
+  /** It only changes along with the one the step uses, so it counts when it has a rule of its own. */
+  aside?: boolean;
+};
+
+type Control = Reached & { item: AgentComponent; el?: Element };
+
+type Page = {
+  controls: Control[];
+  /** Too many components to list: one that is missing here has no rule of its own. */
+  partial: boolean;
+};
+
+/** What UI SDK presses by its text inside a component, and a link, which it presses by name. */
+const BUTTONS = 'button, [role="button"], [role^="menuitem"]';
+const PRESSABLE = `${BUTTONS}, a[href]`;
+
+/** A press on what they sit on does nothing to them. */
+const HINTS = new Set(["hover-card", "tooltip"]);
+
+/** Their own actions show, move or pick, and leave the controls placed inside them as they are. */
+const LEAVES_CONTENT = new Set([
+  "accordion",
+  "alert-dialog",
+  "carousel",
+  "collapsible",
+  "dialog",
+  "drawer",
+  "hover-card",
+  "listbox",
+  "menu",
+  "menubar",
+  "navigation-menu",
+  "pagination",
+  "popover",
+  "resizable",
+  "sortable-list",
+  "stepper",
+  "tabs",
+  "tooltip",
+  "tree",
+  "waterfall",
+]);
+
+const TEXT_FIELDS = new Set(["input", "textarea", "token-input"]);
+
+let reader: Agent | undefined;
+/** A bridge that only reads: it sees the components and refs the app's own bridge acts on. */
+function getReader() {
+  reader ??= createAgent();
+  return reader;
+}
+
+const opens = ({ actions }: AgentComponent) => actions.includes("setOpen");
+
+function toControls(items: AgentComponent[]): Control[] {
+  return items
+    .filter((item) => !item.offPage && (item.actions.length > 0 || item.disabled))
+    .map((item) => ({ item, keys: keysOf(item), el: elementOf(item.ref) }));
+}
+
+/** The name a step's component has now. */
+const labelOf = ({ ref, label }: AgentAction) =>
+  getReader()
+    .snapshot()
+    .find((item) => item.ref === ref)?.label ?? label;
+
+function readControls(): Page {
+  const items = getReader().snapshot();
+  return { controls: toControls(items), partial: items.some(({ ref }) => ref === "more") };
+}
+
+/** A snapshot stops at 100 components. This adds the step's own and every one that has a rule. */
+async function completeControls({ controls }: Page, ref: string, { rules }: AgentPolicy): Promise<Page> {
+  const byRef = new Map(controls.map((control) => [control.item.ref, control]));
+  const queries = [
+    { within: ref },
+    ...Object.keys(rules).map((key) => {
+      const at = key.indexOf(":");
+      const [kind, text] = [key.slice(0, at), key.slice(at + 1)];
+      return /[\p{L}\p{N}]/u.test(text) ? { kind, text } : { kind };
+    }),
+  ];
+  for (const query of queries) {
+    const found = await getReader().query(query);
+    for (const control of "error" in found ? [] : toControls(found)) byRef.set(control.item.ref, control);
+  }
+  return { controls: [...byRef.values()], partial: true };
+}
+
+/** Compares the way UI SDK does, whatever the case and accents. */
+const contains = (text: string, part: string) =>
+  matchRanges(text.replace(/[ßẞ]/g, "ss"), part, "contains").length > 0;
+const wordsIn = (text: string) => text.replace(/[ßẞ]/g, "ss").match(/[\p{L}\p{N}]+/gu) ?? [];
+const holdsWords = (text: string, words: string) => wordsIn(words).every((word) => contains(text, word));
+
+/** Everything an element may be called. Wider than its real name, so it never misses one. */
+function wordsFor(el: Element) {
+  const named = [el, ...el.querySelectorAll("[aria-label], [title], [alt]")].flatMap((node) =>
+    ["aria-label", "title", "alt"].map((name) => node.getAttribute(name)),
+  );
+  const labelledBy = (el.getAttribute("aria-labelledby") ?? "").split(/\s+/).map((id) => document.getElementById(id));
+  const labels = "labels" in el ? [...((el.labels as NodeListOf<Element> | null) ?? [])] : [];
+  return [el.textContent, ...named, ...[...labelledBy, ...labels].map((node) => node?.textContent)]
+    .filter(Boolean)
+    .join(" ");
+}
+
+/** The buttons a `press` step may click: the one it will, and any other it could mean. Empty when that cannot be told. */
+function pressedBy({ args: [text], component, ref }: AgentAction, own: AgentComponent | undefined): Element[] {
+  const el = elementOf(ref);
+  const isPopup = own ? opens(own) : component === "tooltip";
+  if (el?.matches(PRESSABLE) && (text === undefined || !isPopup)) return [el];
+  if (text === undefined) {
+    // A submenu's trigger is its own element. A collapsible's is the only button in it, or unknown.
+    if (el?.getAttribute("data-slot") === `${component}-trigger`) return [el];
+    const inside = [...(el?.querySelectorAll(PRESSABLE) ?? [])];
+    return inside.length === 1 ? inside : [];
+  }
+  if (typeof text !== "string") return [];
+  const listed = own?.buttons ?? [];
+  const exact = listed.filter((name) => contains(name, text) && contains(text, name));
+  // Either the button holds the step's words, or the step holds all the words of the button.
+  const near = (name: string) => holdsWords(name, text) || (wordsIn(name).length > 1 && holdsWords(text, name));
+  const names = exact.length ? exact : listed.filter(near);
+  const areas = [el, ...document.querySelectorAll(`[data-slot="${component}-content"]`)];
+  const buttons = new Set(areas.flatMap((area) => [...(area?.querySelectorAll(BUTTONS) ?? [])]));
+  if (el?.matches(BUTTONS)) buttons.add(el);
+  return [...buttons].filter((button) => {
+    if (button.closest("[data-agent-hidden]")) return false;
+    const words = wordsFor(button);
+    return names.some((name) => wordsIn(words).length === 0 || holdsWords(words, name));
+  });
+}
+
+/** The innermost of the controls around an element. */
+const innermost = (controls: Control[], el: Element) =>
+  controls
+    .filter((control) => control.el?.contains(el))
+    .find((control, _at, around) => !around.some((other) => other.el !== control.el && control.el?.contains(other.el ?? null)));
+
+/** The components a button belongs to, or nothing when that cannot be told. */
+function ownersOf(button: Element, step: AgentAction, { controls, partial }: Page): Reached[] | undefined {
+  const same = controls.filter(({ el, item }) => el === button && !HINTS.has(item.component));
+  if (same.length) {
+    const isTrigger = button.matches("[aria-haspopup], [aria-expanded]") && !same.some(({ item }) => opens(item));
+    return partial && isTrigger ? [...same, { keys: [] }] : same;
+  }
+  const own: Reached = controls.find(({ item }) => item.ref === step.ref) ?? { keys: keysOf(step) };
+  const slot = button.getAttribute("data-slot");
+  if (slot === null) {
+    // The app's own button: it belongs to the component right around it.
+    const el = elementOf(step.ref);
+    return [innermost(controls.filter((each) => !each.el?.contains(el ?? null)), button) ?? own];
+  }
+  const isPartOf = (component: string) => slot === component || slot.startsWith(`${component}-`);
+  const kin = controls.filter(({ item }) => isPartOf(item.component));
+  const around = innermost(kin, button);
+  if (around) return [around];
+  if (isPartOf(step.component)) return [own];
+  return kin.length ? kin : undefined;
+}
+
+/** What changes with a control: the boxes a "select all" sets, its group, and the toggle it releases. */
+function changedWith({ item, el }: Control, { controls }: Page): Reached[] {
+  if (!el || !["checkbox", "toggle"].includes(item.component)) return [];
+  const ids = (el.getAttribute("aria-controls") ?? "").split(/\s+/);
+  const kin = controls.filter((each) => each.el !== el && each.item.component === item.component);
+  const groups = kin.filter((each) => each.el?.contains(el));
+  const released = kin.filter(
+    (each) =>
+      each.el?.getAttribute("aria-pressed") === "true" &&
+      groups.some((group) => !group.item.multiple && group.el?.contains(each.el ?? null)),
+  );
+  return [
+    ...kin.filter((each) => ids.includes(each.el?.id || " ")),
+    ...[...groups, ...released].map(({ keys }) => ({ keys, aside: true })),
+  ];
+}
+
+/** Every component a step acts on, its own first, or nothing when that cannot be told. */
+function reachedBy(step: AgentAction, page: Page): Reached[] | undefined {
+  const { ref, component, action } = step;
+  const { controls, partial } = page;
+  const control = controls.find(({ item }) => item.ref === ref);
+  const own: Reached = control ?? { keys: keysOf(step) };
+  const el = elementOf(ref);
+  // A component without a rule that is too far down the page to be listed.
+  const unlisted: Reached[] = partial ? [{ keys: [] }] : [];
+
+  if (action === "press") {
+    const buttons = pressedBy(step, control?.item);
+    const owners = buttons.map((button) => ownersOf(button, step, page));
+    if (!owners.length || owners.includes(undefined)) return undefined;
+    const pressed = owners.flatMap((each) => each ?? []);
+    const used = controls.filter((each) => pressed.includes(each));
+    return [own, ...pressed, ...used.flatMap((each) => changedWith(each, page))];
+  }
+  if (!el) return [own];
+  if (component === "trigger-menu") {
+    // It writes into the field it sits on, also as it opens, when it types the trigger.
+    // When the page does not say which field that is, it may be any of them.
+    const fields = controls.filter(({ item }) => TEXT_FIELDS.has(item.component));
+    const sharing = fields.filter((field) => field.el === el);
+    return [own, ...(sharing.length ? sharing : [...fields, ...unlisted])];
+  }
+  if (/^(setOpen|open|close)$/.test(action)) return [own];
+  const inside = LEAVES_CONTENT.has(component)
+    ? []
+    : controls.filter((each) => each.el !== el && el.contains(each.el ?? null) && !opens(each.item));
+  const hasOthers =
+    !LEAVES_CONTENT.has(component) &&
+    [...el.querySelectorAll(BUTTONS)].some((button) => !button.getAttribute("data-slot")?.startsWith(`${component}-`));
+  return [own, ...inside, ...(hasOthers ? unlisted : []), ...(control ? changedWith(control, page) : [])];
+}
+
+type Verdict = {
+  permission: AgentPermission;
+  /** The components it is about, to notice when a name changes while a person decides. */
+  about: string;
+  /** Nobody can tell yet which control the step ends on. */
+  unsure?: boolean;
+};
+
+function judge(step: AgentAction, policy: AgentPolicy, page: Page): Verdict {
+  const reached = reachedBy(step, page);
+  if (reached) {
+    const counted = reached.filter(({ keys, aside }) => !aside || keys.some((key) => policy.rules[key]));
+    const permission = strictest(counted.flatMap(({ keys }) => permissionsOf(keys, policy)));
+    return { permission, about: reached.flatMap(({ keys }) => keys).join("\n") };
+  }
+  // It may end on any control, so the strictest choice in the policy counts.
+  const permission = strictest([policy.default, ...Object.values(policy.rules)]);
+  return { permission, about: "", unsure: true };
+}
+
 /**
  * Turns a policy into the `allow` callback for `createAgent`. Allow runs the step,
  * Deny refuses it, and Ask hands it to `ask`, such as `createAgentConfirm().ask`.
+ * A step that reaches other controls, like a press inside a dialog, gets the
+ * strictest answer among them. While the page cannot tell which control a press
+ * ends on, as in a closed dialog, the strictest choice in the policy counts, and a
+ * refusal throws an error that tells the agent to open it first.
  * A step on a control marked with `data-agent-confirm` goes to `ask` even when the
  * policy allows it. Without `ask`, those steps are refused. Pass a function to
  * read the current policy at each step.
@@ -85,18 +356,53 @@ export function allowFromPolicy(
     ask?: (step: AgentAction, context: AllowContext) => boolean | Promise<boolean>;
   } = {},
 ) {
-  return (step: AgentAction, context: AllowContext): boolean | Promise<boolean> => {
-    const { default: fallback, rules } = typeof policy === "function" ? policy() : policy;
-    const permission = rules[agentPermissionKey(step)] ?? fallback;
-    // Written so that an unknown value, as from old storage, refuses the step.
-    if (permission !== "allow" && permission !== "ask") return false;
+  const read = () => (typeof policy === "function" ? policy() : policy);
+
+  const look = (step: AgentAction): Verdict | Promise<Verdict> => {
+    const current = read();
+    const about = agentPermissionKey(step);
+    if (strictest([current.default, ...Object.values(current.rules)]) === "allow") return { permission: "allow", about };
+    if (strictest(permissionsOf([about], current)) === "deny") return { permission: "deny", about };
+    const page = readControls();
+    if (!page.partial) return judge(step, current, page);
+    return completeControls(page, step.ref, current).then((whole) => judge(step, read(), whole));
+  };
+
+  const answer = (step: AgentAction, context: AllowContext, verdict: Verdict): boolean | Promise<boolean> => {
+    const { permission, about, unsure } = verdict;
+    if (permission === "deny") {
+      if (!unsure) return false;
+      const name = step.label ?? step.component;
+      throw new Error(
+        `The app cannot tell which control a press in "${name}" (${step.ref}) ends on. Open it first, then press again or use the button's own name.`,
+      );
+    }
     if (permission === "allow" && step.confirm === undefined) return true;
-    return ask ? ask(step, context) : false;
+    if (!ask) return false;
+    const reply = ask(step, context);
+    if (typeof reply === "boolean") return reply;
+    return reply.then(async (allowed) => {
+      if (!allowed) return false;
+      // The page and the policy may have changed while the person decided. The
+      // bridge does not ask again, so a control with another name gets its own question.
+      const now = await look(step);
+      if (now.permission !== "deny" && now.about === about) return true;
+      return answer({ ...step, label: labelOf(step) }, context, now);
+    });
+  };
+
+  return (step: AgentAction, context: AllowContext): boolean | Promise<boolean> => {
+    const verdict = look(step);
+    return verdict instanceof Promise
+      ? verdict.then((whole) => answer(step, context, whole))
+      : answer(step, context, verdict);
   };
 }
 
 type Row = {
   key: string;
+  /** Every key its rule may be under, the one above first. */
+  keys: string[];
   component: string;
   label?: string;
   actions: string[];
@@ -115,10 +421,12 @@ function readPage(agent: Agent, container: Element | null | undefined): PageView
     if (component === "more" && ref === "more") more = item.more ?? 0;
     if (item.offPage || !(actions.length || item.disabled)) continue;
     if (container && !container.contains(elementOf(ref))) continue;
-    const key = agentPermissionKey({ component, label });
+    const keys = keysOf(item);
+    const [key] = keys;
     const twin = rows.get(key);
     rows.set(key, {
       key,
+      keys: [...new Set([...(twin?.keys ?? []), ...keys])],
       component,
       label,
       actions: [...new Set([...(twin?.actions ?? []), ...actions])],
@@ -318,7 +626,7 @@ export function AgentPermissions({
 
   const rows = view?.rows;
   const effective = (row: Row) => {
-    const chosen = policy.rules[row.key] ?? policy.default;
+    const chosen = strictest(permissionsOf(row.keys, policy));
     return row.marked && chosen === "allow" ? "ask" : chosen;
   };
   const nameOf = (row: Row) => row.label || sentence(words(row.component));
@@ -416,7 +724,7 @@ export function AgentPermissions({
                       </div>
                       <PermissionControl
                         value={effective(row)}
-                        inherited={!(row.key in policy.rules)}
+                        inherited={!row.keys.some((key) => key in policy.rules)}
                         marked={row.marked}
                         sound={sound}
                         label={t("control", { label: name })}
@@ -424,7 +732,10 @@ export function AgentPermissions({
                         onPick={(permission) =>
                           change({
                             ...policy,
-                            rules: { ...policy.rules, [row.key]: permission },
+                            rules: {
+                              ...policy.rules,
+                              ...Object.fromEntries(row.keys.map((key) => [key, permission])),
+                            },
                           })
                         }
                       />
