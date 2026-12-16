@@ -5,7 +5,9 @@ import { type AgentAction, type AgentStep, createAgent, registerTools } from "@u
 import { createParts } from "@ui-sdk/react/primitive";
 import { axe } from "jest-axe";
 import { AgentCursor, type AgentCursorProps, allowWithCursor } from "@/components/ui/agent-cursor";
+import { MarqueeStrip } from "@/components/micro/marquee-strip";
 import { Button } from "@/components/ui/button";
+import { CodeBlock } from "@/components/ui/code-block";
 import { Input } from "@/components/ui/input";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger } from "@/components/ui/select";
@@ -143,6 +145,33 @@ describe("AgentCursor", () => {
     );
     await says(container, "Alerts an");
     await says(container, "Added the key");
+  });
+});
+
+describe("AgentCursor words for states that are not switches", () => {
+  test("a fold is unfolded or folded, and a pause is turned off", async () => {
+    const agent = createAgent();
+    const code = Array.from({ length: 20 }, (_, index) => `line ${index + 1}`).join("\n");
+    const { container } = render(
+      <div>
+        <AgentCursor agent={agent} hideAfter={400} />
+        <CodeBlock files={[{ name: "a.ts", code }]} />
+        <MarqueeStrip aria-label="Partners">
+          <span>Atlas</span>
+        </MarqueeStrip>
+      </div>,
+    );
+    const run = (ref: string, action: string) => act(() => agent.act({ steps: [{ ref, action }] }));
+    for (const [ref, action, words] of [
+      ["a.ts", "expand", "Unfolded a.ts"],
+      ["a.ts", "collapse", "Folded a.ts"],
+      ["Partners", "pause", "Turned off Partners"],
+      ["Partners", "play", "Turned on Partners"],
+    ] as const) {
+      expect((await run(ref, action)).ok).toBe(true);
+      await says(container, words);
+      await says(container, "");
+    }
   });
 });
 
