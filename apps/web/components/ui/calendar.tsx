@@ -40,6 +40,7 @@ import { useLocale, useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createCalendarController };
 export type {
@@ -143,10 +144,10 @@ export function Calendar({
         defaultMonth={controlledMonth === undefined ? defaultMonth : undefined}
         onValueChange={handleValueChange}
         onMonthChange={handleMonthChange}
-        className={cn(
+        className={withClasses(
+          className,
           "inline-flex flex-col gap-3 rounded-2xl border border-border bg-card p-3.5 text-card-foreground shadow-xs",
           "data-[disabled]:opacity-55",
-          className,
         )}
       >
         {children ?? (
@@ -187,9 +188,9 @@ export function CalendarHeading({ className, ...props }: CalendarHeadingProps) {
   return (
     <UiCalendarHeading
       {...props}
-      className={cn(
-        "text-sm font-semibold tracking-tight text-foreground select-none",
+      className={withClasses(
         className,
+        "text-sm font-semibold tracking-tight text-foreground select-none",
       )}
     />
   );
@@ -215,13 +216,13 @@ export function CalendarPrevious({
     <UiCalendarPrevious
       {...props}
       aria-label={ariaLabel ?? t("previousMonth")}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-muted-foreground outline-none",
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-35",
-        className,
       )}
     >
       {children ?? <ChevronLeft className="size-4" aria-hidden="true" />}
@@ -249,13 +250,13 @@ export function CalendarNext({
     <UiCalendarNext
       {...props}
       aria-label={ariaLabel ?? t("nextMonth")}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-muted-foreground outline-none",
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-35",
-        className,
       )}
     >
       {children ?? <ChevronRight className="size-4" aria-hidden="true" />}
@@ -284,12 +285,12 @@ export function CalendarMonthSelect({
       aria-label={ariaLabel ?? t("monthSelect")}
       // A pill like the other controls. The browser draws a native select's arrow a few px
       // from the end whatever the padding, so the end padding only sets the gap before it.
-      className={cn(
+      className={withClasses(
+        className,
         "h-8 cursor-pointer rounded-full border border-border bg-background ps-3.5 pe-2 text-xs font-medium text-foreground outline-none",
         "transition-[border-color,box-shadow] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
-        className,
       )}
     />
   );
@@ -315,12 +316,12 @@ export function CalendarYearSelect({
       {...props}
       aria-label={ariaLabel ?? t("yearSelect")}
       // Shaped like CalendarMonthSelect, whose comment explains the native arrow.
-      className={cn(
+      className={withClasses(
+        className,
         "h-8 cursor-pointer rounded-full border border-border bg-background ps-3.5 pe-2 text-xs font-medium text-foreground tabular-nums outline-none",
         "transition-[border-color,box-shadow] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
-        className,
       )}
     />
   );
@@ -333,7 +334,7 @@ export function CalendarGrid({ className, children, ...props }: CalendarGridProp
   return (
     <UiCalendarGrid
       {...props}
-      className={cn("w-fit border-collapse select-none", className)}
+      className={withClasses(className, "w-fit border-collapse select-none")}
     >
       {children ?? (
         <>
@@ -359,9 +360,9 @@ export function CalendarWeekday({ className, ...props }: CalendarWeekdayProps) {
   return (
     <UiCalendarWeekday
       {...props}
-      className={cn(
-        "size-9 pb-1 text-center text-[11px] font-medium tracking-wide text-muted-foreground",
+      className={withClasses(
         className,
+        "size-9 pb-1 text-center text-[11px] font-medium tracking-wide text-muted-foreground",
       )}
     />
   );
@@ -381,7 +382,8 @@ export function CalendarDay({ className, ...props }: CalendarDayProps) {
   return (
     <UiCalendarDay
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "relative size-9 cursor-pointer rounded-lg p-0 text-center text-sm font-normal text-foreground tabular-nums outline-none",
         "transition-[background-color,color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
@@ -396,7 +398,6 @@ export function CalendarDay({ className, ...props }: CalendarDayProps) {
         "data-[preview]:bg-fader-accent/12 data-[preview]:text-foreground",
         "data-[unavailable]:cursor-not-allowed data-[unavailable]:text-muted-foreground/40 data-[unavailable]:line-through data-[unavailable]:hover:bg-transparent",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-35",
-        className,
       )}
     />
   );

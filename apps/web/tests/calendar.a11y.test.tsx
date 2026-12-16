@@ -2,7 +2,19 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
-import { Calendar } from "@/components/ui/calendar";
+import {
+  Calendar,
+  CalendarDay,
+  CalendarGrid,
+  CalendarHeading,
+  CalendarMonthSelect,
+  CalendarNext,
+  CalendarPrevious,
+  CalendarWeekday,
+  CalendarWeekdays,
+  CalendarWeeks,
+  CalendarYearSelect,
+} from "@/components/ui/calendar";
 
 afterEach(cleanup);
 
@@ -77,5 +89,37 @@ describe("Calendar", () => {
       agent.act({ steps: [{ ref: disabledCal.ref, action: "setValue", args: ["2026-10-20"] }] }),
     );
     expect(refused.ok).toBe(false);
+  });
+
+  test("passes a function className to every part", () => {
+    render(
+      <Calendar today="2026-10-16" defaultMonth="2026-10" className={() => "fn-root"}>
+        <CalendarPrevious className={() => "fn-previous"} />
+        <CalendarHeading className={() => "fn-heading"} />
+        <CalendarMonthSelect className={() => "fn-month-select"} />
+        <CalendarYearSelect className={() => "fn-year-select"} />
+        <CalendarNext className={() => "fn-next"} />
+        <CalendarGrid className={() => "fn-grid"}>
+          <CalendarWeekdays>
+            {(index) => <CalendarWeekday key={index} index={index} className={() => "fn-weekday"} />}
+          </CalendarWeekdays>
+          <CalendarWeeks>
+            {(day) => (
+              <CalendarDay
+                key={day.date}
+                value={day.date}
+                className={(state) => (state.today ? "fn-day" : undefined)}
+              />
+            )}
+          </CalendarWeeks>
+        </CalendarGrid>
+      </Calendar>,
+    );
+
+    const parts = [
+      "root", "heading", "previous", "next", "month-select", "year-select", "grid", "weekday",
+      "day",
+    ];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
   });
 });
