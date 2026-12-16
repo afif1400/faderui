@@ -93,4 +93,37 @@ describe("Timeline", () => {
     fireEvent.keyDown(second, { key: "ArrowLeft" });
     expect(document.activeElement).toBe(first);
   });
+
+  test("takes className as a function of its state on every UI SDK part", () => {
+    const { container } = render(
+      <Timeline aria-label="Styled" className={(state) => `fn-root-${state.orientation}`}>
+        <TimelineItem
+          value="build"
+          status="complete"
+          className={(state) => `fn-item-${state.status}`}
+        >
+          <TimelineMarker className={(state) => `fn-marker-${state.status}`} />
+          <TimelineConnector className={(state) => `fn-connector-${state.status}`} />
+          <TimelineTitle className={(state) => `fn-title-${state.status}`}>Build</TimelineTitle>
+          <TimelineTime
+            dateTime="2026-12-10T09:00"
+            className={(state) => `fn-time-${state.status}`}
+          >
+            09:00
+          </TimelineTime>
+          <TimelineDescription className={(state) => `fn-description-${state.status}`}>
+            Done
+          </TimelineDescription>
+        </TimelineItem>
+      </Timeline>,
+    );
+    expect(container.querySelector(".fn-root-vertical")?.className).toContain("flex-col");
+    for (const part of ["item", "marker", "connector", "title", "time", "description"]) {
+      const element = container.querySelector(`.fn-${part}-complete`);
+      expect(element?.getAttribute("data-slot")).toBe(
+        part === "item" ? "timeline-item" : `timeline-${part}`,
+      );
+      expect(element?.classList.length).toBeGreaterThan(1);
+    }
+  });
 });
