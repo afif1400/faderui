@@ -218,4 +218,22 @@ describe("Combobox", () => {
     expect(checkHidden("React")).toBe(false);
     expect(checkHidden("Astro")).toBe(true);
   });
+
+  test("names a select-all row that has no text", () => {
+    const { getAllByRole } = render(
+      <Combobox multiple defaultOpen labels={{ selectAll: "Alle" }}>
+        <ComboboxInput aria-label="Stack" />
+        <ComboboxContent>
+          <ComboboxList>
+            <ComboboxSelectAll />
+            <ComboboxSelectAll>Everything</ComboboxSelectAll>
+            <ComboboxItem value="react" label="React" />
+          </ComboboxList>
+        </ComboboxContent>
+      </Combobox>,
+    );
+    const rows = getAllByRole("option").slice(0, 2);
+    expect(rows.map((row) => row.getAttribute("aria-label"))).toEqual(["Alle", null]);
+    expect(rows[1]?.textContent).toBe("Everything");
+  });
 });

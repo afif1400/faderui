@@ -18,6 +18,7 @@ import {
   ColorPickerSwatches,
   ColorPickerSwatchItem,
   ColorPickerTrigger,
+  createPopoverController,
 } from "@/components/ui/color-picker";
 import { Field, FieldLabel } from "@/components/ui/field";
 
@@ -242,6 +243,87 @@ describe("ColorPicker", () => {
     fireEvent.click(triggers[1] as HTMLButtonElement);
     expect(queryByRole("dialog")).toBeNull();
     fireEvent.click(triggers[2] as HTMLButtonElement);
+    expect(queryByRole("dialog")).toBeTruthy();
+  });
+
+  test("names the thumbs from labels, and follows the channels they edit", () => {
+    const parts = (
+      <>
+        <ColorPickerArea>
+          <ColorPickerAreaThumb />
+        </ColorPickerArea>
+        <ColorPickerSlider>
+          <ColorPickerSliderThumb />
+        </ColorPickerSlider>
+      </>
+    );
+    const { getByRole } = render(
+      <div>
+        <ColorPicker aria-label="Default" defaultValue="#0ea5e9">
+          {parts}
+        </ColorPicker>
+        <ColorPicker aria-label="RGB" space="srgb" defaultValue="#0ea5e9">
+          {parts}
+        </ColorPicker>
+        <ColorPicker
+          aria-label="German"
+          defaultValue="#0ea5e9"
+          labels={{
+            hue: "Farbton",
+            saturation: "S\u00e4ttigung",
+            brightness: "Helligkeit",
+            alpha: "Deckkraft",
+            areaThumb: "{x} und {y}",
+          }}
+        >
+          {parts}
+          <ColorPickerArea x="hue" y="brightness">
+            <ColorPickerAreaThumb />
+          </ColorPickerArea>
+          <ColorPickerSlider channel="alpha">
+            <ColorPickerSliderThumb />
+          </ColorPickerSlider>
+          <ColorPickerSlider>
+            <ColorPickerSliderThumb aria-label="Own name" />
+          </ColorPickerSlider>
+        </ColorPicker>
+      </div>,
+    );
+    const names = (picker: string) =>
+      within(getByRole("group", { name: picker }))
+        .getAllByRole("slider")
+        .map((thumb) => thumb.getAttribute("aria-label"));
+
+    expect(names("Default")).toEqual(["Saturation and brightness", "Hue"]);
+    expect(names("RGB")).toEqual(["Red and green", "Blue"]);
+    expect(names("German")).toEqual([
+      "S\u00e4ttigung und Helligkeit",
+      "Farbton",
+      "Farbton und Helligkeit",
+      "Deckkraft",
+      "Own name",
+    ]);
+    // The name matches the channels the thumb really edits.
+    const second = within(getByRole("group", { name: "German" })).getAllByRole("slider")[2];
+    expect(second?.getAttribute("aria-valuetext")).toContain("Hue");
+  });
+
+  test("opens the popover from a controller made with its own export", () => {
+    const controller = createPopoverController();
+    const { queryByRole } = render(
+      <ColorPicker aria-label="Brand" defaultValue="#0ea5e9">
+        <ColorPickerPopover controller={controller}>
+          <ColorPickerTrigger />
+          <ColorPickerContent>
+            <ColorPickerInput />
+          </ColorPickerContent>
+        </ColorPickerPopover>
+      </ColorPicker>,
+    );
+    expect(queryByRole("dialog")).toBeNull();
+    act(() => {
+      controller.open();
+    });
     expect(queryByRole("dialog")).toBeTruthy();
   });
 });

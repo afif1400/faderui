@@ -260,7 +260,7 @@ export type AiPromptInputProps = Omit<ComponentProps<"div">, "onSubmit" | "onCha
   leadingToolbar?: ReactNode;
   /** Optional trailing toolbar content rendered beside the send/stop button. */
   trailingToolbar?: ReactNode;
-  /** Submit when pressing Enter without Shift (Shift+Enter inserts a newline). Default: true */
+  /** Submit when pressing Enter without Shift (Shift+Enter inserts a newline). When false, Cmd or Ctrl with Enter submits, and the "Enter to send" hint is hidden unless `labels.shortcutHint` sets its text. Default: true */
   submitOnEnter?: boolean;
   /** Disable editing, attachment removal, and submission. Default: false */
   disabled?: boolean;
@@ -304,6 +304,8 @@ export function AiPromptInput({
   const playClick = useSound(clickSound, { enabled: sound });
   const playDismiss = useSound(dismissSound, { enabled: sound });
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  // The built-in hint says Enter sends, so without that only the app's own text is right.
+  const shortcutHint = submitOnEnter || labels?.shortcutHint ? t("shortcutHint") : null;
 
   return (
     <PromptRoot
@@ -353,6 +355,7 @@ export function AiPromptInput({
           }}
           leadingToolbar={leadingToolbar}
           trailingToolbar={trailingToolbar}
+          shortcutHint={shortcutHint}
           disabled={disabled}
           maxHeight={maxHeight}
           reduced={reduced}
@@ -374,6 +377,7 @@ type PromptComposerBodyProps = {
   onRemoveAttachment: (id: string) => void;
   leadingToolbar?: ReactNode;
   trailingToolbar?: ReactNode;
+  shortcutHint: string | null;
   disabled: boolean;
   maxHeight: number;
   reduced: boolean;
@@ -401,6 +405,7 @@ function PromptComposerBody({
   onRemoveAttachment,
   leadingToolbar,
   trailingToolbar,
+  shortcutHint,
   disabled,
   maxHeight,
   reduced,
@@ -471,7 +476,8 @@ function PromptComposerBody({
           value={value}
           aria-label={t("inputLabel")}
           placeholder={t("placeholder")}
-          className="block max-h-52 w-full resize-none bg-transparent text-[14.5px] leading-relaxed text-foreground placeholder:text-ink-3 focus:outline-none disabled:cursor-not-allowed"
+          style={{ maxHeight }}
+          className="block w-full resize-none bg-transparent text-[14.5px] leading-relaxed text-foreground placeholder:text-ink-3 focus:outline-none disabled:cursor-not-allowed"
         />
       </div>
 
@@ -493,9 +499,9 @@ function PromptComposerBody({
 
         <div className="flex shrink-0 items-center gap-2">
           {trailingToolbar ??
-            (!isStreaming ? (
+            (!isStreaming && shortcutHint ? (
               <span className="hidden font-mono text-[11px] text-ink-3 sm:inline">
-                {t("shortcutHint")}
+                {shortcutHint}
               </span>
             ) : null)}
 

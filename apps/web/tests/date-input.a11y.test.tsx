@@ -87,4 +87,12 @@ describe("DateInput", () => {
     const parts = ["root", "month", "day", "year"];
     expect(parts.filter((part) => !container.querySelector(`.fn-${part}`))).toEqual([]);
   });
+
+  test("uses a label that equals the English default, and keeps the locale's name for the rest", () => {
+    const { getAllByRole } = render(
+      <DateInput aria-label="Start" locale="de-DE" labels={{ month: "Month" }} />,
+    );
+    const names = getAllByRole("spinbutton").map((segment) => segment.getAttribute("aria-label"));
+    expect(names).toEqual(["Tag", "Month", "Jahr"]);
+  });
 });

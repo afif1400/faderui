@@ -82,7 +82,7 @@ export type DataTableColumn<TData> = {
   header: string;
   /** Optional cell renderer; defaults to reading `row[id]` as text. */
   cell?: (row: TData) => ReactNode;
-  /** Optional accessor returning a primitive sort/filter value for the column. */
+  /** Optional accessor returning a primitive sort/filter value for the column. Rows where it is `null` or `undefined` sort last in both directions. */
   accessor?: (row: TData) => string | number | boolean | null | undefined;
   /** Allow sorting by clicking the header or invoking `sort`. Default: true */
   sortable?: boolean;
@@ -393,7 +393,7 @@ export type DataTableProps<TData> = Omit<ComponentProps<"div">, "children"> & {
   defaultHiddenColumns?: string[];
   /** Callback fired whenever hidden column IDs change. */
   onHiddenColumnsChange?: (hiddenColumns: string[]) => void;
-  /** Custom predicate for filtering rows; defaults to matching all column accessors. */
+  /** Custom predicate for filtering rows; defaults to matching all column accessors. `query` arrives trimmed and in lower case, and the predicate does not run while it is empty. */
   filterFn?: (row: TData, query: string) => boolean;
   /** Optional content rendered on the trailing edge of the toolbar. */
   toolbarEnd?: ReactNode;
@@ -429,13 +429,19 @@ function readCellValue<TData>(row: TData, column: DataTableColumn<TData>): strin
 function compareValues(
   a: string | number | boolean | null | undefined,
   b: string | number | boolean | null | undefined,
+  direction: DataTableSortDirection,
 ): number {
+  const aEmpty = a === null || a === undefined;
+  const bEmpty = b === null || b === undefined;
+  // Empty values stay last in both directions.
+  if (aEmpty || bEmpty) return Number(aEmpty) - Number(bEmpty);
+  const dir = direction === "asc" ? 1 : -1;
   if (a === b) return 0;
-  if (a === null || a === undefined) return 1;
-  if (b === null || b === undefined) return -1;
-  if (typeof a === "number" && typeof b === "number") return a - b;
-  if (typeof a === "boolean" && typeof b === "boolean") return Number(a) - Number(b);
-  return String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" });
+  if (typeof a === "number" && typeof b === "number") return (a - b) * dir;
+  if (typeof a === "boolean" && typeof b === "boolean") return (Number(a) - Number(b)) * dir;
+  return (
+    String(a).localeCompare(String(b), undefined, { numeric: true, sensitivity: "base" }) * dir
+  );
 }
 
 function alignClass(align: DataTableAlign | undefined): string {
@@ -572,11 +578,14 @@ export function DataTable<TData>({
     const sortCol = columns.find((col) => col.id === activeSort.column);
     if (!sortCol) return matched;
 
-    const dir = activeSort.direction === "asc" ? 1 : -1;
-    return [...matched].sort((a, b) => {
-      const cmp = compareValues(readCellValue(a.row, sortCol), readCellValue(b.row, sortCol));
-      return cmp !== 0 ? cmp * dir : a.index - b.index;
-    });
+    return [...matched].sort(
+      (a, b) =>
+        compareValues(
+          readCellValue(a.row, sortCol),
+          readCellValue(b.row, sortCol),
+          activeSort.direction,
+        ) || a.index - b.index,
+    );
   }, [indexedRows, activeFilter, filterFn, columns, activeSort]);
 
   const visibleRowIds = useMemo(

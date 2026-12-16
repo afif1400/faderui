@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
 import { ArtifactSplitView, type ArtifactVersion } from "@/components/ui/artifact-split-view";
@@ -92,5 +92,68 @@ describe("ArtifactSplitView", () => {
       <ArtifactSplitView title="Card" versions={[version("v1"), version("v2"), version("v3")]} />,
     );
     expect(shown()).toEqual(["Preview v1", "v1"]);
+  });
+
+  test("keeps the app's own aria-label, and uses the title without one", () => {
+    const { getByRole } = render(
+      <div>
+        <ArtifactSplitView title="Card" code="a" preview="p" aria-label="Pricing card workbench" />
+        <ArtifactSplitView title="Chart" code="b" preview="q" />
+      </div>,
+    );
+    expect(getByRole("region", { name: "Pricing card workbench" })).toBeTruthy();
+    expect(getByRole("region", { name: "Chart" })).toBeTruthy();
+  });
+
+  test("says Copied only when the clipboard took the code", async () => {
+    const own = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    const setClipboard = (value: unknown) =>
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value });
+    const { getByRole, queryByRole } = render(
+      <ArtifactSplitView title="Card" code="const a = 1;" preview="p" />,
+    );
+    const copy = () =>
+      act(async () => {
+        fireEvent.click(getByRole("button", { name: "Copy source code" }));
+      });
+
+    try {
+      setClipboard({ writeText: () => Promise.reject(new Error("refused")) });
+      await copy();
+      expect(queryByRole("button", { name: "Copied" })).toBeNull();
+
+      setClipboard(undefined);
+      await copy();
+      expect(queryByRole("button", { name: "Copied" })).toBeNull();
+
+      const written: string[] = [];
+      setClipboard({ writeText: async (text: string) => void written.push(text) });
+      await copy();
+      expect(written).toEqual(["const a = 1;"]);
+      expect(getByRole("button", { name: "Copied" })).toBeTruthy();
+    } finally {
+      if (own) Object.defineProperty(navigator, "clipboard", own);
+      else Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+
+  test("starts at a defaultLayout below the usual smallest pane", async () => {
+    const { getAllByRole } = render(
+      <div>
+        <ArtifactSplitView title="Narrow" code="a" preview="p" defaultLayout={[10, 90]} />
+        <ArtifactSplitView title="Default" code="b" preview="q" />
+      </div>,
+    );
+    // The panes are laid out after the first paint.
+    await waitFor(() => {
+      const handles = getAllByRole("separator").map((handle) => [
+        handle.getAttribute("aria-valuenow"),
+        handle.getAttribute("aria-valuemin"),
+      ]);
+      expect(handles).toEqual([
+        ["10", "10"],
+        ["56", "28"],
+      ]);
+    });
   });
 });
