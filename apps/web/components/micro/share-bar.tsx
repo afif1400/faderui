@@ -189,7 +189,7 @@ const {
   close: "button",
 });
 
-export type ShareBarProps = ComponentProps<"div"> & {
+export type ShareBarProps = Omit<ComponentProps<"div">, "children"> & {
   /** URL copied by the quick copy action and passed to default share links. */
   url: string;
   /** Optional subject or title included when composing the default email share link. */

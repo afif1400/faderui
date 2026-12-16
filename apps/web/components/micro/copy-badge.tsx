@@ -104,7 +104,7 @@ const { Root: CopyBadgeRoot } = createParts(copyBadgePrimitive, { root: "button"
 
 export type CopyBadgeVariant = "subtle" | "outline";
 
-export type CopyBadgeProps = Omit<ComponentProps<"button">, "value" | "onCopy"> & {
+export type CopyBadgeProps = Omit<ComponentProps<"button">, "value" | "onCopy" | "children"> & {
   /** Token, code, or identifier copied to the clipboard on activation. */
   value: string;
   /** Optional display label rendered inside the chip instead of `value`. */
