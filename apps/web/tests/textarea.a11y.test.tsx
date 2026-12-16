@@ -54,4 +54,17 @@ describe("Textarea", () => {
     expect(clearRes.ok).toBe(true);
     expect(textbox.value).toBe("");
   });
+
+  test("takes className as a function of its state", () => {
+    const { getByRole } = render(
+      <Textarea
+        aria-label="Styled"
+        disabled
+        className={(state) => (state.disabled ? "fn-disabled" : "fn-enabled")}
+      />,
+    );
+    const { className } = getByRole("textbox");
+    expect(className).toContain("fn-disabled");
+    expect(className).toContain("rounded-2xl");
+  });
 });

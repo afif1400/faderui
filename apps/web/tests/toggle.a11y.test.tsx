@@ -98,4 +98,23 @@ describe("Toggle", () => {
     );
     expect(refused.ok).toBe(false);
   });
+
+  test("takes className as a function of its state on every part", () => {
+    const { container } = render(
+      <ToggleGroup aria-label="Styled" defaultValue={["bold"]} className={() => "fn-group"}>
+        <Toggle
+          value="bold"
+          aria-label="Bold"
+          className={(state) => (state.pressed ? "fn-pressed" : "fn-unpressed")}
+        >
+          <ToggleIcon className={() => "fn-icon"}>
+            <Bold />
+          </ToggleIcon>
+        </Toggle>
+      </ToggleGroup>,
+    );
+    expect(container.querySelector(".fn-group")?.className).toContain("bg-surface-2");
+    expect(container.querySelector(".fn-pressed")?.className).toContain("inline-flex");
+    expect(container.querySelector(".fn-icon")?.className).toContain("inline-flex");
+  });
 });

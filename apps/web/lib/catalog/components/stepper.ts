@@ -54,5 +54,5 @@ export const stepperMeta = defineCatalogItem({
       avoid: "Avoid `progress` or `timeline` when users need clickable workflow steps with completion state.",
     },
   ],
-  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-13" },
+  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-16" },
 });

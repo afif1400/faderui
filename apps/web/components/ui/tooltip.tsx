@@ -20,6 +20,7 @@ import {
 import { mergeRefs } from "@/lib/merge-refs";
 import { type OpenChange, useLayerBridge, usePanelMotion } from "@/lib/ui-sdk-popup";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createTooltipController };
 
@@ -137,21 +138,28 @@ export function TooltipTrigger({ className, ...props }: TooltipTriggerProps) {
       className={
         props.render
           ? className
-          : cn(
+          : withClasses(
+              className,
               "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground shadow-xs",
               "transition-[background-color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
               "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-              className,
             )
       }
     />
   );
 }
 
-export type TooltipContentProps<Payload = unknown> = ComponentProps<
-  typeof UiTooltipContent<Payload>
->;
+export type TooltipContentProps<Payload = unknown> = Omit<
+  ComponentProps<typeof UiTooltipContent<Payload>>,
+  "sideOffset"
+> & {
+  /**
+   * Gap between the trigger and the tooltip, in pixels.
+   * @defaultValue 6
+   */
+  sideOffset?: number;
+};
 
 /** Compact floating hint animated on Fader UI's tooltip tokens with shared-trigger glide support. */
 export function TooltipContent<Payload = unknown>({
@@ -167,10 +175,10 @@ export function TooltipContent<Payload = unknown>({
       {...props}
       sideOffset={sideOffset}
       ref={mergeRefs(ref, motion?.contentRef)}
-      className={cn(
+      className={withClasses(
+        className,
         TOOLTIP_MOTION_CLASS,
         "z-50 inline-flex max-w-xs items-center gap-2 rounded-lg border border-border/15 bg-primary px-2.5 py-1.5 text-xs font-medium text-primary-foreground shadow-[0_10px_24px_-10px_rgb(0_0_0/0.32)]",
-        className,
       )}
     />
   );
@@ -183,13 +191,13 @@ export function TooltipArrow({ className, ...props }: TooltipArrowProps) {
   return (
     <UiTooltipArrow
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "pointer-events-none size-2 rotate-45 bg-primary",
         "data-[side=bottom]:-top-1",
         "data-[side=top]:-bottom-1",
         "data-[side=left]:-right-1",
         "data-[side=right]:-left-1",
-        className,
       )}
     />
   );
@@ -202,9 +210,9 @@ export function TooltipShortcut({ className, ...props }: TooltipShortcutProps) {
   return (
     <UiTooltipShortcut
       {...props}
-      className={cn(
-        "rounded bg-primary-foreground/15 px-1 py-0.5 font-mono text-[10px] leading-none text-primary-foreground/85",
+      className={withClasses(
         className,
+        "rounded bg-primary-foreground/15 px-1 py-0.5 font-mono text-[10px] leading-none text-primary-foreground/85",
       )}
     />
   );

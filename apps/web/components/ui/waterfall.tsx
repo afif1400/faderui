@@ -18,12 +18,21 @@ import {
   type WaterfallDataItem as UiWaterfallDataItem,
 } from "@ui-sdk/react/waterfall";
 import { ChevronRight } from "lucide-react";
-import { type ComponentProps, type CSSProperties, useCallback } from "react";
+import {
+  type ComponentProps,
+  createContext,
+  type CSSProperties,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+} from "react";
 import { useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { clickSound } from "@/lib/sounds/click";
 import { tickSound } from "@/lib/sounds/tick";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 /** Single span entry inside a hierarchical `Waterfall` trace. */
 export interface WaterfallDataItem {
@@ -65,10 +74,13 @@ export function visibleWaterfallRows(
       : Array.isArray(expanded)
         ? expanded
         : Array.from(expanded);
-  return uiVisibleWaterfallRows(
-    data as unknown as UiWaterfallData,
-    expandedList,
-  ) as unknown as WaterfallVisibleRow[];
+  return uiVisibleWaterfallRows(data as UiWaterfallData, [...expandedList]).map(
+    ({ item, level }) => ({
+      item,
+      depth: level - 1,
+      hasChildren: Boolean(item.children?.length),
+    }),
+  );
 }
 
 /** Default English accessible labels for `Waterfall` treegrid and span bars. */
@@ -86,8 +98,10 @@ const COLUMN_TEMPLATES: Record<WaterfallColumns, string> = {
 
 export type WaterfallProps = Omit<
   ComponentProps<typeof UiWaterfall>,
-  "controller" | "debug"
+  "controller" | "debug" | "items"
 > & {
+  /** The spans, each with a `value`, a `label`, a `start`, a `duration` and the spans it started as `children`. */
+  items: WaterfallData;
   /** Number of grid columns aligned across header and span rows (2 for Span + Timeline, 3 to include a metric cell). Default: 2 */
   columns?: WaterfallColumns;
   /** Play subtle tactile audio when selecting or expanding spans. Default: false */
@@ -107,6 +121,9 @@ function flattenWaterfallItems(items: readonly WaterfallDataItem[]): WaterfallDa
   return result;
 }
 
+const NO_DISABLED: ReadonlySet<string> = new Set();
+const WaterfallDisabledContext = createContext<ReadonlySet<string>>(NO_DISABLED);
+
 /**
  * Nested timeline waterfall isolating UI SDK's experimental waterfall primitive behind stable Fader UI props.
  * Renders a keyboard-navigable WAI-ARIA treegrid aligning span metadata columns with shared time-axis bars.
@@ -120,6 +137,8 @@ export function Waterfall({
   "aria-labelledby": ariaLabelledBy,
   getBarLabel,
   onValueChange,
+  expanded,
+  defaultExpanded,
   onExpandedChange,
   style,
   className,
@@ -138,48 +157,75 @@ export function Waterfall({
     [getBarLabel, t],
   );
 
+  // UI SDK has no disabled spans, so changes that would select or toggle one are canceled here.
+  const disabledSpans = useMemo(
+    () =>
+      new Set(
+        flattenWaterfallItems(items).flatMap((item) => (item.disabled ? [item.value] : [])),
+      ),
+    [items],
+  );
+  const uncontrolledExpanded = useRef<readonly string[]>(defaultExpanded ?? []);
+  const togglesDisabledSpan = (next: readonly string[]) => {
+    const current = expanded ?? uncontrolledExpanded.current;
+    return [...disabledSpans].some((value) => current.includes(value) !== next.includes(value));
+  };
+
   const gridVar = {
     "--waterfall-columns": COLUMN_TEMPLATES[columns],
   } as CSSProperties;
 
   return (
-    <UiWaterfall
-      {...props}
-      items={items}
-      aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : t("waterfallLabel"))}
-      aria-labelledby={ariaLabelledBy}
-      getBarLabel={resolvedBarLabel}
-      onValueChange={(next, details) => {
-        onValueChange?.(next, details);
-        if (details.canceled) return;
-        if (sound) playTick();
-      }}
-      onExpandedChange={(next, details) => {
-        onExpandedChange?.(next, details);
-        if (details.canceled) return;
-        if (sound) playClick();
-      }}
-      style={
-        typeof style === "function"
-          ? (state) => ({ ...gridVar, ...style(state) })
-          : { ...gridVar, ...style }
-      }
-      className={cn(
-        "relative flex w-full flex-col overflow-hidden rounded-xl border border-border bg-card text-sm text-foreground shadow-xs",
-        className,
-      )}
-    >
-      {children ??
-        flattenWaterfallItems(items).map((item) => (
-          <WaterfallRow key={item.value} value={item.value}>
-            <WaterfallRowHeader>
-              {item.children?.length ? <WaterfallIndicator /> : null}
-              <span className="truncate">{item.label}</span>
-            </WaterfallRowHeader>
-            <WaterfallBar />
-          </WaterfallRow>
-        ))}
-    </UiWaterfall>
+    <WaterfallDisabledContext.Provider value={disabledSpans}>
+      <UiWaterfall
+        {...props}
+        items={items}
+        expanded={expanded}
+        defaultExpanded={defaultExpanded}
+        aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : t("waterfallLabel"))}
+        aria-labelledby={ariaLabelledBy}
+        getBarLabel={resolvedBarLabel}
+        onValueChange={(next, details) => {
+          if (next !== null && disabledSpans.has(next)) {
+            details.cancel();
+            return;
+          }
+          onValueChange?.(next, details);
+          if (details.canceled) return;
+          if (sound) playTick();
+        }}
+        onExpandedChange={(next, details) => {
+          if (togglesDisabledSpan(next)) {
+            details.cancel();
+            return;
+          }
+          onExpandedChange?.(next, details);
+          if (details.canceled) return;
+          uncontrolledExpanded.current = next;
+          if (sound) playClick();
+        }}
+        style={
+          typeof style === "function"
+            ? (state) => ({ ...gridVar, ...style(state) })
+            : { ...gridVar, ...style }
+        }
+        className={withClasses(
+          className,
+          "relative flex w-full flex-col overflow-hidden rounded-xl border border-border bg-card text-sm text-foreground shadow-xs",
+        )}
+      >
+        {children ??
+          flattenWaterfallItems(items).map((item) => (
+            <WaterfallRow key={item.value} value={item.value}>
+              <WaterfallRowHeader>
+                {item.children?.length ? <WaterfallIndicator /> : null}
+                <span className="truncate">{item.label}</span>
+              </WaterfallRowHeader>
+              <WaterfallBar />
+            </WaterfallRow>
+          ))}
+      </UiWaterfall>
+    </WaterfallDisabledContext.Provider>
   );
 }
 
@@ -190,10 +236,10 @@ export function WaterfallHeaderRow({ className, ...props }: WaterfallHeaderRowPr
   return (
     <UiWaterfallHeaderRow
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "grid items-center border-b border-border bg-surface-2/80 text-xs font-medium text-muted-foreground",
         "[grid-template-columns:var(--waterfall-columns)]",
-        className,
       )}
     />
   );
@@ -206,7 +252,7 @@ export function WaterfallColumnHeader({ className, ...props }: WaterfallColumnHe
   return (
     <UiWaterfallColumnHeader
       {...props}
-      className={cn("relative flex h-10 min-w-0 items-center px-3", className)}
+      className={withClasses(className, "relative flex h-10 min-w-0 items-center px-3")}
     />
   );
 }
@@ -218,7 +264,7 @@ export function WaterfallAxis({ className, children, ...props }: WaterfallAxisPr
   return (
     <UiWaterfallAxis
       {...props}
-      className={cn("relative flex h-full w-full items-end overflow-hidden", className)}
+      className={withClasses(className, "relative flex h-full w-full items-end overflow-hidden")}
     >
       {children ??
         (({ ticks }) =>
@@ -238,10 +284,10 @@ export function WaterfallTick({ className, ...props }: WaterfallTickProps) {
   return (
     <UiWaterfallTick
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "pointer-events-none absolute bottom-1 whitespace-nowrap border-l border-border pl-1.5 text-[11px] leading-none tabular-nums text-muted-foreground",
         "[inset-inline-start:var(--waterfall-tick,0%)]",
-        className,
       )}
     />
   );
@@ -254,10 +300,10 @@ export function WaterfallMark({ className, ...props }: WaterfallMarkProps) {
   return (
     <UiWaterfallMark
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "pointer-events-none absolute inset-y-0 z-10 flex items-start whitespace-nowrap border-l border-dashed border-fader-accent pt-1 pl-1 text-[10px] font-semibold leading-none text-fader-accent data-[outside]:hidden",
         "[inset-inline-start:var(--waterfall-mark,0%)]",
-        className,
       )}
     />
   );
@@ -267,16 +313,22 @@ export type WaterfallRowProps = ComponentProps<typeof UiWaterfallRow>;
 
 /** Single span row inside `Waterfall` exposing `--waterfall-level`, `--waterfall-start`, and `--waterfall-size`. */
 export function WaterfallRow({ className, ...props }: WaterfallRowProps) {
+  const disabled = useContext(WaterfallDisabledContext).has(props.value);
+
   return (
     <UiWaterfallRow
+      aria-disabled={disabled || undefined}
+      data-disabled={disabled ? "" : undefined}
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "group/wf-row grid min-h-9 items-center border-b border-border/60 last:border-b-0",
         "[grid-template-columns:var(--waterfall-columns)]",
         "transition-colors duration-150 ease-[var(--ease-fader-out)] hover:bg-surface-2/70 data-[selected]:bg-fader-accent/10",
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
         "motion-reduce:transition-none",
-        className,
+        disabled &&
+          "cursor-not-allowed opacity-50 hover:bg-transparent [&_[data-slot=waterfall-indicator]]:cursor-not-allowed",
       )}
     />
   );
@@ -289,11 +341,11 @@ export function WaterfallRowHeader({ className, ...props }: WaterfallRowHeaderPr
   return (
     <UiWaterfallRowHeader
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "flex min-w-0 items-center gap-1.5 truncate px-3 py-1.5 font-medium text-foreground",
         "[padding-inline-start:calc(0.75rem+(var(--waterfall-level,1)-1)*0.875rem)]",
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-        className,
       )}
     />
   );
@@ -306,11 +358,11 @@ export function WaterfallIndicator({ className, children, ...props }: WaterfallI
   return (
     <UiWaterfallIndicator
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-sm text-muted-foreground",
         "transition-[rotate,color] duration-[var(--spring-swap-duration)] ease-[var(--spring-swap)]",
         "hover:text-foreground data-[expanded]:rotate-90 motion-reduce:transition-none",
-        className,
       )}
     >
       {children ?? <ChevronRight aria-hidden="true" className="size-3.5" />}
@@ -325,10 +377,10 @@ export function WaterfallCell({ className, ...props }: WaterfallCellProps) {
   return (
     <UiWaterfallCell
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "flex min-w-0 items-center truncate px-3 py-1.5 text-xs tabular-nums text-muted-foreground",
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-        className,
       )}
     />
   );
@@ -358,10 +410,10 @@ export function WaterfallBar({
   return (
     <UiWaterfallBar
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "relative flex h-9 min-w-0 items-center px-3",
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
-        className,
       )}
     >
       {children !== undefined ? (

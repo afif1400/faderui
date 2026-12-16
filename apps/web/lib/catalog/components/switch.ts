@@ -22,7 +22,7 @@ export const switchMeta = defineCatalogItem({
       "Instant on/off preferences such as notification toggles, feature flags, or sound controls.",
       "Settings rows where state takes effect immediately without a separate submit step.",
     ],
-    accessibility: "Exposes role='switch' and aria-checked, toggles with Space or Enter, works with FieldLabel and Label, and removes thumb stretch and glide transitions under reduced motion.",
+    accessibility: "Exposes role='switch' and aria-checked, toggles with Space (Enter submits its form instead), works with FieldLabel and Label, and removes thumb stretch and glide transitions under reduced motion.",
     faq: [
       {
         question: "Can I add sound feedback when a switch toggles?",
@@ -30,7 +30,7 @@ export const switchMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-10" },
+  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-16" },
   picker: [
     {
       ask: "An on/off toggle switch for settings",

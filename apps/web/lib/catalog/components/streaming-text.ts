@@ -42,7 +42,7 @@ export const streamingTextMeta = defineCatalogItem({
       {
         question: "How can tests or agents jump straight to the final output?",
         answer:
-          "Call agent.act({ ref, action: \"complete\" }) or pass instant={true}.",
+          "Call agent.act({ steps: [{ ref, action: \"complete\" }] }) or pass instant={true}.",
       },
     ],
   },
@@ -53,5 +53,5 @@ export const streamingTextMeta = defineCatalogItem({
       avoid: "Avoid unguarded setInterval typewriter effects that ignore prefers-reduced-motion.",
     },
   ],
-  dates: { publishedAt: "2026-12-12", updatedAt: "2026-12-12" },
+  dates: { publishedAt: "2026-12-12", updatedAt: "2026-12-16" },
 });

@@ -31,7 +31,7 @@ export const treeMeta = defineCatalogItem({
       {
         question: "Can Tree build its hierarchy directly from file path strings?",
         answer:
-          "Yes. Pass a list of paths like ['src/index.ts', 'README.md'] to the paths prop or call treeFromPaths(paths) to render custom styled rows with folders sorted before files.",
+          "Yes. Pass a list of paths like ['src/index.ts', 'README.md'] to the paths prop, and folders are sorted before files. Rows built this way have no Fader UI styling. For styled rows, call treeFromPaths(paths) and render a TreeItem with TreeItemLabel and TreeItemIndicator for each entry.",
       },
       {
         question: "How do I enable cascading checkboxes on branches and leaves?",
@@ -40,7 +40,7 @@ export const treeMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-10" },
+  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-16" },
   picker: [
     {
       ask: "A hierarchical file or outline tree with expand/collapse and selection",

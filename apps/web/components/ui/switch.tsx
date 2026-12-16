@@ -7,7 +7,7 @@ import {
 import type { ComponentProps } from "react";
 import { useSound } from "@/lib/sound";
 import { snapSound } from "@/lib/sounds/snap";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export type SwitchSize = "sm" | "md";
 
@@ -36,17 +36,18 @@ export function Switch({
     <UiSwitch
       {...props}
       onCheckedChange={(checked, details) => {
-        if (sound) playSnap({ pitch: checked ? 1.06 : 0.86 });
         onCheckedChange?.(checked, details);
+        if (details.canceled) return;
+        if (sound) playSnap({ pitch: checked ? 1.06 : 0.86 });
       }}
-      className={cn(
+      className={withClasses(
+        className,
         "group/switch relative inline-flex shrink-0 cursor-pointer items-center rounded-full border border-border-strong/80 bg-surface-3 p-0.5 shadow-inner",
         "transition-[background-color,border-color] duration-200 ease-[var(--ease-fader-out)]",
         "data-[checked]:border-fader-accent data-[checked]:bg-fader-accent",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "disabled:cursor-not-allowed disabled:opacity-45 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
         size === "sm" ? "h-5 w-9" : "h-6 w-11",
-        className,
       )}
     >
       {children ?? <SwitchThumb size={size} />}
@@ -64,7 +65,8 @@ export function SwitchThumb({ size = "md", className, ...props }: SwitchThumbPro
   return (
     <UiSwitchThumb
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "pointer-events-none block rounded-full bg-foreground/70 shadow-sm ring-1 ring-black/5 data-[checked]:bg-fader-accent-foreground",
         "transition-[translate,scale,background-color] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "group-active/switch:scale-x-[calc(1+var(--switch-stretch))] motion-reduce:group-active/switch:scale-x-100",
@@ -72,7 +74,6 @@ export function SwitchThumb({ size = "md", className, ...props }: SwitchThumbPro
         size === "sm"
           ? "size-3.5 data-[checked]:translate-x-4"
           : "size-4.5 data-[checked]:translate-x-5",
-        className,
       )}
     />
   );

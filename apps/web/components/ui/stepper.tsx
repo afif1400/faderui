@@ -262,7 +262,7 @@ export type StepperProps = Omit<ComponentProps<"nav">, "children"> & {
   activeStep?: number;
   /** Initial uncontrolled 0-based active step index. Default: 0 */
   defaultActiveStep?: number;
-  /** Callback fired whenever the active step index changes. */
+  /** Callback fired with the step index each time a click, the keyboard, or an agent action picks a step, including the step that is already active. */
   onStepChange?: (stepIndex: number) => void;
   /** Controlled array of 0-based completed step indices (defaults to steps before `activeStep`). */
   completedSteps?: number[];

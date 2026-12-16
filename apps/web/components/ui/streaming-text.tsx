@@ -4,7 +4,7 @@ import { definePrimitive } from "@ui-sdk/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import { FastForward, Pause, Play, RotateCcw } from "lucide-react";
 import { motion } from "motion/react";
-import type { ComponentProps, ReactNode } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useRef } from "react";
 import { EASE_OUT } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
@@ -181,6 +181,7 @@ const streamingTextPrimitive = definePrimitive({
       const { totalCount } = context.store.get();
       if (instant || totalCount === 0) {
         context.store.set({ revealedCount: totalCount, status: "complete" });
+        if (totalCount > 0) context.options().onComplete?.();
         return;
       }
       context.store.set({ revealedCount: 0, status: "streaming" });
@@ -540,6 +541,9 @@ export function StreamingText({
   sound = false,
   labels,
   className,
+  role = "group",
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   ...props
 }: StreamingTextProps) {
   const t = useMessages("streaming-text", streamingTextMessages, labels);
@@ -550,6 +554,22 @@ export function StreamingText({
   const resolvedInstant = instant || reduced;
   const animateTokens = !resolvedInstant && effect !== "none";
 
+  const completedTextRef = useRef<string | null>(null);
+  const handleComplete = () => {
+    completedTextRef.current = text;
+    onComplete?.();
+    if (sound) playConfirm();
+  };
+  const handleCompleteRef = useRef(handleComplete);
+  handleCompleteRef.current = handleComplete;
+
+  // Instant text (or reduced motion) never runs the reveal timer that reports completion, so
+  // report it here, once for each text.
+  useEffect(() => {
+    if (!resolvedInstant || !text || completedTextRef.current === text) return;
+    handleCompleteRef.current();
+  }, [resolvedInstant, text]);
+
   return (
     <StreamRoot
       {...props}
@@ -557,10 +577,10 @@ export function StreamingText({
       unit={unit}
       intervalMs={intervalMs}
       instant={resolvedInstant}
-      onComplete={() => {
-        onComplete?.();
-        if (sound) playConfirm();
-      }}
+      onComplete={handleComplete}
+      role={role}
+      aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : t("regionLabel"))}
+      aria-labelledby={ariaLabelledBy}
       className={cn("flex w-full flex-col gap-3", className)}
     >
       {(state) => {

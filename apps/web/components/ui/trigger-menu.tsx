@@ -64,7 +64,7 @@ import {
   useLayerBridge,
   usePanelMotion,
 } from "@/lib/ui-sdk-popup";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createTriggerMenuController, textFieldAdapter };
 export type {
@@ -194,22 +194,29 @@ export function TriggerMenuInput({
   return (
     <UiTriggerMenuInput
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "min-h-20 w-full min-w-0 resize-y rounded-2xl border border-border bg-card px-3 py-2 text-sm leading-5 text-foreground shadow-xs outline-none",
         "placeholder:text-muted-foreground/75",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
         "aria-invalid:border-destructive aria-invalid:focus-visible:ring-destructive/25",
         "disabled:cursor-not-allowed disabled:bg-surface-2 disabled:opacity-55",
-        className,
       )}
     />
   );
 }
 
-export type TriggerMenuContentProps = ComponentProps<
-  typeof UiTriggerMenuContent
->;
+export type TriggerMenuContentProps = Omit<
+  ComponentProps<typeof UiTriggerMenuContent>,
+  "sideOffset"
+> & {
+  /**
+   * Gap between the line of text and the list, in pixels.
+   * @defaultValue 6
+   */
+  sideOffset?: number;
+};
 
 /** Animated popup surface anchored at the caret holding `TriggerMenuList` and `TriggerMenuEmpty`. */
 export function TriggerMenuContent({
@@ -226,10 +233,10 @@ export function TriggerMenuContent({
       {...props}
       sideOffset={sideOffset}
       ref={mergeRefs(ref, motion?.contentRef)}
-      className={cn(
+      className={withClasses(
+        className,
         PANEL_CLASS,
         "z-50 min-w-52 bg-popover p-1.5 text-popover-foreground",
-        className,
       )}
     >
       {children ?? <TriggerMenuList />}
@@ -290,9 +297,9 @@ export function TriggerMenuList({
   return (
     <UiTriggerMenuList
       {...props}
-      className={cn(
-        "flex flex-col outline-none transition-opacity duration-150 ease-[var(--ease-fader-out)] aria-busy:opacity-60",
+      className={withClasses(
         className,
+        "flex flex-col outline-none transition-opacity duration-150 ease-[var(--ease-fader-out)] aria-busy:opacity-60",
       )}
     >
       {children ?? ((state) => renderStyledItems(state.items))}
@@ -313,13 +320,13 @@ export function TriggerMenuItem<T = string>({
     <UiTriggerMenuItem<T>
       {...props}
       data-menu-row=""
-      className={cn(
+      className={withClasses(
+        className,
         ROW_CLASS,
         "relative flex cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground outline-none",
         "in-data-[has-icons]:not-data-[has-icon]:ps-8",
         "data-[highlighted]:bg-surface-2",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
-        className,
       )}
     />
   );
@@ -337,9 +344,9 @@ export function TriggerMenuItemIcon({
   return (
     <UiTriggerMenuItemIcon
       {...props}
-      className={cn(
-        "inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4",
+      className={withClasses(
         className,
+        "inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4",
       )}
     />
   );
@@ -352,7 +359,7 @@ export function TriggerMenuGroup({
   className,
   ...props
 }: TriggerMenuGroupProps) {
-  return <UiTriggerMenuGroup {...props} className={cn("py-0.5", className)} />;
+  return <UiTriggerMenuGroup {...props} className={withClasses(className, "py-0.5")} />;
 }
 
 export type TriggerMenuGroupLabelProps = ComponentProps<
@@ -367,9 +374,9 @@ export function TriggerMenuGroupLabel({
   return (
     <UiTriggerMenuGroupLabel
       {...props}
-      className={cn(
-        "px-2.5 py-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase",
+      className={withClasses(
         className,
+        "px-2.5 py-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase",
       )}
     />
   );
@@ -387,7 +394,7 @@ export function TriggerMenuSeparator({
   return (
     <UiTriggerMenuSeparator
       {...props}
-      className={cn("my-1 h-px bg-border", className)}
+      className={withClasses(className, "my-1 h-px bg-border")}
     />
   );
 }
@@ -402,9 +409,9 @@ export function TriggerMenuEmpty({
   return (
     <UiTriggerMenuEmpty
       {...props}
-      className={cn(
-        "px-2.5 py-3 text-center text-xs text-muted-foreground empty:h-0 empty:overflow-hidden empty:p-0",
+      className={withClasses(
         className,
+        "px-2.5 py-3 text-center text-xs text-muted-foreground empty:h-0 empty:overflow-hidden empty:p-0",
       )}
     />
   );
@@ -426,11 +433,11 @@ export function TriggerMenuStatus({
   return (
     <UiTriggerMenuStatus
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         visuallyHidden
           ? "sr-only"
           : "px-2.5 py-1 text-xs text-muted-foreground empty:h-0 empty:overflow-hidden empty:p-0",
-        className,
       )}
     />
   );
@@ -443,9 +450,9 @@ export function TriggerMenuHint({ className, ...props }: TriggerMenuHintProps) {
   return (
     <UiTriggerMenuHint
       {...props}
-      className={cn(
-        "pointer-events-none select-none text-muted-foreground/60",
+      className={withClasses(
         className,
+        "pointer-events-none select-none text-muted-foreground/60",
       )}
     />
   );

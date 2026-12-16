@@ -1,9 +1,10 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
 import { Field, FieldLabel } from "@/components/ui/field";
-import { Switch } from "@/components/ui/switch";
+import { Switch, SwitchThumb } from "@/components/ui/switch";
+import { snapSound } from "@/lib/sounds/snap";
 
 afterEach(cleanup);
 
@@ -49,5 +50,39 @@ describe("Switch", () => {
       agent.act({ steps: [{ ref: "Locked setting", action: "setChecked", args: [false] }] }),
     );
     expect(refused.ok).toBe(false);
+  });
+
+  test("takes className as a function of its state on both parts", () => {
+    const { container } = render(
+      <Switch
+        aria-label="Styled"
+        defaultChecked
+        className={(state) => (state.checked ? "root-checked" : "root-unchecked")}
+      >
+        <SwitchThumb className={(state) => (state.checked ? "thumb-checked" : "thumb-unchecked")} />
+      </Switch>,
+    );
+    expect(container.querySelector(".root-checked")?.className).toContain("rounded-full");
+    expect(container.querySelector(".thumb-checked")?.className).toContain("rounded-full");
+
+    fireEvent.click(container.querySelector(".root-checked") as HTMLElement);
+    expect(container.querySelector(".root-unchecked")).toBeTruthy();
+  });
+
+  test("plays its sound only when the change is kept", () => {
+    const play = spyOn(snapSound, "play").mockImplementation(() => {});
+    const { getByRole } = render(
+      <div>
+        <Switch aria-label="Refused" sound onCheckedChange={(_checked, details) => details.cancel()} />
+        <Switch aria-label="Kept" sound />
+      </div>,
+    );
+    fireEvent.click(getByRole("switch", { name: "Refused" }));
+    expect(getByRole("switch", { name: "Refused" }).getAttribute("aria-checked")).toBe("false");
+    expect(play).toHaveBeenCalledTimes(0);
+
+    fireEvent.click(getByRole("switch", { name: "Kept" }));
+    expect(play).toHaveBeenCalledTimes(1);
+    play.mockRestore();
   });
 });

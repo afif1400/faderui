@@ -27,6 +27,7 @@ import { useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export {
   createTreeController,
@@ -166,10 +167,10 @@ export function Tree<Mode extends TreeMode = "single">({
       onValueChange={handleValueChange}
       onExpandedChange={handleExpandedChange}
       onCheckedChange={handleCheckedChange}
-      className={cn(
+      className={withClasses(
+        className,
         "flex w-full flex-col gap-0.5 rounded-xl border border-border bg-card p-1.5 text-card-foreground shadow-xs outline-none",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-55",
-        className,
       )}
     />
   );
@@ -182,7 +183,7 @@ export function TreeItem({ className, ...props }: TreeItemProps) {
   return (
     <UiTreeItem
       {...props}
-      className={cn("group/tree-item flex flex-col outline-none", className)}
+      className={withClasses(className, "group/tree-item flex flex-col outline-none")}
     />
   );
 }
@@ -194,7 +195,8 @@ export function TreeItemLabel({ className, ...props }: TreeItemLabelProps) {
   return (
     <UiTreeItemLabel
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "relative flex cursor-pointer select-none items-center gap-2 rounded-lg pe-2.5 py-1.5 text-sm text-foreground no-underline outline-none",
         "ps-[calc((var(--tree-level,1)-1)*1.125rem+0.5rem)]",
         "transition-[background-color,color] duration-150 ease-[var(--ease-fader-out)]",
@@ -204,7 +206,6 @@ export function TreeItemLabel({ className, ...props }: TreeItemLabelProps) {
         "group-focus-visible/tree-item:outline-2 group-focus-visible/tree-item:outline-offset-[-2px] group-focus-visible/tree-item:outline-ring",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-40 data-[disabled]:hover:bg-transparent",
         "data-[pending]:opacity-70",
-        className,
       )}
     />
   );
@@ -221,10 +222,10 @@ export function TreeItemIndicator({
   return (
     <UiTreeItemIndicator
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-muted-foreground",
         "transition-colors duration-150 ease-[var(--ease-fader-out)] hover:text-foreground",
-        className,
       )}
     >
       {(state) =>
@@ -264,12 +265,12 @@ export function TreeItemCheckbox({
   return (
     <UiTreeItemCheckbox
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex size-4 shrink-0 items-center justify-center rounded-[5px] border border-border-strong bg-background text-fader-accent-foreground shadow-xs",
         "transition-[background-color,border-color] duration-150 ease-[var(--ease-fader-out)]",
         "data-[checked]:border-fader-accent data-[checked]:bg-fader-accent",
         "data-[indeterminate]:border-fader-accent data-[indeterminate]:bg-fader-accent",
-        className,
       )}
     >
       {(state) =>
@@ -296,13 +297,13 @@ export function TreeGroup({ className, ...props }: TreeGroupProps) {
   return (
     <UiTreeGroup
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "flex flex-col gap-0.5 overflow-hidden h-(--tree-group-height)",
         "transition-[height,opacity] duration-150 ease-[var(--ease-fader-out)]",
         "data-starting-style:h-0 data-starting-style:opacity-0",
         "data-ending-style:h-0 data-ending-style:opacity-0",
         "motion-reduce:transition-none",
-        className,
       )}
     />
   );
