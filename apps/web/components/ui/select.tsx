@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  createSelectController,
   type ListData,
   Select as UiSelect,
   SelectContent as UiSelectContent,
@@ -14,7 +15,7 @@ import {
   SelectValue as UiSelectValue,
 } from "@ui-sdk/react/select";
 import { Check, ChevronDown } from "lucide-react";
-import { type ComponentProps, createContext, useCallback, useContext, useState } from "react";
+import { type ComponentProps, createContext, type ReactNode, useCallback, useContext, useState } from "react";
 import { mergeRefs } from "@/lib/merge-refs";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
@@ -25,8 +26,9 @@ import {
   useLayerBridge,
   usePanelMotion,
 } from "@/lib/ui-sdk-popup";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
+export { createSelectController };
 export type { ListData };
 
 const SELECT_PANEL = '[data-slot="select-content"]';
@@ -41,6 +43,22 @@ export type SelectProps<T = string, Multiple extends boolean | undefined = false
   ComponentProps<typeof UiSelect<T, Multiple>> & {
     /** Play the mechanical tick sound when a new option is chosen. Default: false */
     sound?: boolean;
+    // UI SDK types and describes the props below. `unknown` adds nothing to a type it
+    // is intersected with, so each comment only adds to UI SDK's description.
+    /** Add an empty `SelectContent` and it renders them as `SelectItem` rows. With no `SelectContent` at all, the list opens without Fader UI's styles. */
+    items?: unknown;
+    /** Needs `SelectInput` and `SelectList` from `@ui-sdk/react/select`. This component ships no search field, so without those it does nothing. */
+    emptyItems?: unknown;
+    /** Needs `SelectInput` and `SelectList` from `@ui-sdk/react/select`. This component ships no search field, so without those it does nothing. */
+    query?: unknown;
+    /** Needs `SelectInput` and `SelectList` from `@ui-sdk/react/select`. This component ships no search field, so without those it does nothing. */
+    defaultQuery?: unknown;
+    /** Needs `SelectInput` and `SelectList` from `@ui-sdk/react/select`. This component ships no search field, so without those it does nothing. */
+    onQueryChange?: unknown;
+    /** Needs `SelectInput` and `SelectList` from `@ui-sdk/react/select`. This component ships no search field, so without those it does nothing. */
+    filter?: unknown;
+    /** Needs `SelectInput` and `SelectList` from `@ui-sdk/react/select`. This component ships no search field, so without those it does nothing. */
+    announcement?: unknown;
   };
 
 /**
@@ -75,9 +93,10 @@ export function Select<T = string, Multiple extends boolean | undefined = false>
   );
 
   const handleValueChange = useCallback(
-    (value: unknown, details: unknown) => {
-      if (sound) playTick();
+    (value: unknown, details: { canceled: boolean }) => {
       (onValueChange as ((v: unknown, d: unknown) => void) | undefined)?.(value, details);
+      if (details.canceled) return;
+      if (sound) playTick();
     },
     [onValueChange, playTick, sound],
   );
@@ -104,7 +123,7 @@ export function SelectLabel({ className, ...props }: SelectLabelProps) {
   return (
     <UiSelectLabel
       {...props}
-      className={cn("mb-1.5 block text-sm font-medium text-foreground", className)}
+      className={withClasses(className, "mb-1.5 block text-sm font-medium text-foreground")}
     />
   );
 }
@@ -116,12 +135,12 @@ export function SelectTrigger({ className, children, ...props }: SelectTriggerPr
   return (
     <UiSelectTrigger
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "group/trigger inline-flex h-9 w-full min-w-44 cursor-pointer items-center justify-between gap-2 rounded-full border border-border bg-card ps-4 pe-3 text-sm text-foreground shadow-xs outline-none",
         "transition-[border-color,box-shadow,background-color,transform] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
         "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",
-        className,
       )}
     >
       {(state) => (
@@ -144,19 +163,62 @@ export function SelectValue({ className, ...props }: SelectValueProps) {
   return (
     <UiSelectValue
       {...props}
-      className={cn(
-        "truncate text-left data-[placeholder]:text-muted-foreground",
+      className={withClasses(
         className,
+        "truncate text-left data-[placeholder]:text-muted-foreground",
       )}
     />
   );
 }
 
-export type SelectContentProps = ComponentProps<typeof UiSelectContent>;
+export type SelectContentProps = Omit<ComponentProps<typeof UiSelectContent>, "sideOffset"> & {
+  /**
+   * Gap between the trigger and the list, in pixels.
+   * @defaultValue 6
+   */
+  sideOffset?: number;
+};
 
-/** Animated popup surface holding `SelectItem` options. */
+/** The rows for `items` passed to `Select` as data, in the same parts an app writes by hand. */
+function renderItems(items: ListData<unknown>): ReactNode {
+  return items.map((entry, index) => {
+    if (typeof entry === "string") {
+      return (
+        <SelectItem key={entry} value={entry}>
+          {entry}
+        </SelectItem>
+      );
+    }
+    if ("type" in entry && entry.type === "separator") {
+      // biome-ignore lint/suspicious/noArrayIndexKey: a separator has no identity but its place.
+      return <SelectSeparator key={`separator-${index}`} />;
+    }
+    if ("type" in entry && entry.type === "group") {
+      return (
+        <SelectGroup key={`group-${entry.label ?? index}`}>
+          {entry.label ? <SelectGroupLabel>{entry.label}</SelectGroupLabel> : null}
+          {renderItems(entry.items)}
+        </SelectGroup>
+      );
+    }
+    const { value, label, disabled } = entry;
+    return (
+      <SelectItem
+        key={typeof value === "string" ? value : `item-${index}`}
+        value={value}
+        label={label}
+        disabled={disabled}
+      >
+        {label}
+      </SelectItem>
+    );
+  });
+}
+
+/** Animated popup surface holding `SelectItem` options. Left empty, it renders the `items` of its `Select`. */
 export function SelectContent({
   className,
+  children,
   sideOffset = 6,
   ref,
   ...props
@@ -168,12 +230,14 @@ export function SelectContent({
       {...props}
       sideOffset={sideOffset}
       ref={mergeRefs(ref, motion?.contentRef)}
-      className={cn(
+      className={withClasses(
+        className,
         PANEL_CLASS,
         "z-50 min-w-(--anchor-width) bg-popover p-1.5 text-popover-foreground",
-        className,
       )}
-    />
+    >
+      {children ?? ((state) => renderItems(state.items ?? []))}
+    </UiSelectContent>
   );
 }
 
@@ -189,12 +253,12 @@ export function SelectItem<T = string>({
     <UiSelectItem
       {...props}
       data-menu-row=""
-      className={cn(
+      className={withClasses(
+        className,
         ROW_CLASS,
         "relative flex cursor-pointer select-none items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground outline-none",
         "data-[highlighted]:bg-surface-2 data-[selected]:font-medium",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
-        className,
       )}
     >
       {(state) => (
@@ -213,7 +277,7 @@ export type SelectGroupProps = ComponentProps<typeof UiSelectGroup>;
 
 /** Groups related `SelectItem` entries under a shared `SelectGroupLabel`. */
 export function SelectGroup({ className, ...props }: SelectGroupProps) {
-  return <UiSelectGroup {...props} className={cn("py-0.5", className)} />;
+  return <UiSelectGroup {...props} className={withClasses(className, "py-0.5")} />;
 }
 
 export type SelectGroupLabelProps = ComponentProps<typeof UiSelectGroupLabel>;
@@ -223,9 +287,9 @@ export function SelectGroupLabel({ className, ...props }: SelectGroupLabelProps)
   return (
     <UiSelectGroupLabel
       {...props}
-      className={cn(
-        "px-2.5 py-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase",
+      className={withClasses(
         className,
+        "px-2.5 py-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase",
       )}
     />
   );
@@ -235,5 +299,5 @@ export type SelectSeparatorProps = ComponentProps<typeof UiSelectSeparator>;
 
 /** Visual divider between groups of options. */
 export function SelectSeparator({ className, ...props }: SelectSeparatorProps) {
-  return <UiSelectSeparator {...props} className={cn("my-1 h-px bg-border", className)} />;
+  return <UiSelectSeparator {...props} className={withClasses(className, "my-1 h-px bg-border")} />;
 }
