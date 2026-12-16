@@ -24,9 +24,9 @@ export const shareBarMessages = {
 };
 
 export type ShareBarAction = {
-  /** Stable identifier for the quick share action. */
+  /** Stable identifier for the quick share action. The id "email" shows a mail icon in place of the label text. */
   id: string;
-  /** Visible and accessible label for the action link. */
+  /** Accessible name of the action link, and its visible text unless the id is "email". */
   label: string;
   /** Destination URL opened when the action is activated. */
   href: string;
@@ -208,7 +208,7 @@ export type ShareBarProps = ComponentProps<"div"> & {
   actions?: ShareBarAction[];
   /** Callback fired when the share bar opens or collapses. */
   onOpenChange?: (open: boolean) => void;
-  /** Callback invoked with the URL when the copy link action succeeds. */
+  /** Callback invoked with the URL after every copy link action, also when the browser refuses clipboard access. */
   onCopyLink?: (url: string) => void;
   /** Localized accessible label overrides. */
   labels?: Partial<typeof shareBarMessages>;
