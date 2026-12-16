@@ -101,10 +101,13 @@ describe("Alert", () => {
     const done = await act(() => agent.act({ steps: [{ ref: storage.ref, action: "dismiss" }] }));
     expect(done.ok).toBe(true);
     await waitFor(() => expect(getAllByRole("alert")[0]?.textContent).toBe(""));
-    expect(alerts()[0]).toMatchObject({ ref: storage.ref, open: false });
-
-    const twice = await act(() => agent.act({ steps: [{ ref: storage.ref, action: "dismiss" }] }));
-    expect(twice.error?.message).toContain("already dismissed");
+    // Closed, it is only there to read: no dismissal is offered or taken.
+    expect(alerts()).toHaveLength(2);
+    expect(alerts()[0]).toMatchObject({ tone: "warning", open: false, actions: [] });
+    for (const ref of [storage.ref, alerts()[0]?.ref ?? ""]) {
+      const twice = await act(() => agent.act({ steps: [{ ref, action: "dismiss" }] }));
+      expect(twice.ok).toBe(false);
+    }
     const refused = await act(() => agent.act({ steps: [{ ref: payment.ref, action: "dismiss" }] }));
     expect(refused.error?.message).toContain("takes no dismiss now");
     expect(getAllByRole("alert")[1]?.hasAttribute("data-open")).toBe(true);
@@ -136,6 +139,24 @@ describe("Alert", () => {
     rerender(ui(false));
     expect(alerts()).toHaveLength(1);
     expect(alerts()[0]).toMatchObject({ open: false, dismissible: false, actions: [] });
+  });
+
+  test("an agent is offered the dismissal again when the app reopens the alert", async () => {
+    const agent = createAgent();
+    const ui = (open: boolean) => (
+      <Alert dismissible open={open}>
+        <AlertTitle>Saved</AlertTitle>
+      </Alert>
+    );
+    const { rerender } = render(ui(false));
+    const alerts = () => agent.snapshot().filter((entry) => entry.component === "alert" && !entry.offPage);
+    expect(alerts()).toHaveLength(1);
+    expect(alerts()[0]).toMatchObject({ open: false, actions: [] });
+
+    rerender(ui(true));
+    expect(alerts()).toHaveLength(1);
+    expect(alerts()[0]).toMatchObject({ label: "Saved", open: true });
+    expect(alerts()[0]?.actions).toContain("dismiss");
   });
 
   test("the app can keep an alert open", async () => {
