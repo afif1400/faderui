@@ -315,7 +315,7 @@ export function MorphButton({
         errorResetMs={errorResetMs}
         disabled={disabled}
         onAction={onAction}
-        aria-labelledby={props["aria-label"] ? undefined : nameId}
+        aria-labelledby={props["aria-labelledby"] ?? (props["aria-label"] ? undefined : nameId)}
         onStatusChange={(status) => {
           setAnnounced(status);
           onStatusChange?.(status);

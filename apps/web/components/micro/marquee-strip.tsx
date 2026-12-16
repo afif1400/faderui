@@ -162,9 +162,10 @@ function MarqueeTrack({ running, speed, direction, gap, children }: TrackProps) 
   const fillCopies = size.copy > 0 ? Math.min(MAX_FILL_COPIES, Math.max(1, Math.ceil(size.view / size.copy))) : 1;
 
   useEffect(() => {
-    // One copy's width at `speed` px/s. With no layout to measure (a test DOM,
-    // a hidden tab) the track is two copies wide and moves half of itself.
-    const duration = size.copy > 0 ? size.copy / Math.max(1, speed) : 30;
+    // One copy's width at `speed` px/s; at 0 the strip does not run, so any
+    // length will do. With no layout to measure (a test DOM, a hidden tab) the
+    // track is two copies wide and moves half of itself.
+    const duration = size.copy > 0 ? size.copy / (speed > 0 ? speed : 1) : 30;
     const [start, end] = size.copy > 0 ? ["0px", `${-size.copy}px`] : ["0%", "-50%"];
     // A new size restarts the loop; pick it up where the old one was.
     const previous = controlsRef.current;
@@ -219,7 +220,7 @@ function MarqueeTrack({ running, speed, direction, gap, children }: TrackProps) 
 export type MarqueeStripProps = Omit<ComponentProps<"div">, "children"> & {
   /** Items to scroll; keep them short and text-like. */
   children: ReactNode;
-  /** Scroll speed in CSS pixels per second. Default: 40 */
+  /** Scroll speed in CSS pixels per second; 0 keeps the strip still. Default: 40 */
   speed?: number;
   /** Direction the items travel. Default: "left" */
   direction?: "left" | "right";
@@ -281,7 +282,12 @@ export function MarqueeStrip({
         ) : (
           <>
             <MarqueeViewport className="min-w-0 flex-1 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
-              <MarqueeTrack running={!state.paused && !state.held} speed={speed} direction={direction} gap={gap}>
+              <MarqueeTrack
+                running={!state.paused && !state.held && speed > 0}
+                speed={speed}
+                direction={direction}
+                gap={gap}
+              >
                 {children}
               </MarqueeTrack>
             </MarqueeViewport>

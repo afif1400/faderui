@@ -107,7 +107,7 @@ export type CopyButtonSize = "sm" | "md";
 export type CopyButtonProps = Omit<ComponentProps<"button">, "value" | "onCopy"> & {
   /** Text written to the clipboard on activation. */
   value: string;
-  /** Duration in milliseconds before the checkmark resets to the copy icon. Default: 1600 */
+  /** Duration in milliseconds before the checkmark resets to the copy icon; 0 keeps it. Default: 1600 */
   resetMs?: number;
   /** Visual emphasis of the button. Default: "outline" */
   variant?: CopyButtonVariant;

@@ -40,7 +40,7 @@ export const diffSliderMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-13" },
+  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-16" },
   picker: [
     {
       ask: "A before and after comparison slider for images or UI",

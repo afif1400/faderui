@@ -78,7 +78,7 @@ const likeButtonPrimitive = definePrimitive({
 
 const { Root: LikeRoot } = createParts(likeButtonPrimitive, { root: "button" });
 
-export type LikeButtonProps = Omit<ComponentProps<"button">, "onChange"> & {
+export type LikeButtonProps = Omit<ComponentProps<"button">, "onChange" | "children"> & {
   /** Controlled liked state. */
   liked?: boolean;
   /** Initial uncontrolled liked state. Default: false */

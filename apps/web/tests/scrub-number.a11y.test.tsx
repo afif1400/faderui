@@ -193,4 +193,117 @@ describe("ScrubNumber", () => {
       expect(field.getAttribute("aria-valuenow")).toBe(String(shown[2]));
     }
   });
+
+  test("an infinite bound means no bound on that side", async () => {
+    const agent = createAgent();
+    const { getByRole } = render(
+      <div>
+        <ScrubNumber label="Open" min={-Infinity} max={Infinity} defaultValue={5} />
+        <ScrubNumber label="Low only" min={0} max={Infinity} />
+        <ScrubNumber label="High only" min={-Infinity} max={10} defaultValue={9} />
+      </div>,
+    );
+
+    const open = getByRole("spinbutton", { name: "Open" });
+    expect(open.getAttribute("aria-valuenow")).toBe("5");
+    expect(open.hasAttribute("aria-valuemin")).toBe(false);
+    expect(open.hasAttribute("aria-valuemax")).toBe(false);
+    fireEvent.keyDown(open, { key: "End" });
+    fireEvent.keyDown(open, { key: "Home" });
+    expect(open.getAttribute("aria-valuenow")).toBe("5");
+    fireEvent.keyDown(open, { key: "ArrowDown", shiftKey: true });
+    expect(open.getAttribute("aria-valuenow")).toBe("-5");
+    const set = await act(() => agent.act({ steps: [{ ref: "Open", action: "setValue", args: [-400] }] }));
+    expect(set.ok).toBe(true);
+    expect(open.getAttribute("aria-valuetext")).toBe("-400");
+
+    // The bound on the other side still holds.
+    const low = getByRole("spinbutton", { name: "Low only" });
+    fireEvent.keyDown(low, { key: "ArrowDown" });
+    expect(low.getAttribute("aria-valuenow")).toBe("0");
+    const high = getByRole("spinbutton", { name: "High only" });
+    fireEvent.keyDown(high, { key: "ArrowUp", shiftKey: true });
+    expect(high.getAttribute("aria-valuenow")).toBe("10");
+    expect(high.hasAttribute("aria-valuemin")).toBe(false);
+  });
+
+  test("new bounds move an uncontrolled value that falls outside them, and only then", () => {
+    const changes: number[] = [];
+    const field = (min: number | undefined, max: number | undefined) => (
+      <ScrubNumber label="Size" min={min} max={max} defaultValue={50} onValueChange={(v) => changes.push(v)} />
+    );
+    const { getByRole, rerender } = render(field(0, 100));
+    const size = getByRole("spinbutton", { name: "Size" });
+
+    rerender(field(0, 33.33));
+    expect(size.getAttribute("aria-valuenow")).toBe("33.33");
+    // A wider range leaves the value alone, and it still shows in full.
+    rerender(field(0, 100));
+    expect(size.getAttribute("aria-valuenow")).toBe("33.33");
+    expect(size.getAttribute("aria-valuetext")).toBe("33.33");
+    rerender(field(40, undefined));
+    expect(size.getAttribute("aria-valuenow")).toBe("40");
+    // Like the first render and a controlled value, this clamp is silent.
+    expect(changes).toEqual([]);
+
+    fireEvent.keyDown(size, { key: "ArrowUp" });
+    expect(size.getAttribute("aria-valuenow")).toBe("41");
+    expect(changes).toEqual([41]);
+  });
+
+  test("every step moves when smallStep or largeStep is out of order with step", () => {
+    const { getByRole } = render(
+      <div>
+        <ScrubNumber label="Big fine step" step={1} smallStep={2} />
+        <ScrubNumber label="Tiny coarse step" step={1} largeStep={0.01} />
+      </div>,
+    );
+
+    const fine = getByRole("spinbutton", { name: "Big fine step" });
+    const at = (el: HTMLElement, init: KeyboardEventInit) => {
+      fireEvent.keyDown(el, init);
+      return el.getAttribute("aria-valuenow");
+    };
+    expect(at(fine, { key: "ArrowUp" })).toBe("1");
+    expect(at(fine, { key: "ArrowDown" })).toBe("0");
+    expect(at(fine, { key: "ArrowDown" })).toBe("-1");
+    expect(at(fine, { key: "ArrowUp", altKey: true })).toBe("1");
+    expect(at(fine, { key: "ArrowDown", altKey: true })).toBe("-1");
+
+    const coarse = getByRole("spinbutton", { name: "Tiny coarse step" });
+    expect(at(coarse, { key: "ArrowUp", shiftKey: true })).toBe("0.01");
+    expect(at(coarse, { key: "ArrowDown", shiftKey: true })).toBe("0");
+  });
+
+  test("a pixelsPerStep of 0 falls back to the default instead of throwing on a drag", () => {
+    const { getByRole } = render(
+      <div>
+        <ScrubNumber label="Default" />
+        <ScrubNumber label="Zero" pixelsPerStep={0} />
+      </div>,
+    );
+    const [normal, zero] = ["Default", "Zero"].map((name) => {
+      const field = getByRole("spinbutton", { name });
+      const pointer = { button: 0, pointerId: 1, clientY: 10 };
+      fireEvent.pointerDown(field, { ...pointer, buttons: 1, clientX: 0 });
+      fireEvent.pointerMove(field, { ...pointer, buttons: 1, clientX: 40 });
+      // The release hands over the last move without waiting for a frame.
+      fireEvent.pointerUp(field, { ...pointer, clientX: 40 });
+      return Number(field.getAttribute("aria-valuenow"));
+    });
+    expect(normal).toBeGreaterThan(0);
+    expect(zero).toBe(normal as number);
+  });
+
+  test("an app's own aria-describedby is kept beside the hint", () => {
+    const { container, getByRole } = render(
+      <div>
+        <p id="gain-help">Applied before the limiter.</p>
+        <ScrubNumber label="Gain" aria-describedby="gain-help" />
+      </div>,
+    );
+    const ids = getByRole("spinbutton", { name: "Gain" }).getAttribute("aria-describedby")?.split(" ") ?? [];
+    expect(ids[0]).toBe("gain-help");
+    expect(container.querySelector(`[id="${ids[1]}"]`)?.textContent).toContain("Drag sideways");
+  });
 });

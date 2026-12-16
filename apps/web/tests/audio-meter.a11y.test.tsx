@@ -76,4 +76,13 @@ describe("AudioMeter", () => {
     expect(done.ok).toBe(true);
     expect(meter.getAttribute("aria-valuetext")).not.toContain("clipped");
   });
+
+  test("draws as many segments as asked for, down to one", () => {
+    const { container, rerender } = render(<AudioMeter label="Master" level={1} segments={2} />);
+    expect(container.querySelectorAll("[data-lit]").length).toBe(2);
+    rerender(<AudioMeter label="Master" level={1} segments={1} />);
+    expect(container.querySelectorAll("[data-lit]").length).toBe(1);
+    rerender(<AudioMeter label="Master" level={1} segments={0} />);
+    expect(container.querySelectorAll("[data-lit]").length).toBe(1);
+  });
 });

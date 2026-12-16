@@ -118,6 +118,7 @@ export function DisclosureChevron({
   children,
   className,
   "aria-label": ariaLabel,
+  "aria-controls": ariaControls,
   ...props
 }: DisclosureChevronProps) {
   const t = useMessages("disclosure-chevron", disclosureChevronMessages, labels);
@@ -131,7 +132,7 @@ export function DisclosureChevron({
       {...props}
       expanded={expanded}
       defaultExpanded={expanded === undefined ? defaultExpanded : undefined}
-      aria-controls={controls}
+      aria-controls={controls ?? ariaControls}
       disabled={disabled}
       onExpandedChange={(next) => {
         if (sound) playTick({ pitch: next ? 1.06 : 0.92 });

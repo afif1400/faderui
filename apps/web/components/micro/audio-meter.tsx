@@ -105,7 +105,7 @@ export type AudioMeterProps = Omit<ComponentProps<"div">, "children"> & {
   samples?: readonly number[];
   /** Visual style: segmented bars or a minimal oscilloscope line. Default: "bars" */
   variant?: AudioMeterVariant;
-  /** Number of bar segments. Default: 24 */
+  /** Number of bar segments, 1 or more. Default: 24 */
   segments?: number;
   /** Level at which the clip indicator latches on. Default: 1 */
   clipAt?: number;
@@ -182,7 +182,7 @@ export function AudioMeter({
     return () => clearTimeout(timer);
   }, [peak, safeLevel, peakHoldMs]);
 
-  const count = Math.max(4, Math.round(segments));
+  const count = Math.max(1, Math.round(segments));
   const lit = Math.round(Math.min(1, safeLevel) * count);
   const peakIndex = Math.min(count, Math.round(Math.min(1, peak) * count)) - 1;
   const hotFrom = Math.floor(count * 0.85);
