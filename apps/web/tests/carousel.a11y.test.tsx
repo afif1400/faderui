@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
+import type { ComponentProps } from "react";
 import {
   Carousel,
   CarouselContent,
@@ -13,6 +14,7 @@ import {
   CarouselPrevious,
   CarouselProgress,
   CarouselViewport,
+  createCarouselController,
 } from "@/components/ui/carousel";
 
 afterEach(cleanup);
@@ -139,5 +141,85 @@ describe("Carousel", () => {
     } finally {
       globalThis.ResizeObserver = OriginalResizeObserver;
     }
+  });
+
+  test("passes a function className to every part", () => {
+    render(
+      <Carousel className={() => "fn-root"}>
+        <CarouselViewport className={() => "fn-viewport"}>
+          <CarouselContent className={() => "fn-content"}>
+            <CarouselItem className={() => "fn-item"}>One</CarouselItem>
+          </CarouselContent>
+        </CarouselViewport>
+        <CarouselPrevious className={() => "fn-previous"} />
+        <CarouselNext className={() => "fn-next"} />
+        <CarouselPlayToggle className={() => "fn-play"} />
+        <CarouselIndicatorGroup className={() => "fn-indicators"}>
+          <CarouselIndicator page={1} className={() => "fn-indicator"} />
+        </CarouselIndicatorGroup>
+      </Carousel>,
+    );
+
+    const parts = [
+      "root", "viewport", "content", "item", "previous", "next", "indicators", "indicator",
+      "play",
+    ];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
+  });
+
+  test("names indicators without a page after their order", () => {
+    const { getAllByRole } = render(
+      <Carousel labels={{ slideNumber: "Bild {page}" }}>
+        <CarouselViewport>
+          <CarouselContent>
+            <CarouselItem>One</CarouselItem>
+            <CarouselItem>Two</CarouselItem>
+          </CarouselContent>
+        </CarouselViewport>
+        <CarouselIndicatorGroup>
+          <CarouselIndicator />
+          <CarouselIndicator />
+          <CarouselIndicator aria-label="Last" />
+        </CarouselIndicatorGroup>
+      </Carousel>,
+    );
+
+    // No layout here, so the carousel counts one page and hides the other tabs.
+    const tabs = getAllByRole("tab", { hidden: true });
+    expect(tabs.map((tab) => tab.getAttribute("aria-label") ?? tab.textContent)).toEqual([
+      "Bild 1",
+      "Bild 2",
+      "Last",
+    ]);
+  });
+
+  test("gives parts outside the carousel the labels of the carousel they drive", () => {
+    const controller = createCarouselController();
+    const example = (labels?: ComponentProps<typeof Carousel>["labels"]) => (
+      <div>
+        <CarouselPrevious controller={controller} />
+        <CarouselPlayToggle controller={controller} />
+        <CarouselIndicatorGroup controller={controller}>
+          <CarouselIndicator page={1} />
+        </CarouselIndicatorGroup>
+        <Carousel controller={controller} labels={labels}>
+          <CarouselViewport>
+            <CarouselContent>
+              <CarouselItem>One</CarouselItem>
+            </CarouselContent>
+          </CarouselViewport>
+        </Carousel>
+      </div>
+    );
+
+    const { getByRole, rerender } = render(example());
+    expect(getByRole("tab", { name: "Go to slide 1" })).toBeTruthy();
+
+    rerender(
+      example({ slideNumber: "Bild {page}", previousSlide: "Zurück", indicatorsLabel: "Bilder" }),
+    );
+    expect(getByRole("tab", { name: "Bild 1" })).toBeTruthy();
+    expect(getByRole("button", { name: "Zurück" })).toBeTruthy();
+    expect(getByRole("tablist", { name: "Bilder" })).toBeTruthy();
   });
 });

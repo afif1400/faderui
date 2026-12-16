@@ -10,6 +10,7 @@ import {
   CarouselPlayToggle as UiCarouselPlayToggle,
   CarouselPrevious as UiCarouselPrevious,
   CarouselViewport as UiCarouselViewport,
+  type CarouselController,
   createCarouselController,
   type CarouselOrientation,
 } from "@ui-sdk/react/carousel";
@@ -21,11 +22,18 @@ import {
   Pause,
   Play,
 } from "lucide-react";
-import { type ComponentProps, createContext, useContext } from "react";
+import {
+  type ComponentProps,
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useSyncExternalStore,
+} from "react";
 import { useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createCarouselController };
 export type {
@@ -63,10 +71,39 @@ type CarouselContextValue = {
   t: CarouselTranslator;
 };
 
-const CarouselContext = createContext<CarouselContextValue>({
-  orientation: "horizontal",
-  t: (key) => carouselMessages[key],
-});
+const CarouselContext = createContext<CarouselContextValue | null>(null);
+
+// The messages of the carousel each controller drives, so parts placed outside it use its `labels`.
+const linkedMessages = new WeakMap<CarouselController, CarouselTranslator>();
+const linkedListeners = new Set<() => void>();
+
+function subscribeToLinkedMessages(listener: () => void) {
+  linkedListeners.add(listener);
+  return () => {
+    linkedListeners.delete(listener);
+  };
+}
+
+function linkMessages(controller: CarouselController, t: CarouselTranslator) {
+  linkedMessages.set(controller, t);
+  for (const listener of linkedListeners) listener();
+  return () => {
+    if (linkedMessages.get(controller) === t) linkedMessages.delete(controller);
+    for (const listener of linkedListeners) listener();
+  };
+}
+
+/** The carousel around a part, or for a part outside one, the messages of the carousel its `controller` drives. */
+function useCarouselContext(controller?: CarouselController): CarouselContextValue {
+  const nearest = useContext(CarouselContext);
+  const linked = useSyncExternalStore(
+    subscribeToLinkedMessages,
+    () => (controller ? linkedMessages.get(controller) : undefined),
+    () => undefined,
+  );
+  const own = useMessages("carousel", carouselMessages);
+  return nearest ?? { orientation: "horizontal", t: linked ?? own };
+}
 
 export type CarouselProps = ComponentProps<typeof UiCarousel> & {
   /** Play subtle tactile tick audio when the active slide page changes. Default: false */
@@ -86,6 +123,7 @@ export function Carousel({
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   onPageChange,
+  controller,
   className,
   children,
   ...props
@@ -93,10 +131,13 @@ export function Carousel({
   const t = useMessages("carousel", carouselMessages, labels);
   const playTick = useSound(tickSound, { enabled: sound, volume: 0.75 });
 
+  useLayoutEffect(() => (controller ? linkMessages(controller, t) : undefined), [controller, t]);
+
   return (
     <CarouselContext.Provider value={{ orientation, t }}>
       <UiCarousel
         {...props}
+        controller={controller}
         orientation={orientation}
         aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : t("carouselLabel"))}
         aria-labelledby={ariaLabelledBy}
@@ -107,7 +148,7 @@ export function Carousel({
             playTick({ pitch: details.reason === "previous-press" ? 0.94 : 1.04 });
           }
         }}
-        className={cn("relative flex w-full flex-col gap-3", className)}
+        className={withClasses(className, "relative flex w-full flex-col gap-3")}
       >
         {children}
       </UiCarousel>
@@ -122,11 +163,11 @@ export function CarouselViewport({ className, ...props }: CarouselViewportProps)
   return (
     <UiCarouselViewport
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "w-full overflow-hidden rounded-xl scrollbar-hide",
         "data-[dragging]:cursor-grabbing",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        className,
       )}
     />
   );
@@ -139,9 +180,9 @@ export function CarouselContent({ className, ...props }: CarouselContentProps) {
   return (
     <UiCarouselContent
       {...props}
-      className={cn(
-        "flex gap-4 data-[orientation=vertical]:h-full data-[orientation=vertical]:flex-col",
+      className={withClasses(
         className,
+        "flex gap-4 data-[orientation=vertical]:h-full data-[orientation=vertical]:flex-col",
       )}
     />
   );
@@ -154,7 +195,7 @@ export function CarouselItem({ className, ...props }: CarouselItemProps) {
   return (
     <UiCarouselItem
       {...props}
-      className={cn("min-w-0 shrink-0 grow-0 basis-full overflow-clip", className)}
+      className={withClasses(className, "min-w-0 shrink-0 grow-0 basis-full overflow-clip")}
     />
   );
 }
@@ -171,13 +212,13 @@ export function CarouselPrevious({
   children,
   ...props
 }: CarouselPreviousProps) {
-  const { orientation, t } = useContext(CarouselContext);
+  const { orientation, t } = useCarouselContext(props.controller);
 
   return (
     <UiCarouselPrevious
       {...props}
       aria-label={ariaLabel ?? t("previousSlide")}
-      className={cn(STEP_BUTTON_CLASS, className)}
+      className={withClasses(className, STEP_BUTTON_CLASS)}
     >
       {children ??
         (orientation === "vertical" ? (
@@ -198,13 +239,13 @@ export function CarouselNext({
   children,
   ...props
 }: CarouselNextProps) {
-  const { orientation, t } = useContext(CarouselContext);
+  const { orientation, t } = useCarouselContext(props.controller);
 
   return (
     <UiCarouselNext
       {...props}
       aria-label={ariaLabel ?? t("nextSlide")}
-      className={cn(STEP_BUTTON_CLASS, className)}
+      className={withClasses(className, STEP_BUTTON_CLASS)}
     >
       {children ??
         (orientation === "vertical" ? (
@@ -225,15 +266,17 @@ export function CarouselIndicatorGroup({
   className,
   ...props
 }: CarouselIndicatorGroupProps) {
-  const { t } = useContext(CarouselContext);
+  const context = useCarouselContext(props.controller);
 
   return (
-    <UiCarouselIndicatorGroup
-      {...props}
-      aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : t("indicatorsLabel"))}
-      aria-labelledby={ariaLabelledBy}
-      className={cn("flex items-center justify-center gap-1.5", className)}
-    />
+    <CarouselContext.Provider value={context}>
+      <UiCarouselIndicatorGroup
+        {...props}
+        aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : context.t("indicatorsLabel"))}
+        aria-labelledby={ariaLabelledBy}
+        className={withClasses(className, "flex items-center justify-center gap-1.5")}
+      />
+    </CarouselContext.Provider>
   );
 }
 
@@ -244,24 +287,34 @@ export function CarouselIndicator({
   page,
   "aria-label": ariaLabel,
   className,
+  children,
   ...props
 }: CarouselIndicatorProps) {
-  const { t } = useContext(CarouselContext);
+  const { t } = useCarouselContext();
 
   return (
     <UiCarouselIndicator
       {...props}
       page={page}
       aria-label={ariaLabel ?? (page !== undefined ? t("slideNumber", { page }) : undefined)}
-      className={cn(
+      className={withClasses(
+        className,
         "h-2 w-2 cursor-pointer rounded-full border border-border-strong bg-surface-3 p-0",
         "transition-[width,background-color,border-color] duration-[var(--spring-swap-duration)] ease-[var(--spring-swap)]",
         "hover:border-foreground/50 data-[selected]:w-5 data-[selected]:border-fader-accent data-[selected]:bg-fader-accent",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "motion-reduce:transition-none",
-        className,
       )}
-    />
+    >
+      {children ??
+        // Without `page`, the number comes from the indicators' order, which only the state has.
+        (page === undefined && ariaLabel === undefined
+          ? (state) =>
+              state.page > 0 ? (
+                <span className="sr-only">{t("slideNumber", { page: state.page })}</span>
+              ) : null
+          : undefined)}
+    </UiCarouselIndicator>
   );
 }
 
@@ -274,13 +327,13 @@ export function CarouselPlayToggle({
   children,
   ...props
 }: CarouselPlayToggleProps) {
-  const { t } = useContext(CarouselContext);
+  const { t } = useCarouselContext(props.controller);
 
   return (
     <UiCarouselPlayToggle
       {...props}
       aria-label={ariaLabel}
-      className={cn(STEP_BUTTON_CLASS, className)}
+      className={withClasses(className, STEP_BUTTON_CLASS)}
     >
       {(state) =>
         children !== undefined ? (
