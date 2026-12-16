@@ -42,4 +42,11 @@ export const alertMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  picker: [
+    {
+      ask: "an inline message about a problem, a warning or good news",
+      install: ["alert"],
+      avoid: "Avoid `toast` for a message that must stay on the page, and `alert-dialog` unless you are asking for confirmation.",
+    },
+  ],
 });

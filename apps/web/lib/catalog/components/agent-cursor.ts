@@ -64,4 +64,11 @@ export const agentCursorMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  picker: [
+    {
+      ask: "show a person where an AI agent is acting on the live page, agent cursor, agent presence",
+      install: ["agent-cursor"],
+      avoid: "Avoid `tool-call-card` for this; it lists calls in a chat. Use `agent-status-bar` for the state of the whole turn.",
+    },
+  ],
 });

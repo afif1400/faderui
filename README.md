@@ -3,7 +3,7 @@
   <h1>Fader UI</h1>
   <p><strong>Animated React UI for people and agents.</strong></p>
   <p>
-    114 spring-animated, agent-operable React &amp; Next.js components, micro-interactions, and zero-dependency Web Audio sounds built on <a href="https://ui-sdk.dev">Vercel Labs' UI SDK</a>, <a href="https://motion.dev">Motion</a>, and Tailwind CSS v4.
+    129 spring-animated, agent-operable React &amp; Next.js components, micro-interactions, and zero-dependency Web Audio sounds built on <a href="https://ui-sdk.dev">Vercel Labs' UI SDK</a>, <a href="https://motion.dev">Motion</a>, and Tailwind CSS v4.
   </p>
   <p>
     <a href="https://faderui.pages.dev"><strong>Live Docs</strong></a> ·
@@ -16,8 +16,8 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License" /></a>
     <a href="https://ui-sdk.dev"><img src="https://img.shields.io/badge/UI%20SDK-0.1.0--beta.25-black" alt="UI SDK 0.1.0-beta.25" /></a>
-    <a href="https://faderui.pages.dev/components"><img src="https://img.shields.io/badge/catalog-114%20items-111111" alt="114 catalog items" /></a>
-    <a href="https://faderui.pages.dev/skill.md"><img src="https://img.shields.io/badge/agent%20coverage-86%2F86%20verified-16a34a" alt="86/86 agent coverage verified" /></a>
+    <a href="https://faderui.pages.dev/components"><img src="https://img.shields.io/badge/catalog-129%20items-111111" alt="129 catalog items" /></a>
+    <a href="https://faderui.pages.dev/skill.md"><img src="https://img.shields.io/badge/agent%20coverage-101%2F101%20verified-16a34a" alt="101/101 agent coverage verified" /></a>
   </p>
 
 [![M8ven Verified](https://m8ven.ai/badge/mcp/afif1400-faderui-ghxmwn?variant=verified&v=f3d4e6b4c2ccdd8b6cbce8ad5acadd8f)](https://m8ven.ai/mcp/afif1400-faderui-ghxmwn?s=readme)
@@ -38,7 +38,7 @@
 
 ## Why Fader UI
 
-- **Native agent operability, not DOM scraping.** Every interactive control is built on [`@ui-sdk/react`](https://ui-sdk.dev) and verified in CI against `createAgent().snapshot()` and `act()` — **86/86 interactive controls**, zero missing.
+- **Native agent operability, not DOM scraping.** Every interactive control is built on [`@ui-sdk/react`](https://ui-sdk.dev) and verified in CI against `createAgent().snapshot()` and `act()` — **101/101 interactive controls**, zero missing.
 - **One coherent motion language.** Every spring, curve, stagger, and reduced-motion fade comes from shared tokens in `lib/ease.ts`. Pointer actions animate; keyboard actions (`Enter`, `Esc`) respond immediately; reduced motion preserves state without travel.
 - **28 tactile UI sounds, zero audio files.** Synthesized directly in TypeScript via the Web Audio API. Opt-in per component (`sound`), lazy `AudioContext`, zero runtime sound dependencies.
 - **Safe installs into existing shadcn/ui apps.** Uses Fader-scoped tokens (`fader-accent`, `ease-fader-*`) and never overwrites your app's shadcn `--accent`, Tailwind `ease-*` defaults, or `lib/utils.ts`.
@@ -124,7 +124,7 @@ Run verification from the root:
 
 ```bash
 bun run check    # web + worker typecheck, Biome lint, 114-item registry check, i18n check, MCP typecheck, repo guards
-bun run test     # 173 web accessibility (jest-axe) & createAgent() operability tests + MCP unit tests
+bun run test     # 436 web accessibility (jest-axe) & createAgent() operability tests + MCP unit tests
 bun run build    # static prerender, registry artifacts, social cards, and /skill.md
 ```
 
@@ -150,7 +150,7 @@ bun run --cwd apps/web check:browser -- --engine chromium --strict
 
 - **[UI SDK](https://ui-sdk.dev)** by Vercel Labs (`@ui-sdk/react`, `@ui-sdk/core`): accessible primitives and the `createAgent()` runtime bridge every Fader UI component builds on.
 - **[Motion](https://motion.dev)** for spring and layout animations, and the browser **Web Audio API** for synthesized tactile sounds.
-- **[beUI](https://github.com/starc007/ui-components)** (MIT, commit `8b9aa9b`): Fader UI started from beUI for its inherited docs site shell, Theme Studio, Playground, static registry tooling, and MCP server. All 66 components, 20 micro-interactions, and 28 sounds are written as new files per [ADR 0003](docs/adr/0003-origin-credit-and-pro-plumbing.md). Copyright notices live in [LICENSE](LICENSE) and [apps/web/LICENSE](apps/web/LICENSE).
+- **[beUI](https://github.com/starc007/ui-components)** (MIT, commit `8b9aa9b`): Fader UI started from beUI for its inherited docs site shell, Theme Studio, Playground, static registry tooling, and MCP server. All 80 components, 21 micro-interactions, and 28 sounds are written as new files per [ADR 0003](docs/adr/0003-origin-credit-and-pro-plumbing.md). Copyright notices live in [LICENSE](LICENSE) and [apps/web/LICENSE](apps/web/LICENSE).
 - The repository keeps inactive Pro delivery scaffolding inherited from upstream, switched off unless `PRO_REGISTRY_URL`, `PRO_API_URL`, and `OAUTH_KV` are all set; everything shipped in Fader UI v1 is free and MIT licensed.
 
 ### Third-party assets

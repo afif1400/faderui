@@ -41,4 +41,11 @@ export const skeletonMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  picker: [
+    {
+      ask: "a loading placeholder in the shape of the content",
+      install: ["skeleton"],
+      avoid: "Avoid `spinner` when you know the shape of what is loading.",
+    },
+  ],
 });

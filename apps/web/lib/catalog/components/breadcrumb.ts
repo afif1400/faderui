@@ -47,4 +47,11 @@ export const breadcrumbMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  picker: [
+    {
+      ask: "a trail that shows where the page sits, breadcrumbs",
+      install: ["breadcrumb"],
+      avoid: "Avoid `pagination` for a path; it moves between pages of one list.",
+    },
+  ],
 });

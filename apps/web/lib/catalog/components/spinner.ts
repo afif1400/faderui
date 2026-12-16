@@ -41,4 +41,11 @@ export const spinnerMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  picker: [
+    {
+      ask: "a small loading indicator for work with no known length",
+      install: ["spinner"],
+      avoid: "Avoid `spinner` when you know how far along the work is; use `progress`.",
+    },
+  ],
 });
