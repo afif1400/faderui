@@ -19,6 +19,7 @@ import {
 import { type ComponentProps, createContext, useContext } from "react";
 import { useLocale, useMessages } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createDateInputController };
 export type {
@@ -96,7 +97,8 @@ export function DateInput({
         locale={locale ?? providerLocale}
         value={controlledValue}
         defaultValue={controlledValue === undefined ? defaultValue : undefined}
-        className={cn(
+        className={withClasses(
+          className,
           "inline-flex w-full min-w-0 items-center border border-border bg-card text-foreground shadow-xs outline-none",
           "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
           "hover:border-border-strong focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25",
@@ -104,7 +106,6 @@ export function DateInput({
           "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",
           "data-[readonly]:bg-surface-2/60",
           ROOT_SIZE_CLASSES[size],
-          className,
         )}
       >
         {children ??
@@ -146,7 +147,8 @@ export function DateInputSegment({
       {...props}
       segment={segment}
       aria-label={resolvedAriaLabel}
-      className={cn(
+      className={withClasses(
+        className,
         segment.editable
           ? cn(
               "box-content rounded px-0.5 py-0.5 text-center font-mono tabular-nums text-foreground outline-none",
@@ -161,7 +163,6 @@ export function DateInputSegment({
                   : "w-[2.4ch]",
             )
           : "select-none px-0.5 text-muted-foreground/75",
-        className,
       )}
     />
   );
