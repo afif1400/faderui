@@ -78,7 +78,7 @@ export type ImageCropperProps = Omit<
   ComponentProps<typeof UiImageCropper>,
   "controller" | "debug"
 > & {
-  /** Play subtle tactile tick audio when a crop adjustment commits. Default: false */
+  /** Play subtle tactile tick audio when a crop adjustment commits. The first crop, set as the image loads, is silent. Default: false */
   sound?: boolean;
   /** Localized accessible label overrides for selection, handles, zoom, rotate, and flip controls. */
   labels?: Partial<typeof imageCropperMessages>;
@@ -109,7 +109,7 @@ export function ImageCropper({
         aria-labelledby={ariaLabelledBy}
         onCropCommit={(crop, details) => {
           onCropCommit?.(crop, details);
-          if (sound) playTick();
+          if (sound && details.reason !== "image-load") playTick();
         }}
         className={withClasses(
           className,

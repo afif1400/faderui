@@ -183,7 +183,7 @@ export function ScrollAreaCorner({ className, ...props }: ScrollAreaCornerProps)
 }
 
 export type ScrollAreaScrollToEndProps = ComponentProps<typeof UiScrollAreaScrollToEnd> & {
-  /** Localized default label override when no children are passed. */
+  /** Localized default label override when no children are passed. In the `messages` of `LocaleProvider`, the namespace is `scrollArea`, not `scroll-area`. */
   labels?: Partial<typeof scrollAreaMessages>;
 };
 

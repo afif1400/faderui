@@ -5,8 +5,10 @@ import {
   type ListData,
   Select as UiSelect,
   SelectContent as UiSelectContent,
+  type SelectFinalFocus,
   SelectGroup as UiSelectGroup,
   SelectGroupLabel as UiSelectGroupLabel,
+  type SelectInitialFocus,
   SelectItem as UiSelectItem,
   SelectItemIndicator as UiSelectItemIndicator,
   SelectLabel as UiSelectLabel,
@@ -171,7 +173,23 @@ export function SelectValue({ className, ...props }: SelectValueProps) {
   );
 }
 
-export type SelectContentProps = Omit<ComponentProps<typeof UiSelectContent>, "sideOffset"> & {
+export type SelectContentProps = Omit<
+  ComponentProps<typeof UiSelectContent>,
+  "finalFocus" | "initialFocus" | "sideOffset"
+> & {
+  /**
+   * Where focus goes when the list opens. `"auto"` picks the selected option, or the list itself when a
+   * touch opened it. `"content"` picks the list itself and `"none"` leaves focus where it is. A CSS
+   * selector, an element or a function picks a specific element.
+   * @defaultValue "auto"
+   */
+  initialFocus?: SelectInitialFocus;
+  /**
+   * Where focus goes when the list closes while focus is inside it. `"trigger"` returns it to the
+   * trigger and `"none"` leaves it. A CSS selector, an element or a function picks a specific element.
+   * @defaultValue "trigger"
+   */
+  finalFocus?: SelectFinalFocus;
   /**
    * Gap between the trigger and the list, in pixels.
    * @defaultValue 6

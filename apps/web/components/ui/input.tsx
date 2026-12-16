@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  createInputController,
   Input as UiInput,
   InputClear as UiInputClear,
   InputGroup as UiInputGroup,
@@ -9,6 +10,8 @@ import { X } from "lucide-react";
 import type { ComponentProps } from "react";
 import { useMessages } from "@/lib/i18n";
 import { withClasses } from "@/lib/with-classes";
+
+export { createInputController };
 
 export type InputSize = "sm" | "md" | "lg";
 

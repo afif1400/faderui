@@ -226,8 +226,15 @@ export function NavigationMenuTrigger({
 
 export type NavigationMenuContentProps = Omit<
   ComponentProps<typeof UiNavigationMenuContent>,
-  "sideOffset"
+  "arrowPadding" | "sideOffset"
 > & {
+  /**
+   * Space to keep between the panel's corners and the `--arrow-offset` variable it sets, in pixels.
+   * There is no arrow part, so it only matters for an arrow you draw at that variable yourself. Inside a
+   * `NavigationMenuViewport`, set it on the viewport instead.
+   * @defaultValue 6
+   */
+  arrowPadding?: number;
   /**
    * Gap between the trigger and the panel, in pixels.
    * @defaultValue 8
@@ -275,8 +282,14 @@ export function NavigationMenuContent({
 
 export type NavigationMenuViewportProps = Omit<
   ComponentProps<typeof UiNavigationMenuViewport>,
-  "sideOffset"
+  "arrowPadding" | "sideOffset"
 > & {
+  /**
+   * Space to keep between the panel's corners and the `--arrow-offset` variable it sets, in pixels.
+   * There is no arrow part, so it only matters for an arrow you draw at that variable yourself.
+   * @defaultValue 6
+   */
+  arrowPadding?: number;
   /**
    * Gap between the trigger and the panel, in pixels.
    * @defaultValue 8
