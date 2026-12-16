@@ -275,7 +275,7 @@ export type AlertProps = Omit<ComponentProps<"div">, "children" | "role"> & {
   onOpenChange?: (open: boolean, details: ChangeDetails<AlertReason>) => void;
   /** Icon in place of the tone's own; `null` shows none. */
   icon?: ReactNode;
-  /** Play a soft dismiss sound as the alert closes. Default: false */
+  /** Play a soft dismiss sound when a person or an agent dismisses the alert; closing it with `open` is silent. Default: false */
   sound?: boolean;
   /** Localized label overrides. */
   labels?: Partial<typeof alertMessages>;
