@@ -32,11 +32,11 @@ export type {
   TimeInputValueChangeReason,
 };
 
-/** Default English accessible label overrides for `TimeInput` spinbutton segments. */
+/** The names `TimeInput` segments get in English. UI SDK builds them for the input's locale, so these are a reference for `labels`, not a fallback. */
 export const timeInputMessages = {
-  hour: "Hour",
-  minute: "Minute",
-  second: "Second",
+  hour: "hour",
+  minute: "minute",
+  second: "second",
   dayPeriod: "AM/PM",
 };
 
@@ -72,7 +72,7 @@ const TimeInputLabelsContext = createContext<TimeInputLabelsContextValue>(undefi
 export type TimeInputProps = Omit<ComponentProps<typeof UiTimeInput>, "size"> & {
   /** Control height and text density. Default: "md" */
   size?: TimeInputSize;
-  /** Localized accessible label overrides for hour, minute, second, and AM/PM segments. */
+  /** Accessible label overrides for the hour, minute, second, and AM/PM segments. A segment left out is named in the input's locale, like `hour` in English or `Stunde` in German. */
   labels?: Partial<typeof timeInputMessages>;
 };
 
@@ -121,7 +121,7 @@ export function TimeInput({
 }
 
 export type TimeInputSegmentProps = ComponentProps<typeof UiTimeInputSegment> & {
-  /** Localized accessible label overrides for this time segment. */
+  /** Accessible label overrides for this time segment, used in place of the ones on `TimeInput`. */
   labels?: Partial<typeof timeInputMessages>;
 };
 
