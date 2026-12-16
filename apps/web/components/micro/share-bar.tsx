@@ -135,7 +135,8 @@ const shareBarPrimitive = definePrimitive({
       on: {
         keydown: (event, { api, store }) => {
           const keyEvent = event as KeyboardEvent;
-          if (keyEvent.key === "Escape" && store.get().open) {
+          const { open, disabled } = store.get();
+          if (keyEvent.key === "Escape" && open && !disabled) {
             keyEvent.preventDefault();
             api.close(event);
           }
