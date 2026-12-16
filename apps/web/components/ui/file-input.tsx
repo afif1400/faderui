@@ -20,6 +20,7 @@ import { dismissSound } from "@/lib/sounds/dismiss";
 import { dropSound } from "@/lib/sounds/drop";
 import { errorSound } from "@/lib/sounds/error";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createFileInputController, formatFileSize, relativePath };
 export type {
@@ -102,7 +103,7 @@ export function FileInput({
           onReject?.(rejected, details);
           if (sound && rejected.length > 0) playError();
         }}
-        className={cn("flex w-full flex-col gap-3 data-[disabled]:opacity-50", className)}
+        className={withClasses(className, "flex w-full flex-col gap-3 data-[disabled]:opacity-50")}
       >
         {children}
       </UiFileInput>
@@ -119,7 +120,8 @@ export function FileInputDropzone({ className, children, ...props }: FileInputDr
   return (
     <UiFileInputDropzone
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border-strong bg-surface-2/60 px-5 py-7 text-center",
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-foreground/35 hover:bg-surface-2",
@@ -128,7 +130,6 @@ export function FileInputDropzone({ className, children, ...props }: FileInputDr
         "data-[drag-reject]:border-destructive data-[drag-reject]:bg-destructive/10",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-45",
         "motion-reduce:transition-none motion-reduce:data-[drag-accept]:scale-100",
-        className,
       )}
     >
       {children ?? (
@@ -186,7 +187,8 @@ export function FileInputTrigger({
   return (
     <UiFileInputTrigger
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex shrink-0 cursor-pointer select-none items-center justify-center border font-medium whitespace-nowrap",
         "transition-[background-color,border-color,color,box-shadow,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "active:scale-(--press-scale) motion-reduce:transition-none motion-reduce:active:scale-100",
@@ -194,7 +196,6 @@ export function FileInputTrigger({
         "disabled:pointer-events-none disabled:opacity-45 data-[disabled]:pointer-events-none data-[disabled]:opacity-45",
         TRIGGER_VARIANT_CLASSES[variant],
         TRIGGER_SIZE_CLASSES[size],
-        className,
       )}
     >
       {children ?? t("browseFiles")}
@@ -218,7 +219,7 @@ export function FileInputList({
       {...props}
       aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : t("fileListLabel"))}
       aria-labelledby={ariaLabelledBy}
-      className={cn("flex flex-col gap-2 empty:hidden", className)}
+      className={withClasses(className, "flex flex-col gap-2 empty:hidden")}
     />
   );
 }
@@ -230,12 +231,12 @@ export function FileInputItem({ className, children, ...props }: FileInputItemPr
   return (
     <UiFileInputItem
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "flex items-center gap-3 rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground shadow-xs",
         "transition-colors duration-150 ease-[var(--ease-fader-out)] hover:border-border-strong",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[disabled]:opacity-50 motion-reduce:transition-none",
-        className,
       )}
     >
       {(state) => (
@@ -278,14 +279,14 @@ export function FileInputItemRemove({
     <UiFileInputItemRemove
       {...props}
       aria-label={ariaLabel ?? (fileName ? t("removeFile", { name: fileName }) : undefined)}
-      className={cn(
+      className={withClasses(
+        className,
         "ml-auto inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground",
         "transition-[background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale)",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "disabled:pointer-events-none disabled:opacity-40 data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
         "motion-reduce:transition-none motion-reduce:active:scale-100",
-        className,
       )}
     >
       {children ?? <X aria-hidden="true" className="size-3.5" />}
