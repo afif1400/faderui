@@ -34,4 +34,16 @@ describe("Separator", () => {
     expect(decorative?.getAttribute("aria-orientation")).toBeNull();
     expect(decorative?.getAttribute("tabindex")).toBeNull();
   });
+
+  test("takes className as a string or as a function of its state", () => {
+    const { container } = render(
+      <div>
+        <Separator className="from-string" />
+        <Separator orientation="vertical" className={(state) => `from-function-${state.orientation}`} />
+      </div>,
+    );
+
+    expect(container.querySelector(".from-string")?.className).toContain("shrink-0");
+    expect(container.querySelector(".from-function-vertical")?.className).toContain("shrink-0");
+  });
 });
