@@ -95,4 +95,21 @@ describe("MarqueeStrip", () => {
       expect(root.hasAttribute("data-paused")).toBe(true);
       expect(pausedChanges).toEqual([true, false, true]);
     }));
+
+  test("a speed of 0 keeps the strip still", () =>
+    withReducedMotion(false, async () => {
+      const positionAfterAWhile = async (speed: number) => {
+        const { container } = render(<MarqueeStrip speed={speed}>{items}</MarqueeStrip>);
+        const track = container.querySelector("[data-marquee-viewport]")?.firstElementChild as HTMLElement;
+        const at = () => track.style.transform;
+        await act(() => new Promise((resolve) => setTimeout(resolve, 60)));
+        const before = at();
+        await act(() => new Promise((resolve) => setTimeout(resolve, 60)));
+        const moved = at() !== before;
+        cleanup();
+        return moved;
+      };
+      expect(await positionAfterAWhile(40)).toBe(true);
+      expect(await positionAfterAWhile(0)).toBe(false);
+    }));
 });
