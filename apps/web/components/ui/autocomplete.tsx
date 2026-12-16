@@ -68,7 +68,7 @@ import {
   useLayerBridge,
   usePanelMotion,
 } from "@/lib/ui-sdk-popup";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createAutocompleteController };
 export type {
@@ -215,7 +215,7 @@ export function AutocompleteLabel({ className, ...props }: AutocompleteLabelProp
   return (
     <UiAutocompleteLabel
       {...props}
-      className={cn("mb-1.5 block text-sm font-medium text-foreground", className)}
+      className={withClasses(className, "mb-1.5 block text-sm font-medium text-foreground")}
     />
   );
 }
@@ -241,7 +241,8 @@ export function AutocompleteInput({
         ctx?.setGlide(false);
         onKeyDown?.(event);
       }}
-      className={cn(
+      className={withClasses(
+        className,
         "w-full min-w-0 border border-border bg-card text-foreground shadow-xs outline-none",
         "placeholder:text-muted-foreground/75",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
@@ -250,7 +251,6 @@ export function AutocompleteInput({
         "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",
         "data-[readonly]:bg-surface-2/60",
         INPUT_SIZE_CLASSES[size],
-        className,
       )}
     />
   );
@@ -276,13 +276,13 @@ export function AutocompleteTrigger({
     <UiAutocompleteTrigger
       {...props}
       aria-label={ariaLabel ?? t("toggle")}
-      className={cn(
+      className={withClasses(
+        className,
         "group/trigger inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs outline-none",
         "transition-[border-color,background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
-        className,
       )}
     >
       {(state) =>
@@ -323,13 +323,13 @@ export function AutocompleteClear({
     <UiAutocompleteClear
       {...props}
       aria-label={ariaLabel ?? t("clear")}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none",
         "transition-[color,background-color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
-        className,
       )}
     >
       {children ?? <X className="size-3.5" aria-hidden="true" />}
@@ -337,7 +337,13 @@ export function AutocompleteClear({
   );
 }
 
-export type AutocompleteContentProps = ComponentProps<typeof UiAutocompleteContent>;
+export type AutocompleteContentProps = Omit<ComponentProps<typeof UiAutocompleteContent>, "sideOffset"> & {
+  /**
+   * Gap between the field and the suggestions, in pixels.
+   * @defaultValue 6
+   */
+  sideOffset?: number;
+};
 
 /** Positioned popup surface holding filtered suggestions with spring entrance and exit motion. */
 export function AutocompleteContent({
@@ -361,11 +367,11 @@ export function AutocompleteContent({
         if (event.pointerType !== "touch") ctx?.setGlide(true);
         onPointerMove?.(event);
       }}
-      className={cn(
+      className={withClasses(
+        className,
         POPUP_MOTION_CLASS,
         "z-50 min-w-(--anchor-width) max-h-(--available-height) overflow-y-auto overscroll-contain rounded-2xl border border-border bg-popover p-1.5 text-popover-foreground shadow-[0_12px_32px_-12px_rgb(0_0_0/0.2)] outline-none",
         "data-[presentation=sheet]:w-full data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:border-b-0",
-        className,
       )}
     >
       {(state) => (
@@ -424,9 +430,9 @@ export function AutocompleteList({ className, children, ...props }: Autocomplete
   return (
     <UiAutocompleteList
       {...props}
-      className={cn(
-        "flex flex-col outline-none transition-opacity duration-150 ease-[var(--ease-fader-out)] aria-busy:opacity-60",
+      className={withClasses(
         className,
+        "flex flex-col outline-none transition-opacity duration-150 ease-[var(--ease-fader-out)] aria-busy:opacity-60",
       )}
     >
       {children ?? ((state) => renderDataItems(state.items))}
@@ -445,14 +451,14 @@ export function AutocompleteItem({ className, children, ...props }: Autocomplete
     <UiAutocompleteItem
       {...props}
       data-menu-row=""
-      className={cn(
+      className={withClasses(
+        className,
         ROW_CLASS,
         "relative isolate flex cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground outline-none",
         "in-data-[has-icons]:not-data-[has-icon]:ps-8",
         "in-data-[modality=keyboard]:data-[highlighted]:ring-2 in-data-[modality=keyboard]:data-[highlighted]:ring-ring/40",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
         !listMotion && "data-[highlighted]:bg-surface-2",
-        className,
       )}
     >
       {(state) => (
@@ -479,9 +485,9 @@ export function AutocompleteItemText({ className, ...props }: AutocompleteItemTe
   return (
     <UiAutocompleteItemText
       {...props}
-      className={cn(
-        "truncate [&_mark]:rounded-xs [&_mark]:bg-fader-accent/15 [&_mark]:px-0.5 [&_mark]:font-medium [&_mark]:text-foreground",
+      className={withClasses(
         className,
+        "truncate [&_mark]:rounded-xs [&_mark]:bg-fader-accent/15 [&_mark]:px-0.5 [&_mark]:font-medium [&_mark]:text-foreground",
       )}
     />
   );
@@ -494,9 +500,9 @@ export function AutocompleteItemIcon({ className, ...props }: AutocompleteItemIc
   return (
     <UiAutocompleteItemIcon
       {...props}
-      className={cn(
-        "inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground data-[mirror]:rtl:-scale-x-100 [&_svg]:size-4",
+      className={withClasses(
         className,
+        "inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground data-[mirror]:rtl:-scale-x-100 [&_svg]:size-4",
       )}
     />
   );
@@ -506,7 +512,7 @@ export type AutocompleteGroupProps = ComponentProps<typeof UiAutocompleteGroup>;
 
 /** Groups related `AutocompleteItem` rows under an `AutocompleteGroupLabel`. */
 export function AutocompleteGroup({ className, ...props }: AutocompleteGroupProps) {
-  return <UiAutocompleteGroup {...props} className={cn("py-0.5", className)} />;
+  return <UiAutocompleteGroup {...props} className={withClasses(className, "py-0.5")} />;
 }
 
 export type AutocompleteGroupLabelProps = ComponentProps<typeof UiAutocompleteGroupLabel>;
@@ -516,9 +522,9 @@ export function AutocompleteGroupLabel({ className, ...props }: AutocompleteGrou
   return (
     <UiAutocompleteGroupLabel
       {...props}
-      className={cn(
-        "px-2.5 py-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase",
+      className={withClasses(
         className,
+        "px-2.5 py-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase",
       )}
     />
   );
@@ -528,7 +534,7 @@ export type AutocompleteSeparatorProps = ComponentProps<typeof UiAutocompleteSep
 
 /** Divider line between suggestion groups. */
 export function AutocompleteSeparator({ className, ...props }: AutocompleteSeparatorProps) {
-  return <UiAutocompleteSeparator {...props} className={cn("my-1 h-px bg-border", className)} />;
+  return <UiAutocompleteSeparator {...props} className={withClasses(className, "my-1 h-px bg-border")} />;
 }
 
 export type AutocompleteEmptyProps = ComponentProps<typeof UiAutocompleteEmpty> & {
@@ -549,9 +555,9 @@ export function AutocompleteEmpty({
   return (
     <UiAutocompleteEmpty
       {...props}
-      className={cn(
-        "px-2.5 py-3 text-center text-xs text-muted-foreground empty:h-0 empty:overflow-hidden empty:p-0",
+      className={withClasses(
         className,
+        "px-2.5 py-3 text-center text-xs text-muted-foreground empty:h-0 empty:overflow-hidden empty:p-0",
       )}
     >
       {children ?? t("empty")}
@@ -573,11 +579,11 @@ export function AutocompleteStatus({
   return (
     <UiAutocompleteStatus
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         visuallyHidden
           ? "sr-only"
           : "px-2.5 py-1 text-xs text-muted-foreground empty:h-0 empty:overflow-hidden empty:p-0",
-        className,
       )}
     />
   );
@@ -590,13 +596,13 @@ export function AutocompleteArrow({ className, ...props }: AutocompleteArrowProp
   return (
     <UiAutocompleteArrow
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "pointer-events-none size-2.5 rotate-45 border border-border bg-popover",
         "data-[side=bottom]:-top-[5px] data-[side=bottom]:border-r-0 data-[side=bottom]:border-b-0",
         "data-[side=top]:-bottom-[5px] data-[side=top]:border-t-0 data-[side=top]:border-l-0",
         "data-[side=left]:-right-[5px] data-[side=left]:border-b-0 data-[side=left]:border-l-0",
         "data-[side=right]:-left-[5px] data-[side=right]:border-t-0 data-[side=right]:border-r-0",
-        className,
       )}
     />
   );
