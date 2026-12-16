@@ -248,6 +248,8 @@ export function SortableList<TItem extends { id: string } = SortableListItemData
 
   const dragSessionRef = useRef<DragSession | null>(null);
   const preGrabOrderRef = useRef<TItem[] | null>(null);
+  // The last keyboard or step-button move, until the list on the page shows it.
+  const askedMoveRef = useRef<{ id: string; from: number } | null>(null);
   const itemsRef = useRef<TItem[]>(currentItems);
   itemsRef.current = currentItems;
 
@@ -288,24 +290,33 @@ export function SortableList<TItem extends { id: string } = SortableListItemData
   );
 
   const stepItem = useCallback(
-    (id: string, delta: number, announceMove = true) => {
+    (id: string, delta: number) => {
       if (disabled) return;
       const list = itemsRef.current;
       const from = list.findIndex((entry) => entry.id === id);
       const to = Math.max(0, Math.min(list.length - 1, from + delta));
       if (from === -1 || from === to) return;
-      const item = list[from];
-      if (!item) return;
       const next = moveArrayItem(list, from, to);
+      askedMoveRef.current = { id, from };
       commitItems(next);
       if (sound) playTick({ pitch: delta < 0 ? 1.08 : 0.94 });
-      if (announceMove) {
-        const label = resolveLabel(item, to);
-        setAnnouncement(`${label} ${t("movedTo")} ${to + 1} ${t("of")} ${next.length}.`);
-      }
     },
-    [disabled, commitItems, sound, playTick, resolveLabel, t],
+    [disabled, commitItems, sound, playTick],
   );
+
+  // Announced from the order on the page, not from the request: a controlled
+  // list can refuse a move, make it later, or put the item somewhere else.
+  useEffect(() => {
+    const move = askedMoveRef.current;
+    if (!move) return;
+    const index = currentItems.findIndex((entry) => entry.id === move.id);
+    const item = currentItems[index];
+    if (!item || index === move.from) return;
+    askedMoveRef.current = null;
+    setAnnouncement(
+      `${resolveLabel(item, index)} ${t("movedTo")} ${index + 1} ${t("of")} ${currentItems.length}.`,
+    );
+  }, [currentItems, resolveLabel, t]);
 
   useEffect(() => {
     return () => {
@@ -324,6 +335,7 @@ export function SortableList<TItem extends { id: string } = SortableListItemData
     dragSessionRef.current?.cleanup();
     setGrabbedId(null);
     preGrabOrderRef.current = null;
+    askedMoveRef.current = null;
 
     const pointerId = event.pointerId;
 
@@ -450,10 +462,12 @@ export function SortableList<TItem extends { id: string } = SortableListItemData
     if (isGrabbed) {
       if (event.key === "Escape") {
         event.preventDefault();
-        if (preGrabOrderRef.current) {
-          commitItems(preGrabOrderRef.current);
+        const before = preGrabOrderRef.current;
+        if (before?.some((entry, position) => entry.id !== currentItems[position]?.id)) {
+          commitItems(before);
         }
         preGrabOrderRef.current = null;
+        askedMoveRef.current = null;
         setGrabbedId(null);
         if (sound) playTick({ pitch: 0.86 });
         setAnnouncement(t("cancelled"));
