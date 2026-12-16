@@ -5,9 +5,11 @@ import { axe } from "jest-axe";
 import {
   ColorPicker,
   ColorPickerArea,
+  ColorPickerAreaCanvas,
   ColorPickerAreaThumb,
   ColorPickerChannelInput,
   ColorPickerContent,
+  ColorPickerEyeDropper,
   ColorPickerInput,
   ColorPickerPopover,
   ColorPickerSlider,
@@ -17,6 +19,7 @@ import {
   ColorPickerSwatchItem,
   ColorPickerTrigger,
 } from "@/components/ui/color-picker";
+import { Field, FieldLabel } from "@/components/ui/field";
 
 afterEach(cleanup);
 
@@ -118,5 +121,110 @@ describe("ColorPicker", () => {
       }),
     );
     expect(refused.ok).toBe(false);
+  });
+
+  test("passes a function className to every part", () => {
+    render(
+      <ColorPicker aria-label="Brand" defaultValue="#0ea5e9" className={() => "fn-root"}>
+        <ColorPickerArea className={() => "fn-area"}>
+          <ColorPickerAreaCanvas className={() => "fn-canvas"} />
+          <ColorPickerAreaThumb className={() => "fn-area-thumb"} />
+        </ColorPickerArea>
+        <ColorPickerSlider className={() => "fn-slider"}>
+          <ColorPickerSliderThumb className={() => "fn-slider-thumb"} />
+        </ColorPickerSlider>
+        <ColorPickerSwatch className={() => "fn-swatch"} />
+        <ColorPickerInput className={() => "fn-input"} />
+        <ColorPickerChannelInput className={() => "fn-channel"} />
+        <ColorPickerSwatches className={() => "fn-swatches"}>
+          <ColorPickerSwatchItem value="#ef4444" className={() => "fn-swatch-item"} />
+        </ColorPickerSwatches>
+        <ColorPickerEyeDropper className={() => "fn-eye-dropper"} />
+      </ColorPicker>,
+    );
+
+    const parts = [
+      "root", "area", "canvas", "area-thumb", "slider", "slider-thumb", "swatch", "input",
+      "channel", "swatches", "swatch-item", "eye-dropper",
+    ];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
+  });
+
+  test("passes a function style to the parts that set their own styles", () => {
+    const { container } = render(
+      <ColorPicker aria-label="Brand" defaultValue="#0ea5e9">
+        <ColorPickerArea style={() => ({ outlineWidth: "7px" })}>
+          <ColorPickerAreaThumb style={() => ({ outlineWidth: "7px" })} />
+        </ColorPickerArea>
+        <ColorPickerSlider style={(state) => ({ outlineWidth: state.channel === "hue" ? "7px" : "0px" })}>
+          <ColorPickerSliderThumb style={() => ({ outlineWidth: "7px" })} />
+        </ColorPickerSlider>
+        <ColorPickerSwatch style={() => ({ outlineWidth: "7px" })} />
+        <ColorPickerSwatches>
+          <ColorPickerSwatchItem value="#ef4444" style={() => ({ outlineWidth: "7px" })} />
+        </ColorPickerSwatches>
+      </ColorPicker>,
+    );
+
+    for (const slot of ["area", "area-thumb", "slider", "slider-thumb", "swatch", "swatch-item"]) {
+      const part = container.querySelector<HTMLElement>(`[data-slot="color-picker-${slot}"]`);
+      expect([slot, part?.style.outlineWidth]).toEqual([slot, "7px"]);
+    }
+    // The part's own styles stay.
+    expect(
+      container.querySelector<HTMLElement>('[data-slot="color-picker-area-thumb"]')?.style.backgroundColor,
+    ).toBe("var(--color-picker-color)");
+  });
+
+  test("names the default channel input after the space's own channel", () => {
+    const { getByRole } = render(
+      <div>
+        <ColorPicker aria-label="RGB" space="srgb" defaultValue="#0ea5e9">
+          <ColorPickerChannelInput />
+        </ColorPicker>
+        <ColorPicker aria-label="HSV" defaultValue="#0ea5e9">
+          <ColorPickerChannelInput />
+        </ColorPicker>
+      </div>,
+    );
+
+    const blue = getByRole("group", { name: "RGB" }).querySelector("input[data-channel]");
+    expect(blue?.getAttribute("aria-label")).toBe("Blue");
+    expect((blue as HTMLInputElement).value).toBe("233");
+    const hue = getByRole("group", { name: "HSV" }).querySelector("input[data-channel]");
+    expect(hue?.getAttribute("aria-label")).toBe("Hue");
+  });
+
+  test("disables the trigger with the picker or its field", () => {
+    const picker = (
+      <ColorPickerPopover>
+        <ColorPickerTrigger />
+        <ColorPickerContent>
+          <ColorPickerInput />
+        </ColorPickerContent>
+      </ColorPickerPopover>
+    );
+    const { getAllByRole, queryByRole } = render(
+      <div>
+        <ColorPicker aria-label="Locked" defaultValue="#0ea5e9" disabled>
+          {picker}
+        </ColorPicker>
+        <Field disabled>
+          <FieldLabel>Brand</FieldLabel>
+          <ColorPicker defaultValue="#0ea5e9">{picker}</ColorPicker>
+        </Field>
+        <ColorPicker aria-label="Open" defaultValue="#0ea5e9">
+          {picker}
+        </ColorPicker>
+      </div>,
+    );
+
+    const triggers = getAllByRole("button", { name: "Choose color" }) as HTMLButtonElement[];
+    expect(triggers.map((trigger) => trigger.disabled)).toEqual([true, true, false]);
+    fireEvent.click(triggers[0] as HTMLButtonElement);
+    fireEvent.click(triggers[1] as HTMLButtonElement);
+    expect(queryByRole("dialog")).toBeNull();
+    fireEvent.click(triggers[2] as HTMLButtonElement);
+    expect(queryByRole("dialog")).toBeTruthy();
   });
 });
