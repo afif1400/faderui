@@ -443,6 +443,7 @@ function usePageView(agent: Agent | (() => Agent), within: AgentPermissionsProps
   const [view, setView] = useState<PageView | null>(null);
   const latest = useRef({ agent, within });
   latest.current = { agent, within };
+  const readAgain = useRef(() => {});
   // An inline function is new on every render; only a different bridge starts over.
   const bridge = typeof agent === "function" ? null : agent;
 
@@ -466,6 +467,7 @@ function usePageView(agent: Agent | (() => Agent), within: AgentPermissionsProps
     };
     // After this commit's other effects, so controls mounted with the panel are there.
     schedule(0);
+    readAgain.current = () => schedule();
     const stop = current.subscribe(() => schedule());
     const observer = new MutationObserver(() => schedule());
     observer.observe(document.body, {
@@ -475,11 +477,15 @@ function usePageView(agent: Agent | (() => Agent), within: AgentPermissionsProps
       attributeFilter: ["aria-label", "data-agent-confirm", "data-agent-hidden", "hidden"],
     });
     return () => {
+      readAgain.current = () => {};
       clearTimeout(timer);
       stop();
       observer.disconnect();
     };
   }, [bridge]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: another area has to be read again
+  useEffect(() => readAgain.current(), [within]);
 
   return view;
 }

@@ -629,6 +629,40 @@ describe("AgentPermissions", () => {
     );
   });
 
+  test("lists another area as soon as `within` changes", async () => {
+    const agent = createAgent();
+    const areas = document.body.appendChild(document.createElement("div"));
+    const controls = render(
+      <>
+        <div id="first">
+          <Switch aria-label="First" />
+        </div>
+        <div id="second">
+          <Switch aria-label="Second" />
+        </div>
+      </>,
+      { container: areas },
+    );
+    const area = (id: string) => controls.container.querySelector(`#${id}`);
+    const { findByRole, queryAllByRole, rerender } = render(<AgentPermissions agent={agent} within={area("first")} />);
+    const row = (name: string) => ({ name: `Agent access to ${name}` });
+    await findByRole("radiogroup", row("First"));
+    expect(queryAllByRole("radiogroup", row("Second")).length).toBe(0);
+
+    // Drawing the rows brings one more read. Past it nothing on the page changes but the prop.
+    const quiet = () => new Promise((resolve) => setTimeout(resolve, 450));
+    await quiet();
+    rerender(<AgentPermissions agent={agent} within={area("second")} />);
+    await findByRole("radiogroup", row("Second"));
+    await waitFor(() => expect(queryAllByRole("radiogroup", row("First")).length).toBe(0));
+    await quiet();
+    rerender(<AgentPermissions agent={agent} within={() => area("first")} />);
+    await findByRole("radiogroup", row("First"));
+    await quiet();
+    rerender(<AgentPermissions agent={agent} />);
+    await findByRole("radiogroup", row("Second"));
+  });
+
   test("a controlled policy changes only through its owner", async () => {
     const { pick, changes, chosen } = setup({ policy: { default: "ask", rules: {} } });
     await pick("Auto deploy", "Deny");
