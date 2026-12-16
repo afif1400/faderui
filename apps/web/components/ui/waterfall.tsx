@@ -102,7 +102,7 @@ export type WaterfallProps = Omit<
 > & {
   /** The spans, each with a `value`, a `label`, a `start`, a `duration` and the spans it started as `children`. */
   items: WaterfallData;
-  /** Number of grid columns aligned across header and span rows (2 for Span + Timeline, 3 to include a metric cell). Default: 2 */
+  /** Number of grid columns aligned across header and span rows (2 for Span + Timeline, 3 to include a metric cell). Rows made from `items` alone leave the metric column empty, so compose the rows with `WaterfallCell` to fill it. Default: 2 */
   columns?: WaterfallColumns;
   /** Play subtle tactile audio when selecting or expanding spans. Default: false */
   sound?: boolean;
@@ -221,7 +221,8 @@ export function Waterfall({
                 {item.children?.length ? <WaterfallIndicator /> : null}
                 <span className="truncate">{item.label}</span>
               </WaterfallRowHeader>
-              <WaterfallBar />
+              {/* These rows have no metric cell, so place the bar in the timeline column by hand. */}
+              <WaterfallBar className={columns === 3 ? "col-start-3" : undefined} />
             </WaterfallRow>
           ))}
       </UiWaterfall>

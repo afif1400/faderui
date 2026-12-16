@@ -502,7 +502,7 @@ export type StreamingTextProps = Omit<ComponentProps<"div">, "children"> & {
   unit?: StreamingUnit;
   /** Per-token entrance animation (`"blur"`, `"fade"`, or `"none"`). Default: "blur" */
   effect?: StreamingEffect;
-  /** Base delay between revealed units in milliseconds (scaled by Speed fader). Default: 36 */
+  /** Base delay between revealed units in milliseconds (scaled by Speed fader). The delay never goes below 8 ms, so use `instant` to show the text at once. Default: 36 */
   intervalMs?: number;
   /** Render the full text immediately without progressive reveal. Default: false */
   instant?: boolean;
@@ -512,7 +512,7 @@ export type StreamingTextProps = Omit<ComponentProps<"div">, "children"> & {
   cursor?: StreamingCursor;
   /** Show optional inline progress hairline and pause/resume, skip, and replay controls. Default: false */
   showControls?: boolean;
-  /** Callback invoked when the full text has finished revealing. */
+  /** Callback invoked when the full text has finished revealing. Runs again after a replay, and each time the reveal catches up with `text` that has grown. */
   onComplete?: () => void;
   /** Play subtle confirm audio cue on completion and tick on controls. Default: false */
   sound?: boolean;

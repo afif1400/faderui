@@ -124,4 +124,38 @@ describe("Stepper", () => {
     fireEvent.click(second as HTMLElement);
     expect(picked).toEqual([0, 1]);
   });
+
+  test("linear mode keeps an agent from completing a step it has not gone to", async () => {
+    const agent = createAgent();
+    const { container } = render(
+      <Stepper
+        aria-label="Linear steps"
+        steps={[...STEPS, { id: "verify", title: "Verify" }]}
+        linear
+      />,
+    );
+    const items = container.querySelectorAll('[data-slot="stepper-item"]');
+    const entry = agent.snapshot().find((candidate) => candidate.component === "stepper");
+    if (!entry) throw new Error("Expected a stepper entry");
+    const run = async (action: string, ...args: string[]) =>
+      (await act(() => agent.act({ steps: [{ ref: entry.ref, action, args }] }))).ok;
+
+    // Completing a step ahead would unlock the one after it.
+    expect(await run("complete", "config")).toBe(false);
+    expect(await run("complete", "deploy")).toBe(false);
+    expect(await run("goTo", "deploy")).toBe(false);
+    expect(await run("goTo", "verify")).toBe(false);
+
+    // Going to a step first works, and so does completing an earlier one.
+    expect(await run("goTo", "config")).toBe(true);
+    expect(await run("complete", "config")).toBe(true);
+    expect(await run("complete", "source")).toBe(true);
+    expect(await run("goTo", "deploy")).toBe(true);
+    expect(Array.from(items, (item) => item.getAttribute("data-status"))).toEqual([
+      "completed",
+      "completed",
+      "current",
+      "upcoming",
+    ]);
+  });
 });
