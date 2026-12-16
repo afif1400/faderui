@@ -66,5 +66,9 @@ export const stepper = lazyPreview("components/stepper", () => import("./stepper
 export const inlineEdit = lazyPreview("components/inline-edit", () => import("./inline-edit.preview").then((m) => m.InlineEditPreview));
 export const floatingDock = lazyPreview("components/floating-dock", () => import("./floating-dock.preview").then((m) => m.FloatingDockPreview));
 export const notificationStack = lazyPreview("components/notification-stack", () => import("./notification-stack.preview").then((m) => m.NotificationStackPreview));
+export const skeleton = lazyPreview("components/skeleton", () => import("./skeleton.preview").then((m) => m.SkeletonPreview));
+export const spinner = lazyPreview("components/spinner", () => import("./spinner.preview").then((m) => m.SpinnerPreview));
+export const statCard = lazyPreview("components/stat-card", () => import("./stat-card.preview").then((m) => m.StatCardPreview));
+export const expandableCard = lazyPreview("components/expandable-card", () => import("./expandable-card.preview").then((m) => m.ExpandableCardPreview));
 export const agentCursor = lazyPreview("components/agent-cursor", () => import("./agent-cursor.preview").then((m) => m.AgentCursorPreview));
 export const agentStatusBar = lazyPreview("components/agent-status-bar", () => import("./agent-status-bar.preview").then((m) => m.AgentStatusBarPreview));

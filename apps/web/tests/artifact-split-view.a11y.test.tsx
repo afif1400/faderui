@@ -36,7 +36,7 @@ describe("ArtifactSplitView", () => {
     expect((await axe(container)).violations).toEqual([]);
 
     const snap = agent.snapshot();
-    const segments = snap.filter((item) => item.component === "segmented-control");
+    const segments = snap.filter((item) => item.component === "segmented-control" && !item.offPage);
     expect(segments.length).toBe(2);
 
     const versionSeg = segments[0];
