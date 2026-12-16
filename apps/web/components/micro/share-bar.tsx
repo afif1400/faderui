@@ -198,7 +198,7 @@ export type ShareBarProps = ComponentProps<"div"> & {
   open?: boolean;
   /** Initial uncontrolled expanded state. Default: false */
   defaultOpen?: boolean;
-  /** Duration in milliseconds before the copied state resets. Default: 1600 */
+  /** Duration in milliseconds before the copied state resets; 0 keeps it. Default: 1600 */
   resetMs?: number;
   /** Disables opening, closing, and copying actions. Default: false */
   disabled?: boolean;

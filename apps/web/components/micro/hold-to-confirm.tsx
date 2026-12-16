@@ -222,7 +222,7 @@ export type HoldToConfirmVariant = "destructive" | "primary" | "outline";
 export type HoldToConfirmProps = Omit<ComponentProps<"button">, "onChange"> & {
   /** Hold duration in milliseconds required before confirmation fires. Default: 1000 */
   durationMs?: number;
-  /** Duration in milliseconds before confirmed feedback resets. Default: 1800 */
+  /** Duration in milliseconds before confirmed feedback resets; 0 keeps it. Default: 1800 */
   resetMs?: number;
   /** Visual emphasis of the button. Default: "destructive" */
   variant?: HoldToConfirmVariant;

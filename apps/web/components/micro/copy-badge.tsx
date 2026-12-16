@@ -109,7 +109,7 @@ export type CopyBadgeProps = Omit<ComponentProps<"button">, "value" | "onCopy"> 
   value: string;
   /** Optional display label rendered inside the chip instead of `value`. */
   label?: string;
-  /** Duration in milliseconds before the checkmark resets to the copy icon. Default: 1500 */
+  /** Duration in milliseconds before the checkmark resets to the copy icon; 0 keeps it. Default: 1500 */
   resetMs?: number;
   /** Surface style of the inline chip. Default: "subtle" */
   variant?: CopyBadgeVariant;
