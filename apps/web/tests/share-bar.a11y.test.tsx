@@ -64,4 +64,33 @@ describe("ShareBar", () => {
     );
     expect(refused.ok).toBe(false);
   });
+
+  test("Escape while open and disabled leaves the bar open without an error", () => {
+    const errors: unknown[] = [];
+    const onError = (event: ErrorEvent) => {
+      event.preventDefault();
+      errors.push(event.error);
+    };
+    window.addEventListener("error", onError);
+    const changes: boolean[] = [];
+    const bar = (disabled: boolean) => (
+      <ShareBar url="https://example.com" defaultOpen disabled={disabled} onOpenChange={(open) => changes.push(open)} />
+    );
+
+    try {
+      const { getByRole, rerender } = render(bar(true));
+      const email = getByRole("link", { name: "Share via email" });
+      // A key the bar does not act on keeps its default.
+      expect(fireEvent.keyDown(email, { key: "Escape" })).toBe(true);
+      expect(errors).toEqual([]);
+      expect(changes).toEqual([]);
+      expect(getByRole("button", { name: "Close share actions" })).toBeDefined();
+
+      rerender(bar(false));
+      fireEvent.keyDown(email, { key: "Escape" });
+      expect(changes).toEqual([false]);
+    } finally {
+      window.removeEventListener("error", onError);
+    }
+  });
 });

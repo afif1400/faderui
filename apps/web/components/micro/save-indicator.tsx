@@ -28,7 +28,7 @@ const CONTAINER_STATE_CLASSES: Record<SaveIndicatorStatus, string> = {
 export type SaveIndicatorProps = Omit<ComponentProps<"output">, "children"> & {
   /** Current auto-save persistence state displayed by the pill. */
   status: SaveIndicatorStatus;
-  /** Pill height and text scale. Default: "md" */
+  /** Pill height and side padding; the text size stays the same. Default: "md" */
   size?: SaveIndicatorSize;
   /** Localized text overrides for each auto-save state. */
   labels?: Partial<typeof saveIndicatorMessages>;

@@ -115,7 +115,7 @@ export type CopyBadgeProps = Omit<ComponentProps<"button">, "value" | "onCopy"> 
   variant?: CopyBadgeVariant;
   /** Play the synthesized confirm chime when copied. Default: false */
   sound?: boolean;
-  /** Callback invoked with the copied value after activation. */
+  /** Callback invoked with `value` after every activation, also when the browser refuses clipboard access. */
   onCopy?: (value: string) => void;
   /** Localized accessible label overrides. */
   labels?: Partial<typeof copyBadgeMessages>;

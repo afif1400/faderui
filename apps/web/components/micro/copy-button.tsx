@@ -115,7 +115,7 @@ export type CopyButtonProps = Omit<ComponentProps<"button">, "value" | "onCopy">
   size?: CopyButtonSize;
   /** Play the synthesized confirm chime when text is copied. Default: false */
   sound?: boolean;
-  /** Callback invoked with the copied string after activation. */
+  /** Callback invoked with `value` after every activation, also when the browser refuses clipboard access. */
   onCopy?: (value: string) => void;
   /** Localized accessible label overrides. */
   labels?: Partial<typeof copyButtonMessages>;

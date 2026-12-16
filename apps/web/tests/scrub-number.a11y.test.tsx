@@ -102,4 +102,95 @@ describe("ScrubNumber", () => {
     fireEvent.focusOut(field);
     expect(field.hasAttribute("data-pressed")).toBe(false);
   });
+
+  test("min and max hold when they have more decimals than the fine step", async () => {
+    const agent = createAgent();
+    const cases = [
+      { label: "Percent", min: undefined, max: 99.99, defaultValue: 50, step: 1, start: "50" },
+      { label: "Low", min: 0.24, max: 2, defaultValue: undefined, step: 1, start: "0.24" },
+      { label: "Quarter", min: 0.25, max: 1.25, defaultValue: undefined, step: 1, start: "0.25" },
+      { label: "Wide", min: 0, max: 255.75, defaultValue: undefined, step: 5, start: "0" },
+      { label: "Third", min: 0, max: 33.33, defaultValue: 10, step: 1, start: "10" },
+    ];
+    const { getByRole } = render(
+      <div>
+        {cases.map(({ start, ...props }) => (
+          <ScrubNumber key={props.label} {...props} />
+        ))}
+        <ScrubNumber label="Above" max={99.99} value={120} />
+      </div>,
+    );
+
+    for (const { label, min, max, start } of cases) {
+      const field = getByRole("spinbutton", { name: label });
+      expect([label, field.getAttribute("aria-valuenow")]).toEqual([label, start]);
+
+      fireEvent.keyDown(field, { key: "End" });
+      expect([label, field.getAttribute("aria-valuenow")]).toEqual([label, String(max)]);
+      // The number a person sees and hears is the bound, not a rounded one.
+      expect(field.getAttribute("aria-valuetext")).toBe(String(max));
+      fireEvent.keyDown(field, { key: "ArrowUp" });
+      expect(field.getAttribute("aria-valuenow")).toBe(String(max));
+      // A bound off the grid is not a dead end.
+      fireEvent.keyDown(field, { key: "ArrowDown", altKey: true });
+      expect(Number(field.getAttribute("aria-valuenow"))).toBeLessThan(max);
+
+      const toMax = await act(() => agent.act({ steps: [{ ref: label, action: "setValue", args: [max] }] }));
+      expect([label, toMax.ok]).toEqual([label, true]);
+      expect(field.getAttribute("aria-valuenow")).toBe(String(max));
+
+      if (min === undefined) continue;
+      fireEvent.keyDown(field, { key: "Home" });
+      expect(field.getAttribute("aria-valuenow")).toBe(String(min));
+      expect(field.getAttribute("aria-valuetext")).toBe(String(min));
+      const toMin = await act(() => agent.act({ steps: [{ ref: label, action: "setValue", args: [min] }] }));
+      expect([label, toMin.ok]).toEqual([label, true]);
+    }
+
+    expect(getByRole("spinbutton", { name: "Above" }).getAttribute("aria-valuenow")).toBe("99.99");
+
+    const between = await act(() => agent.act({ steps: [{ ref: "Third", action: "setValue", args: [33.32] }] }));
+    expect(between.ok).toBe(false);
+  });
+
+  test("decimal steps show no floating-point noise and take an agent's exact value", async () => {
+    const agent = createAgent();
+    const cases = [
+      { step: 0.7, shown: ["0.7", "1.4", "2.1"] },
+      { step: 0.07, shown: ["0.07", "0.14", "0.21"] },
+      { step: 1.1, shown: ["1.1", "2.2", "3.3"] },
+      { step: 1.4, shown: ["1.4", "2.8", "4.2"] },
+    ];
+    const { getByRole } = render(
+      <div>
+        {cases.map(({ step }) => (
+          <ScrubNumber key={step} label={`Step ${step}`} step={step} />
+        ))}
+      </div>,
+    );
+
+    for (const { step, shown } of cases) {
+      const name = `Step ${step}`;
+      const field = getByRole("spinbutton", { name });
+      const seen = shown.map(() => {
+        fireEvent.keyDown(field, { key: "ArrowUp" });
+        expect(field.getAttribute("aria-valuetext")).toBe(field.getAttribute("aria-valuenow"));
+        return field.getAttribute("aria-valuenow");
+      });
+      expect(seen).toEqual(shown);
+
+      fireEvent.keyDown(field, { key: "ArrowUp", shiftKey: true });
+      fireEvent.keyDown(field, { key: "ArrowDown", shiftKey: true });
+      fireEvent.keyDown(field, { key: "ArrowUp", altKey: true });
+      fireEvent.keyDown(field, { key: "ArrowDown", altKey: true });
+      expect(field.getAttribute("aria-valuenow")).toBe(String(shown[2]));
+
+      fireEvent.keyDown(field, { key: "ArrowDown" });
+      const set = await act(() =>
+        agent.act({ steps: [{ ref: name, action: "setValue", args: [Number(shown[2])] }] }),
+      );
+      expect([name, set.ok]).toEqual([name, true]);
+      expect(field.getAttribute("aria-valuenow")).toBe(String(shown[2]));
+    }
+  });
 });
