@@ -219,6 +219,7 @@ export function NotificationStack({
   sound = false,
   labels,
   className,
+  onKeyDown,
   "aria-label": ariaLabel,
   ...props
 }: NotificationStackProps) {
@@ -305,8 +306,9 @@ export function NotificationStack({
       setInternalItems((prev) => prev.filter((item) => item.id !== id));
     }
     onDismiss?.(id);
-    if (items.length <= 1 && expanded === undefined) {
-      setInternalExpanded(false);
+    if (items.length <= 1) {
+      if (expanded === undefined) setInternalExpanded(false);
+      if (isExpanded) onExpandedChange?.(false);
     }
     if (sound) playDismiss({ pitch: 1.04 });
     if (removed) {
@@ -330,6 +332,8 @@ export function NotificationStack({
   };
 
   const handleTrayKeyDown = (event: ReactKeyboardEvent<HTMLElement>) => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented) return;
     if (event.key === "Escape" && isExpanded && !disabled) {
       event.preventDefault();
       commitExpanded(false);

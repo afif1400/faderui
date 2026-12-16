@@ -7,6 +7,7 @@ import {
   FileInput,
   FileInputDropzone,
   FileInputItem,
+  FileInputItemRemove,
   FileInputList,
   FileInputRejections,
   FileInputTrigger,
@@ -98,5 +99,27 @@ describe("FileInput", () => {
       );
       expect(refused.ok).toBe(false);
     }
+  });
+
+  test("takes className as a function of the state on every part", () => {
+    render(
+      <FileInput
+        aria-label="Attachments"
+        defaultValue={[new File(["a"], "notes.txt", { type: "text/plain" })]}
+        className={() => "fn-root"}
+      >
+        <FileInputDropzone className={() => "fn-dropzone"}>
+          <FileInputTrigger className={() => "fn-trigger"} />
+        </FileInputDropzone>
+        <FileInputList className={() => "fn-list"}>
+          <FileInputItem className={(state) => `fn-item-${state.file.size}`}>
+            <FileInputItemRemove className={() => "fn-remove"} />
+          </FileInputItem>
+        </FileInputList>
+      </FileInput>,
+    );
+
+    const parts = ["root", "dropzone", "trigger", "list", "item-1", "remove"];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
   });
 });

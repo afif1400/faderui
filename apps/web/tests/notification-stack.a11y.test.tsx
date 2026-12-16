@@ -139,4 +139,30 @@ describe("NotificationStack", () => {
     expect(document.activeElement?.textContent).toContain("Notifications");
     expect(document.activeElement).not.toBe(document.body);
   });
+
+  test("reports the collapse when the last card is dismissed, and calls a passed onKeyDown", () => {
+    const expandedCalls: boolean[] = [];
+    const keys: string[] = [];
+    const { getByRole } = render(
+      <NotificationStack
+        defaultNotifications={[{ id: "one", title: "Build passed" }]}
+        defaultExpanded
+        onExpandedChange={(expanded) => expandedCalls.push(expanded)}
+        onKeyDown={(event) => {
+          keys.push(event.key);
+          if (event.key === "Escape") event.preventDefault();
+        }}
+      />,
+    );
+    const dismiss = getByRole("button", { name: /Build passed/ });
+
+    // The app's handler runs first and can keep Escape from collapsing the stack.
+    fireEvent.keyDown(dismiss, { key: "a" });
+    fireEvent.keyDown(dismiss, { key: "Escape" });
+    expect(keys).toEqual(["a", "Escape"]);
+    expect(expandedCalls).toEqual([]);
+
+    fireEvent.click(dismiss);
+    expect(expandedCalls).toEqual([false]);
+  });
 });

@@ -15,7 +15,7 @@ import {
   useLayerBridge,
   usePanelMotion,
 } from "@/lib/ui-sdk-popup";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createHoverCardController };
 
@@ -81,20 +81,27 @@ export function HoverCardTrigger({ className, ...props }: HoverCardTriggerProps)
       className={
         props.render
           ? className
-          : cn(
+          : withClasses(
+              className,
               "inline-flex items-center gap-1 font-medium text-foreground underline decoration-border-strong underline-offset-4",
               "transition-colors duration-150 ease-[var(--ease-fader-out)] hover:decoration-fader-accent",
               "focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-              className,
             )
       }
     />
   );
 }
 
-export type HoverCardContentProps<Payload = unknown> = ComponentProps<
-  typeof UiHoverCardContent<Payload>
->;
+export type HoverCardContentProps<Payload = unknown> = Omit<
+  ComponentProps<typeof UiHoverCardContent<Payload>>,
+  "sideOffset"
+> & {
+  /**
+   * Gap between the trigger and the card, in pixels.
+   * @defaultValue 8
+   */
+  sideOffset?: number;
+};
 
 /** Positioned preview card with directional popup spring, blur clear, and reduced-motion fade. */
 export function HoverCardContent<Payload = unknown>({
@@ -110,10 +117,10 @@ export function HoverCardContent<Payload = unknown>({
       {...props}
       sideOffset={sideOffset}
       ref={mergeRefs(ref, motion?.contentRef)}
-      className={cn(
+      className={withClasses(
+        className,
         POPUP_MOTION_CLASS,
         "z-50 w-76 max-w-[calc(100vw-2rem)] rounded-2xl border border-border bg-popover p-4 text-popover-foreground shadow-[0_16px_40px_-14px_rgb(0_0_0/0.24)] outline-none",
-        className,
       )}
     />
   );
@@ -126,13 +133,13 @@ export function HoverCardArrow({ className, ...props }: HoverCardArrowProps) {
   return (
     <UiHoverCardArrow
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "pointer-events-none size-2.5 rotate-45 border border-border bg-popover",
         "data-[side=bottom]:-top-[5px] data-[side=bottom]:border-r-0 data-[side=bottom]:border-b-0",
         "data-[side=top]:-bottom-[5px] data-[side=top]:border-t-0 data-[side=top]:border-l-0",
         "data-[side=left]:-right-[5px] data-[side=left]:border-b-0 data-[side=left]:border-l-0",
         "data-[side=right]:-left-[5px] data-[side=right]:border-t-0 data-[side=right]:border-r-0",
-        className,
       )}
     />
   );

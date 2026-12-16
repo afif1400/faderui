@@ -82,4 +82,17 @@ describe("Menubar", () => {
     expect(actions).toEqual(["new"]);
     expect(queryByRole("menu")).toBeNull();
   });
+
+  test("takes className as a function of the state", () => {
+    const { getByRole } = render(
+      <Menubar aria-label="Editor" className={(state) => `fn-${state.orientation}`}>
+        <Menu>
+          <MenuTrigger>File</MenuTrigger>
+        </Menu>
+      </Menubar>,
+    );
+
+    expect(getByRole("menubar").classList.contains("fn-horizontal")).toBe(true);
+    expect(getByRole("menubar").classList.contains("rounded-full")).toBe(true);
+  });
 });

@@ -53,5 +53,5 @@ export const notificationStackMeta = defineCatalogItem({
       avoid: "Avoid `toast` when notifications should persist in an expandable stacked tray instead of auto-dismissing.",
     },
   ],
-  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-13" },
+  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-16" },
 });

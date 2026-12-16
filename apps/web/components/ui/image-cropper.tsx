@@ -17,7 +17,7 @@ import { type ComponentProps, createContext, useContext } from "react";
 import { useMessages } from "@/lib/i18n";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { cropImage };
 export type {
@@ -30,9 +30,9 @@ export type {
 /** Stable corner or edge position for `ImageCropperHandle`. */
 export type ImageCropperHandlePosition = "nw" | "n" | "ne" | "e" | "se" | "s" | "sw" | "w";
 /** Stable crop overlay geometry supported by `ImageCropper`. */
-export type ImageCropperShape = "rect" | "circle";
+export type ImageCropperShape = NonNullable<ComponentProps<typeof UiImageCropper>["shape"]>;
 /** Stable interaction mode supported by `ImageCropper`. */
-export type ImageCropperMode = "crop" | "pan";
+export type ImageCropperMode = NonNullable<ComponentProps<typeof UiImageCropper>["mode"]>;
 /** Stable mirror axis for `ImageCropperFlip`. */
 export type ImageCropperFlipDirection = "horizontal" | "vertical";
 
@@ -111,9 +111,9 @@ export function ImageCropper({
           onCropCommit?.(crop, details);
           if (sound) playTick();
         }}
-        className={cn(
-          "flex w-full flex-col gap-3 data-[disabled]:opacity-50",
+        className={withClasses(
           className,
+          "flex w-full flex-col gap-3 data-[disabled]:opacity-50",
         )}
       >
         {children}
@@ -129,12 +129,12 @@ export function ImageCropperViewport({ className, ...props }: ImageCropperViewpo
   return (
     <UiImageCropperViewport
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "relative w-full overflow-hidden rounded-xl border border-border bg-surface-3 select-none touch-none",
         "data-[mode=box]:aspect-[var(--image-cropper-aspect-ratio,32/21)]",
         "data-[mode=frame]:aspect-square data-[mode=frame]:p-6 data-[mode=frame]:bg-[#09090b]/90",
         "data-[dragging]:cursor-grabbing data-[disabled]:cursor-not-allowed",
-        className,
       )}
     />
   );
@@ -147,7 +147,7 @@ export function ImageCropperImage({ className, ...props }: ImageCropperImageProp
   return (
     <UiImageCropperImage
       {...props}
-      className={cn("pointer-events-none block size-full select-none object-contain", className)}
+      className={withClasses(className, "pointer-events-none block size-full select-none object-contain")}
     />
   );
 }
@@ -166,11 +166,11 @@ export function ImageCropperSelection({
     <UiImageCropperSelection
       {...props}
       aria-label={ariaLabel ?? t("selectionLabel")}
-      className={cn(
+      className={withClasses(
+        className,
         "border border-white/95 shadow-[0_0_0_100vmax_rgb(0_0_0/0.55)] outline-none",
         "data-[shape=circle]:rounded-full",
         "focus-visible:border-fader-accent focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
-        className,
       )}
     />
   );
@@ -194,10 +194,10 @@ export function ImageCropperGrid({
   return (
     <UiImageCropperGrid
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "pointer-events-none absolute inset-0 rounded-[inherit] transition-opacity duration-150 ease-[var(--ease-fader-out)] motion-reduce:transition-none",
         alwaysVisible ? "opacity-75 data-[dragging]:opacity-100" : "opacity-0 data-[dragging]:opacity-100",
-        className,
       )}
       style={(state) => ({
         backgroundImage: gridBackground,
@@ -223,14 +223,14 @@ export function ImageCropperHandle({
       {...props}
       position={position}
       aria-label={ariaLabel ?? t(HANDLE_MESSAGE_KEY[position])}
-      className={cn(
+      className={withClasses(
+        className,
         "group/handle size-6 -translate-x-1/2 -translate-y-1/2 outline-none",
         "after:absolute after:inset-[7px] after:rounded-xs after:border after:border-black/45 after:bg-white after:shadow-xs after:content-['']",
         "after:transition-[scale,background-color] after:duration-[var(--spring-press-duration)] after:ease-[var(--spring-press)]",
         "hover:after:scale-115 data-[dragging]:after:scale-120 data-[dragging]:after:bg-fader-accent",
         "focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-ring",
         "motion-reduce:after:transition-none motion-reduce:hover:after:scale-100 motion-reduce:data-[dragging]:after:scale-100",
-        className,
       )}
     />
   );
@@ -250,11 +250,11 @@ export function ImageCropperZoom({
     <UiImageCropperZoom
       {...props}
       aria-label={ariaLabel ?? t("zoomLabel")}
-      className={cn(
+      className={withClasses(
+        className,
         "h-2 w-full cursor-pointer appearance-none rounded-full bg-surface-3 accent-fader-accent",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "disabled:cursor-not-allowed disabled:opacity-45",
-        className,
       )}
     />
   );
@@ -281,7 +281,7 @@ export function ImageCropperRotate({
     <UiImageCropperRotate
       {...props}
       aria-label={ariaLabel ?? (children === undefined ? t("rotateLabel") : undefined)}
-      className={cn(CONTROL_BUTTON_CLASS, children === undefined && ICON_ONLY_CLASS, className)}
+      className={withClasses(className, CONTROL_BUTTON_CLASS, children === undefined && ICON_ONLY_CLASS)}
     >
       {children ?? <RotateCw aria-hidden="true" className="size-3.5" />}
     </UiImageCropperRotate>
@@ -310,7 +310,7 @@ export function ImageCropperFlip({
           ? t(direction === "vertical" ? "flipVerticalLabel" : "flipHorizontalLabel")
           : undefined)
       }
-      className={cn(CONTROL_BUTTON_CLASS, children === undefined && ICON_ONLY_CLASS, className)}
+      className={withClasses(className, CONTROL_BUTTON_CLASS, children === undefined && ICON_ONLY_CLASS)}
     >
       {children ??
         (direction === "vertical" ? (

@@ -11,7 +11,7 @@ import {
   FieldSet as UiFieldSet,
 } from "@ui-sdk/react/field";
 import type { ComponentProps } from "react";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export type FieldLayout = "vertical" | "horizontal" | "card";
 
@@ -25,14 +25,14 @@ export function Field({ layout = "vertical", className, ...props }: FieldProps) 
   return (
     <UiField
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "group/field flex w-full",
         layout === "vertical" && "flex-col gap-1.5",
         layout === "horizontal" && "flex-row items-center justify-between gap-4",
         layout === "card" &&
           "flex-row items-center justify-between gap-4 rounded-xl border border-border bg-card p-3.5 transition-colors hover:border-border-strong has-[[data-checked]]:border-fader-accent/60 has-[[data-checked]]:bg-surface-2/40",
         "data-[disabled]:opacity-60",
-        className,
       )}
     />
   );
@@ -53,10 +53,10 @@ export function FieldLabel({
   return (
     <UiFieldLabel
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex select-none items-center gap-1 text-sm font-medium leading-5 text-foreground",
         "group-data-[disabled]/field:cursor-not-allowed",
-        className,
       )}
     >
       {(state) => (
@@ -80,7 +80,7 @@ export function FieldDescription({ className, ...props }: FieldDescriptionProps)
   return (
     <UiFieldDescription
       {...props}
-      className={cn("text-xs leading-relaxed text-muted-foreground", className)}
+      className={withClasses(className, "text-xs leading-relaxed text-muted-foreground")}
     />
   );
 }
@@ -92,12 +92,12 @@ export function FieldError({ className, ...props }: FieldErrorProps) {
   return (
     <UiFieldError
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "text-xs font-medium leading-relaxed text-destructive",
         "transition-[opacity,translate] duration-150 ease-[var(--ease-fader-out)]",
         "data-starting-style:opacity-0 data-starting-style:[translate:0_-4px]",
         "data-ending-style:opacity-0 motion-reduce:[translate:0_0]!",
-        className,
       )}
     />
   );
@@ -110,10 +110,10 @@ export function FieldControl({ className, ...props }: FieldControlProps) {
   return (
     <UiFieldControl
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "h-9 w-full rounded-full border border-border bg-card px-4 text-sm text-foreground outline-none",
         "focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
-        className,
       )}
     />
   );
@@ -126,7 +126,7 @@ export function FieldSet({ className, ...props }: FieldSetProps) {
   return (
     <UiFieldSet
       {...props}
-      className={cn("flex w-full flex-col gap-3 border-0 p-0", className)}
+      className={withClasses(className, "flex w-full flex-col gap-3 border-0 p-0")}
     />
   );
 }
@@ -138,7 +138,7 @@ export function FieldLegend({ className, ...props }: FieldLegendProps) {
   return (
     <UiFieldLegend
       {...props}
-      className={cn("text-sm font-semibold tracking-tight text-foreground", className)}
+      className={withClasses(className, "text-sm font-semibold tracking-tight text-foreground")}
     />
   );
 }
@@ -147,5 +147,5 @@ export interface FieldGroupProps extends ComponentProps<typeof UiFieldGroup> {}
 
 /** Layout stack grouping multiple `Field` controls inside a `FieldSet`. */
 export function FieldGroup({ className, ...props }: FieldGroupProps) {
-  return <UiFieldGroup {...props} className={cn("flex flex-col gap-3", className)} />;
+  return <UiFieldGroup {...props} className={withClasses(className, "flex flex-col gap-3")} />;
 }
