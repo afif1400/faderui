@@ -10,8 +10,10 @@ import {
   ImageCropperGrid,
   ImageCropperHandle,
   ImageCropperImage,
+  type ImageCropperMode,
   ImageCropperRotate,
   ImageCropperSelection,
+  type ImageCropperShape,
   ImageCropperViewport,
   ImageCropperZoom,
 } from "@/components/ui/image-cropper";
@@ -129,5 +131,28 @@ describe("ImageCropper", () => {
       }),
     );
     expect(refused.ok).toBe(false);
+  });
+
+  test("takes className as a function of the state on every part", () => {
+    // The exported types name what the props take.
+    const shape: ImageCropperShape = "circle";
+    const mode: ImageCropperMode = "box";
+    render(
+      <ImageCropper src="data:," shape={shape} mode={mode} className={() => "fn-root"}>
+        <ImageCropperViewport className={(state) => `fn-viewport-${state.mode}`}>
+          <ImageCropperImage alt="" className={() => "fn-image"} />
+          <ImageCropperSelection className={(state) => `fn-selection-${state.shape}`}>
+            <ImageCropperGrid className={() => "fn-grid"} />
+          </ImageCropperSelection>
+          <ImageCropperHandle position="se" className={() => "fn-handle"} />
+        </ImageCropperViewport>
+        <ImageCropperZoom className={() => "fn-zoom"} />
+        <ImageCropperRotate className={() => "fn-rotate"} />
+        <ImageCropperFlip className={() => "fn-flip"} />
+      </ImageCropper>,
+    );
+
+    const parts = ["root", "viewport-box", "image", "selection-circle", "grid", "handle", "zoom", "rotate", "flip"];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
   });
 });
