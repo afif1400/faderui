@@ -41,20 +41,26 @@ type ScrubPrimitiveOptions = {
 // Steps the drag and the keys share. `step` is the plain step, `largeStep`
 // the Shift step and `smallStep` the Alt step; every value lands on the
 // `smallStep` grid counted from `min` (or zero) and stays within the bounds.
+// The derived steps are rounded because 0.7 / 10 is 0.06999999999999999.
 function rangeOf(options: ScrubPrimitiveOptions) {
   const step = options.step && options.step > 0 ? options.step : 1;
-  const largeStep = options.largeStep && options.largeStep > 0 ? options.largeStep : step * 10;
-  const smallStep = options.smallStep && options.smallStep > 0 ? options.smallStep : step / 10;
+  const largeStep = options.largeStep && options.largeStep > 0 ? options.largeStep : roundTo(step * 10, decimalsOf(step));
+  const smallStep = options.smallStep && options.smallStep > 0 ? options.smallStep : roundTo(step / 10, decimalsOf(step) + 1);
   return { step, largeStep, smallStep, min: options.min, max: options.max };
 }
 
 function settle(raw: number, options: ScrubPrimitiveOptions) {
   const { smallStep, min, max } = rangeOf(options);
   const base = min ?? 0;
-  let next = base + Math.round((raw - base) / smallStep) * smallStep;
+  // Rounding comes before the bounds, so it can never push a value past them.
+  let next = roundTo(
+    base + Math.round((raw - base) / smallStep) * smallStep,
+    Math.max(decimalsOf(smallStep), decimalsOf(base)),
+  );
   if (min !== undefined) next = Math.max(min, next);
-  if (max !== undefined) next = Math.min(max, next);
-  return roundTo(next, decimalsOf(smallStep));
+  // `max` is a stop of its own even when it sits between two fine steps.
+  if (max !== undefined && (raw >= max || next > max)) next = max;
+  return next;
 }
 
 const scrubNumberPrimitive = definePrimitive({
@@ -128,7 +134,7 @@ const scrubNumberPrimitive = definePrimitive({
           "aria-valuetext": valueText ? valueText(value) : undefined,
         };
       },
-      /** Sets the value; it must sit within the bounds and on the fine grid. */
+      /** Sets the value; it must be a bound, or sit between them on the fine grid. */
       setValue: (value: number) => {
         const options = context.options();
         const { min, max, smallStep } = rangeOf(options);
@@ -255,7 +261,7 @@ export type ScrubNumberProps = Omit<ComponentProps<"div">, "onChange" | "default
   step?: number;
   /** Coarse step taken with Shift or Page Up and Page Down. Default: step × 10 */
   largeStep?: number;
-  /** Fine step taken with Alt; values land on this grid. Default: step ÷ 10 */
+  /** Fine step taken with Alt; values land on this grid or on a bound. Default: step ÷ 10 */
   smallStep?: number;
   /** Horizontal pointer travel in CSS pixels for one step while dragging. Default: 4 */
   pixelsPerStep?: number;
@@ -308,9 +314,11 @@ export function ScrubNumber({
   const playDetent = useSound(detentSound, { enabled: sound });
   const lastNotchRef = useRef(0);
   const bounded = min !== undefined && max !== undefined && max > min;
-  const fineStep = smallStep && smallStep > 0 ? smallStep : step / 10;
-  const format = (num: number) =>
-    new Intl.NumberFormat(undefined, { maximumFractionDigits: decimalsOf(fineStep) }).format(num);
+  // A bound may have more decimals than the fine step, and the number shown must
+  // be the bound itself. Intl takes at most 20 digits in older browsers.
+  const { smallStep: fineStep } = rangeOf({ step, smallStep });
+  const digits = Math.min(20, Math.max(decimalsOf(fineStep), decimalsOf(min ?? 0), decimalsOf(max ?? 0)));
+  const format = (num: number) => new Intl.NumberFormat(undefined, { maximumFractionDigits: digits }).format(num);
 
   return (
     <ScrubRoot
