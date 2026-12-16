@@ -17,7 +17,7 @@ export const dialogMeta = defineCatalogItem({
     description: "Animated React Dialog built on @ui-sdk/react with focus management, spring rise, blur clear, and instant keyboard dismissal.",
   },
   about: {
-    overview: "Composes @ui-sdk/react/dialog with Fader UI's popup spring and backdrop tokens. Pointer opens animate cleanly with mid-exit reopen protection, while Escape and keyboard opens stay instant.",
+    overview: "Composes @ui-sdk/react/dialog with Fader UI's popup spring and backdrop tokens. Pointer opens animate cleanly with mid-exit reopen protection, while Escape and keyboard opens stay instant. A dialog shown as a sheet slides up on every open, and Escape still closes it at once.",
     useWhen: [
       "Focused secondary tasks such as sharing a link, editing settings, or filling a compact form.",
       "Modal workflows that require focus trapping, backdrop dismissal, and clean focus return.",

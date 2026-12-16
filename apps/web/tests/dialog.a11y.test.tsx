@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { act, cleanup, render } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
 import {
@@ -97,5 +97,34 @@ describe("Dialog", () => {
     expect(sheet?.contains("mine")).toBe(true);
     expect(sheet?.contains("rounded-t-2xl")).toBe(true);
     expect(["fixed", "inset-0", "m-auto"].filter((name) => sheet?.contains(name))).toEqual([]);
+  });
+
+  test("finishes a sheet's exit at once on Escape, and not on a press of Close", async () => {
+    for (const [close, finished] of [["Escape", 1], ["press", 0]] as const) {
+      const { getByRole, getByText, unmount } = render(
+        <Dialog presentation="sheet">
+          <DialogTrigger>Share link</DialogTrigger>
+          <DialogBackdrop />
+          <DialogContent>
+            <DialogTitle>Share prototype</DialogTitle>
+            <DialogClose>Done</DialogClose>
+          </DialogContent>
+        </Dialog>,
+      );
+      fireEvent.click(getByText("Share link"), { detail: 1 });
+      // UI SDK loads its sheet code on the first open.
+      const sheet = await waitFor(() => getByRole("dialog"));
+      let finishes = 0;
+      // happy-dom runs no animations, so stand in for the slide UI SDK starts as it closes.
+      const exit = { finish: () => finishes++, finished: Promise.resolve(), effect: null };
+      sheet.getAnimations = () => [exit as unknown as Animation];
+
+      await act(async () => {
+        if (close === "Escape") fireEvent.keyDown(sheet, { key: "Escape" });
+        else fireEvent.click(getByText("Done"), { detail: 1 });
+      });
+      expect(finishes, close).toBe(finished);
+      unmount();
+    }
   });
 });
