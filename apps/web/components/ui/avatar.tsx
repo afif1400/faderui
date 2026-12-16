@@ -8,6 +8,7 @@ import {
 import { User } from "lucide-react";
 import { type ComponentProps, createContext, useContext } from "react";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export type {
   AvatarLoadingStatus,
@@ -49,27 +50,27 @@ export function Avatar({ size, shape = "circle", className, ...props }: AvatarPr
   return (
     <UiAvatar
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "relative inline-flex shrink-0 select-none items-center justify-center overflow-hidden border border-border bg-surface-2 align-middle",
         "transition-[border-color,box-shadow,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "motion-reduce:transition-none",
         SIZE_CLASSES[resolvedSize],
         SHAPE_CLASSES[shape],
-        className,
       )}
     />
   );
 }
 
-export type AvatarImageProps = ComponentProps<typeof UiAvatarImage>;
+export type AvatarImageProps = Omit<ComponentProps<typeof UiAvatarImage>, "children">;
 
 /** Native image slot inside `Avatar` that stays hidden until the browser finishes loading it. */
 export function AvatarImage({ className, ...props }: AvatarImageProps) {
   return (
     <UiAvatarImage
       {...props}
-      className={cn("aspect-square size-full object-cover", className)}
+      className={withClasses(className, "aspect-square size-full object-cover")}
     />
   );
 }
@@ -81,9 +82,9 @@ export function AvatarFallback({ className, children, ...props }: AvatarFallback
   return (
     <UiAvatarFallback
       {...props}
-      className={cn(
-        "flex size-full select-none items-center justify-center bg-surface-2 font-medium text-foreground",
+      className={withClasses(
         className,
+        "flex size-full select-none items-center justify-center bg-surface-2 font-medium text-foreground",
       )}
     >
       {children ?? <User aria-hidden="true" className="size-1/2 text-muted-foreground" />}

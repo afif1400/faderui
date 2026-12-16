@@ -2,7 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
-import { Checkbox, CheckboxGroup } from "@/components/ui/checkbox";
+import { Checkbox, CheckboxGroup, CheckboxIndicator } from "@/components/ui/checkbox";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 
@@ -97,5 +97,41 @@ describe("Checkbox", () => {
       }),
     );
     expect(refused.ok).toBe(false);
+  });
+
+  test("passes a function className to every part", () => {
+    render(
+      <CheckboxGroup aria-label="Channels" className={() => "fn-group"}>
+        <Checkbox aria-label="Email" value="email" defaultChecked className={() => "fn-root"}>
+          <CheckboxIndicator keepMounted className={() => "fn-indicator"} />
+        </Checkbox>
+      </CheckboxGroup>,
+    );
+
+    const parts = ["group", "root", "indicator"];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
+  });
+
+  test("hides its own icon while unchecked with keepMounted, and keeps custom children visible", () => {
+    const { getByRole, getByText } = render(
+      <div>
+        <Checkbox aria-label="Own icon">
+          <CheckboxIndicator keepMounted />
+        </Checkbox>
+        <Checkbox aria-label="Custom icon">
+          <CheckboxIndicator keepMounted>{(state) => (state.checked ? "on" : "off")}</CheckboxIndicator>
+        </Checkbox>
+      </div>,
+    );
+
+    const indicator = getByRole("checkbox", { name: "Own icon" }).querySelector(
+      '[data-slot="checkbox-indicator"]',
+    );
+    expect(indicator?.hasAttribute("data-unchecked")).toBe(true);
+    expect(indicator?.classList.contains("data-unchecked:opacity-0")).toBe(true);
+    expect(getByText("off").classList.contains("data-unchecked:opacity-0")).toBe(false);
+
+    fireEvent.click(getByRole("checkbox", { name: "Own icon" }));
+    expect(indicator?.hasAttribute("data-unchecked")).toBe(false);
   });
 });

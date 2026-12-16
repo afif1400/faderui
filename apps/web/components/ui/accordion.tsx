@@ -13,6 +13,7 @@ import { type ComponentProps, createContext, type KeyboardEvent, useContext } fr
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createAccordionController };
 
@@ -56,13 +57,13 @@ export function Accordion<T extends string = string>({
             playTick({ pitch: next.length > 0 ? 1.06 : 0.92 });
           }
         }}
-        className={cn(
+        className={withClasses(
+          className,
           "flex w-full flex-col",
           variant === "bordered" && "divide-y divide-border overflow-hidden rounded-xl border border-border bg-card",
           variant === "separated" && "gap-2",
           variant === "flush" && "divide-y divide-border",
           "data-[disabled]:opacity-60",
-          className,
         )}
       />
     </AccordionVariantContext.Provider>
@@ -78,10 +79,10 @@ export function AccordionItem({ className, ...props }: AccordionItemProps) {
   return (
     <UiAccordionItem
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "group/accordion-item",
         variant === "separated" && "overflow-hidden rounded-xl border border-border bg-card",
-        className,
       )}
     />
   );
@@ -91,7 +92,7 @@ export type AccordionHeaderProps = ComponentProps<typeof UiAccordionHeader>;
 
 /** Semantic heading element (`h3` by default) wrapping `AccordionTrigger`. */
 export function AccordionHeader({ className, ...props }: AccordionHeaderProps) {
-  return <UiAccordionHeader {...props} className={cn("m-0 flex font-sans", className)} />;
+  return <UiAccordionHeader {...props} className={withClasses(className, "m-0 flex font-sans")} />;
 }
 
 export type AccordionTriggerProps = ComponentProps<typeof UiAccordionTrigger> & {
@@ -146,14 +147,14 @@ export function AccordionTrigger({
     <UiAccordionTrigger
       {...props}
       onKeyDown={handleKeyDown}
-      className={cn(
+      className={withClasses(
+        className,
         "group/trigger flex flex-1 cursor-pointer select-none items-center justify-between gap-3 text-left text-sm font-medium text-foreground",
         "transition-colors duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-2/60",
         "focus-visible:z-10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
         "data-[disabled]:cursor-not-allowed data-[disabled]:text-muted-foreground data-[disabled]:hover:bg-transparent",
         variant === "flush" ? "px-1 py-3.5" : "px-4 py-3.5",
-        className,
       )}
     >
       {(state) => (
@@ -187,14 +188,14 @@ export function AccordionPanel({ className, children, ...props }: AccordionPanel
   return (
     <UiAccordionPanel
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "h-(--accordion-panel-height) overflow-hidden text-sm leading-relaxed text-muted-foreground opacity-100",
         "transition-[height,opacity] duration-[var(--accordion-spring-duration)] ease-[var(--accordion-spring)]",
         "data-starting-style:h-0 data-starting-style:opacity-0",
         "data-ending-style:h-0 data-ending-style:opacity-0 data-ending-style:duration-[var(--accordion-exit-ms)] data-ending-style:ease-[var(--ease-fader-out)]",
         "motion-reduce:transition-none",
         variant === "flush" ? "px-1" : "px-4",
-        className,
       )}
     >
       {typeof children === "function"

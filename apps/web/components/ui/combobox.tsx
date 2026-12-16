@@ -83,6 +83,7 @@ import {
   usePanelMotion,
 } from "@/lib/ui-sdk-popup";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createComboboxController };
 export type {
@@ -161,13 +162,24 @@ type ComboboxChipContextValue = {
 
 const ComboboxChipContext = createContext<ComboboxChipContextValue | null>(null);
 
-export type ComboboxProps<T = string, Multiple extends boolean | undefined = false> =
-  ComponentProps<typeof UiCombobox<T, Multiple>> & {
-    /** Play the mechanical tick sound when options are selected, removed, or cleared. Default: false */
-    sound?: boolean;
-    /** Localized accessible label and assistive message overrides. */
-    labels?: Partial<typeof comboboxMessages>;
-  };
+// Spread over the union of single and multiple props. A plain `Omit` merges the union, and then
+// `onValueChange` no longer knows the type of its value.
+type WithoutPending<Props> = Props extends unknown ? Omit<Props, "pendingAnnouncement"> : never;
+
+export type ComboboxProps<T = string, Multiple extends boolean | undefined = false> = WithoutPending<
+  ComponentProps<typeof UiCombobox<T, Multiple>>
+> & {
+  /**
+   * What screen readers hear once the Create part's `onCreate` has been pending for a second, so a
+   * slow action doesn't pass in silence. Set it in the page's language. An empty string says nothing.
+   * @defaultValue "Saving new option..."
+   */
+  pendingAnnouncement?: string;
+  /** Play the mechanical tick sound when options are selected, removed, or cleared. Default: false */
+  sound?: boolean;
+  /** Localized accessible label and assistive message overrides. */
+  labels?: Partial<typeof comboboxMessages>;
+};
 
 /**
  * Searchable single or multi-select combobox built on `@ui-sdk/react/combobox`.
@@ -260,7 +272,7 @@ export function ComboboxLabel({ className, ...props }: ComboboxLabelProps) {
   return (
     <UiComboboxLabel
       {...props}
-      className={cn("mb-1.5 block text-sm font-medium text-foreground", className)}
+      className={withClasses(className, "mb-1.5 block text-sm font-medium text-foreground")}
     />
   );
 }
@@ -286,7 +298,8 @@ export function ComboboxInput({
         ctx?.setGlide(false);
         onKeyDown?.(event);
       }}
-      className={cn(
+      className={withClasses(
+        className,
         "w-full min-w-0 border border-border bg-card text-foreground shadow-xs outline-none",
         "placeholder:text-muted-foreground/75",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
@@ -299,7 +312,6 @@ export function ComboboxInput({
         // With no chips before it, the input's text starts as far from the field's edge as a
         // standalone input's text does.
         "in-[[data-slot=combobox-chips]]:first:ps-2.5",
-        className,
       )}
     />
   );
@@ -325,13 +337,13 @@ export function ComboboxTrigger({
     <UiComboboxTrigger
       {...props}
       aria-label={ariaLabel ?? t("toggle")}
-      className={cn(
+      className={withClasses(
+        className,
         "group/trigger inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs outline-none",
         "transition-[border-color,background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
-        className,
       )}
     >
       {(state) =>
@@ -372,13 +384,13 @@ export function ComboboxClear({
     <UiComboboxClear
       {...props}
       aria-label={ariaLabel ?? t("clear")}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none",
         "transition-[color,background-color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
-        className,
       )}
     >
       {children ?? <X className="size-3.5" aria-hidden="true" />}
@@ -395,14 +407,14 @@ export function ComboboxChips({ className, ...props }: ComboboxChipsProps) {
       {...props}
       // Chips wrap onto more lines, so the field is never a pill: rounded-2xl stays close to
       // the pill inputs beside it on one line and still reads well when it grows.
-      className={cn(
+      className={withClasses(
+        className,
         "flex min-h-9 w-full flex-wrap items-center gap-1.5 rounded-2xl border border-border bg-card px-1.5 py-1 text-sm text-foreground shadow-xs",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25",
         "has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:focus-within:ring-destructive/25",
         "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",
         "data-[readonly]:bg-surface-2/60",
-        className,
       )}
     />
   );
@@ -437,14 +449,14 @@ export function ComboboxChip<T = string>({
   return (
     <UiComboboxChip<T>
       {...(props as ComponentProps<typeof UiComboboxChip<T>>)}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex select-none items-center gap-1 rounded-full border border-border bg-surface-2 px-2 py-0.5 text-xs font-medium leading-4 text-foreground",
         // A trailing remove circle sits concentric with the chip's rounded end.
         "has-[>[data-slot=combobox-chip-remove]:last-child]:pe-0.5",
         "transition-[border-color,background-color,opacity] duration-150 ease-[var(--ease-fader-out)]",
         "focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25",
         "data-[disabled]:opacity-55",
-        className,
       )}
     >
       {(state) => (
@@ -490,13 +502,13 @@ export function ComboboxChipRemove({
     <UiComboboxChipRemove
       {...props}
       aria-label={ariaLabel ?? defaultLabel}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none",
         "transition-[color,background-color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-3 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
-        className,
       )}
     >
       {children ?? <X className="size-3" aria-hidden="true" />}
@@ -511,9 +523,9 @@ export function ComboboxChipsOverflow({ className, ...props }: ComboboxChipsOver
   return (
     <UiComboboxChipsOverflow
       {...props}
-      className={cn(
-        "inline-flex items-center rounded-full border border-border bg-surface-2 px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums",
+      className={withClasses(
         className,
+        "inline-flex items-center rounded-full border border-border bg-surface-2 px-2 py-0.5 text-xs font-medium text-muted-foreground tabular-nums",
       )}
     />
   );
@@ -526,15 +538,21 @@ export function ComboboxValueIcon({ className, ...props }: ComboboxValueIconProp
   return (
     <UiComboboxValueIcon
       {...props}
-      className={cn(
-        "inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4",
+      className={withClasses(
         className,
+        "inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground [&_svg]:size-4",
       )}
     />
   );
 }
 
-export type ComboboxContentProps = ComponentProps<typeof UiComboboxContent>;
+export type ComboboxContentProps = Omit<ComponentProps<typeof UiComboboxContent>, "sideOffset"> & {
+  /**
+   * Gap between the input and the list, in pixels.
+   * @defaultValue 6
+   */
+  sideOffset?: number;
+};
 
 /** Animated floating popup surface holding filtered `ComboboxList` options. */
 export function ComboboxContent({
@@ -558,11 +576,11 @@ export function ComboboxContent({
         if (event.pointerType !== "touch") ctx?.setGlide(true);
         onPointerMove?.(event);
       }}
-      className={cn(
+      className={withClasses(
+        className,
         POPUP_MOTION_CLASS,
         "z-50 min-w-(--anchor-width) max-h-(--available-height) overflow-y-auto overscroll-contain rounded-2xl border border-border bg-popover p-1.5 text-popover-foreground shadow-[0_12px_32px_-12px_rgb(0_0_0/0.2)] outline-none",
         "data-[presentation=sheet]:w-full data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:border-b-0",
-        className,
       )}
     >
       {(state) => (
@@ -623,9 +641,9 @@ export function ComboboxList({ className, children, ...props }: ComboboxListProp
   return (
     <UiComboboxList
       {...props}
-      className={cn(
-        "flex flex-col outline-none transition-opacity duration-150 ease-[var(--ease-fader-out)] aria-busy:opacity-60",
+      className={withClasses(
         className,
+        "flex flex-col outline-none transition-opacity duration-150 ease-[var(--ease-fader-out)] aria-busy:opacity-60",
       )}
     >
       {children ?? ((state) => renderComboboxData(state.items))}
@@ -648,14 +666,14 @@ export function ComboboxItem<T = string>({
     <UiComboboxItem<T>
       {...(props as ComponentProps<typeof UiComboboxItem<T>>)}
       data-menu-row=""
-      className={cn(
+      className={withClasses(
+        className,
         ROW_CLASS,
         "relative isolate flex cursor-pointer select-none items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground outline-none",
         "in-data-[has-icons]:not-data-[has-icon]:ps-8",
         "in-data-[modality=keyboard]:data-[highlighted]:ring-2 in-data-[modality=keyboard]:data-[highlighted]:ring-ring/40",
         "data-[selected]:font-medium data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
         !listMotion && "data-[highlighted]:bg-surface-2",
-        className,
       )}
     >
       {(state) => (
@@ -682,9 +700,9 @@ export function ComboboxItemText({ className, ...props }: ComboboxItemTextProps)
   return (
     <UiComboboxItemText
       {...props}
-      className={cn(
-        "truncate [&_mark]:rounded-xs [&_mark]:bg-fader-accent/15 [&_mark]:px-0.5 [&_mark]:font-medium [&_mark]:text-foreground",
+      className={withClasses(
         className,
+        "truncate [&_mark]:rounded-xs [&_mark]:bg-fader-accent/15 [&_mark]:px-0.5 [&_mark]:font-medium [&_mark]:text-foreground",
       )}
     />
   );
@@ -701,12 +719,16 @@ export function ComboboxItemIndicator({
   return (
     <UiComboboxItemIndicator
       {...props}
-      className={cn(
-        "ml-auto inline-flex shrink-0 items-center justify-center text-fader-accent",
+      className={withClasses(
         className,
+        "ml-auto inline-flex shrink-0 items-center justify-center text-fader-accent",
       )}
     >
-      {children ?? <Check className="size-4" aria-hidden="true" />}
+      {children ??
+        // `keepMounted` keeps the space of the check on an option that isn't selected, not the check.
+        ((state) => (
+          <Check className={cn("size-4", !state.selected && "invisible")} aria-hidden="true" />
+        ))}
     </UiComboboxItemIndicator>
   );
 }
@@ -718,9 +740,9 @@ export function ComboboxItemIcon({ className, ...props }: ComboboxItemIconProps)
   return (
     <UiComboboxItemIcon
       {...props}
-      className={cn(
-        "inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground data-[mirror]:rtl:-scale-x-100 [&_svg]:size-4",
+      className={withClasses(
         className,
+        "inline-flex size-4 shrink-0 items-center justify-center text-muted-foreground data-[mirror]:rtl:-scale-x-100 [&_svg]:size-4",
       )}
     />
   );
@@ -741,13 +763,13 @@ export function ComboboxSelectAll({
     <UiComboboxSelectAll
       {...props}
       data-menu-row=""
-      className={cn(
+      className={withClasses(
+        className,
         ROW_CLASS,
         "relative isolate flex cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-2 text-sm font-medium text-foreground outline-none",
         "in-data-[modality=keyboard]:data-[highlighted]:ring-2 in-data-[modality=keyboard]:data-[highlighted]:ring-ring/40",
         "data-[disabled]:pointer-events-none data-[disabled]:opacity-40",
         !listMotion && "data-[highlighted]:bg-surface-2",
-        className,
       )}
     >
       {(state) => (
@@ -792,11 +814,11 @@ export function ComboboxCreate({ className, children, ...props }: ComboboxCreate
     <UiComboboxCreate
       {...props}
       data-menu-row=""
-      className={cn(
+      className={withClasses(
+        className,
         ROW_CLASS,
         "relative flex cursor-pointer select-none items-center gap-2 rounded-lg px-2.5 py-2 text-sm text-foreground outline-none",
         "data-[highlighted]:bg-surface-2 data-[pending]:opacity-65",
-        className,
       )}
     >
       {(state) =>
@@ -821,7 +843,7 @@ export type ComboboxGroupProps = ComponentProps<typeof UiComboboxGroup>;
 
 /** Groups related `ComboboxItem` entries under a `ComboboxGroupLabel`. */
 export function ComboboxGroup({ className, ...props }: ComboboxGroupProps) {
-  return <UiComboboxGroup {...props} className={cn("py-0.5", className)} />;
+  return <UiComboboxGroup {...props} className={withClasses(className, "py-0.5")} />;
 }
 
 export type ComboboxGroupLabelProps = ComponentProps<typeof UiComboboxGroupLabel>;
@@ -831,9 +853,9 @@ export function ComboboxGroupLabel({ className, ...props }: ComboboxGroupLabelPr
   return (
     <UiComboboxGroupLabel
       {...props}
-      className={cn(
-        "px-2.5 py-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase",
+      className={withClasses(
         className,
+        "px-2.5 py-1.5 text-[11px] font-semibold tracking-wide text-muted-foreground uppercase",
       )}
     />
   );
@@ -843,7 +865,7 @@ export type ComboboxSeparatorProps = ComponentProps<typeof UiComboboxSeparator>;
 
 /** Divider separating option groups inside `ComboboxList`. */
 export function ComboboxSeparator({ className, ...props }: ComboboxSeparatorProps) {
-  return <UiComboboxSeparator {...props} className={cn("my-1 h-px bg-border", className)} />;
+  return <UiComboboxSeparator {...props} className={withClasses(className, "my-1 h-px bg-border")} />;
 }
 
 export type ComboboxEmptyProps = ComponentProps<typeof UiComboboxEmpty> & {
@@ -859,9 +881,9 @@ export function ComboboxEmpty({ labels, className, children, ...props }: Combobo
   return (
     <UiComboboxEmpty
       {...props}
-      className={cn(
-        "px-2.5 py-3 text-center text-xs text-muted-foreground empty:h-0 empty:overflow-hidden empty:p-0",
+      className={withClasses(
         className,
+        "px-2.5 py-3 text-center text-xs text-muted-foreground empty:h-0 empty:overflow-hidden empty:p-0",
       )}
     >
       {children ?? t("empty")}
@@ -883,11 +905,11 @@ export function ComboboxStatus({
   return (
     <UiComboboxStatus
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         visuallyHidden
           ? "sr-only"
           : "px-2.5 py-1 text-xs text-muted-foreground empty:h-0 empty:overflow-hidden empty:p-0",
-        className,
       )}
     />
   );
@@ -900,13 +922,13 @@ export function ComboboxArrow({ className, ...props }: ComboboxArrowProps) {
   return (
     <UiComboboxArrow
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "pointer-events-none size-2.5 rotate-45 border border-border bg-popover",
         "data-[side=bottom]:-top-[5px] data-[side=bottom]:border-r-0 data-[side=bottom]:border-b-0",
         "data-[side=top]:-bottom-[5px] data-[side=top]:border-t-0 data-[side=top]:border-l-0",
         "data-[side=left]:-right-[5px] data-[side=left]:border-b-0 data-[side=left]:border-l-0",
         "data-[side=right]:-left-[5px] data-[side=right]:border-t-0 data-[side=right]:border-r-0",
-        className,
       )}
     />
   );

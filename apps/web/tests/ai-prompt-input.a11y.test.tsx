@@ -83,4 +83,48 @@ describe("AiPromptInput", () => {
     );
     expect(refused.ok).toBe(false);
   });
+
+  test("names the composer, unless the app names it", () => {
+    const { container } = render(
+      <div>
+        <AiPromptInput />
+        <AiPromptInput labels={{ formLabel: "Composer" }} />
+        <AiPromptInput aria-label="Reply" />
+      </div>,
+    );
+
+    const names = within(container)
+      .getAllByRole("group")
+      .map((group) => group.getAttribute("aria-label"));
+    expect(names).toEqual(["Prompt composer", "Composer", "Reply"]);
+  });
+
+  test("shows the parent's text when value is controlled", () => {
+    function Short() {
+      const [value, setValue] = useState("");
+      return (
+        <AiPromptInput
+          labels={{ inputLabel: "Short" }}
+          value={value}
+          onValueChange={(next) => setValue(next.slice(0, 3))}
+        />
+      );
+    }
+    const { getByRole } = render(
+      <div>
+        <AiPromptInput labels={{ inputLabel: "Fixed" }} value="fixed" />
+        <Short />
+        <AiPromptInput labels={{ inputLabel: "Free" }} defaultValue="start" />
+      </div>,
+    );
+    const typed = (name: string, text: string) => {
+      const field = getByRole("textbox", { name }) as HTMLTextAreaElement;
+      fireEvent.input(field, { target: { value: text } });
+      return field.value;
+    };
+
+    expect(typed("Fixed", "other")).toBe("fixed");
+    expect(typed("Short", "abcdef")).toBe("abc");
+    expect(typed("Free", "anything")).toBe("anything");
+  });
 });

@@ -403,7 +403,7 @@ export type DataTableProps<TData> = Omit<ComponentProps<"div">, "children"> & {
   caption?: string;
   /** Disable sorting, filtering, selection, and column toggles. Default: false */
   disabled?: boolean;
-  /** Play subtle tactile Web Audio feedback on sort, select, and column toggles. Default: false */
+  /** Play subtle tactile Web Audio feedback on sort, column toggles, clear buttons, and selection by pointer or keyboard. Selection by an agent is silent. Default: false */
   sound?: boolean;
   /** Localized accessible and visible label overrides. */
   labels?: Partial<typeof dataTableMessages>;
@@ -1008,11 +1008,12 @@ export function DataTable<TData>({
                       {activeFilter ? (
                         <button
                           type="button"
+                          disabled={disabled}
                           onClick={() => {
                             commitFilter("");
                             if (sound) playClick({ pitch: 0.9 });
                           }}
-                          className="mt-1 inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring"
+                          className="mt-1 inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
                         >
                           {t("resetFilter")}
                         </button>
@@ -1045,8 +1046,9 @@ export function DataTable<TData>({
             {filteredAndSortedRows.length} / {data.length} {t("showingRows")}
           </span>
           {scrollEdge.right || scrollEdge.left ? (
-            <span className="font-mono text-[11px] text-ink-3" aria-hidden="true">
-              ↔
+            <span className="font-mono text-[11px] text-ink-3" title={t("scrollHint")}>
+              <span aria-hidden="true">↔</span>
+              <span className="sr-only">{t("scrollHint")}</span>
             </span>
           ) : null}
         </div>

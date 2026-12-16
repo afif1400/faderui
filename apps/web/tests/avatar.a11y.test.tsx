@@ -71,4 +71,16 @@ describe("Avatar", () => {
 
     expect((await axe(container)).violations).toEqual([]);
   });
+
+  test("passes a function className to every part", () => {
+    render(
+      <Avatar className={() => "fn-root"}>
+        <AvatarImage src={INLINE_SVG} alt="Ada Lovelace" className={() => "fn-image"} />
+        <AvatarFallback className={() => "fn-fallback"}>AL</AvatarFallback>
+      </Avatar>,
+    );
+
+    const parts = ["root", "image", "fallback"];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
+  });
 });

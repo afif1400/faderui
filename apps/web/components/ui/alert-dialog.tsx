@@ -26,6 +26,7 @@ import { mergeRefs } from "@/lib/merge-refs";
 import { BACKDROP_CLASS, useBody, useKeepLayersAbove } from "@/lib/ui-sdk-dialog";
 import { byKeyboard, type OpenChange, useLayerBridge, usePanelMotion } from "@/lib/ui-sdk-popup";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { confirm, createAlertDialogController, createConfirm };
 
@@ -43,7 +44,21 @@ type AlertDialogMotionContextValue = {
 
 const AlertDialogMotionContext = createContext<AlertDialogMotionContextValue | null>(null);
 
-export type AlertDialogProps = ComponentProps<typeof UiAlertDialog> & {
+type UiAlertDialogProps = ComponentProps<typeof UiAlertDialog>;
+
+export type AlertDialogProps = Omit<UiAlertDialogProps, "container" | "pendingAnnouncement"> & {
+  /**
+   * Element the dialog and its backdrop render into, like a container inside a shadow root or an iframe.
+   * Nested popups render into it too, unless they set their own.
+   * @defaultValue document.body
+   */
+  container?: UiAlertDialogProps["container"];
+  /**
+   * What screen readers hear once a Close part's action has been running for a second, so a slow
+   * action doesn't pass in silence. Set it in the page's language. An empty string says nothing.
+   * @defaultValue "Working on your request"
+   */
+  pendingAnnouncement?: UiAlertDialogProps["pendingAnnouncement"];
   /** Localized assistive announcement overrides for pending async actions. */
   labels?: Partial<typeof alertDialogMessages>;
 };
@@ -133,7 +148,8 @@ export function AlertDialogTrigger({
       className={
         props.render
           ? className
-          : cn(
+          : withClasses(
+              className,
               "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium shadow-xs",
               "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
               "active:scale-(--press-scale) motion-reduce:active:scale-100",
@@ -142,7 +158,6 @@ export function AlertDialogTrigger({
               variant === "destructive"
                 ? "border-destructive/30 bg-destructive/10 text-destructive hover:border-destructive/50 hover:bg-destructive/15"
                 : "border-border bg-card text-foreground hover:border-border-strong hover:bg-surface-2",
-              className,
             )
       }
     />
@@ -159,18 +174,28 @@ export function AlertDialogBackdrop({ className, ref, ...props }: AlertDialogBac
     <UiAlertDialogBackdrop
       {...props}
       ref={mergeRefs(ref, motion?.backdropRef)}
-      className={cn(
+      className={withClasses(
+        className,
         "fixed inset-0 z-40 bg-black/45 backdrop-blur-[2px] data-instant:transition-none",
         BACKDROP_CLASS,
-        className,
       )}
     />
   );
 }
 
-export type AlertDialogContentProps<Payload = unknown> = ComponentProps<
-  typeof UiAlertDialogContent<Payload>
->;
+type UiAlertDialogContentProps<Payload> = ComponentProps<typeof UiAlertDialogContent<Payload>>;
+
+export interface AlertDialogContentProps<Payload = unknown>
+  extends UiAlertDialogContentProps<Payload> {
+  /** Element the content renders into, when it differs from the `container` of its `AlertDialog`. */
+  container?: UiAlertDialogContentProps<Payload>["container"];
+  /**
+   * Renders the content where it is in the page instead of in the dialog's `container`, so it can stay
+   * inside a frame, like an app preview. The backdrop still renders in the `container`.
+   * @defaultValue false
+   */
+  inline?: UiAlertDialogContentProps<Payload>["inline"];
+}
 
 /** Centered alert dialog surface with spring rise, blur clear, and reduced-motion fade. */
 export function AlertDialogContent<Payload = unknown>({
@@ -184,7 +209,8 @@ export function AlertDialogContent<Payload = unknown>({
     <UiAlertDialogContent<Payload>
       {...props}
       ref={mergeRefs(ref, motion?.contentRef)}
-      className={cn(
+      className={withClasses(
+        className,
         "fixed inset-0 z-50 m-auto flex h-fit max-h-[calc(100dvh-2rem)] w-[min(calc(100vw-2rem),26rem)] flex-col gap-4 overflow-y-auto rounded-2xl border border-border bg-card p-6 text-card-foreground shadow-[0_20px_50px_-16px_rgb(0_0_0/0.28)] outline-none",
         "[translate:0_0] [filter:blur(0)]",
         "[transition-property:opacity,filter,translate]",
@@ -200,7 +226,6 @@ export function AlertDialogContent<Payload = unknown>({
         "motion-reduce:[translate:0_0]! motion-reduce:[filter:none]!",
         "motion-reduce:[transition-duration:var(--popup-fade-ms)]!",
         "motion-reduce:data-ending-style:[transition-duration:var(--popup-exit-ms)]!",
-        className,
       )}
     />
   );
@@ -232,7 +257,7 @@ export function AlertDialogTitle({ className, ...props }: AlertDialogTitleProps)
   return (
     <UiAlertDialogTitle
       {...props}
-      className={cn("text-base font-semibold tracking-tight text-foreground", className)}
+      className={withClasses(className, "text-base font-semibold tracking-tight text-foreground")}
     />
   );
 }
@@ -244,12 +269,17 @@ export function AlertDialogDescription({ className, ...props }: AlertDialogDescr
   return (
     <UiAlertDialogDescription
       {...props}
-      className={cn("text-sm leading-relaxed text-muted-foreground", className)}
+      className={withClasses(className, "text-sm leading-relaxed text-muted-foreground")}
     />
   );
 }
 
-export type AlertDialogCloseProps = ComponentProps<typeof UiAlertDialogClose> & {
+export type AlertDialogCloseProps = Omit<ComponentProps<typeof UiAlertDialogClose>, "disabled"> & {
+  /**
+   * Stops the button from closing the dialog and from running its `action`.
+   * @defaultValue false
+   */
+  disabled?: boolean;
   /** Visual emphasis for the answer button. Default: "outline" */
   variant?: "outline" | "primary" | "destructive";
 };
@@ -263,7 +293,8 @@ export function AlertDialogClose({
   return (
     <UiAlertDialogClose
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium",
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "active:scale-(--press-scale) motion-reduce:active:scale-100",
@@ -274,7 +305,6 @@ export function AlertDialogClose({
           : variant === "primary"
             ? "border-transparent bg-primary text-primary-foreground shadow-xs hover:bg-primary/90"
             : "border-border bg-card text-foreground hover:border-border-strong hover:bg-surface-2",
-        className,
       )}
     />
   );
@@ -287,9 +317,9 @@ export function AlertDialogShortcut({ className, ...props }: AlertDialogShortcut
   return (
     <UiAlertDialogShortcut
       {...props}
-      className={cn(
-        "rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground",
+      className={withClasses(
         className,
+        "rounded border border-border bg-surface-2 px-1.5 py-0.5 font-mono text-[11px] text-muted-foreground",
       )}
     />
   );

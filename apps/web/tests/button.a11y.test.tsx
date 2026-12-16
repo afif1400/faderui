@@ -36,4 +36,16 @@ describe("Button", () => {
     );
     expect(refused.ok).toBe(false);
   });
+
+  test("passes a function className its state and keeps its own classes", () => {
+    const { getByRole } = render(
+      <Button disabled className={(state) => (state.disabled ? "fn-disabled" : "fn-enabled")}>
+        Save
+      </Button>,
+    );
+
+    const button = getByRole("button", { name: "Save" });
+    expect(button.classList.contains("fn-disabled")).toBe(true);
+    expect(button.classList.contains("rounded-full")).toBe(true);
+  });
 });

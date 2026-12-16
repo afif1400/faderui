@@ -8,6 +8,7 @@ import {
   DatePickerContent,
   DatePickerHint,
   DatePickerInput,
+  DatePickerPreset,
   DatePickerTrigger,
 } from "@/components/ui/date-picker";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -82,5 +83,51 @@ describe("DatePicker", () => {
       }),
     );
     expect(refused.ok).toBe(false);
+  });
+
+  test("passes a function className to every part", () => {
+    render(
+      <DatePicker defaultOpen defaultValue="2026-10-16" today="2026-10-16" className={() => "fn-root"}>
+        <DatePickerInput aria-label="Due" className={() => "fn-input"} />
+        <DatePickerClear className={() => "fn-clear"} />
+        <DatePickerTrigger className={() => "fn-trigger"} />
+        <DatePickerHint className={() => "fn-hint"} />
+        <DatePickerContent className={() => "fn-content"}>
+          <DatePickerPreset value="2026-10-17" className={() => "fn-preset"}>
+            Tomorrow
+          </DatePickerPreset>
+        </DatePickerContent>
+      </DatePicker>,
+    );
+
+    const parts = ["root", "input", "trigger", "clear", "hint", "content", "preset"];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
+  });
+
+  test("names both of your own range inputs, and keeps the name a field gives", () => {
+    const { container, getByRole } = render(
+      <div>
+        <DatePicker mode="range" labels={{ startDate: "From day", endDate: "To day" }}>
+          <DatePickerInput />
+          <DatePickerInput end />
+        </DatePicker>
+        <DatePicker>
+          <DatePickerInput />
+        </DatePicker>
+        <Field>
+          <FieldLabel>Trip</FieldLabel>
+          <DatePicker mode="range">
+            <DatePickerInput />
+            <DatePickerInput end />
+          </DatePicker>
+        </Field>
+      </div>,
+    );
+
+    const names = [...container.querySelectorAll('[data-slot="date-picker-input"]')].map((input) =>
+      input.getAttribute("aria-label"),
+    );
+    expect(names).toEqual(["From day", "To day", null, null, "End date"]);
+    expect(getByRole("textbox", { name: "Trip" })).toBeTruthy();
   });
 });

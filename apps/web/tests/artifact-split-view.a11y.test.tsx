@@ -69,4 +69,28 @@ describe("ArtifactSplitView", () => {
     });
     expect(scoped.getByRole("button", { name: "Copied" })).toBeTruthy();
   });
+
+  test("shows and marks the latest version as versions arrive, until one is picked", async () => {
+    const version = (id: string) => ({ id, label: id, code: `code ${id}`, preview: `Preview ${id}` });
+    const { container, getByRole, rerender } = render(<ArtifactSplitView title="Card" versions={[]} />);
+    const shown = () => {
+      const versions = container.querySelector('[aria-label="Artifact version"]');
+      return [
+        container.querySelector('[aria-label="Artifact live preview"]')?.textContent,
+        versions?.querySelector('[aria-checked="true"]')?.textContent ?? null,
+      ];
+    };
+
+    rerender(<ArtifactSplitView title="Card" versions={[version("v1")]} />);
+    expect(shown()).toEqual(["Preview v1", null]);
+    rerender(<ArtifactSplitView title="Card" versions={[version("v1"), version("v2")]} />);
+    expect(shown()).toEqual(["Preview v2", "v2"]);
+
+    fireEvent.click(getByRole("radio", { name: "v1" }));
+    expect(shown()).toEqual(["Preview v1", "v1"]);
+    rerender(
+      <ArtifactSplitView title="Card" versions={[version("v1"), version("v2"), version("v3")]} />,
+    );
+    expect(shown()).toEqual(["Preview v1", "v1"]);
+  });
 });

@@ -11,6 +11,7 @@ import { type ComponentProps, createContext, useContext } from "react";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export { createCollapsibleController };
 
@@ -54,11 +55,11 @@ export function Collapsible({
             playTick({ pitch: next ? 1.08 : 0.92 });
           }
         }}
-        className={cn(
+        className={withClasses(
+          className,
           "flex w-full flex-col",
           variant === "card" && "overflow-hidden rounded-xl border border-border bg-card",
           "data-[disabled]:opacity-60",
-          className,
         )}
       />
     </CollapsibleVariantContext.Provider>
@@ -82,7 +83,8 @@ export function CollapsibleTrigger({
   return (
     <UiCollapsibleTrigger
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "group/collapsible-trigger flex w-full cursor-pointer select-none items-center justify-between gap-3 text-left text-sm font-medium text-foreground",
         "transition-[background-color,color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
@@ -91,7 +93,6 @@ export function CollapsibleTrigger({
         variant === "card"
           ? "px-4 py-3 hover:bg-surface-2/60"
           : "rounded-lg px-2.5 py-2 hover:bg-surface-2/70 active:scale-(--press-scale) motion-reduce:active:scale-100",
-        className,
       )}
     >
       {(state) => (
@@ -125,7 +126,8 @@ export function CollapsiblePanel({ className, children, ...props }: CollapsibleP
   return (
     <UiCollapsiblePanel
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "h-(--collapsible-panel-height) overflow-hidden text-sm leading-relaxed text-muted-foreground opacity-100",
         "transition-[height,opacity] duration-[var(--accordion-spring-duration)] ease-[var(--accordion-spring)]",
         "data-starting-style:h-0 data-starting-style:opacity-0",
@@ -133,7 +135,6 @@ export function CollapsiblePanel({ className, children, ...props }: CollapsibleP
         "motion-reduce:transition-none",
         variant === "card" && "border-t border-border/70 px-4 data-starting-style:border-t-transparent",
         variant === "plain" && "px-2.5",
-        className,
       )}
     >
       {typeof children === "function"

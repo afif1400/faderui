@@ -76,4 +76,16 @@ describe("Collapsible", () => {
     fireEvent.click(guarded);
     expect(guarded.getAttribute("aria-expanded")).toBe("false");
   });
+
+  test("passes a function className to every part", () => {
+    render(
+      <Collapsible defaultOpen className={() => "fn-root"}>
+        <CollapsibleTrigger className={() => "fn-trigger"}>Summary</CollapsibleTrigger>
+        <CollapsiblePanel className={() => "fn-panel"}>Body</CollapsiblePanel>
+      </Collapsible>,
+    );
+
+    const parts = ["root", "trigger", "panel"];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
+  });
 });

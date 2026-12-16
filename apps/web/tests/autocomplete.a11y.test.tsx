@@ -4,14 +4,20 @@ import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
 import {
   Autocomplete,
+  AutocompleteArrow,
   AutocompleteClear,
   AutocompleteContent,
   AutocompleteEmpty,
+  AutocompleteGroup,
+  AutocompleteGroupLabel,
   AutocompleteInput,
   AutocompleteItem,
+  AutocompleteItemIcon,
   AutocompleteItemText,
   AutocompleteLabel,
   AutocompleteList,
+  AutocompleteSeparator,
+  AutocompleteStatus,
   AutocompleteTrigger,
 } from "@/components/ui/autocomplete";
 
@@ -85,5 +91,38 @@ describe("Autocomplete", () => {
       }),
     );
     expect(refused.ok).toBe(false);
+  });
+
+  test("passes a function className to every part", () => {
+    render(
+      <Autocomplete defaultOpen defaultValue="a" filter={false}>
+        <AutocompleteLabel className={() => "fn-label"}>Fruit</AutocompleteLabel>
+        <AutocompleteInput className={() => "fn-input"} />
+        <AutocompleteTrigger className={() => "fn-trigger"} />
+        <AutocompleteClear className={() => "fn-clear"} />
+        <AutocompleteContent className={() => "fn-content"}>
+          <AutocompleteArrow className={() => "fn-arrow"} />
+          <AutocompleteStatus className={() => "fn-status"} />
+          <AutocompleteEmpty className={() => "fn-empty"} />
+          <AutocompleteList className={() => "fn-list"}>
+            <AutocompleteGroup className={() => "fn-group"}>
+              <AutocompleteGroupLabel className={() => "fn-group-label"}>Sweet</AutocompleteGroupLabel>
+              <AutocompleteItem value="Apple" className={() => "fn-item"}>
+                <AutocompleteItemIcon className={() => "fn-item-icon"}>*</AutocompleteItemIcon>
+                <AutocompleteItemText className={() => "fn-item-text"} />
+              </AutocompleteItem>
+            </AutocompleteGroup>
+            <AutocompleteSeparator className={() => "fn-separator"} />
+            <AutocompleteItem value="Mango" />
+          </AutocompleteList>
+        </AutocompleteContent>
+      </Autocomplete>,
+    );
+
+    const parts = [
+      "label", "input", "trigger", "clear", "content", "list", "item", "item-text",
+      "item-icon", "group", "group-label", "separator", "empty", "status", "arrow",
+    ];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
   });
 });
