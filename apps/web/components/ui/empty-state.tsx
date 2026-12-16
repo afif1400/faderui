@@ -1,7 +1,7 @@
 "use client";
 
 import { definePrimitive } from "@ui-sdk/core";
-import { createParts } from "@ui-sdk/react/primitive";
+import { createParts, type PartProps, renderElement } from "@ui-sdk/react/primitive";
 import { motion, type Variants } from "motion/react";
 import { type ComponentProps, createContext, useContext, useEffect, useMemo, useState } from "react";
 import { EASE_OUT, SPRING_LAYOUT, SPRING_PANEL } from "@/lib/ease";
@@ -57,6 +57,15 @@ const {
   description: "p",
   actions: "div",
 });
+
+type ClassName = PartProps<"div">["className"];
+
+/** The part's own classes, then the app's. `cn` alone drops a className that is a function. */
+const withClasses = (own: string, className: ClassName): ClassName =>
+  typeof className === "function" ? (state) => cn(own, className(state)) : cn(own, className);
+
+/** Draws the element the app gave `render`, or a div, so the arrival plays on either one. */
+const MotionElement = motion.create(({ render, ...props }: PartProps<"div">) => renderElement("div", props, render));
 
 /**
  * Reduced motion: in place from the start, only faded in. The place is spelled
@@ -148,7 +157,7 @@ export type EmptyStateProps = ComponentProps<typeof RootPart> & {
  * or two actions, arriving in order. An agent can read what it says and press
  * its actions by name.
  */
-export function EmptyState({ arrive = true, className, children, ...props }: EmptyStateProps) {
+export function EmptyState({ arrive = true, render, className, children, ...props }: EmptyStateProps) {
   const { reduced } = useMotionPresets();
   const hoverCapable = useHoverCapable();
   // A pointer that already rests here must not move the faders before they are down.
@@ -168,14 +177,15 @@ export function EmptyState({ arrive = true, className, children, ...props }: Emp
       <RootPart
         {...props}
         render={
-          <motion.div
+          <MotionElement
+            render={render}
             variants={sequence}
             initial={arrive ? "hidden" : false}
             animate="shown"
             whileHover={settled && hoverCapable && !reduced ? "lean" : undefined}
           />
         }
-        className={cn("flex w-full flex-col items-center px-6 py-10 text-center", className)}
+        className={withClasses("flex w-full flex-col items-center px-6 py-10 text-center", className)}
       >
         {children}
       </RootPart>
@@ -189,14 +199,17 @@ export type EmptyStateMediaProps = ComponentProps<typeof MediaPart> & {
 };
 
 /** The icon or picture above the title. It is decoration, so screen readers skip it. */
-export function EmptyStateMedia({ tile = true, className, children, ...props }: EmptyStateMediaProps) {
+export function EmptyStateMedia({ tile = true, render, className, children, ...props }: EmptyStateMediaProps) {
   const reduced = useContext(ReducedContext);
   return (
     <MediaPart
       aria-hidden="true"
       {...props}
-      render={<motion.div variants={tile ? TOGETHER : reduced ? FADE : LAND} />}
-      className={cn("relative", tile ? "mb-5 flex h-20 w-45 items-center justify-center" : "mb-6", className)}
+      render={<MotionElement render={render} variants={tile ? TOGETHER : reduced ? FADE : LAND} />}
+      className={withClasses(
+        tile ? "relative mb-5 flex h-20 w-45 items-center justify-center" : "relative mb-6",
+        className,
+      )}
     >
       {tile ? (
         <>
@@ -226,7 +239,7 @@ export function EmptyStateMedia({ tile = true, className, children, ...props }: 
             variants={reduced ? FADE : CAP}
             className="relative inline-flex size-14 items-center justify-center rounded-2xl border border-border-strong bg-card text-foreground shadow-sm [&_svg]:size-6 [&_svg]:stroke-[1.5]"
           >
-            {children as ComponentProps<"span">["children"]}
+            {typeof children === "function" ? children({}) : children}
           </motion.span>
         </>
       ) : (
@@ -251,7 +264,7 @@ export function EmptyStateTitle({ level = 3, className, ...props }: EmptyStateTi
     <TitlePart
       render={<Heading variants={reduced ? FADE : RISE} />}
       {...props}
-      className={cn("text-balance font-semibold text-base text-foreground", className)}
+      className={withClasses("text-balance font-semibold text-base text-foreground", className)}
     />
   );
 }
@@ -265,7 +278,7 @@ export function EmptyStateDescription({ className, ...props }: EmptyStateDescrip
     <DescriptionPart
       render={<motion.p variants={reduced ? FADE : RISE} />}
       {...props}
-      className={cn("mt-1.5 max-w-xs text-pretty text-muted-foreground text-sm", className)}
+      className={withClasses("mt-1.5 max-w-xs text-pretty text-muted-foreground text-sm", className)}
     />
   );
 }
@@ -279,7 +292,7 @@ export function EmptyStateActions({ className, ...props }: EmptyStateActionsProp
     <ActionsPart
       render={<motion.div variants={reduced ? FADE : RISE} />}
       {...props}
-      className={cn("mt-5 flex flex-wrap items-center justify-center gap-2", className)}
+      className={withClasses("mt-5 flex flex-wrap items-center justify-center gap-2", className)}
     />
   );
 }
