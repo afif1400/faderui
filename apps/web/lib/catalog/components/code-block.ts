@@ -6,21 +6,22 @@ export const codeBlockMeta = defineCatalogItem({
     slug: "code-block",
     name: "Code Block",
     description:
-      "Code with file tabs, copy, line numbers, marked lines that glide from step to step, and a spring fold for long files. Bring any highlighter. Agents can read the code, switch file, copy and unfold.",
+      "Code with Shiki highlighting in your theme's colors, file tabs, copy, line numbers, marked lines that glide from step to step, and a spring fold for long files. Agents can read the code, switch file, copy and unfold.",
     file: "components/ui/code-block.tsx",
+    extraFiles: ["lib/hooks/use-highlighted-code.tsx"],
     badge: "new",
     launchedAt: "2026-12-16",
-    keywords: ["code block", "code snippet", "shiki", "line highlight", "copy code", "file tabs"],
+    keywords: ["code block", "code snippet", "shiki", "syntax highlighting", "line highlight", "copy code", "file tabs"],
   },
-  summary: "Code with file tabs, copy, marked lines that glide, and a fold for long files.",
+  summary: "Highlighted code with file tabs, gliding line marks, and a fold for long files.",
   seo: {
     title: "Code Block",
     description:
-      "Animated React Code Block with file tabs, copy, line numbers, gliding line marks, a spring fold for long code, Shiki support, and agent actions.",
+      "Animated React Code Block with Shiki highlighting, file tabs, copy, line numbers, gliding line marks, a spring fold for long code, and agent actions.",
   },
   about: {
     overview:
-      "A UI SDK primitive holds the file on show, the fold and the copy state, so a person and an agent work the same block. Every line has one fixed height, so the block glides between a folded file, an open one and the next tab without measuring anything. Marked lines are one band that slides and stretches when the marks change.",
+      "A UI SDK primitive holds the file on show, the fold and the copy state, so a person and an agent work the same block. Every line has one fixed height, so the block glides between a folded file, an open one and the next tab without measuring anything. Marked lines are one band that slides and stretches when the marks change. Highlighting is a hook beside the component: it loads Shiki after the page is up and colors the code with your theme's own variables, so light and dark need no second pass.",
     useWhen: [
       "Documentation, changelogs and tutorials that show one or several source files.",
       "Step-by-step explanations where the marked lines move as the reader goes on.",
@@ -32,7 +33,12 @@ export const codeBlockMeta = defineCatalogItem({
       {
         question: "How do I highlight the code?",
         answer:
-          "The component has no highlighter. Pass highlighted content in each file's highlighted field. With Shiki, call codeToHtml with structure set to inline and render the result in a span; it puts one line break after each line, which is what the line numbers and marks expect.",
+          "Pass your files through useHighlightedCode, which installs with the component, and give each one a language such as tsx or python. It loads Shiki and that language with a dynamic import, shows plain text until they arrive, and nothing moves when the color comes in. If you never import the hook, Shiki never reaches your bundle.",
+      },
+      {
+        question: "Can I change the colors or use another highlighter?",
+        answer:
+          "The colors are one list of theme variables at the top of use-highlighted-code.tsx, so edit them there. For another highlighter, or Shiki on the server, leave the hook out and pass your own content in each file's highlighted field, with one line break per line.",
       },
       {
         question: "Do long lines wrap?",

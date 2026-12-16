@@ -30,7 +30,7 @@ export type CodeBlockFile = {
   name: string;
   /** Plain source text: what is shown without `highlighted`, what is copied, and what an agent reads. */
   code: string;
-  /** Language of the code, such as "tsx"; reported to an agent. */
+  /** Language of the code, such as "tsx"; reported to an agent and used by `useHighlightedCode`. */
   language?: string;
   /** The same code already highlighted, as inline content with one line break per line. */
   highlighted?: ReactNode;
@@ -356,9 +356,10 @@ export type CodeBlockProps = Omit<ComponentProps<"figure">, "children" | "defaul
 
 /**
  * Code with a file header, tabs for several files, copy, line numbers, marked
- * lines that glide, and a fold for long files. It ships no highlighter: pass
- * highlighted content per file, for example from Shiki's `codeToHtml` with
- * `structure: "inline"`. An agent can read the code, switch file, copy and unfold.
+ * lines that glide, and a fold for long files. It shows plain text by itself:
+ * color the files with `useHighlightedCode`, which loads Shiki only when used, or
+ * pass highlighted content of your own. An agent can read the code, switch file,
+ * copy and unfold.
  */
 export function CodeBlock({
   files,

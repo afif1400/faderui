@@ -1,8 +1,10 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import { act, cleanup, fireEvent, render, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
-import { CodeBlock } from "@/components/ui/code-block";
+import { renderToString } from "react-dom/server";
+import { CodeBlock, type CodeBlockFile } from "@/components/ui/code-block";
+import { useHighlightedCode } from "@/lib/hooks/use-highlighted-code";
 
 const LONG = Array.from({ length: 20 }, (_, index) => `const line${index + 1} = ${index + 1};`).join("\n");
 const files = [
@@ -64,6 +66,34 @@ describe("CodeBlock", () => {
     expect(queryByRole("tab")).toBeNull();
     expect(container.querySelector("figure")?.getAttribute("aria-label")).toBe("bash");
     expect(container.querySelector("code b")?.textContent).toBe("bun dev");
+  });
+
+  test("useHighlightedCode colors known languages, keeps every character, and leaves the rest alone", async () => {
+    const agent = createAgent();
+    const sources: CodeBlockFile[] = [
+      { name: "app.tsx", language: "tsx", code: 'const a = "b";\n\n// Done\nexport default a;\n' },
+      { name: "notes", language: "no-such-language", code: "plain words" },
+      { name: "own", language: "tsx", code: "const c = 1;", highlighted: <b>const c = 1;</b> },
+    ];
+    function Highlighted() {
+      return <CodeBlock files={useHighlightedCode(sources)} lineNumbers />;
+    }
+    // The server sends plain text, which is also what a browser starts from.
+    const server = document.createElement("div");
+    server.innerHTML = renderToString(<Highlighted />);
+    expect(server.querySelector("code")?.childElementCount).toBe(0);
+
+    const { container, getByRole } = render(<Highlighted />);
+    const code = () => container.querySelector("code");
+    await waitFor(() => expect(code()?.childElementCount).toBeGreaterThan(3));
+    expect(code()?.textContent).toBe(server.querySelector("code")?.textContent ?? "");
+    expect((await axe(container)).violations).toEqual([]);
+    expect(entryOf(agent)).toMatchObject({ value: "app.tsx", language: "tsx", lines: 4, code: sources[0]?.code });
+
+    fireEvent.click(getByRole("tab", { name: "notes" }));
+    expect(getByRole("group", { name: "notes code" }).querySelector("code")?.innerHTML).toBe("plain words");
+    fireEvent.click(getByRole("tab", { name: "own" }));
+    expect(getByRole("group", { name: "own code" }).querySelector("code")?.innerHTML).toBe("<b>const c = 1;</b>");
   });
 
   test("an agent reads the code, switches file, unfolds, and is refused what does not apply", async () => {
