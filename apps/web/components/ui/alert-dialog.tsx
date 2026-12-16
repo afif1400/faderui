@@ -132,7 +132,7 @@ export function AlertDialog({
 }
 
 export type AlertDialogTriggerProps = ComponentProps<typeof UiAlertDialogTrigger> & {
-  /** Visual emphasis for the trigger button. Default: "outline" */
+  /** Visual emphasis for the trigger button. Has no effect with `render`, where your own element brings its look. Default: "outline" */
   variant?: "outline" | "destructive";
 };
 
