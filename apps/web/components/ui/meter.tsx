@@ -9,7 +9,7 @@ import {
   type NumberFormat,
 } from "@ui-sdk/react/meter";
 import { type ComponentProps, createContext, useContext } from "react";
-import { cn } from "@/lib/utils";
+import { withClasses } from "@/lib/with-classes";
 
 export type { NumberFormat };
 
@@ -122,7 +122,7 @@ export function Meter({
         min={min}
         max={max}
         data-tone={resolvedTone}
-        className={cn("flex w-full flex-col gap-2", className)}
+        className={withClasses(className, "flex w-full flex-col gap-2")}
       >
         {children ?? (
           <MeterTrack>
@@ -141,7 +141,7 @@ export function MeterLabel({ className, ...props }: MeterLabelProps) {
   return (
     <UiMeterLabel
       {...props}
-      className={cn("text-sm font-medium text-foreground", className)}
+      className={withClasses(className, "text-sm font-medium text-foreground")}
     />
   );
 }
@@ -155,7 +155,7 @@ export function MeterValue({ className, ...props }: MeterValueProps) {
   return (
     <UiMeterValue
       {...props}
-      className={cn("text-xs font-medium tabular-nums", VALUE_TONE_CLASSES[tone], className)}
+      className={withClasses(className, "text-xs font-medium tabular-nums", VALUE_TONE_CLASSES[tone])}
     />
   );
 }
@@ -169,10 +169,10 @@ export function MeterTrack({ className, ...props }: MeterTrackProps) {
   return (
     <UiMeterTrack
       {...props}
-      className={cn(
+      className={withClasses(
+        className,
         "relative w-full overflow-hidden rounded-full bg-surface-3 shadow-inner",
         TRACK_SIZE_CLASSES[size],
-        className,
       )}
     />
   );
@@ -188,12 +188,12 @@ export function MeterIndicator({ className, ...props }: MeterIndicatorProps) {
     <UiMeterIndicator
       {...props}
       data-tone={tone}
-      className={cn(
+      className={withClasses(
+        className,
         "h-full rounded-full",
         "transition-[width,background-color] duration-[var(--spring-glide-duration)] ease-[var(--spring-glide)]",
         "motion-reduce:transition-none",
         INDICATOR_TONE_CLASSES[tone],
-        className,
       )}
     />
   );

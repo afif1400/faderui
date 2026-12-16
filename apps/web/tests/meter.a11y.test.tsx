@@ -59,4 +59,19 @@ describe("Meter", () => {
     expect(critical.getAttribute("aria-valuenow")).toBe("92");
     expect(critical.querySelector('[data-slot="meter-value"]')?.textContent).toContain("92");
   });
+
+  test("takes className as a function of the state on every part", () => {
+    render(
+      <Meter value={40} className={() => "fn-root"}>
+        <MeterLabel className={() => "fn-label"}>Storage</MeterLabel>
+        <MeterValue className={() => "fn-value"} />
+        <MeterTrack className={() => "fn-track"}>
+          <MeterIndicator className={() => "fn-indicator"} />
+        </MeterTrack>
+      </Meter>,
+    );
+
+    const parts = ["root", "label", "value", "track", "indicator"];
+    expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
+  });
 });
