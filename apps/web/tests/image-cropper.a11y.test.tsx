@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, spyOn, test } from "bun:test";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
@@ -17,6 +17,7 @@ import {
   ImageCropperViewport,
   ImageCropperZoom,
 } from "@/components/ui/image-cropper";
+import { tickSound } from "@/lib/sounds/tick";
 
 afterEach(cleanup);
 
@@ -154,5 +155,30 @@ describe("ImageCropper", () => {
 
     const parts = ["root", "viewport-box", "image", "selection-circle", "grid", "handle", "zoom", "rotate", "flip"];
     expect(parts.filter((part) => !document.querySelector(`.fn-${part}`))).toEqual([]);
+  });
+
+  test("sound plays for a crop adjustment, not for the first crop as the image loads", async () => {
+    const play = spyOn(tickSound, "play").mockImplementation(() => {});
+    const reasons: string[] = [];
+    const { container, getByRole } = render(
+      <ImageCropper src={TEST_IMAGE} sound onCropCommit={(_, details) => reasons.push(details.reason)}>
+        <ImageCropperViewport>
+          <ImageCropperImage alt="Sample landscape" />
+          <ImageCropperSelection />
+        </ImageCropperViewport>
+        <ImageCropperRotate />
+      </ImageCropper>,
+    );
+    await act(async () => {});
+    const img = container.querySelector("img");
+    if (!img) throw new Error("Expected the cropper image");
+    loadImage(img);
+    expect(reasons).toEqual(["image-load"]);
+    expect(play).toHaveBeenCalledTimes(0);
+
+    fireEvent.click(getByRole("button", { name: "Rotate 90 degrees clockwise" }));
+    expect(reasons).toEqual(["image-load", "rotate-press"]);
+    expect(play).toHaveBeenCalledTimes(1);
+    play.mockRestore();
   });
 });
