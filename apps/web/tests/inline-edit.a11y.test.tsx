@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, within } from "@testing-library/react"
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
 import { useState } from "react";
-import { InlineEdit } from "@/components/ui/inline-edit";
+import { InlineEdit, type InlineEditProps } from "@/components/ui/inline-edit";
 
 afterEach(cleanup);
 
@@ -109,5 +109,14 @@ describe("InlineEdit", () => {
     fireEvent.blur(save, { relatedTarget: null });
     expect(scoped.queryByRole("textbox", { name: "Document title" })).toBeNull();
     expect(getByTestId("committed").textContent).toBe("Second");
+  });
+
+  test("types defaultValue as the string it keeps", () => {
+    const { getByRole } = render(<InlineEdit defaultValue="Untitled" />);
+    expect(getByRole("button").textContent).toContain("Untitled");
+
+    // @ts-expect-error a number is not a value InlineEdit can hold
+    const props: InlineEditProps = { defaultValue: 5 };
+    expect(props).toBeDefined();
   });
 });

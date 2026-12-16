@@ -53,5 +53,5 @@ export const inlineEditMeta = defineCatalogItem({
       avoid: "Avoid bare `input` when a heading or label should read like static text until clicked.",
     },
   ],
-  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-13" },
+  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-16" },
 });
