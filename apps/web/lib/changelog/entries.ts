@@ -2,6 +2,20 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    date: "2026-12-17",
+    title: "Marquee Strip tells agents when it is not moving",
+    summary:
+      "A Marquee Strip with a speed of 0 does not scroll. An agent that asks it to pause or play now gets a clear error instead of a call that changes nothing.",
+    items: [
+      {
+        type: "fixed",
+        text: "At speed 0 the pause and play agent actions on Marquee Strip now fail and say the speed is 0, as they already do under reduced motion.",
+        href: "/micro-interactions/marquee-strip",
+        label: "Marquee Strip",
+      },
+    ],
+  },
+  {
     date: "2026-12-16",
     title: "Agent-side pieces and ten everyday components",
     summary:

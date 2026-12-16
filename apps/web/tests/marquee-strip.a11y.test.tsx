@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, describe, expect, mock, test } from "bun:test";
 import { act, cleanup, fireEvent, render } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
@@ -119,5 +119,31 @@ describe("MarqueeStrip", () => {
       expect(queryByRole("button")).toBeNull();
       rerender(<MarqueeStrip speed={40}>{items}</MarqueeStrip>);
       expect(queryByRole("button", { name: "Pause ticker" })).toBeTruthy();
+    }));
+
+  test("at a speed of 0 an agent cannot pause or play, and can again once the strip moves", () =>
+    withReducedMotion(false, async () => {
+      const agent = createAgent();
+      const onPausedChange = mock();
+      const strip = (speed: number) => (
+        <MarqueeStrip aria-label="Status" speed={speed} onPausedChange={onPausedChange}>
+          {items}
+        </MarqueeStrip>
+      );
+      const { getByRole, rerender } = render(strip(0));
+      const root = getByRole("group", { name: "Status" });
+
+      for (const action of ["pause", "play"]) {
+        const refused = await act(() => agent.act({ steps: [{ ref: "Status", action }] }));
+        expect(refused.ok).toBe(false);
+        expect(JSON.stringify(refused)).toContain("speed is 0");
+      }
+      expect(root.hasAttribute("data-paused")).toBe(false);
+      expect(onPausedChange).not.toHaveBeenCalled();
+
+      rerender(strip(40));
+      const done = await act(() => agent.act({ steps: [{ ref: "Status", action: "pause" }] }));
+      expect(done.ok).toBe(true);
+      expect(root.hasAttribute("data-paused")).toBe(true);
     }));
 });
