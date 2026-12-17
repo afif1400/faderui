@@ -40,7 +40,7 @@ export const comboboxMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-16" },
+  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-17" },
   picker: [
     {
       ask: "A searchable single- or multi-select dropdown with chips",

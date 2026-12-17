@@ -759,17 +759,12 @@ export function ComboboxItemIcon({ className, ...props }: ComboboxItemIconProps)
 }
 
 export type ComboboxSelectAllProps = ComponentProps<typeof UiComboboxSelectAll> & {
-  /** The row's label, or a function of its state that returns it. Without one the row shows only its box, and screen readers hear "Select all". */
+  /** The row's label, or a function of its state that returns it. Without one the row shows the `selectAll` label, "Select all" in English. */
   children?: ReactNode | ((state: ComboboxSelectAllState) => ReactNode);
 };
 
 /** Multi-select option row that toggles all matching enabled options in its scope. */
-export function ComboboxSelectAll({
-  className,
-  children,
-  "aria-label": ariaLabel,
-  ...props
-}: ComboboxSelectAllProps) {
+export function ComboboxSelectAll({ className, children, ...props }: ComboboxSelectAllProps) {
   const ctx = useContext(ComboboxContext);
   const listMotion = useContext(ComboboxListMotionContext);
   const t = useMessages("combobox", comboboxMessages, ctx?.labels);
@@ -777,7 +772,6 @@ export function ComboboxSelectAll({
   return (
     <UiComboboxSelectAll
       {...props}
-      aria-label={ariaLabel ?? (children === undefined ? t("selectAll") : undefined)}
       data-menu-row=""
       className={withClasses(
         className,
@@ -814,7 +808,7 @@ export function ComboboxSelectAll({
             ) : null}
           </span>
           <span className="truncate">
-            {typeof children === "function" ? children(state) : children}
+            {typeof children === "function" ? children(state) : (children ?? t("selectAll"))}
           </span>
         </>
       )}
