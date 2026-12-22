@@ -53,5 +53,5 @@ export const toolCallCardMeta = defineCatalogItem({
       avoid: "Avoid hand-building nested `collapsible` and `tabs` for tool call payloads.",
     },
   ],
-  dates: { publishedAt: "2026-12-12", updatedAt: "2026-12-16" },
+  dates: { publishedAt: "2026-12-12", updatedAt: "2026-12-22" },
 });

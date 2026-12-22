@@ -60,39 +60,59 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | a small label, tag or count, with optional remove | `badge` | Avoid `status-dot` for labels and counts; it is for live presence. |
 | a trail that shows where the page sits, breadcrumbs | `breadcrumb` | Avoid `pagination` for a path; it moves between pages of one list. |
 | A button with press motion and async loading state | `button` | Use `copy-button` for clipboard copy and `like-button` for stateful favorites. |
+| a stack of cards to swipe through and decide on one at a time | `card-stack` | Use `carousel` to browse slides and `notification-stack` for notices. |
+| a mixer channel strip, volume fader in dB, mute and solo | `channel-fader` | Use `slider` for a simple volume control and `audio-meter` for a level with no fader. |
+| a chat bubble or message row with avatar, name, time and delivery status | `chat-message` | Use `ai-prompt-input` for the box people type in and `streaming-text` for text that arrives bit by bit. |
+| sources, footnotes or numbered references in an AI answer | `citations` | Avoid plain `hover-card` for sources; it has no numbers and no source list. |
 | code with copy, file tabs, line numbers or marked lines | `code-block` | Avoid `tabs` for code files; use it for panels that are not code. |
 | A color picker with 2D color area, hue/alpha sliders, and swatches | `color-picker` | Use `slider` for generic numeric ranges. |
 | A searchable single- or multi-select dropdown with chips | `combobox` | Use `select` for short fixed option lists without typing and `autocomplete` for freeform text. |
 | A searchable command palette or quick-jump launcher | `command`, `dialog` | Use `combobox` for form option selection and `autocomplete` for freeform text suggestions. |
+| how full an AI model's context window is, token usage | `context-meter` | Use `progress` for a task that moves toward done and `meter` for other measured amounts. |
+| a chat scroll area that sticks to the newest message and has a jump to latest button | `conversation` | Avoid plain `scroll-area` for a chat; it does not follow new messages. |
 | data table, sortable table, filterable table with row selection and column visibility | `data-table` | Avoid hand-rolling raw HTML `<table>` when you need sorting, filtering, selection, and agent actions. |
 | A date or date-range picker with a popup calendar | `date-picker` | Use `date-input` for keyboard-only segmented entry and `calendar` for an inline always-visible calendar. |
 | A modal dialog for focused tasks or forms | `dialog` | Use `toast` for non-blocking status notifications. |
+| review, approve or reject an AI agent's code change, a diff viewer | `diff-review` | Use `code-block` for code with no change to decide on and `diff-slider` to compare two images. |
 | A slide-over sheet or draggable bottom drawer | `drawer` | Use `dialog` for centered modal forms. |
 | what a list or search shows when it has nothing, empty state | `empty-state` | Avoid `alert` for an empty list; it is for a problem on a page that has content. |
 | a card that expands in place to show more detail | `expandable-card` | Avoid `accordion` for a single card; it is for a stacked list of sections. |
+| a card that flips to show its back, flashcards | `flip-card` | Use `expandable-card` to show more detail in place. |
 | floating dock, macOS-style magnified action bar, icon toolbar with tooltips | `floating-dock` | Avoid `toolbar` or `menubar` when you want a floating icon dock with pointer spring magnification. |
+| a speedometer style dial for one reading with named zones | `gauge` | Use `meter` for a straight bar and `knob` when people set the value. |
 | An interactive image cropper with zoom, rotation, aspect ratio, and export helper | `image-cropper` | Use `file-input` for file selection and drag-and-drop uploads. |
 | inline edit, click-to-edit heading or title, rename text in place | `inline-edit` | Avoid bare `input` when a heading or label should read like static text until clicked. |
+| a rotary knob or dial for audio and synth settings | `knob` | Use `slider` for a plain range in a form and `scrub-number` for a compact inspector field. |
 | A dropdown action menu or right-click context menu | `menu` | Use `select` for choosing a form value and `menubar` for desktop menu bars. |
+| copy, thumbs up, regenerate and edit buttons under an AI reply | `message-actions` | Avoid `toolbar` here; it has no feedback or copy states. Use `copy-button` for a single copy action. |
+| an AI model picker with context size, price and reasoning effort | `model-selector` | Avoid `select` when people compare models before they choose. |
 | notification stack, expandable notification tray, stacked alerts with clear all | `notification-stack` | Avoid `toast` when notifications should persist in an expandable stacked tray instead of auto-dismissing. |
 | An interactive floating panel anchored to a button | `popover` | Use `tooltip` for short non-interactive hints and `hover-card` for read-only hover previews. |
+| starter prompts or follow-up questions as chips in an AI chat | `prompt-suggestions` | Avoid `segmented-control` for prompts; it picks one lasting option. |
 | AI thinking indicator, chain-of-thought disclosure, reasoning steps | `reasoning-trace` | Avoid plain `collapsible` or `accordion` when displaying timed AI thinking steps. |
 | A compact segmented pill switcher with a gliding active indicator | `segmented-control` | Use `tabs` when each option reveals its own content panel and `radio` for vertical form lists. |
 | A dropdown select menu to pick from options | `select` | Use `tabs` for switching between visible views in place. |
+| app side navigation that collapses to icons and becomes a drawer on phones | `sidebar` | Use `navigation-menu` for a top site menu and `tree` for files or outlines. |
 | a loading placeholder in the shape of the content | `skeleton` | Avoid `spinner` when you know the shape of what is loading. |
 | A single- or dual-thumb range slider with keyboard stepping | `slider` | Use `number-input` for exact numeric typing and `meter` for read-only threshold gauges. |
 | sortable list, drag-and-drop list, reorderable rows with keyboard support | `sortable-list` | Avoid plain `listbox` when users need to reorder items rather than pick a value. |
 | a small loading indicator for work with no known length | `spinner` | Avoid `spinner` when you know how far along the work is; use `progress`. |
 | a KPI or metric tile with a change figure and sparkline | `stat-card` | Avoid `meter` for a headline number; it shows a value inside a range. |
+| a drum machine grid or beat step sequencer | `step-sequencer` | Avoid `data-table` or a grid of `checkbox`es; they cannot paint or show a playhead. |
 | stepper, multi-step wizard bar, horizontal or vertical workflow steps | `stepper` | Avoid `progress` or `timeline` when users need clickable workflow steps with completion state. |
 | AI streaming text, token reveal, LLM response typewriter with pause and skip | `streaming-text` | Avoid unguarded setInterval typewriter effects that ignore prefers-reduced-motion. |
 | An on/off toggle switch for settings | `switch` | Use `like-button` for social favorites or `button` for one-shot actions. |
 | Animated tabs with a sliding active indicator | `tabs` | Use `select` when choosing a single form value from a compact popup list. |
+| an AI agent's plan or to-do list that updates as it works | `task-plan` | Use `stepper` for steps a person clicks through and `tool-call-card` for a single call. |
+| an animated terminal that types commands and prints their output | `terminal` | Use `code-block` for code or commands that do not play. |
 | Non-blocking toast notifications with actions | `toast` | Use `dialog` when the user must respond before continuing. |
 | AI tool call inspector, MCP call card, function call args and result viewer | `tool-call-card` | Avoid hand-building nested `collapsible` and `tabs` for tool call payloads. |
 | A brief hover or focus hint with an optional shortcut | `tooltip` | Use `popover` for interactive controls inside a popup. |
+| play, stop, record and loop controls with a timeline for audio or animation | `transport-bar` | Use `slider` for a plain scrub bar with no transport. |
 | A hierarchical file or outline tree with expand/collapse and selection | `tree` | Use `listbox` for flat lists and `menu` for transient action popups. |
+| a microphone button that records speech for dictation or a voice prompt | `voice-input` | Use `audio-meter` when you only show a level and record nothing. |
 | A nested request trace or performance span waterfall chart | `waterfall` | Use `timeline` for chronological activity feeds and status steps. |
+| an XY pad or 2D slider that sets two values at once | `xy-pad` | Use `color-picker` for colours and two `slider`s when the values are set apart. |
 | An audio level meter, VU meter, or oscilloscope readout | `audio-meter` | Use `meter` for a static gauge such as storage used, and `progress` for task progress. |
 | A copy-to-clipboard button with checkmark feedback | `copy-button` | Use `button` for general actions. |
 | A before and after comparison slider for images or UI | `diff-slider` | Use `slider` for picking a numeric value and `resizable` for adjustable panes. |

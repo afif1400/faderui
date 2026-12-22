@@ -1,6 +1,7 @@
 "use client";
 
 import { type TargetAndTransition, type Transition, useReducedMotion } from "motion/react";
+import { useSyncExternalStore } from "react";
 import {
   EASE_OUT,
   PRESS_SCALE,
@@ -35,12 +36,21 @@ export function pressTap(reduced: boolean | null): TargetAndTransition | undefin
   return reduced ? undefined : { scale: PRESS_SCALE };
 }
 
+const subscribeNever = () => () => {};
+
 /**
  * Shared Motion language presets bound to the user's reduced-motion preference
  * and automatically scaled by the site Speed fader (`lib/motion-speed.ts`).
  */
 export function useMotionPresets() {
-  const reduced = Boolean(useReducedMotion());
+  const prefersReduced = Boolean(useReducedMotion());
+  // A server cannot know the preference, so the first render of server HTML
+  // matches it and the preference applies right after. Client renders have it at once.
+  const reduced = useSyncExternalStore(
+    subscribeNever,
+    () => prefersReduced,
+    () => false,
+  );
   return {
     reduced,
     press: pressTransition(reduced),

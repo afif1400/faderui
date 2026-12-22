@@ -12,13 +12,14 @@ import {
   TabsPanel as UiTabsPanel,
   TabsTab as UiTabsTab,
 } from "@ui-sdk/react/tabs";
-import { AlertCircle, Check, ChevronRight, Copy, Loader2 } from "lucide-react";
+import { AlertCircle, Check, ChevronRight, Copy, Loader2, X } from "lucide-react";
 import {
   cloneElement,
   type ComponentProps,
   createContext,
   type ReactNode,
   useContext,
+  useRef,
   useState,
 } from "react";
 import { useMessages } from "@/lib/i18n";
@@ -43,6 +44,7 @@ export const toolCallCardMessages = {
   copyPayload: "Copy payload JSON",
   copyButton: "Copy",
   copied: "Copied",
+  copyFailed: "Copy failed",
   emptyPayload: "No payload recorded.",
 };
 
@@ -201,21 +203,25 @@ export function ToolCallCard({
   const playConfirm = useSound(confirmSound, { enabled: sound });
 
   const [activeTab, setActiveTab] = useState<string>(defaultTab);
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const argsText = formatPayload(args);
   const resultText = error ?? formatPayload(result);
   const currentPayload = activeTab === "result" ? resultText : argsText;
 
   const handleCopy = async () => {
+    let next: "copied" | "failed" = "copied";
     try {
-      await navigator.clipboard?.writeText(currentPayload);
+      await navigator.clipboard.writeText(currentPayload);
     } catch {
-      // Clipboard may be unavailable in restricted contexts; still give feedback.
+      // Refused, or missing outside a secure context: nothing was copied, so say that.
+      next = "failed";
     }
-    setCopied(true);
-    if (sound) playConfirm();
-    setTimeout(() => setCopied(false), 1600);
+    setCopyState(next);
+    if (sound && next === "copied") playConfirm();
+    clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopyState("idle"), 1600);
   };
 
   return (
@@ -369,19 +375,24 @@ export function ToolCallCard({
 
             <button
               type="button"
-              aria-label={copied ? t("copied") : t("copyPayload")}
+              aria-label={copyState === "copied" ? t("copied") : copyState === "failed" ? t("copyFailed") : t("copyPayload")}
               // An empty payload has nothing to copy.
               disabled={!currentPayload}
               onClick={() => void handleCopy()}
-              className="inline-flex h-6 cursor-pointer items-center gap-1 rounded-full px-2.5 font-mono text-[11px] text-ink-3 transition-colors enabled:hover:bg-surface-2 enabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default"
+              className="inline-flex h-6 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 font-mono text-[11px] text-ink-3 transition-colors enabled:hover:bg-surface-2 enabled:hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:cursor-default"
             >
-              {copied ? (
+              {copyState === "copied" ? (
                 <Check className="size-3 text-success" aria-hidden="true" />
+              ) : copyState === "failed" ? (
+                <X className="size-3 text-destructive" aria-hidden="true" />
               ) : (
                 <Copy className="size-3" aria-hidden="true" />
               )}
-              <span>{copied ? t("copied") : t("copyButton")}</span>
+              <span>{copyState === "copied" ? t("copied") : copyState === "failed" ? t("copyFailed") : t("copyButton")}</span>
             </button>
+            <span className="sr-only" aria-live="polite">
+              {copyState === "failed" ? t("copyFailed") : ""}
+            </span>
           </div>
 
           <UiTabsPanel value="args" className="focus:outline-none">

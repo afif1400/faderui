@@ -2,6 +2,150 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    date: "2026-12-22",
+    title: "Twenty new components for chat, studio controls and app screens",
+    summary:
+      "Ten parts for AI chat and agent screens, five studio controls, and five everyday pieces such as a sidebar and a gauge. Each has an agent entry of its own. Artifact Split View and Tool Call Card also say when a copy fails.",
+    items: [
+      {
+        type: "new",
+        text: "Added Chat Message: one chat turn with an avatar, name, time, delivery status, Retry and grouping.",
+        href: "/components/chat-message",
+        label: "Chat Message",
+      },
+      {
+        type: "new",
+        text: "Added Message Actions: copy, feedback, regenerate, edit and your own actions under a reply.",
+        href: "/components/message-actions",
+        label: "Message Actions",
+      },
+      {
+        type: "new",
+        text: "Added Prompt Suggestions: starter and follow-up prompts as pills that wrap or scroll.",
+        href: "/components/prompt-suggestions",
+        label: "Prompt Suggestions",
+      },
+      {
+        type: "new",
+        text: "Added Citations: numbered marks with a source card on hover, focus and tap, and a source list.",
+        href: "/components/citations",
+        label: "Citations",
+      },
+      {
+        type: "new",
+        text: "Added Conversation: a chat scroll area that follows streaming replies and counts unread ones.",
+        href: "/components/conversation",
+        label: "Conversation",
+      },
+      {
+        type: "new",
+        text: "Added Model Selector: a searchable model list with abilities, context size, price and an optional effort control.",
+        href: "/components/model-selector",
+        label: "Model Selector",
+      },
+      {
+        type: "new",
+        text: "Added Context Meter: how full a context window is, as a ring or a bar with a breakdown, and a warning in words.",
+        href: "/components/context-meter",
+        label: "Context Meter",
+      },
+      {
+        type: "new",
+        text: "Added Task Plan: an agent's plan as a live checklist with nested steps, progress and folding.",
+        href: "/components/task-plan",
+        label: "Task Plan",
+      },
+      {
+        type: "new",
+        text: "Added Voice Input: a mic button with a live level trace that hands the audio to your app to turn into text. Agents can stop it but never start it.",
+        href: "/components/voice-input",
+        label: "Voice Input",
+      },
+      {
+        type: "new",
+        text: "Added Diff Review: approve or reject a code change one part at a time, with undo. Agents only read it unless you let them decide.",
+        href: "/components/diff-review",
+        label: "Diff Review",
+      },
+      {
+        type: "new",
+        text: "Added Knob: a rotary control with vertical or circular drag, detents that tick, a ring that can start from the centre, and a value you can type.",
+        href: "/components/knob",
+        label: "Knob",
+      },
+      {
+        type: "new",
+        text: "Added Channel Fader: a mixer strip with a long dB fader, a peak-hold meter, mute and solo, and a desk where solo silences the rest.",
+        href: "/components/channel-fader",
+        label: "Channel Fader",
+      },
+      {
+        type: "new",
+        text: "Added XY Pad: two values from one puck, with crosshair value tags, grid snap and spring back to rest.",
+        href: "/components/xy-pad",
+        label: "XY Pad",
+      },
+      {
+        type: "new",
+        text: "Added Transport Bar: play, stop, record, loop and bar skips over a timeline you can scrub. Agents start a recording only if you allow it.",
+        href: "/components/transport-bar",
+        label: "Transport Bar",
+      },
+      {
+        type: "new",
+        text: "Added Step Sequencer: a drum grid where a press turns a step on, accents it or turns it off, a drag paints, and a lit playhead follows your clock.",
+        href: "/components/step-sequencer",
+        label: "Step Sequencer",
+      },
+      {
+        type: "new",
+        text: "Added Sidebar: app navigation with sections, nested items, a gliding marker, counts, an icon rail with tooltips, and a drawer on phones.",
+        href: "/components/sidebar",
+        label: "Sidebar",
+      },
+      {
+        type: "new",
+        text: "Added Gauge: a half or three-quarter dial with a needle and arc that glide, zones, and a value that rolls.",
+        href: "/components/gauge",
+        label: "Gauge",
+      },
+      {
+        type: "new",
+        text: "Added Terminal: replays a shell session as if someone typed it, with exit codes, skip, replay and copying the commands.",
+        href: "/components/terminal",
+        label: "Terminal",
+      },
+      {
+        type: "new",
+        text: "Added Flip Card: a card with two faces that turns on either axis and keeps its height.",
+        href: "/components/flip-card",
+        label: "Flip Card",
+      },
+      {
+        type: "new",
+        text: "Added Card Stack: a pile of cards to swipe through with Keep and Skip, undo, and a summary at the end.",
+        href: "/components/card-stack",
+        label: "Card Stack",
+      },
+      {
+        type: "fixed",
+        text: "Artifact Split View shows Failed with a red cross when the browser refuses a copy. Before, nothing happened.",
+        href: "/components/artifact-split-view",
+        label: "Artifact Split View",
+      },
+      {
+        type: "fixed",
+        text: "Tool Call Card shows Copy failed with a red cross when the browser refuses a copy. Before, it said Copied.",
+        href: "/components/tool-call-card",
+        label: "Tool Call Card",
+      },
+      {
+        type: "fixed",
+        text: "With reduced motion on, server-rendered components no longer log a hydration error as the page loads.",
+      },
+    ],
+  },
+  {
     date: "2026-12-17",
     title: "Clearer edge cases in Marquee Strip and Combobox",
     summary:
