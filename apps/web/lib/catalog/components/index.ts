@@ -105,3 +105,4 @@ export { toolApprovalMeta } from "./tool-approval";
 export { messageQueueMeta } from "./message-queue";
 export { waveformScrubberMeta } from "./waveform-scrubber";
 export { jogWheelMeta } from "./jog-wheel";
+export { eqCurveMeta } from "./eq-curve";

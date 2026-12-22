@@ -106,3 +106,4 @@ export const toolApproval = lazyPreview("components/tool-approval", () => import
 export const messageQueue = lazyPreview("components/message-queue", () => import("./message-queue.preview").then((m) => m.MessageQueuePreview));
 export const waveformScrubber = lazyPreview("components/waveform-scrubber", () => import("./waveform-scrubber.preview").then((m) => m.WaveformScrubberPreview));
 export const jogWheel = lazyPreview("components/jog-wheel", () => import("./jog-wheel.preview").then((m) => m.JogWheelPreview));
+export const eqCurve = lazyPreview("components/eq-curve", () => import("./eq-curve.preview").then((m) => m.EqCurvePreview));
