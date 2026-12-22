@@ -82,3 +82,4 @@ export const agentCursor = lazyPreview("components/agent-cursor", () => import("
 export const agentStatusBar = lazyPreview("components/agent-status-bar", () => import("./agent-status-bar.preview").then((m) => m.AgentStatusBarPreview));
 export const gauge = lazyPreview("components/gauge", () => import("./gauge.preview").then((m) => m.GaugePreview));
 export const flipCard = lazyPreview("components/flip-card", () => import("./flip-card.preview").then((m) => m.FlipCardPreview));
+export const terminal = lazyPreview("components/terminal", () => import("./terminal.preview").then((m) => m.TerminalPreview));
