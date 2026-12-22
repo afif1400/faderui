@@ -100,3 +100,4 @@ export const flipCard = lazyPreview("components/flip-card", () => import("./flip
 export const terminal = lazyPreview("components/terminal", () => import("./terminal.preview").then((m) => m.TerminalPreview));
 export const cardStack = lazyPreview("components/card-stack", () => import("./card-stack.preview").then((m) => m.CardStackPreview));
 export const sidebar = lazyPreview("components/sidebar", () => import("./sidebar.preview").then((m) => m.SidebarPreview));
+export const thinkingIndicator = lazyPreview("components/thinking-indicator", () => import("./thinking-indicator.preview").then((m) => m.ThinkingIndicatorPreview));
