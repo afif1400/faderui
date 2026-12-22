@@ -63,6 +63,7 @@ export function MessageQueuePreview() {
   const [turns, setTurns] = useState<Turn[]>(start);
   const [queue, setQueue] = useState<QueuedMessage[]>([]);
   const [paused, setPaused] = useState(false);
+  const [editing, setEditing] = useState<string | null>(null);
   const [prompt, setPrompt] = useState("");
   const script = useRef<ReturnType<typeof setTimeout>[]>([]);
   const touched = useRef(false);
@@ -129,13 +130,14 @@ export function MessageQueuePreview() {
       return () => clearTimeout(id);
     }
     const next = queue[0];
-    if (!next || paused) return;
+    // A message the person is rewriting waits for them.
+    if (!next || paused || next.id === editing) return;
     const id = setTimeout(() => {
       setQueue((list) => list.filter((item) => item.id !== next.id));
       post(next.text);
     }, 900);
     return () => clearTimeout(id);
-  }, [working, turns, queue, paused, post]);
+  }, [working, turns, queue, paused, editing, post]);
 
   return (
     <div className="flex w-full max-w-xl flex-col gap-4">
@@ -167,6 +169,7 @@ export function MessageQueuePreview() {
             }}
             paused={paused}
             onPausedChange={setPaused}
+            onEditingChange={setEditing}
           />
           <AiPromptInput
             value={prompt}

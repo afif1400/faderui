@@ -322,6 +322,8 @@ export type MessageQueueProps = Omit<ComponentProps<"div">, "children" | "onChan
   paused?: boolean;
   /** Callback fired when a person, or an allowed agent, pauses or resumes. Without it, no pause button. */
   onPausedChange?: (paused: boolean, details: { source: "person" | "agent" }) => void;
+  /** Callback fired with the id of the message a person is editing, and `null` when they finish. Hold that message until then, or it goes out as it was before the edit. */
+  onEditingChange?: (id: string | null) => void;
   /** How many messages show before the rest fold under "Show N more". Default: 3 */
   maxVisible?: number;
   /** Lets an agent edit, remove, move, send and pause. Off, an agent only reads the queue. Default: false */
@@ -345,6 +347,7 @@ export function MessageQueue({
   onSendNow,
   paused = false,
   onPausedChange,
+  onEditingChange,
   maxVisible = 3,
   allowAgent = false,
   disabled = false,
@@ -363,6 +366,16 @@ export function MessageQueue({
   const [editing, setEditing] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [said, setSaid] = useState("");
+
+  // The app hears it before it paints, so it can hold the message from the first moment.
+  const tellEditing = useRef(onEditingChange);
+  tellEditing.current = onEditingChange;
+  const toldEditing = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    if (toldEditing.current === editing) return;
+    toldEditing.current = editing;
+    tellEditing.current?.(editing);
+  }, [editing]);
 
   const latest = useRef({ items, paused });
   latest.current = { items, paused };
@@ -1079,7 +1092,7 @@ function Editor({
             onSave(draft);
           }
         }}
-        className="block w-full min-w-0 resize-none rounded-lg bg-transparent px-1.5 py-1 text-sm leading-5 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/20"
+        className="block w-full min-w-0 resize-none rounded-lg bg-transparent px-1.5 py-1 text-sm leading-5 text-foreground outline-none pointer-coarse:text-base focus-visible:ring-2 focus-visible:ring-ring/20"
       />
       <div className="flex items-center justify-end gap-1">
         <Button variant="ghost" size="sm" className="h-7" onClick={onCancel}>

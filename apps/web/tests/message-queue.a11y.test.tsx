@@ -124,7 +124,11 @@ describe("MessageQueue", () => {
   });
 
   test("edits in place, Escape cancels, and a blank edit removes", async () => {
-    const { getByRole, queryByRole, changes, items, live } = setup();
+    // The app hears who is being edited, and that it ended only after the new text is in.
+    const heard: string[] = [];
+    const { getByRole, queryByRole, changes, items, live } = setup({
+      onEditingChange: (id) => heard.push(`${id}: ${items()[1]?.text}`),
+    });
     fireEvent.click(getByRole("button", { name: "Edit message 2" }));
     const field = await waitFor(() => getByRole("textbox", { name: "Queued message 2" }) as HTMLTextAreaElement);
     await waitFor(() => expect(document.activeElement === field).toBe(true));
@@ -141,6 +145,12 @@ describe("MessageQueue", () => {
     await waitFor(() => expect(items()[1]?.text).toBe("Lead with saved filters."));
     expect(changes).toEqual([{ reason: "edit", id: "b", source: "person" }]);
     await waitFor(() => expect(live()).toBe("Saved"));
+    expect(heard).toEqual([
+      "b: Lead with CSV export.",
+      "null: Lead with CSV export.",
+      "b: Lead with CSV export.",
+      "null: Lead with saved filters.",
+    ]);
 
     fireEvent.click(getByRole("button", { name: "Edit message 3" }));
     const blank = await waitFor(() => getByRole("textbox", { name: "Queued message 3" }));
