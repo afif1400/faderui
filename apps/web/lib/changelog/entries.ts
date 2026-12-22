@@ -3,9 +3,9 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 export const changelogEntries: ChangelogEntry[] = [
   {
     date: "2026-12-22",
-    title: "Twenty new components for chat, studio controls and app screens",
+    title: "Twenty-eight new components for chat, studio controls and app screens",
     summary:
-      "Ten parts for AI chat and agent screens, five studio controls, and five everyday pieces such as a sidebar and a gauge. Each has an agent entry of its own. Artifact Split View and Tool Call Card also say when a copy fails.",
+      "Fourteen parts for AI chat and agent screens, nine studio controls, and five everyday pieces such as a sidebar and a gauge. Each has an agent entry of its own. Artifact Split View and Tool Call Card also say when a copy fails.",
     items: [
       {
         type: "new",
@@ -126,6 +126,54 @@ export const changelogEntries: ChangelogEntry[] = [
         text: "Added Card Stack: a pile of cards to swipe through with Keep and Skip, undo, and a summary at the end.",
         href: "/components/card-stack",
         label: "Card Stack",
+      },
+      {
+        type: "new",
+        text: "Added Thinking Indicator: a calm orbit with a label that changes and the elapsed time, handing over to the first words of the reply without a jump.",
+        href: "/components/thinking-indicator",
+        label: "Thinking Indicator",
+      },
+      {
+        type: "new",
+        text: "Added Message Branches: previous, next and 2 of 3 for regenerated replies, each version sliding in from its side.",
+        href: "/components/message-branches",
+        label: "Message Branches",
+      },
+      {
+        type: "new",
+        text: "Added Tool Approval: what a tool will run, with all its arguments and the risk, answered with Allow once, Always allow or Deny. An agent can never answer it.",
+        href: "/components/tool-approval",
+        label: "Tool Approval",
+      },
+      {
+        type: "new",
+        text: "Added Message Queue: follow-ups wait above the prompt while the agent works, to edit, reorder, send now or pause.",
+        href: "/components/message-queue",
+        label: "Message Queue",
+      },
+      {
+        type: "new",
+        text: "Added Waveform Scrubber: seek in a clip on its waveform, select and loop a part, and jump to markers.",
+        href: "/components/waveform-scrubber",
+        label: "Waveform Scrubber",
+      },
+      {
+        type: "new",
+        text: "Added Jog Wheel: an endless wheel that steps through frames, coasts when flung, and shuttles at speed.",
+        href: "/components/jog-wheel",
+        label: "Jog Wheel",
+      },
+      {
+        type: "new",
+        text: "Added EQ Curve: shape sound by dragging bands on the real response curve, over a live spectrum.",
+        href: "/components/eq-curve",
+        label: "EQ Curve",
+      },
+      {
+        type: "new",
+        text: "Added Tap Tempo: tap along to find the BPM, with stray taps ignored and a light on the beat.",
+        href: "/components/tap-tempo",
+        label: "Tap Tempo",
       },
       {
         type: "fixed",

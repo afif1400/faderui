@@ -100,3 +100,11 @@ export const flipCard = lazyPreview("components/flip-card", () => import("./flip
 export const terminal = lazyPreview("components/terminal", () => import("./terminal.preview").then((m) => m.TerminalPreview));
 export const cardStack = lazyPreview("components/card-stack", () => import("./card-stack.preview").then((m) => m.CardStackPreview));
 export const sidebar = lazyPreview("components/sidebar", () => import("./sidebar.preview").then((m) => m.SidebarPreview));
+export const thinkingIndicator = lazyPreview("components/thinking-indicator", () => import("./thinking-indicator.preview").then((m) => m.ThinkingIndicatorPreview));
+export const messageBranches = lazyPreview("components/message-branches", () => import("./message-branches.preview").then((m) => m.MessageBranchesPreview));
+export const toolApproval = lazyPreview("components/tool-approval", () => import("./tool-approval.preview").then((m) => m.ToolApprovalPreview));
+export const messageQueue = lazyPreview("components/message-queue", () => import("./message-queue.preview").then((m) => m.MessageQueuePreview));
+export const waveformScrubber = lazyPreview("components/waveform-scrubber", () => import("./waveform-scrubber.preview").then((m) => m.WaveformScrubberPreview));
+export const jogWheel = lazyPreview("components/jog-wheel", () => import("./jog-wheel.preview").then((m) => m.JogWheelPreview));
+export const eqCurve = lazyPreview("components/eq-curve", () => import("./eq-curve.preview").then((m) => m.EqCurvePreview));
+export const tapTempo = lazyPreview("components/tap-tempo", () => import("./tap-tempo.preview").then((m) => m.TapTempoPreview));

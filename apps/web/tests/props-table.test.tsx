@@ -100,7 +100,8 @@ describe("rows of the catalog's components", () => {
       }
     }
     expect(bad).toEqual([]);
-  });
+    // It type-checks every file in the catalog, 3 to 6 seconds on CI, so the usual 5 is too tight.
+  }, 30_000);
 });
 
 test("a long type is cut to a few lines and still holds its full text", () => {

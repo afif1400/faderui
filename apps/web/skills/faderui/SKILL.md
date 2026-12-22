@@ -76,15 +76,19 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | review, approve or reject an AI agent's code change, a diff viewer | `diff-review` | Use `code-block` for code with no change to decide on and `diff-slider` to compare two images. |
 | A slide-over sheet or draggable bottom drawer | `drawer` | Use `dialog` for centered modal forms. |
 | what a list or search shows when it has nothing, empty state | `empty-state` | Avoid `alert` for an empty list; it is for a problem on a page that has content. |
+| a parametric equalizer with bands you drag on a frequency curve | `eq-curve` | Use a row of `channel-fader`s or `slider`s for a graphic EQ with fixed bands. |
 | a card that expands in place to show more detail | `expandable-card` | Avoid `accordion` for a single card; it is for a stacked list of sections. |
 | a card that flips to show its back, flashcards | `flip-card` | Use `expandable-card` to show more detail in place. |
 | floating dock, macOS-style magnified action bar, icon toolbar with tooltips | `floating-dock` | Avoid `toolbar` or `menubar` when you want a floating icon dock with pointer spring magnification. |
 | a speedometer style dial for one reading with named zones | `gauge` | Use `meter` for a straight bar and `knob` when people set the value. |
 | An interactive image cropper with zoom, rotation, aspect ratio, and export helper | `image-cropper` | Use `file-input` for file selection and drag-and-drop uploads. |
 | inline edit, click-to-edit heading or title, rename text in place | `inline-edit` | Avoid bare `input` when a heading or label should read like static text until clicked. |
+| a jog or shuttle wheel to step through video frames or fine-tune a value | `jog-wheel` | Use `knob` for a value with a start and an end. |
 | a rotary knob or dial for audio and synth settings | `knob` | Use `slider` for a plain range in a form and `scrub-number` for a compact inspector field. |
 | A dropdown action menu or right-click context menu | `menu` | Use `select` for choosing a form value and `menubar` for desktop menu bars. |
 | copy, thumbs up, regenerate and edit buttons under an AI reply | `message-actions` | Avoid `toolbar` here; it has no feedback or copy states. Use `copy-button` for a single copy action. |
+| previous and next through regenerated or edited versions of one chat message, 2 of 3 | `message-branches` | Avoid `pagination` or `carousel` for versions of a reply; they do not mark a new one or keep the message's height smooth. |
+| follow-up messages that wait while the AI is still answering, a prompt queue | `message-queue` | Avoid a bare `sortable-list`; it has no send now, pause or next message. |
 | an AI model picker with context size, price and reasoning effort | `model-selector` | Avoid `select` when people compare models before they choose. |
 | notification stack, expandable notification tray, stacked alerts with clear all | `notification-stack` | Avoid `toast` when notifications should persist in an expandable stacked tray instead of auto-dismissing. |
 | An interactive floating panel anchored to a button | `popover` | Use `tooltip` for short non-interactive hints and `hover-card` for read-only hover previews. |
@@ -103,15 +107,19 @@ Treat the live registry as the authority. Use the picker table below only to dis
 | AI streaming text, token reveal, LLM response typewriter with pause and skip | `streaming-text` | Avoid unguarded setInterval typewriter effects that ignore prefers-reduced-motion. |
 | An on/off toggle switch for settings | `switch` | Use `like-button` for social favorites or `button` for one-shot actions. |
 | Animated tabs with a sliding active indicator | `tabs` | Use `select` when choosing a single form value from a compact popup list. |
+| tap along to find the BPM or tempo | `tap-tempo` | Use `number-input` or `scrub-number` when the tempo is only typed. |
 | an AI agent's plan or to-do list that updates as it works | `task-plan` | Use `stepper` for steps a person clicks through and `tool-call-card` for a single call. |
 | an animated terminal that types commands and prints their output | `terminal` | Use `code-block` for code or commands that do not play. |
+| the thinking or typing state before an AI reply starts | `thinking-indicator` | Use `reasoning-trace` to show the steps of the thinking and `spinner` for loading outside a chat. |
 | Non-blocking toast notifications with actions | `toast` | Use `dialog` when the user must respond before continuing. |
+| ask before an AI tool call runs, allow once, always allow or deny in the chat | `tool-approval` | Use `agent-confirm` for an agent's steps on the page itself and `tool-call-card` to show a call and its result. |
 | AI tool call inspector, MCP call card, function call args and result viewer | `tool-call-card` | Avoid hand-building nested `collapsible` and `tabs` for tool call payloads. |
 | A brief hover or focus hint with an optional shortcut | `tooltip` | Use `popover` for interactive controls inside a popup. |
 | play, stop, record and loop controls with a timeline for audio or animation | `transport-bar` | Use `slider` for a plain scrub bar with no transport. |
 | A hierarchical file or outline tree with expand/collapse and selection | `tree` | Use `listbox` for flat lists and `menu` for transient action popups. |
 | a microphone button that records speech for dictation or a voice prompt | `voice-input` | Use `audio-meter` when you only show a level and record nothing. |
 | A nested request trace or performance span waterfall chart | `waterfall` | Use `timeline` for chronological activity feeds and status steps. |
+| an audio waveform to seek, select, loop and mark | `waveform-scrubber` | Use `transport-bar` for play and record controls with no waveform and `audio-meter` for a live level. |
 | an XY pad or 2D slider that sets two values at once | `xy-pad` | Use `color-picker` for colours and two `slider`s when the values are set apart. |
 | An audio level meter, VU meter, or oscilloscope readout | `audio-meter` | Use `meter` for a static gauge such as storage used, and `progress` for task progress. |
 | A copy-to-clipboard button with checkmark feedback | `copy-button` | Use `button` for general actions. |
