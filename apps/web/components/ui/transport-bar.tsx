@@ -248,7 +248,9 @@ const transportPrimitive = definePrimitive({
     };
 
     const stop = (reason: TransportReason, event?: Event) => {
-      const results = [setFlag("recording", false, "stop", event), setFlag("playing", false, reason === "imperative" ? "imperative" : "stop", event)];
+      // An agent's stop stays silent, like every other agent move.
+      const why = reason === "imperative" ? "imperative" : "stop";
+      const results = [setFlag("recording", false, why, event), setFlag("playing", false, why, event)];
       const accepted = setPosition(home(), "stop", event);
       if (accepted) commit("position", context.store.get().position, { reason: "stop", event });
       return [...results, accepted].every(Boolean);
@@ -767,7 +769,7 @@ export function TransportBar({
     {
       ...props,
       ...(label ? { "aria-labelledby": labelId } : { "aria-label": ariaLabel ?? t("name") }),
-      className: cn("flex w-full max-w-xl flex-col gap-3", disabled && "opacity-45", className),
+      className: cn("group/transport flex w-full max-w-xl flex-col gap-3", disabled && "opacity-45", className),
       children: (state: TransportState) => {
         if (state.recording && recordFrom.current === null) recordFrom.current = state.position;
         if (!state.recording) recordFrom.current = null;
@@ -1062,11 +1064,11 @@ function Timeline({
   return (
     <div className="flex flex-col gap-1">
       {range ? (
-        <div className="relative mx-0 h-5">
+        <div className="relative h-6">
           <span
             aria-hidden="true"
             className={cn(
-              "absolute inset-y-2 rounded-full transition-colors duration-200",
+              "absolute inset-y-2.5 rounded-full transition-colors duration-200",
               state.looping ? "bg-foreground/22" : "bg-foreground/8",
             )}
             style={{ left: `${pct(range.start)}%`, right: `${100 - pct(range.end)}%` }}
@@ -1145,7 +1147,7 @@ function TimelinePart({ label, valueText, hintId, children }: { label: string; v
         "relative h-10 w-full cursor-pointer rounded-lg border border-border bg-card shadow-xs",
         "transition-[border-color] duration-150 hover:border-border-strong data-[scrubbing]:border-border-strong",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        "group-data-[disabled]:cursor-not-allowed group-data-[disabled]:hover:border-border",
+        "group-data-[disabled]/transport:cursor-not-allowed group-data-[disabled]/transport:hover:border-border",
       ),
       children,
     },
@@ -1165,9 +1167,9 @@ function LoopHandle({ edge, at, label, text, hintId }: { edge: "start" | "end"; 
       "aria-describedby": hintId,
       style: { left: `${at}%`, touchAction: "none" },
       className: cn(
-        "absolute top-0 grid h-5 w-6 -translate-x-1/2 cursor-ew-resize place-items-center rounded-md",
+        "absolute top-0 grid h-6 w-6 -translate-x-1/2 cursor-ew-resize place-items-center rounded-md",
         "focus-visible:outline-2 focus-visible:outline-ring",
-        "group-data-[disabled]:cursor-not-allowed",
+        "group-data-[disabled]/transport:cursor-not-allowed",
       ),
       children: (
         <span

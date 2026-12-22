@@ -63,7 +63,6 @@ describe("XYPad", () => {
     );
     const puck = getByRole("slider", { name: "Filter" });
     const entry = agent.snapshot().find((item) => item.component === "xy-pad");
-    console.log("xy-pad snapshot entry:", JSON.stringify(entry));
     expect(entry).toMatchObject({
       component: "xy-pad",
       label: "Filter",

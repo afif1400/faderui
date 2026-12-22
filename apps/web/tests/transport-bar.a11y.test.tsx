@@ -85,7 +85,6 @@ describe("TransportBar", () => {
     const agent = createAgent();
     const { getByRole } = render(<TransportBar label="Session" duration={SONG} defaultLoopRange={{ start: 4, end: 8 }} />);
     const entry = agent.snapshot().find((item) => item.component === "transport-bar");
-    console.log("transport-bar snapshot entry:", JSON.stringify(entry));
     expect(entry).toMatchObject({
       component: "transport-bar",
       label: "Session",
@@ -199,5 +198,22 @@ describe("TransportBar", () => {
     expect(queryByRole("slider", { name: "Loop start" })).toBeNull();
     rerender(<TransportBar duration={0} />);
     expect(queryByRole("slider", { name: "Position" })).toBeNull();
+  });
+
+  test("an agent's stop is reported as its own for recording and playing", async () => {
+    const reasons: string[] = [];
+    const agent = createAgent();
+    render(
+      <TransportBar
+        label="Take"
+        duration={SONG}
+        defaultPlaying
+        defaultRecording
+        onPlayingChange={(_, details) => reasons.push(`playing ${details.reason}`)}
+        onRecordingChange={(_, details) => reasons.push(`recording ${details.reason}`)}
+      />,
+    );
+    await act(() => agent.act({ steps: [{ ref: "Take", action: "stop" }] }));
+    expect(reasons).toEqual(["recording imperative", "playing imperative"]);
   });
 });

@@ -342,7 +342,7 @@ export function XYPad({
     {
       ...props,
       ...named,
-      className: cn("flex w-full max-w-72 flex-col gap-3", disabled && "opacity-45", className),
+      className: cn("group/xy flex w-full max-w-72 flex-col gap-3", disabled && "opacity-45", className),
       children: (state: { value: AreaValue; disabled: boolean; dragging: boolean }) => (
         <>
           {label ? (
@@ -428,8 +428,8 @@ function PadSurface({ fx, fy, dragging, reduced, grid, named, hintId, roleDescri
     {
       className: cn(
         "group/pad relative aspect-square w-full cursor-crosshair overflow-hidden rounded-xl border border-border bg-card shadow-xs",
-        "transition-[border-color] duration-150 hover:border-border-strong data-[dragging]:border-border-strong",
-        "group-data-[disabled]:cursor-not-allowed group-data-[disabled]:hover:border-border",
+        "transition-[border-color] duration-150 hover:border-border-strong group-data-[dragging]/xy:border-border-strong",
+        "group-data-[disabled]/xy:cursor-not-allowed group-data-[disabled]/xy:hover:border-border",
       ),
       children: (
         <>

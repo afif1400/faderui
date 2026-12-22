@@ -76,7 +76,6 @@ describe("ChannelFader", () => {
     const agent = createAgent();
     const { getByRole } = render(desk);
     const entries = agent.snapshot().filter((item) => item.component === "channel-fader");
-    console.log("channel-fader snapshot entry:", JSON.stringify(entries[0]));
     expect(entries.length).toBe(3);
     expect(entries[0]).toMatchObject({
       component: "channel-fader",
