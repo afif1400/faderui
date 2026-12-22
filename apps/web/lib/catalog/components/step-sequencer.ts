@@ -40,7 +40,7 @@ export const stepSequencerMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-23" },
   picker: [
     {
       ask: "a drum machine grid or beat step sequencer",

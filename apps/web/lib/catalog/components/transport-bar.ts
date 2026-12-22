@@ -40,7 +40,7 @@ export const transportBarMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-23" },
   picker: [
     {
       ask: "play, stop, record and loop controls with a timeline for audio or animation",

@@ -2,6 +2,27 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    date: "2026-12-23",
+    title: "Agents read the right value from six controls",
+    summary: "When your app holds the value, an agent's step on these controls now answers with the value after the change.",
+    items: [
+      {
+        type: "fixed",
+        text: "Knob, Channel Fader, XY Pad, Step Sequencer, Transport Bar and Scrub Number answered an agent with the value from before the change. They now answer with the new one.",
+      },
+      {
+        type: "fixed",
+        text: "On the same six controls, a change your app ignores no longer passes as done: the step fails, or its answer says the app has not taken it yet.",
+      },
+      {
+        type: "fixed",
+        text: "Transport Bar passed the old position to onPositionCommit after an agent's seek, and after Stop. It now passes the new one.",
+        href: "/components/transport-bar",
+        label: "Transport Bar",
+      },
+    ],
+  },
+  {
     date: "2026-12-22",
     title: "Twenty-eight new components for chat, studio controls and app screens",
     summary:
