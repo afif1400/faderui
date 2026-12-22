@@ -101,6 +101,8 @@ describe("Sidebar", () => {
     const root = nav(getByRole);
     expect(current(root)).toBe("/inbox");
     expect((await axe(container)).violations).toEqual([]);
+    // The count is a word of its own.
+    getByRole("link", { name: /^Inbox\s?, 12$/ });
 
     const projects = getByRole("button", { name: "Projects" });
     expect(projects.getAttribute("aria-expanded")).toBe("false");
