@@ -183,7 +183,7 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         type: "fixed",
-        text: "Artifact Split View puts the preview under the code in a narrow space, where the two used to cut each other off.",
+        text: "Artifact Split View puts the preview under the code in a narrow space, where the two used to cut each other off, and Safari's keyboard can scroll the code.",
         href: "/components/artifact-split-view",
         label: "Artifact Split View",
       },

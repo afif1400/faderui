@@ -238,11 +238,14 @@ export function ArtifactSplitView({
   }));
 
   const codePane = (
+    // Long code scrolls, and Safari's keyboard only reaches a scroller that is a tab stop.
     <section
       aria-label={t("codeRegion")}
-      className="flex h-full flex-col bg-background"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: the scrolling code is a tab stop
+      tabIndex={0}
+      className="h-full overflow-auto bg-background focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
     >
-      <pre className="h-full overflow-auto px-3.5 py-3.5 font-mono text-[11.5px] leading-[1.68] text-foreground">
+      <pre className="min-w-max px-3.5 py-3.5 font-mono text-[11.5px] leading-[1.68] text-foreground">
         <code>
           {codeEntries.map((entry) => (
             <span key={entry.key} className="flex">
