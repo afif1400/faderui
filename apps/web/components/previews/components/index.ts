@@ -101,3 +101,4 @@ export const terminal = lazyPreview("components/terminal", () => import("./termi
 export const cardStack = lazyPreview("components/card-stack", () => import("./card-stack.preview").then((m) => m.CardStackPreview));
 export const sidebar = lazyPreview("components/sidebar", () => import("./sidebar.preview").then((m) => m.SidebarPreview));
 export const thinkingIndicator = lazyPreview("components/thinking-indicator", () => import("./thinking-indicator.preview").then((m) => m.ThinkingIndicatorPreview));
+export const messageBranches = lazyPreview("components/message-branches", () => import("./message-branches.preview").then((m) => m.MessageBranchesPreview));

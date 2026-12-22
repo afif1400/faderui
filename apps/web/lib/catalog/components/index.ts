@@ -100,3 +100,4 @@ export { terminalMeta } from "./terminal";
 export { cardStackMeta } from "./card-stack";
 export { sidebarMeta } from "./sidebar";
 export { thinkingIndicatorMeta } from "./thinking-indicator";
+export { messageBranchesMeta } from "./message-branches";
