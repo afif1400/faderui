@@ -80,3 +80,4 @@ export { expandableCardMeta } from "./expandable-card";
 export { agentCursorMeta } from "./agent-cursor";
 export { agentStatusBarMeta } from "./agent-status-bar";
 export { modelSelectorMeta } from "./model-selector";
+export { contextMeterMeta } from "./context-meter";
