@@ -5,6 +5,7 @@ import { clamp, stepFromKey } from "@ui-sdk/core/number";
 import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 import { animate, cancelFrame, frame, frameData, type MotionValue, motion, useMotionValue, useTransform } from "motion/react";
 import { type ComponentProps, type ReactNode, useEffect, useId, useRef } from "react";
+import { flushSync } from "react-dom";
 import { SPRING_GLIDE } from "@/lib/ease";
 import { useLocale, useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
@@ -56,8 +57,8 @@ const COAST_POWER = 0.55;
 /** Milliseconds in which a coast's remaining travel shrinks by a factor of e. */
 const COAST_TIME = 520;
 
-const detentsOf = (options: JogOptions) =>
-  Number.isFinite(options.detents) && (options.detents as number) >= 4 ? Math.round(options.detents as number) : 32;
+const detentsOf = (options: Pick<JogOptions, "detents">) =>
+  Number.isFinite(options.detents) ? Math.max(4, Math.round(options.detents as number)) : 32;
 const largeOf = (options: JogOptions) =>
   Number.isFinite(options.largeStep) && (options.largeStep as number) >= 1 ? Math.round(options.largeStep as number) : 10;
 const speedsOf = (options: JogOptions) => (options.shuttleSpeeds ?? [0.5, 1, 2, 4, 8]).filter((speed) => Number.isFinite(speed) && speed > 0);
@@ -231,7 +232,9 @@ const jogPrimitive = definePrimitive({
         stopCoast();
         const before = context.store.get().value;
         if (!step(amount, "imperative")) throw new Error(`The app kept the wheel at ${before}; the step of ${amount} was canceled.`);
-        return context.store.get().value;
+        // Controlled, the page may still show the old one: `false` has the agent
+        // wait a moment for the app, and fails the step if nothing comes.
+        return context.store.get().value === before + amount ? undefined : false;
       },
       residual: () => residual,
       blur: () => {
@@ -552,7 +555,8 @@ export function JogWheel({
     shuttleSpeeds,
     coast: inertia && !reduced,
     disabled,
-    onValueChange,
+    // An agent's step renders at once, so its result can say what the app did with it.
+    onValueChange: onValueChange && ((next, details) => (details.reason === "imperative" ? flushSync(() => onValueChange(next, details)) : onValueChange(next, details))),
     onShuttleChange,
     onStep,
     onAngle: (degrees: number) => platter.jump(degrees),
@@ -579,7 +583,7 @@ export function JogWheel({
   });
 
   // Keys and agents glide the platter to its new step; a finger and a coast drive it directly.
-  const settled = (state: JogState) => state.value * (360 / Math.max(4, Math.round(detents))) + handle.api.residual();
+  const settled = (state: JogState) => state.value * (360 / detentsOf({ detents })) + handle.api.residual();
 
   const named = label ? { "aria-labelledby": labelId } : { "aria-label": ariaLabel };
 
@@ -605,7 +609,7 @@ export function JogWheel({
             ring={ring}
             flash={flash}
             size={size}
-            detents={Math.max(4, Math.round(detents))}
+            detents={detentsOf({ detents })}
             withShuttle={withShuttle}
             reduced={reduced}
             spoken={t("valueText", { value: format(state.value) })}

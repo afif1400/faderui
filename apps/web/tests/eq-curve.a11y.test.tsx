@@ -109,13 +109,19 @@ describe("EqCurve", () => {
     expect(commits).toHaveLength(7);
   });
 
-  test("the wheel changes Q only on a focused band", () => {
-    const { getByRole } = render(<EqCurve aria-label="EQ" defaultValue={BANDS} />);
+  test("the wheel changes Q only with the pointer on a focused band", () => {
+    const { container, getByRole } = render(<EqCurve aria-label="EQ" defaultValue={BANDS} />);
     const mid = getByRole("slider", { name: "Band 2" });
     fireEvent.wheel(mid, { deltaY: -240 });
     expect(mid.getAttribute("aria-valuetext")).toBe("Bell, 1 kHz, 0 dB, Q 1");
     act(() => mid.focus());
     fireEvent.wheel(mid, { deltaY: -240 });
+    expect(mid.getAttribute("aria-valuetext")).toBe("Bell, 1 kHz, 0 dB, Q 2");
+    // Elsewhere on the plot, or on another band, the wheel belongs to the page.
+    const plot = container.querySelector("[data-slot='eq-curve-plot']") as HTMLElement;
+    for (const elsewhere of [plot, getByRole("slider", { name: "Band 1" })]) {
+      expect(fireEvent.wheel(elsewhere, { deltaY: 240 })).toBe(true);
+    }
     expect(mid.getAttribute("aria-valuetext")).toBe("Bell, 1 kHz, 0 dB, Q 2");
   });
 

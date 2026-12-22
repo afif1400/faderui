@@ -12,6 +12,7 @@ import {
 import { clamp, stepFromKey } from "@ui-sdk/core/number";
 import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 import { type ComponentProps, type PointerEvent as ReactPointerEvent, type ReactNode, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
@@ -235,10 +236,13 @@ const waveformPrimitive = definePrimitive({
 
     const seekTo = (seconds: number) => {
       const before = context.store.get().position;
-      if (settlePosition(seconds, context.options()) === before) return before;
+      const wanted = settlePosition(seconds, context.options());
+      if (wanted === before) return undefined;
       if (!setPosition(seconds, "imperative")) throw new Error(`The app kept the playhead at ${before} seconds; the seek was canceled.`);
       commit("position", context.store.get().position, { reason: "imperative" });
-      return context.store.get().position;
+      // Controlled, the page may still show the old time: `false` has the agent
+      // wait a moment for the app, and fails the step if nothing comes.
+      return context.store.get().position === wanted ? undefined : false;
     };
 
     return {
@@ -270,11 +274,11 @@ const waveformPrimitive = definePrimitive({
         if (end - start < minRange) throw new Error(`A selection runs forward and is at least ${minRange} seconds long; ${start} to ${end} is not.`);
         const next = { start: round(start), end: round(end) };
         const before = context.store.get().range;
-        if (sameRange(next, before)) return before;
+        if (sameRange(next, before)) return undefined;
         if (!change("range", next, { reason: "imperative" })) {
           throw new Error(`The app kept ${before ? `the selection at ${before.start} to ${before.end} seconds` : "the clip without a selection"}; the change was canceled.`);
         }
-        return context.store.get().range;
+        return sameRange(context.store.get().range, next) ? undefined : false;
       },
       /** Removes the selection. */
       clearRange: () => {
@@ -282,7 +286,7 @@ const waveformPrimitive = definePrimitive({
         const before = context.store.get().range;
         if (!before) throw new Error("The clip has no selection to clear.");
         if (!change("range", null, { reason: "imperative" })) throw new Error("The app kept the selection; the change was canceled.");
-        return null;
+        return context.store.get().range === null ? undefined : false;
       },
       clear: (event?: Event) => {
         if (context.options().disabled) return;
@@ -688,9 +692,10 @@ export function WaveformScrubber({
     minRange,
     selectable,
     disabled,
-    onPositionChange,
+    // An agent's step renders at once, so its result can say what the app did with it.
+    onPositionChange: onPositionChange && ((next, details) => (details.reason === "imperative" ? flushSync(() => onPositionChange(next, details)) : onPositionChange(next, details))),
     onPositionCommit,
-    onRangeChange,
+    onRangeChange: onRangeChange && ((next, details) => (details.reason === "imperative" ? flushSync(() => onRangeChange(next, details)) : onRangeChange(next, details))),
     onTick: (kind: "notch" | "detent") => {
       if (kind === "detent") {
         playDetent();
@@ -852,14 +857,14 @@ function SelectionLane({
       ),
       children: range ? (
         // The ends sit on the same axis as the bars, INSET pixels in from each side.
-        <span className="absolute inset-y-0 inset-x-2">
+        <span className="absolute inset-y-0 inset-x-2 [container-type:inline-size]">
           <span
             aria-hidden="true"
             className="absolute inset-y-1.5 rounded-full bg-fader-accent/20"
             style={{ left: `${pct(range.start)}%`, right: `${100 - pct(range.end)}%` }}
           />
-          <EdgeHandle edge="start" at={pct(range.start)} label={startLabel} text={text(range.start)} hintId={hintId} />
-          <EdgeHandle edge="end" at={pct(range.end)} label={endLabel} text={text(range.end)} hintId={hintId} />
+          <EdgeHandle edge="start" at={pct(range.start)} gap={pct(range.end) - pct(range.start)} label={startLabel} text={text(range.start)} hintId={hintId} />
+          <EdgeHandle edge="end" at={pct(range.end)} gap={pct(range.end) - pct(range.start)} label={endLabel} text={text(range.end)} hintId={hintId} />
         </span>
       ) : null,
     },
@@ -867,7 +872,10 @@ function SelectionLane({
   );
 }
 
-function EdgeHandle({ edge, at, label, text, hintId }: { edge: "start" | "end"; at: number; label: string; text: string; hintId: string }) {
+function EdgeHandle({ edge, at, gap, label, text, hintId }: { edge: "start" | "end"; at: number; gap: number; label: string; text: string; hintId: string }) {
+  // On a short selection the two would lie on top of each other, so each moves
+  // out until they only touch. Its bracket stays on the edge. 1cqw is 1% of the axis.
+  const out = `max(0px, 12px - ${gap / 2}cqw)`;
   return usePart(
     waveformPrimitive,
     edge === "start" ? "rangeStart" : "rangeEnd",
@@ -876,7 +884,7 @@ function EdgeHandle({ edge, at, label, text, hintId }: { edge: "start" | "end"; 
       "aria-label": label,
       "aria-valuetext": text,
       "aria-describedby": hintId,
-      style: { left: `${at}%` },
+      style: { left: `calc(${at}% ${edge === "start" ? "-" : "+"} ${out})` },
       className: cn(
         "group/edge absolute top-0 grid h-6 w-6 -translate-x-1/2 cursor-ew-resize place-items-center rounded-full",
         "outline-none [&:focus-visible:not([data-pressed])]:outline-2 [&:focus-visible:not([data-pressed])]:outline-ring",
@@ -887,9 +895,10 @@ function EdgeHandle({ edge, at, label, text, hintId }: { edge: "start" | "end"; 
           aria-hidden="true"
           className={cn(
             "h-4 w-1.5 border-y-2 border-fader-accent/70 transition-[border-color,scale] duration-150",
-            edge === "start" ? "translate-x-0.5 rounded-l-sm border-l-2" : "-translate-x-0.5 rounded-r-sm border-r-2",
+            edge === "start" ? "rounded-l-sm border-l-2" : "rounded-r-sm border-r-2",
             "group-hover/edge:border-fader-accent group-data-[grabbing]/edge:border-fader-accent",
           )}
+          style={{ transform: `translateX(calc(${edge === "start" ? "" : "-1 * "}(2px + ${out})))` }}
         />
       ),
     },
@@ -1172,7 +1181,7 @@ function WaveSurface({
                 className={cn(
                   "absolute bottom-1 rounded-full bg-foreground px-2 py-0.5 font-mono text-[11px] font-medium tabular-nums text-background shadow-sm",
                   // The tag leans into the clip near either end, so it never leaves the box.
-                  pct(shownTag) > 85 ? "right-0 translate-x-2" : pct(shownTag) < 15 ? "left-0 -translate-x-2" : "left-0 -translate-x-1/2",
+                  pct(shownTag) > 85 ? "left-0 -translate-x-[calc(100%-8px)]" : pct(shownTag) < 15 ? "left-0 -translate-x-2" : "left-0 -translate-x-1/2",
                 )}
               >
                 {tagFor(shownTag)}

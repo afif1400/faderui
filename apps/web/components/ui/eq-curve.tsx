@@ -4,6 +4,7 @@ import { bindDrag, type ChangeDetails, type CommitDetails, createChange, createC
 import { clamp } from "@ui-sdk/core/number";
 import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 import { type ComponentProps, type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useLocale, useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
@@ -380,7 +381,11 @@ const eqPrimitive = definePrimitive({
           throw new Error(`The app kept ${before.label ?? `band ${before.id}`} as it was; the change was canceled.`);
         }
         commit("imperative");
-        return bandOf(found.id);
+        // Controlled, the page may still show the old one: `false` has the agent
+        // wait a moment for the app, and fails the step if nothing comes.
+        const { value } = context.store.get();
+        const index = value.findIndex((item) => item.id === found.id);
+        return index >= 0 && sameBand(value[index], settleBand({ ...found, ...patch }, context.options(), index)) ? undefined : false;
       },
       select,
       selected: () => context.store.get().selected,
@@ -451,8 +456,10 @@ const eqPrimitive = definePrimitive({
         const focusedId = active && plot.contains(active) ? active.getAttribute("data-band") : null;
         // A trackpad pinch arrives as a wheel with Ctrl; it changes the
         // selected band's width wherever the pointer is over the plot. A plain
-        // wheel only does so on a focused band, so a page scrolls past freely.
-        const id = event.ctrlKey ? context.store.get().selected : focusedId;
+        // wheel only does so with the pointer on the focused band, so a page
+        // scrolls past freely, also right after a press on a band.
+        const overId = event.target instanceof Element ? event.target.closest("[data-band]")?.getAttribute("data-band") : null;
+        const id = event.ctrlKey ? context.store.get().selected : overId === focusedId ? focusedId : null;
         const band = id ? bandOf(id) : undefined;
         if (!band) return;
         event.preventDefault();
@@ -765,7 +772,8 @@ export function EqCurve({
     minQ,
     maxQ,
     disabled,
-    onValueChange,
+    // An agent's step renders at once, so its result can say what the app did with it.
+    onValueChange: onValueChange && ((next, details) => (details.reason === "imperative" ? flushSync(() => onValueChange(next, details)) : onValueChange(next, details))),
     onValueCommit,
     onTick: (kind: "notch" | "detent") => {
       if (kind === "detent") {

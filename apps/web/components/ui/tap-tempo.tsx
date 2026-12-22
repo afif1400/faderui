@@ -4,6 +4,7 @@ import { announce, type ChangeDetails, type CommitDetails, createChange, createC
 import { clamp } from "@ui-sdk/core/number";
 import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 import { type ComponentProps, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useLocale, useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
@@ -241,7 +242,9 @@ const tapPrimitive = definePrimitive({
         if (bpm < min || bpm > max) throw new Error(`The tempo runs from ${min} to ${max} BPM; ${bpm} is outside.`);
         const before = context.store.get().bpm;
         if (!set(bpm, "imperative")) throw new Error(`The app kept the tempo at ${before} BPM; the change was canceled.`);
-        return context.store.get().bpm;
+        // Controlled, the page may still show the old one: `false` has the agent
+        // wait a moment for the app, and fails the step if nothing comes.
+        return context.store.get().bpm === settle(bpm, context.options()) ? undefined : false;
       },
       scale: (factor: 0.5 | 2, event?: Event) => {
         if (context.options().disabled) return;
@@ -271,8 +274,11 @@ const tapPrimitive = definePrimitive({
         keyTapAt = event.timeStamp;
         tap(event.timeStamp, event);
       },
-      buttonPointerdown: (event: PointerEvent) => {
+      buttonPointerdown: (event: PointerEvent, pad: HTMLElement) => {
         if (event.pointerType === "mouse" && event.button !== 0) return;
+        // Safari does not focus a pressed button, and the keys should go on from the pad.
+        event.preventDefault();
+        pad.focus({ preventScroll: true });
         tap(event.timeStamp, event);
       },
       /** A click with no pointer or key behind it, as a screen reader sends, taps too. */
@@ -353,7 +359,9 @@ const tapPrimitive = definePrimitive({
       }),
       on: {
         keydown: (event, { api }) => api.buttonKeydown(event as KeyboardEvent),
-        pointerdown: (event, { api }) => api.buttonPointerdown(event as PointerEvent),
+        pointerdown: (event, { api, el }) => {
+          if (el) api.buttonPointerdown(event as PointerEvent, el as HTMLElement);
+        },
       },
     }),
     readout: slot({
@@ -489,7 +497,8 @@ export function TapTempo({
     max,
     resetAfter,
     disabled,
-    onBpmChange,
+    // An agent's step renders at once, so its result can say what the app did with it.
+    onBpmChange: onBpmChange && ((next, details) => (details.reason === "imperative" ? flushSync(() => onBpmChange(next, details)) : onBpmChange(next, details))),
     onBpmCommit,
     onTap,
     onTick: (kind: "tap" | "detent") => (kind === "tap" ? playTap() : playDetent()),
