@@ -111,6 +111,7 @@ Controls that sit side by side must match. Every control is a full pill or a cir
   - Containers keep theirs: panels in the page are `rounded-xl` (12 px); floating popups, dialogs and cards are `rounded-2xl` (16 px).
   - Checkboxes stay rounded squares.
 - **Content clears the curve.** Text in a pill starts at least the distance in the table from the edge. An icon or small button that would sit in the curve moves in so the curve does not clip or crowd it. Fills, ripples and progress layers inside a control are clipped to the pill, with `overflow-hidden` on the control or on a layer that takes `rounded-[inherit]`.
+- **Touch.** A field a person types into adds `pointer-coarse:text-base`: iOS Safari zooms the page into a focused field whose text is under 16 px. A control smaller than 24 px gets a wider, unseen target for fingers, `any-pointer-coarse:before:absolute any-pointer-coarse:before:-inset-2`, which must stop short of the next control.
 - 40 px (`h-10`) and 48 px (`h-12`) are not on the scale. Use 36 px unless the size has a real functional reason.
 - If the rule would break what a component is, keep the component working, take the option closest to the rule, and say why in one code comment. The owner decides exceptions.
 

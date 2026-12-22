@@ -53,5 +53,5 @@ export const sortableListMeta = defineCatalogItem({
       avoid: "Avoid plain `listbox` when users need to reorder items rather than pick a value.",
     },
   ],
-  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-16" },
+  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-22" },
 });

@@ -40,7 +40,7 @@ export const colorPickerMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-16" },
+  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-22" },
   picker: [
     {
       ask: "A color picker with 2D color area, hue/alpha sliders, and swatches",

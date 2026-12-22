@@ -143,6 +143,62 @@ export const changelogEntries: ChangelogEntry[] = [
         type: "fixed",
         text: "With reduced motion on, server-rendered components no longer log a hydration error as the page loads.",
       },
+      {
+        type: "fixed",
+        text: "Tab no longer gets stuck on a citation whose source has no link.",
+        href: "/components/citations",
+        label: "Citations",
+      },
+      {
+        type: "fixed",
+        text: "Tapping a field on an iPhone no longer zooms the page: every text field uses 16 px text on touch screens.",
+      },
+      {
+        type: "fixed",
+        text: "Small controls take a bigger touch: checkboxes, switches, half stars, carousel dots, citation marks, colour and zoom sliders, and the remove buttons on chips.",
+      },
+      {
+        type: "fixed",
+        text: "Sortable List: an item dragged quickly past several rows lands where you drop it. Before, it could stop short.",
+        href: "/components/sortable-list",
+        label: "Sortable List",
+      },
+      {
+        type: "fixed",
+        text: "Password Input shows dots in Safari for a password that is there as the page loads. Before, it could show boxes.",
+        href: "/components/password-input",
+        label: "Password Input",
+      },
+      {
+        type: "fixed",
+        text: "Calendar draws its month and year pickers as pills in Safari too.",
+        href: "/components/calendar",
+        label: "Calendar",
+      },
+      {
+        type: "fixed",
+        text: "Sidebar: screen readers hear a count apart from its label, as in Inbox, 12.",
+        href: "/components/sidebar",
+        label: "Sidebar",
+      },
+      {
+        type: "fixed",
+        text: "Artifact Split View puts the preview under the code in a narrow space, where the two used to cut each other off.",
+        href: "/components/artifact-split-view",
+        label: "Artifact Split View",
+      },
+      {
+        type: "fixed",
+        text: "Waterfall keeps room for its bars and time labels on a phone.",
+        href: "/components/waterfall",
+        label: "Waterfall",
+      },
+      {
+        type: "fixed",
+        text: "Pagination uses smaller, closer buttons on a phone, so more pages fit on one line.",
+        href: "/components/pagination",
+        label: "Pagination",
+      },
     ],
   },
   {
