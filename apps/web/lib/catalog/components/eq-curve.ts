@@ -41,4 +41,11 @@ export const eqCurveMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "a parametric equalizer with bands you drag on a frequency curve",
+      install: ["eq-curve"],
+      avoid: "Use a row of `channel-fader`s or `slider`s for a graphic EQ with fixed bands.",
+    },
+  ],
 });

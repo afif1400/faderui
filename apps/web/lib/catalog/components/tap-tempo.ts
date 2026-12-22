@@ -41,4 +41,11 @@ export const tapTempoMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "tap along to find the BPM or tempo",
+      install: ["tap-tempo"],
+      avoid: "Use `number-input` or `scrub-number` when the tempo is only typed.",
+    },
+  ],
 });

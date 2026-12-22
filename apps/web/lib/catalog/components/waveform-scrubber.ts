@@ -41,4 +41,11 @@ export const waveformScrubberMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "an audio waveform to seek, select, loop and mark",
+      install: ["waveform-scrubber"],
+      avoid: "Use `transport-bar` for play and record controls with no waveform and `audio-meter` for a live level.",
+    },
+  ],
 });

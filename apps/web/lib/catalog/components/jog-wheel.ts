@@ -41,4 +41,11 @@ export const jogWheelMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "a jog or shuttle wheel to step through video frames or fine-tune a value",
+      install: ["jog-wheel"],
+      avoid: "Use `knob` for a value with a start and an end.",
+    },
+  ],
 });

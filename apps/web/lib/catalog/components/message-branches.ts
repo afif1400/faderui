@@ -41,4 +41,11 @@ export const messageBranchesMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "previous and next through regenerated or edited versions of one chat message, 2 of 3",
+      install: ["message-branches"],
+      avoid: "Avoid `pagination` or `carousel` for versions of a reply; they do not mark a new one or keep the message's height smooth.",
+    },
+  ],
 });

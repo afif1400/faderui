@@ -31,7 +31,7 @@ export const messageQueueMeta = defineCatalogItem({
       {
         question: "Who sends the messages?",
         answer:
-          "Your app. When the agent finishes, take the first message out of items and send it; the queue shows it leaving. Send now calls onSendNow, which can say no by returning false.",
+          "Your app. When the agent finishes, take the first message out of items and send it; the queue shows it leaving. If the person is editing that one, onEditingChange has told you its id: wait until they finish. Send now calls onSendNow, which can say no by returning false.",
       },
       {
         question: "Can an agent change the queue?",
@@ -41,4 +41,11 @@ export const messageQueueMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "follow-up messages that wait while the AI is still answering, a prompt queue",
+      install: ["message-queue"],
+      avoid: "Avoid a bare `sortable-list`; it has no send now, pause or next message.",
+    },
+  ],
 });

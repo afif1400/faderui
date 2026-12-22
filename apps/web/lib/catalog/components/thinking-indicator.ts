@@ -41,4 +41,11 @@ export const thinkingIndicatorMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "the thinking or typing state before an AI reply starts",
+      install: ["thinking-indicator"],
+      avoid: "Use `reasoning-trace` to show the steps of the thinking and `spinner` for loading outside a chat.",
+    },
+  ],
 });

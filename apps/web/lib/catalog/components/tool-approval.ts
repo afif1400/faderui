@@ -41,4 +41,11 @@ export const toolApprovalMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "ask before an AI tool call runs, allow once, always allow or deny in the chat",
+      install: ["tool-approval"],
+      avoid: "Use `agent-confirm` for an agent's steps on the page itself and `tool-call-card` to show a call and its result.",
+    },
+  ],
 });
