@@ -144,6 +144,44 @@ describe("ToolCallCard", () => {
     }
   });
 
+  test("says Copied only when the clipboard took the payload, and that the copy failed when it did not", async () => {
+    const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+    const setClipboard = (value: unknown) =>
+      Object.defineProperty(navigator, "clipboard", { configurable: true, value });
+    const { container, getByRole } = render(<ToolCallCard toolName="read_file" defaultOpen args="ARGS" />);
+    const button = getByRole("button", { name: "Copy payload JSON" });
+    const copy = () =>
+      act(async () => {
+        fireEvent.click(button);
+      });
+    const says = () => ({
+      name: button.getAttribute("aria-label"),
+      text: button.textContent,
+      announced: container.querySelector("[aria-live]")?.textContent,
+    });
+
+    try {
+      setClipboard({ writeText: () => Promise.reject(new Error("refused")) });
+      await copy();
+      expect(says()).toEqual({ name: "Copy failed", text: "Copy failed", announced: "Copy failed" });
+      expect((await axe(container)).violations).toEqual([]);
+
+      const written: string[] = [];
+      setClipboard({ writeText: async (text: string) => void written.push(text) });
+      await copy();
+      expect(written).toEqual(["ARGS"]);
+      expect(says()).toEqual({ name: "Copied", text: "Copied", announced: "" });
+
+      // Outside a secure context there is no clipboard at all.
+      setClipboard(undefined);
+      await copy();
+      expect(says()).toEqual({ name: "Copy failed", text: "Copy failed", announced: "Copy failed" });
+    } finally {
+      if (original) Object.defineProperty(navigator, "clipboard", original);
+      else Reflect.deleteProperty(navigator, "clipboard");
+    }
+  });
+
   test("opens from the controller it exports", () => {
     const controller = createCollapsibleController();
     const { getByRole } = render(<ToolCallCard toolName="read_file" controller={controller} />);

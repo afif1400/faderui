@@ -2,6 +2,26 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    date: "2026-12-22",
+    title: "A copy that fails now says so",
+    summary:
+      "A browser can refuse to copy, for example inside an embedded page. Artifact Split View and Tool Call Card now show that the copy failed, and screen readers hear it.",
+    items: [
+      {
+        type: "fixed",
+        text: "Artifact Split View shows Failed with a red cross when the browser refuses a copy. Before, nothing happened.",
+        href: "/components/artifact-split-view",
+        label: "Artifact Split View",
+      },
+      {
+        type: "fixed",
+        text: "Tool Call Card shows Copy failed with a red cross when the browser refuses a copy. Before, it said Copied.",
+        href: "/components/tool-call-card",
+        label: "Tool Call Card",
+      },
+    ],
+  },
+  {
     date: "2026-12-17",
     title: "Clearer edge cases in Marquee Strip and Combobox",
     summary:

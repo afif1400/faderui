@@ -1,7 +1,7 @@
 "use client";
 
-import { Check, Code2, Columns2, Copy, Eye, FileCode2 } from "lucide-react";
-import { type ComponentProps, type ReactNode, useState } from "react";
+import { Check, Code2, Columns2, Copy, Eye, FileCode2, X } from "lucide-react";
+import { type ComponentProps, type ReactNode, useRef, useState } from "react";
 import {
   Resizable,
   ResizableHandle,
@@ -26,6 +26,8 @@ export const artifactSplitViewMessages = {
   copy: "Copy",
   copyCode: "Copy source code",
   copied: "Copied",
+  failed: "Failed",
+  copyFailed: "Copy failed",
   resizeHandle: "Resize code and preview panes",
   codeRegion: "Artifact source code",
   previewRegion: "Artifact live preview",
@@ -178,7 +180,8 @@ export function ArtifactSplitView({
   const resolvedPreview = activeVersion ? activeVersion.preview : preview;
   const resolvedFilename = activeVersion?.filename ?? filename;
 
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const handleModeChange = (next: string | null) => {
     if (!next) return;
@@ -194,15 +197,17 @@ export function ArtifactSplitView({
   };
 
   const handleCopy = async () => {
+    let next: "copied" | "failed" = "copied";
     try {
       await navigator.clipboard.writeText(resolvedCode);
     } catch {
-      // Refused, or missing outside a secure context: nothing was copied, so don't say it was.
-      return;
+      // Refused, or missing outside a secure context: nothing was copied, so say that.
+      next = "failed";
     }
-    setCopied(true);
-    if (sound) playConfirm();
-    setTimeout(() => setCopied(false), 1600);
+    setCopyState(next);
+    if (sound && next === "copied") playConfirm();
+    clearTimeout(copyTimer.current);
+    copyTimer.current = setTimeout(() => setCopyState("idle"), 1600);
   };
 
   const [codeMinSize, previewMinSize] = [0, 1].map((pane) =>
@@ -328,17 +333,23 @@ export function ArtifactSplitView({
 
           <button
             type="button"
-            aria-label={copied ? t("copied") : t("copyCode")}
+            aria-label={copyState === "copied" ? t("copied") : copyState === "failed" ? t("copyFailed") : t("copyCode")}
             onClick={() => void handleCopy()}
             className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 font-mono text-[11px] text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
           >
-            {copied ? (
+            {copyState === "copied" ? (
               <Check className="size-3 text-success" aria-hidden="true" />
+            ) : copyState === "failed" ? (
+              <X className="size-3 text-destructive" aria-hidden="true" />
             ) : (
               <Copy className="size-3" aria-hidden="true" />
             )}
-            <span>{copied ? t("copied") : t("copy")}</span>
+            {/* As wide as "Copied": a longer word can push the header onto a second line. */}
+            <span>{copyState === "copied" ? t("copied") : copyState === "failed" ? t("failed") : t("copy")}</span>
           </button>
+          <span className="sr-only" aria-live="polite">
+            {copyState === "failed" ? t("copyFailed") : ""}
+          </span>
         </div>
       </div>
 

@@ -105,32 +105,40 @@ describe("ArtifactSplitView", () => {
     expect(getByRole("region", { name: "Chart" })).toBeTruthy();
   });
 
-  test("says Copied only when the clipboard took the code", async () => {
+  test("says Copied only when the clipboard took the code, and that the copy failed when it did not", async () => {
     const own = Object.getOwnPropertyDescriptor(navigator, "clipboard");
     const setClipboard = (value: unknown) =>
       Object.defineProperty(navigator, "clipboard", { configurable: true, value });
-    const { getByRole, queryByRole } = render(
+    const { container, getByRole } = render(
       <ArtifactSplitView title="Card" code="const a = 1;" preview="p" />,
     );
+    const button = getByRole("button", { name: "Copy source code" });
     const copy = () =>
       act(async () => {
-        fireEvent.click(getByRole("button", { name: "Copy source code" }));
+        fireEvent.click(button);
       });
+    const says = () => ({
+      name: button.getAttribute("aria-label"),
+      text: button.textContent,
+      announced: container.querySelector("[aria-live]")?.textContent,
+    });
 
     try {
       setClipboard({ writeText: () => Promise.reject(new Error("refused")) });
       await copy();
-      expect(queryByRole("button", { name: "Copied" })).toBeNull();
-
-      setClipboard(undefined);
-      await copy();
-      expect(queryByRole("button", { name: "Copied" })).toBeNull();
+      expect(says()).toEqual({ name: "Copy failed", text: "Failed", announced: "Copy failed" });
+      expect((await axe(container)).violations).toEqual([]);
 
       const written: string[] = [];
       setClipboard({ writeText: async (text: string) => void written.push(text) });
       await copy();
       expect(written).toEqual(["const a = 1;"]);
-      expect(getByRole("button", { name: "Copied" })).toBeTruthy();
+      expect(says()).toEqual({ name: "Copied", text: "Copied", announced: "" });
+
+      // Outside a secure context there is no clipboard at all.
+      setClipboard(undefined);
+      await copy();
+      expect(says()).toEqual({ name: "Copy failed", text: "Failed", announced: "Copy failed" });
     } finally {
       if (own) Object.defineProperty(navigator, "clipboard", own);
       else Reflect.deleteProperty(navigator, "clipboard");
