@@ -65,7 +65,7 @@ export function TimelinePreview() {
             <TimelineContent>
               <div className="flex items-baseline justify-between gap-2">
                 <TimelineTitle>{step.title}</TimelineTitle>
-                <TimelineTime dateTime={step.dateTime}>{step.time}</TimelineTime>
+                <TimelineTime dateTime={step.dateTime} className="shrink-0 whitespace-nowrap">{step.time}</TimelineTime>
               </div>
               <TimelineDescription>{step.description}</TimelineDescription>
             </TimelineContent>
