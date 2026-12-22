@@ -124,7 +124,7 @@ Run verification from the root:
 
 ```bash
 bun run check    # web + worker typecheck, Biome lint, 114-item registry check, i18n check, MCP typecheck, repo guards
-bun run test     # 805 web accessibility (jest-axe) & createAgent() operability tests + MCP unit tests
+bun run test     # 809 web accessibility (jest-axe) & createAgent() operability tests + MCP unit tests
 bun run build    # static prerender, registry artifacts, social cards, and /skill.md
 ```
 
