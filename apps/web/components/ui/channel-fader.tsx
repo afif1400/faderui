@@ -23,6 +23,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { SPRING_GLIDE } from "@/lib/ease";
 import { useLocale, useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
@@ -218,15 +219,19 @@ const faderPrimitive = definePrimitive({
       if (context.options().disabled) throw new Error("The channel fader is disabled.");
     };
 
+    // An agent's change renders at once, so its answer comes from what the strip
+    // shows after it. `false` means the app has not taken it: the agent waits a
+    // moment, and the step fails if nothing comes.
     const agentFlag = (key: "muted" | "soloed", next: unknown) => {
       guard();
       if (typeof next !== "boolean") throw new Error(`${key === "muted" ? "Mute" : "Solo"} takes true or false, not ${String(next)}.`);
       if (context.store.get()[key] === next) return next;
       expectedFlag = null;
-      if (!change(key, next, { reason: "imperative" })) {
+      if (!flushSync(() => change(key, next, { reason: "imperative" }))) {
         throw new Error(`The app kept ${key === "muted" ? "mute" : "solo"} ${next ? "off" : "on"}; the change was canceled.`);
       }
-      return context.store.get()[key];
+      // A mute turned off must not answer with its own `false`, which reads as a failure.
+      return context.store.get()[key] === next ? undefined : false;
     };
 
     const stepped = (direction: 1 | -1, size: "step" | "large" | "small") => {
@@ -257,10 +262,11 @@ const faderPrimitive = definePrimitive({
         if (settle(level, options) !== level) throw new Error(`The fader moves in steps of ${step}; ${level} falls between them.`);
         const before = context.store.get().level;
         if (level === before) return before;
-        if (!setLevel(level, "imperative")) {
+        if (!flushSync(() => setLevel(level, "imperative"))) {
           throw new Error(`The app kept the fader at ${before}; the change to ${level} was canceled.`);
         }
-        return context.store.get().level;
+        const after = context.store.get().level;
+        return after === before ? false : after;
       },
       /** Turns mute on or off. */
       setMuted: (muted: boolean) => agentFlag("muted", muted),

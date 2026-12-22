@@ -12,6 +12,7 @@ import { clamp, stepFromKey } from "@ui-sdk/core/number";
 import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 import { motion } from "motion/react";
 import { type ComponentProps, type ReactNode, useId, useMemo, useRef } from "react";
+import { flushSync } from "react-dom";
 import { SPRING_SWAP } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
@@ -230,9 +231,12 @@ const transportPrimitive = definePrimitive({
       return accepted;
     };
 
+    /** The bar line before or after the playhead. */
+    const barLine = (direction: 1 | -1) =>
+      settlePosition(gridStep(context.store.get().position, timingOf(context.options()).bar, direction), context.options());
+
     const skip = (direction: 1 | -1, reason: TransportReason, event?: Event) => {
-      const { bar } = timingOf(context.options());
-      const next = settlePosition(gridStep(context.store.get().position, bar, direction), context.options());
+      const next = barLine(direction);
       if (next === context.store.get().position) return true;
       if (reason !== "imperative") expectedSkip = next;
       const accepted = change("position", next, { reason, event });
@@ -244,15 +248,17 @@ const transportPrimitive = definePrimitive({
     /** Where stop returns: the loop start while looping, else the top of the song. */
     const home = () => {
       const state = context.store.get();
-      return state.looping && state.loopRange ? state.loopRange.start : 0;
+      return settlePosition(state.looping && state.loopRange ? state.loopRange.start : 0, context.options());
     };
 
     const stop = (reason: TransportReason, event?: Event) => {
       // An agent's stop stays silent, like every other agent move.
       const why = reason === "imperative" ? "imperative" : "stop";
       const results = [setFlag("recording", false, why, event), setFlag("playing", false, why, event)];
-      const accepted = setPosition(home(), "stop", event);
-      if (accepted) commit("position", context.store.get().position, { reason: "stop", event });
+      const next = home();
+      const accepted = setPosition(next, "stop", event);
+      // The store still holds the old position when the app holds the value, so the new one is named.
+      if (accepted) commit("position", next, { reason: "stop", event });
       return [...results, accepted].every(Boolean);
     };
 
@@ -264,6 +270,11 @@ const transportPrimitive = definePrimitive({
       const { playing, recording, looping, position } = context.store.get();
       return { playing, recording, looping, position };
     };
+
+    // An agent's change renders at once, so its answer is the transport as the
+    // app shows it after the change. `false` means the app has not taken it: the
+    // agent waits a moment, and the step fails if nothing comes.
+    const answer = (took: boolean) => (took ? describe() : false);
 
     const kept = (what: string) => new Error(`The app kept ${what}; the change was canceled.`);
 
@@ -290,20 +301,26 @@ const transportPrimitive = definePrimitive({
       /** Starts playback; the app's clock moves the position. */
       play: () => {
         guard();
-        if (!setFlag("playing", true, "imperative")) throw kept("the transport stopped");
-        return describe();
+        if (!flushSync(() => setFlag("playing", true, "imperative"))) throw kept("the transport stopped");
+        // `play` and `pause` pass even when they answer `false`, so they say it in words.
+        return answer(context.store.get().playing) || "The app has not started playing yet.";
       },
       /** Pauses where the playhead is. */
       pause: () => {
         guard();
-        if (!setFlag("playing", false, "imperative")) throw kept("the transport playing");
-        return describe();
+        if (!flushSync(() => setFlag("playing", false, "imperative"))) throw kept("the transport playing");
+        return answer(!context.store.get().playing) || "The app has not paused yet: it is still playing.";
       },
       /** Pauses, ends any recording, and returns to the start, or to the loop start while looping. */
       stop: () => {
         guard();
-        if (!stop("imperative")) throw kept("part of the transport where it was");
-        return describe();
+        const before = context.store.get();
+        const stopped = !before.playing && !before.recording && before.position === home();
+        if (!flushSync(() => stop("imperative"))) throw kept("part of the transport where it was");
+        const after = context.store.get();
+        return answer(
+          stopped || after.playing !== before.playing || after.recording !== before.recording || after.position !== before.position,
+        );
       },
       /** Moves the playhead to a position in seconds. */
       seek: (seconds: number) => {
@@ -312,24 +329,27 @@ const transportPrimitive = definePrimitive({
         if (typeof seconds !== "number" || !Number.isFinite(seconds)) throw new Error(`Seek takes a number of seconds, not ${String(seconds)}.`);
         if (seconds < 0 || seconds > duration) throw new Error(`The song runs from 0 to ${duration} seconds; ${seconds} is outside.`);
         const before = context.store.get().position;
-        if (!setPosition(seconds, "imperative")) throw kept(`the playhead at ${before} seconds`);
-        commit("position", context.store.get().position, { reason: "imperative" });
-        return describe();
+        const next = settlePosition(seconds, context.options());
+        if (!flushSync(() => setPosition(next, "imperative"))) throw kept(`the playhead at ${before} seconds`);
+        commit("position", next, { reason: "imperative" });
+        return answer(next === before || context.store.get().position !== before);
       },
       /** Moves to the previous bar line ("back") or the next one ("forward"). */
       skip: (direction: "back" | "forward") => {
         guard();
         if (direction !== "back" && direction !== "forward") throw new Error(`Skip takes "back" or "forward", not ${String(direction)}.`);
         const before = context.store.get().position;
-        if (!skip(direction === "forward" ? 1 : -1, "imperative")) throw kept(`the playhead at ${before} seconds`);
-        return describe();
+        const way = direction === "forward" ? 1 : -1;
+        const next = barLine(way);
+        if (!flushSync(() => skip(way, "imperative"))) throw kept(`the playhead at ${before} seconds`);
+        return answer(next === before || context.store.get().position !== before);
       },
       /** Turns looping on or off. */
       setLooping: (looping: boolean) => {
         guard();
         if (typeof looping !== "boolean") throw new Error(`Looping takes true or false, not ${String(looping)}.`);
-        if (!setFlag("looping", looping, "imperative")) throw kept(`looping ${looping ? "off" : "on"}`);
-        return describe();
+        if (!flushSync(() => setFlag("looping", looping, "imperative"))) throw kept(`looping ${looping ? "off" : "on"}`);
+        return answer(context.store.get().looping === looping);
       },
       /** Sets the loop, in seconds; it must lie inside the song and be at least one beat long. */
       setLoopRange: (start: number, end: number) => {
@@ -346,11 +366,14 @@ const transportPrimitive = definePrimitive({
         if (end - start < Math.min(beat, duration)) throw new Error(`A loop is at least one beat (${round(beat)} seconds) long.`);
         const next = { start: round(start), end: round(end) };
         const before = context.store.get().loopRange;
-        if (sameRange(next, before)) return context.store.get().loopRange;
-        if (!change("loopRange", next, { reason: "imperative" })) {
+        if (sameRange(next, before)) return before;
+        if (!flushSync(() => change("loopRange", next, { reason: "imperative" }))) {
           throw kept(before ? `the loop at ${before.start} to ${before.end} seconds` : "the song without a loop");
         }
-        return context.store.get().loopRange;
+        const after = context.store.get().loopRange;
+        if (!sameRange(after, before)) return after;
+        // The step's own check of a `set` skips a value that is an object, so this one says it in words.
+        return `The app has not set the loop yet${before ? `: it is still ${before.start} to ${before.end} seconds` : ""}.`;
       },
       /** Arms or ends recording. Starting one needs the app's allowAgentRecording. */
       setRecording: (recording: boolean) => {
@@ -359,8 +382,8 @@ const transportPrimitive = definePrimitive({
         if (recording && !context.options().allowAgentRecording) {
           throw new Error("Recording by an agent is off. Only a person can start a recording unless the app sets allowAgentRecording.");
         }
-        if (!setFlag("recording", recording, "imperative")) throw kept(`recording ${recording ? "off" : "on"}`);
-        return describe();
+        if (!flushSync(() => setFlag("recording", recording, "imperative"))) throw kept(`recording ${recording ? "off" : "on"}`);
+        return answer(context.store.get().recording === recording);
       },
       press: (control: "play" | "stop" | "record" | "loop" | "back" | "forward" | "display", event?: Event) => {
         if (context.options().disabled) return;

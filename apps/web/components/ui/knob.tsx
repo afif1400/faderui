@@ -13,6 +13,7 @@ import { clamp, decimalsOf, parseNumber, roundTo, scrubTo, stepBy, stepFromKey }
 import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { type ComponentProps, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { SPRING_GLIDE } from "@/lib/ease";
 import { useLocale, useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
@@ -177,15 +178,21 @@ const knobPrimitive = definePrimitive({
       if (context.options().disabled) throw new Error("The knob is disabled.");
     };
 
-    /** An agent's move, refused with a reason when it cannot happen. */
+    /**
+     * An agent's move, refused with a reason when it cannot happen. The app's
+     * change renders at once, so the answer is the value the knob shows after
+     * it. `false` means the app has not taken it: the agent waits a moment,
+     * and the step fails if nothing comes.
+     */
     const agentMove = (next: number) => {
       guard();
       const before = context.store.get().value;
       if (next === before) return before;
-      if (!commit(next, "imperative")) {
+      if (!flushSync(() => commit(next, "imperative"))) {
         throw new Error(`The app kept the knob at ${before}; the change to ${next} was canceled.`);
       }
-      return context.store.get().value;
+      const after = context.store.get().value;
+      return after === before ? false : after;
     };
 
     const stepped = (direction: 1 | -1, size: "step" | "large" | "small") => {
@@ -223,7 +230,9 @@ const knobPrimitive = definePrimitive({
       /** Turns back to the reset value. */
       reset: () => {
         guard();
-        return agentMove(resetOf(context.options()));
+        const answer = agentMove(resetOf(context.options()));
+        // A `reset` passes even when it answers `false`, so this one says it in words.
+        return answer === false ? `The app has not reset the knob yet: it is still at ${context.store.get().value}.` : answer;
       },
       /** A typed value, clamped into the range and put on the grid. Returns the value shown after. */
       type: (raw: number, event?: Event) => {

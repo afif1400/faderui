@@ -4,6 +4,7 @@ import { bindDrag, type ChangeDetails, createChange, definePrimitive, dragThresh
 import { decimalsOf, roundTo, stepFromKey } from "@ui-sdk/core/number";
 import { createParts } from "@ui-sdk/react/primitive";
 import { type ComponentProps, type ReactNode, useId, useRef } from "react";
+import { flushSync } from "react-dom";
 import { useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
@@ -112,7 +113,8 @@ const scrubNumberPrimitive = definePrimitive({
 
     // The one path every change takes, from a drag, a key or an agent. It
     // refuses the same things for all three and reports a tick only for a
-    // person's own input, so an agent never plays a sound.
+    // person's own input, so an agent never plays a sound. It returns the value
+    // it asked for.
     const commit = (raw: number, reason: ScrubReason, event?: Event) => {
       const options = context.options();
       if (options.disabled) throw new Error("Scrub number is disabled.");
@@ -121,7 +123,7 @@ const scrubNumberPrimitive = definePrimitive({
       }
       const previous = context.store.get().value;
       const next = settle(raw, options);
-      if (next === previous) return previous;
+      if (next === previous) return next;
       change("value", next, { reason, event });
       if (reason !== "input") {
         const { largeStep, min, max } = rangeOf(options);
@@ -129,7 +131,17 @@ const scrubNumberPrimitive = definePrimitive({
         const crossedLarge = Math.floor(previous / largeStep) !== Math.floor(next / largeStep);
         options.onTick?.(atBound || crossedLarge ? "detent" : "notch");
       }
-      return context.store.get().value;
+      return next;
+    };
+
+    // An agent's change. The app's change renders at once, so the answer is the
+    // value the field shows after it. `false` means the app has not taken it:
+    // the agent waits a moment, and the step fails if nothing comes.
+    const agentMove = (raw: number) => {
+      const before = context.store.get().value;
+      const asked = flushSync(() => commit(raw, "input"));
+      const after = context.store.get().value;
+      return after === before && asked !== before ? false : after;
     };
 
     const stepFrom = (direction: 1 | -1, size: "step" | "large" | "small") => {
@@ -160,12 +172,12 @@ const scrubNumberPrimitive = definePrimitive({
             throw new Error(`Scrub number moves in steps of ${grid}; ${value} falls between them.`);
           }
         }
-        return commit(value, "input");
+        return agentMove(value);
       },
       /** Moves one plain step up. */
-      increment: () => commit(stepFrom(1, "step"), "input"),
+      increment: () => agentMove(stepFrom(1, "step")),
       /** Moves one plain step down. */
-      decrement: () => commit(stepFrom(-1, "step"), "input"),
+      decrement: () => agentMove(stepFrom(-1, "step")),
       /** Focus left: the next focus decides again whether to show the ring. */
       blur: () => {
         if (context.store.get().pressed) context.store.set({ pressed: false });

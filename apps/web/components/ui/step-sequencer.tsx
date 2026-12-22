@@ -3,6 +3,7 @@
 import { bindDrag, type ChangeDetails, createChange, createGridFocus, definePrimitive, type GridCell } from "@ui-sdk/core";
 import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 import { type ComponentProps, type ReactNode, useEffect, useId, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
@@ -220,7 +221,17 @@ const sequencerPrimitive = definePrimitive({
       return { row, track: tracks[row] };
     };
 
-    const kept = (name: string) => new Error(`The app kept the ${name} pattern; the change was canceled.`);
+    /**
+     * An agent's change to one track. The app's change renders at once, so the
+     * answer is the pattern the grid shows after it. `false` means the app has
+     * not taken it: the agent waits a moment, and the step fails if nothing comes.
+     */
+    const agentRow = (track: StepSequencerTrack, apply: () => boolean, took: (row: string) => boolean) => {
+      const before = context.store.get().value[track.id];
+      if (!flushSync(apply)) throw new Error(`The app kept the ${track.name} pattern; the change was canceled.`);
+      const after = context.store.get().value[track.id];
+      return after === before && !took(after) ? false : after;
+    };
 
     return {
       grid,
@@ -234,8 +245,11 @@ const sequencerPrimitive = definePrimitive({
         }
         const char = typeof state === "boolean" ? (state ? "x" : ".") : WORDS[String(state).toLowerCase()];
         if (!char) throw new Error(`A step is "on", "off", or "accent", not ${String(state)}.`);
-        if (!setStep(found.row, step - 1, char, "imperative")) throw kept(found.track.name);
-        return context.store.get().value[found.track.id];
+        return agentRow(
+          found.track,
+          () => setStep(found.row, step - 1, char, "imperative"),
+          (row) => row[step - 1] === char,
+        );
       },
       /** Sets a whole track from a string with one character a step: "." off, "x" on, "X" accent. */
       setTrack: (track: string, pattern: string) => {
@@ -247,15 +261,25 @@ const sequencerPrimitive = definePrimitive({
         }
         const { value } = context.store.get();
         if (value[found.track.id] === pattern) return pattern;
-        if (!change("value", withTrack(value, found.track.id, pattern), { reason: "imperative" })) throw kept(found.track.name);
-        return context.store.get().value[found.track.id];
+        return agentRow(
+          found.track,
+          () => change("value", withTrack(value, found.track.id, pattern), { reason: "imperative" }),
+          (row) => row === pattern,
+        );
       },
       /** Turns every step of a track off. */
       clearTrack: (track: string) => {
         guard();
         const found = findTrack(track);
-        if (!clearRow(found.row, "imperative")) throw kept(found.track.name);
-        return context.store.get().value[found.track.id];
+        const answer = agentRow(
+          found.track,
+          () => clearRow(found.row, "imperative"),
+          (row) => !/[xX]/.test(row),
+        );
+        // A `clear` passes even when it answers `false`, so this one says it in words.
+        return answer === false
+          ? `The app has not cleared ${found.track.name} yet: it is still "${context.store.get().value[found.track.id]}".`
+          : answer;
       },
       sync: (cell: GridCell) => {
         const active = grid.active();
