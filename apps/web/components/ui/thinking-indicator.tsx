@@ -3,7 +3,7 @@
 import { definePrimitive } from "@ui-sdk/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import { AnimatePresence, motion } from "motion/react";
-import { type ComponentProps, type CSSProperties, type ReactNode, useEffect, useId, useState } from "react";
+import { type ComponentProps, type CSSProperties, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { EASE_OUT } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
@@ -124,6 +124,8 @@ export function ThinkingIndicator({
   const { reduced, swap, layout } = useMotionPresets();
   const nameId = useId();
   const text = label?.trim() ? label : t("label");
+  // A reply that was already there, as in a chat history, does not fade in.
+  const wasDone = useRef(done).current;
 
   // Read after mount: the server and the first client render must agree.
   const [now, setNow] = useState<number | null>(null);
@@ -216,7 +218,7 @@ export function ThinkingIndicator({
       </AnimatePresence>
       {done ? (
         <motion.div
-          initial={{ opacity: 0 }}
+          initial={wasDone ? false : { opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ duration: reduced ? 0.12 : 0.24, ease: EASE_OUT }}
           className="min-w-0"

@@ -9,10 +9,10 @@ import { StreamingText } from "@/components/ui/streaming-text";
 const at = (minutes: number) => new Date(2026, 11, 22, 11, 20 + minutes);
 
 const DRAFTS = [
-  "Subject: Fader UI 2.0 is here. Forty new components, every one of them operable by your agent.",
-  "Subject: Your agent can now press the buttons. Meet Fader UI 2.0.",
-  "Subject: 40 new components, one new idea: UI your agent can use. Fader UI 2.0 ships today.",
-  "Subject: Fader UI 2.0: components that people and agents use the same way.",
+  "Subject: Harbor 2.0 is here. One inbox for every shift swap, on every phone your team carries.",
+  "Subject: Swap a shift in two taps. Meet Harbor 2.0.",
+  "Subject: No more group chats about Saturday: Harbor 2.0 handles shift swaps for you.",
+  "Subject: Harbor 2.0: shift swaps your whole team can see.",
 ];
 
 export function MessageBranchesPreview() {
