@@ -102,3 +102,4 @@ export const cardStack = lazyPreview("components/card-stack", () => import("./ca
 export const sidebar = lazyPreview("components/sidebar", () => import("./sidebar.preview").then((m) => m.SidebarPreview));
 export const thinkingIndicator = lazyPreview("components/thinking-indicator", () => import("./thinking-indicator.preview").then((m) => m.ThinkingIndicatorPreview));
 export const messageBranches = lazyPreview("components/message-branches", () => import("./message-branches.preview").then((m) => m.MessageBranchesPreview));
+export const toolApproval = lazyPreview("components/tool-approval", () => import("./tool-approval.preview").then((m) => m.ToolApprovalPreview));
