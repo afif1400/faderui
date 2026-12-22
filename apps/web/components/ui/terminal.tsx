@@ -178,10 +178,13 @@ export function Terminal({
   const [shown, setShown] = useState(reduced ? events.length : 0);
   const [status, setStatus] = useState<TerminalStatus>(reduced || events.length === 0 ? "done" : "idle");
   const runRef = useRef<{ stop: () => void } | null>(null);
+  // Whether the session was already played or skipped, so coming into view does not start it again.
+  const startedRef = useRef(false);
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const play = () => {
+    startedRef.current = true;
     runRef.current?.stop();
     setShown(0);
     setStatus("playing");
@@ -204,6 +207,7 @@ export function Terminal({
   playRef.current = play;
 
   const skip = () => {
+    startedRef.current = true;
     runRef.current?.stop();
     runRef.current = null;
     setShown(events.length);
@@ -222,13 +226,14 @@ export function Terminal({
       playRef.current();
       return () => runRef.current?.stop();
     }
+    startedRef.current = false;
     setShown(0);
     setStatus("idle");
     const observer = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
         observer.disconnect();
-        playRef.current();
+        if (!startedRef.current) playRef.current();
       },
       { threshold: 0.4 },
     );

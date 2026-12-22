@@ -4,8 +4,8 @@ import { Terminal, type TerminalStep } from "@/components/ui/terminal";
 
 const SESSION: TerminalStep[] = [
   {
-    command: "npx shadcn@latest add https://faderui.pages.dev/r/terminal.json",
-    output: ["✔ Checking registry.", "✔ Installing dependencies.", "✔ Created 1 file:", "  - components/ui/terminal.tsx"],
+    command: "npx shadcn@latest add button",
+    output: ["✔ Checking registry.", "✔ Installing dependencies.", "✔ Created 1 file:", "  - components/ui/button.tsx"],
     exitCode: 0,
   },
   {

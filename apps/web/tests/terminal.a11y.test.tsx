@@ -148,6 +148,33 @@ describe("Terminal", () => {
       await waitFor(() => expect(terminal.getAttribute("data-status")).toBe("done"));
     }));
 
+  test("a session skipped before it was in view stays in full once it is", () =>
+    live(async () => {
+      const original = window.IntersectionObserver;
+      let enter = () => {};
+      class FakeObserver {
+        constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+          enter = () => callback([{ isIntersecting: true }]);
+        }
+        observe() {}
+        disconnect() {}
+      }
+      globalThis.IntersectionObserver = FakeObserver as unknown as typeof IntersectionObserver;
+      try {
+        const agent = createAgent();
+        const { getByRole } = render(<Terminal title="zsh" session={SESSION} />);
+        const terminal = getByRole("group", { name: "zsh" });
+        await waitFor(() => expect(terminal.getAttribute("data-status")).toBe("idle"));
+        await agent.act({ steps: [{ ref: "zsh", action: "skip" }] });
+        await waitFor(() => expect(terminal.getAttribute("data-status")).toBe("done"));
+        enter();
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(terminal.getAttribute("data-status")).toBe("done");
+      } finally {
+        globalThis.IntersectionObserver = original;
+      }
+    }));
+
   test("under reduced motion it shows at once, and replay tells the agent why nothing moved", () =>
     withReducedMotion(async () => {
       const agent = createAgent();
