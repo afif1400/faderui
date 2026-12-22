@@ -84,3 +84,4 @@ export const knob = lazyPreview("components/knob", () => import("./knob.preview"
 export const channelFader = lazyPreview("components/channel-fader", () => import("./channel-fader.preview").then((m) => m.ChannelFaderPreview));
 export const xyPad = lazyPreview("components/xy-pad", () => import("./xy-pad.preview").then((m) => m.XYPadPreview));
 export const transportBar = lazyPreview("components/transport-bar", () => import("./transport-bar.preview").then((m) => m.TransportBarPreview));
+export const stepSequencer = lazyPreview("components/step-sequencer", () => import("./step-sequencer.preview").then((m) => m.StepSequencerPreview));

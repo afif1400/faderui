@@ -83,3 +83,4 @@ export { knobMeta } from "./knob";
 export { channelFaderMeta } from "./channel-fader";
 export { xyPadMeta } from "./xy-pad";
 export { transportBarMeta } from "./transport-bar";
+export { stepSequencerMeta } from "./step-sequencer";
