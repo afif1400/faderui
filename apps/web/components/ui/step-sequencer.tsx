@@ -486,9 +486,9 @@ export function StepSequencer({
                       <div
                         role="rowheader"
                         aria-colindex={1}
-                        className="sticky left-0 z-10 w-16 shrink-0 truncate bg-card pr-2 text-sm text-foreground/80"
+                        className="sticky left-0 z-10 flex h-8 w-16 shrink-0 items-center pr-2 text-sm text-foreground/80 group-data-[scrolls]/scroller:bg-card"
                       >
-                        {track.name}
+                        <span className="truncate">{track.name}</span>
                       </div>
                       {Array.from({ length: state.steps }, (_, col) => (
                         <StepCell
@@ -553,7 +553,7 @@ function GridPart({ named, hintId, children }: { named: Record<string, string | 
     {
       ...named,
       "aria-describedby": hintId,
-      className: "flex flex-col gap-1",
+      className: "flex flex-col",
       children,
     },
     "div",
@@ -563,7 +563,9 @@ function GridPart({ named, hintId, children }: { named: Record<string, string | 
 /** The LEDs above the steps: one a step, larger on each beat, lit where the playhead is, with a short fade behind it. */
 function StepLeds({ steps, playing, reduced }: { steps: number; playing: number | null; reduced: boolean }) {
   return (
-    <div aria-hidden="true" className="mb-1.5 flex items-center gap-1 pl-16">
+    <div aria-hidden="true" className="flex h-3 items-center gap-1">
+      {/* The names' column, so each light sits over its step and slides under the names with it. */}
+      <span className="sticky left-0 z-10 h-full w-16 shrink-0 group-data-[scrolls]/scroller:bg-card" />
       {Array.from({ length: steps }, (_, col) => {
         const lit = playing === col + 1;
         return (
@@ -619,7 +621,7 @@ function StepCell({
         "hover:border-border-strong",
         "data-[on]:border-transparent",
         // Each shade is chosen here, not by competing variants, so an accent is always the strongest.
-        char === "X" ? "data-[on]:bg-foreground" : "data-[on]:bg-foreground/50",
+        char === "X" ? "data-[on]:bg-foreground data-[playing]:data-[on]:bg-foreground" : "data-[on]:bg-foreground/50",
         // The playing column brightens; a step that fires lifts a touch.
         "data-[playing]:border-foreground/25 data-[playing]:bg-surface-3",
         "data-[playing]:data-[on]:scale-[1.08] motion-reduce:data-[playing]:data-[on]:scale-100",
