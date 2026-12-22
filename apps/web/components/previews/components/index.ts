@@ -84,3 +84,4 @@ export const chatMessage = lazyPreview("components/chat-message", () => import("
 export const messageActions = lazyPreview("components/message-actions", () => import("./message-actions.preview").then((m) => m.MessageActionsPreview));
 export const promptSuggestions = lazyPreview("components/prompt-suggestions", () => import("./prompt-suggestions.preview").then((m) => m.PromptSuggestionsPreview));
 export const citations = lazyPreview("components/citations", () => import("./citations.preview").then((m) => m.CitationsPreview));
+export const conversation = lazyPreview("components/conversation", () => import("./conversation.preview").then((m) => m.ConversationPreview));
