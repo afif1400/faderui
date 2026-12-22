@@ -46,7 +46,7 @@ export const commandMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-16" },
+  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-22" },
   picker: [
     {
       ask: "A searchable command palette or quick-jump launcher",

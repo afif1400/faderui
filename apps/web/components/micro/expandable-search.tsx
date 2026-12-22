@@ -242,7 +242,7 @@ export function ExpandableSearch({
                 onChange={() => {}}
                 placeholder={placeholder ?? t("placeholder")}
                 aria-label={t("inputLabel")}
-                className="w-full min-w-0 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground/75 disabled:cursor-not-allowed disabled:opacity-55 [&::-webkit-search-cancel-button]:hidden"
+                className="w-full min-w-0 bg-transparent text-sm pointer-coarse:text-base text-foreground outline-none placeholder:text-muted-foreground/75 disabled:cursor-not-allowed disabled:opacity-55 [&::-webkit-search-cancel-button]:hidden"
               />
               <SearchClose
                 aria-label={t("close")}

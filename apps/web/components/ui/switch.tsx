@@ -52,6 +52,8 @@ export function Switch({
         "data-[checked]:border-fader-accent data-[checked]:bg-fader-accent",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "disabled:cursor-not-allowed disabled:opacity-45 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
+        // A finger gets a bigger target than the track it sees.
+        "any-pointer-coarse:before:absolute any-pointer-coarse:before:-inset-2",
         size === "sm" ? "h-5 w-9" : "h-6 w-11",
       )}
     >

@@ -174,4 +174,29 @@ describe("SortableList", () => {
     fireEvent.keyDown(handle, { key: "Escape" });
     expect(orders).toEqual(["second,first,third", "first,second,third"]);
   });
+
+  test("a fast drag past several rows lands where the pointer is, in one change", () => {
+    const orders: string[][] = [];
+    const { container } = render(
+      <SortableList
+        defaultItems={["a", "b", "c", "d"].map((id) => ({ id, label: id }))}
+        onReorder={(next) => orders.push(next.map((item) => item.id))}
+      />,
+    );
+    // Rows 40 px tall with the list's 8 px gap.
+    const rows = () => [...container.querySelectorAll<HTMLElement>('[data-slot="sortable-list-item"]')];
+    for (const row of rows()) {
+      row.getBoundingClientRect = () => new DOMRect(0, rows().indexOf(row) * 48, 200, 40);
+    }
+    const drag = (id: string, from: number, to: number) => {
+      const handle = container.querySelector(`[aria-label="Reorder ${id}"]`) as HTMLElement;
+      fireEvent.pointerDown(handle, { pointerId: 1, button: 0, clientY: from });
+      fireEvent.pointerMove(window, { pointerId: 1, clientY: to });
+      fireEvent.pointerUp(window, { pointerId: 1, clientY: to });
+    };
+    drag("a", 20, 170);
+    expect(orders).toEqual([["b", "c", "d", "a"]]);
+    drag("d", 116, 5);
+    expect(orders.slice(1)).toEqual([["d", "b", "c", "a"]]);
+  });
 });

@@ -40,5 +40,5 @@ export const timeInputMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-16" },
+  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-22" },
 });

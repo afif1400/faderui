@@ -310,7 +310,7 @@ export function ComboboxInput({
       }}
       className={withClasses(
         className,
-        "w-full min-w-0 border border-border bg-card text-foreground shadow-xs outline-none",
+        "w-full min-w-0 border border-border bg-card pointer-coarse:text-base text-foreground shadow-xs outline-none",
         "placeholder:text-muted-foreground/75",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
@@ -514,7 +514,8 @@ export function ComboboxChipRemove({
       aria-label={ariaLabel ?? defaultLabel}
       className={withClasses(
         className,
-        "inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none",
+        "relative inline-flex size-4 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none",
+        "any-pointer-coarse:before:absolute any-pointer-coarse:before:-inset-2",
         "transition-[color,background-color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:bg-surface-3 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring",

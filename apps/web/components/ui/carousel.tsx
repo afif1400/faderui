@@ -274,7 +274,7 @@ export function CarouselIndicatorGroup({
         {...props}
         aria-label={ariaLabel ?? (ariaLabelledBy ? undefined : context.t("indicatorsLabel"))}
         aria-labelledby={ariaLabelledBy}
-        className={withClasses(className, "flex items-center justify-center gap-1.5")}
+        className={withClasses(className, "flex flex-wrap items-center justify-center gap-x-1.5 gap-y-4 pointer-coarse:gap-x-4")}
       />
     </CarouselContext.Provider>
   );
@@ -299,11 +299,12 @@ export function CarouselIndicator({
       aria-label={ariaLabel ?? (page !== undefined ? t("slideNumber", { page }) : undefined)}
       className={withClasses(
         className,
-        "h-2 w-2 cursor-pointer rounded-full border border-border-strong bg-surface-3 p-0",
+        "relative h-2 w-2 cursor-pointer rounded-full border border-border-strong bg-surface-3 p-0",
         "transition-[width,background-color,border-color] duration-[var(--spring-swap-duration)] ease-[var(--spring-swap)]",
         "hover:border-foreground/50 data-[selected]:w-5 data-[selected]:border-fader-accent data-[selected]:bg-fader-accent",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "motion-reduce:transition-none",
+        "any-pointer-coarse:before:absolute any-pointer-coarse:before:-inset-2.25",
       )}
     >
       {children ??

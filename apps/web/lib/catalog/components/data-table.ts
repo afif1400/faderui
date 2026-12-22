@@ -54,5 +54,5 @@ export const dataTableMeta = defineCatalogItem({
       avoid: "Avoid hand-rolling raw HTML `<table>` when you need sorting, filtering, selection, and agent actions.",
     },
   ],
-  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-16" },
+  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-22" },
 });

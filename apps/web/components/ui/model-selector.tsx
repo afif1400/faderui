@@ -276,7 +276,7 @@ export function ModelSelector({
             <SelectInput
               aria-label={t("search")}
               placeholder={t("searchPlaceholder")}
-              className="h-11 min-w-0 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+              className="h-11 min-w-0 flex-1 bg-transparent text-sm pointer-coarse:text-base text-foreground outline-none placeholder:text-muted-foreground"
             />
           </div>
           {/* The empty part stays in the page as a live region; it shows only while nothing matches. */}

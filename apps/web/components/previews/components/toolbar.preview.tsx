@@ -94,7 +94,8 @@ export function ToolbarPreview() {
           </Toggle>
         </ToggleGroup>
 
-        <ToolbarSeparator />
+        {/* Where the row wraps, the link starts the next line and needs no divider. */}
+        <ToolbarSeparator className="max-sm:hidden" />
 
         <ToolbarLink
           href="#markdown-guide"

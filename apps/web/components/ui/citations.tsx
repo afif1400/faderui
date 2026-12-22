@@ -227,8 +227,9 @@ export function Citations({ sources, children, showSources = true, labels, class
     const mark = anchorRef.current;
     const card = content.current;
     if (event.key !== "Tab" || !mark?.isConnected || !card) return;
+    // A source without a link has nothing to focus, so the card itself holds focus and is its own edge.
     const inside = [...card.querySelectorAll<HTMLElement>(FOCUSABLE)];
-    const edge = event.shiftKey ? inside[0] : inside[inside.length - 1];
+    const edge = (event.shiftKey ? inside[0] : inside[inside.length - 1]) ?? card;
     if (document.activeElement !== edge) return;
     if (event.shiftKey) {
       event.preventDefault();
@@ -458,6 +459,8 @@ export function CitationMark({ source, className, onPointerEnter, onPointerLeave
         "hover:border-border-strong hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[lit]:border-transparent data-[lit]:bg-foreground data-[lit]:text-background",
+        // The gap between two marks is 4 px, so the wider target stops there.
+        "any-pointer-coarse:before:absolute any-pointer-coarse:before:-inset-x-1 any-pointer-coarse:before:-inset-y-2",
       )}
     >
       {found.number}

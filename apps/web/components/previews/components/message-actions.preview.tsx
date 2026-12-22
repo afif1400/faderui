@@ -57,7 +57,7 @@ export function MessageActionsPreview() {
               rows={2}
               // biome-ignore lint/a11y/noAutofocus: editing starts where the person asked for it
               autoFocus
-              className="w-64 max-w-full resize-none rounded-2xl border border-border bg-background px-3 py-2 text-sm outline-none focus-visible:border-ring"
+              className="w-64 max-w-full resize-none rounded-2xl border border-border bg-background px-3 py-2 text-sm pointer-coarse:text-base outline-none focus-visible:border-ring"
             />
             <div className="flex justify-end gap-1.5">
               <button

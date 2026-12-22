@@ -115,8 +115,11 @@ export function PasswordInputControl({
       {...props}
       className={withClasses(
         className,
-        "h-full w-full min-w-0 flex-1 bg-transparent text-foreground outline-none",
+        "h-full w-full min-w-0 flex-1 bg-transparent pointer-coarse:text-base text-foreground outline-none",
         "placeholder:text-muted-foreground/75 disabled:cursor-not-allowed",
+        // Safari draws boxes for the dots of a field that has a value before a web font arrives,
+        // and keeps them until the next redraw. The system font is always there.
+        "[&[type=password]:not(:placeholder-shown)]:font-[family-name:system-ui]",
       )}
     />
   );

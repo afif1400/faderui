@@ -63,6 +63,8 @@ export function Checkbox({
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "disabled:cursor-not-allowed disabled:opacity-45 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
         "data-[readonly]:cursor-default",
+        // A finger gets a bigger target than the box it sees.
+        "any-pointer-coarse:before:absolute any-pointer-coarse:before:-inset-2",
         size === "sm" ? "size-4 rounded-[5px]" : "size-5 rounded-md",
       )}
     >

@@ -732,7 +732,7 @@ function Row({ item, depth, ctx }: { item: SidebarItem; depth: number; ctx: RowC
       </span>
       <motion.span style={{ opacity: ctx.labelOpacity }} className="relative min-w-0 flex-1 truncate text-left">
         {item.label}
-      </motion.span>
+      </motion.span>{" "}
       {count !== undefined ? (
         <motion.span style={{ opacity: ctx.labelOpacity }} className="relative shrink-0 pr-3">
           <RollingCounter
@@ -812,7 +812,13 @@ function Row({ item, depth, ctx }: { item: SidebarItem; depth: number; ctx: RowC
         <TooltipTrigger render={(triggerProps) => element(triggerProps)} />
         <TooltipContent side="right" anchor={iconBox ?? undefined}>
           {item.label}
-          {count !== undefined ? <span className="tabular-nums opacity-60">{count}</span> : null}
+          {count !== undefined ? (
+            <span className="tabular-nums opacity-60">
+              {/* This text also names the row, where "Inbox12" would be read as one word. */}
+              <span className="sr-only">, </span>
+              {count}
+            </span>
+          ) : null}
         </TooltipContent>
       </Tooltip>
       {group ? (

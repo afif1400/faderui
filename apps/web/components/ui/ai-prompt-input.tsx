@@ -457,7 +457,7 @@ function PromptComposerBody({
                       disabled={disabled}
                       aria-label={`${t("removeAttachment")}: ${file.name}`}
                       onClick={() => onRemoveAttachment(file.id)}
-                      className="ml-0.5 inline-flex size-4 cursor-pointer items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none"
+                      className="relative ml-0.5 inline-flex size-4 cursor-pointer items-center justify-center rounded-full text-ink-3 transition-colors hover:bg-background hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none any-pointer-coarse:before:absolute any-pointer-coarse:before:-inset-2"
                     >
                       <X className="size-3" aria-hidden="true" />
                     </button>
@@ -477,7 +477,7 @@ function PromptComposerBody({
           aria-label={t("inputLabel")}
           placeholder={t("placeholder")}
           style={{ maxHeight }}
-          className="block w-full resize-none bg-transparent text-[14.5px] leading-relaxed text-foreground placeholder:text-ink-3 focus:outline-none disabled:cursor-not-allowed"
+          className="block w-full resize-none bg-transparent text-[14.5px] leading-relaxed pointer-coarse:text-base text-foreground placeholder:text-ink-3 focus:outline-none disabled:cursor-not-allowed"
         />
       </div>
 

@@ -43,11 +43,12 @@ export function DocCrumbs({
   const t = useTranslations("Docs.component");
   const tp = useTranslations("Docs.pager");
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 text-sm">
+    <div className="flex items-center justify-between gap-4 text-sm">
       <nav aria-label={t("breadcrumb")} className="min-w-0">
-        <ol className="flex flex-wrap items-center gap-2 text-ink-3">
+        <ol className="flex min-w-0 items-center gap-2 text-ink-3">
           {items.map((item, index) => (
-            <li key={item.name} className="flex min-w-0 items-center gap-2">
+            // On one line at every width: the page name, which the title repeats, gives way first.
+            <li key={item.name} className={cn("flex items-center gap-2", item.href ? "shrink-0" : "min-w-0")}>
               {index > 0 ? (
                 <span aria-hidden="true" className="text-border-strong">
                   /

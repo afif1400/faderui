@@ -47,7 +47,7 @@ export function Input({ size = "md", className, ...props }: InputProps) {
       {...props}
       className={withClasses(
         className,
-        "w-full min-w-0 border border-border bg-card text-foreground shadow-xs outline-none",
+        "w-full min-w-0 border border-border bg-card pointer-coarse:text-base text-foreground shadow-xs outline-none",
         "placeholder:text-muted-foreground/75",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
@@ -73,7 +73,7 @@ export function InputGroup({ size = "md", className, ...props }: InputGroupProps
       {...props}
       className={withClasses(
         className,
-        "flex w-full items-center gap-1.5 border border-border bg-card text-sm text-foreground shadow-xs",
+        "flex w-full items-center gap-1.5 border border-border bg-card text-sm pointer-coarse:text-base text-foreground shadow-xs",
         "transition-[border-color,box-shadow] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25",
         "has-[input[aria-invalid=true]]:border-destructive has-[input[aria-invalid=true]]:focus-within:ring-destructive/25",

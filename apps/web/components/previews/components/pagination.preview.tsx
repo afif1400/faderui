@@ -23,7 +23,7 @@ export function PaginationPreview() {
         <PaginationList>
           {({ items }) => (
             <>
-              <PaginationItem>
+              <PaginationItem className="max-sm:hidden">
                 <PaginationFirst />
               </PaginationItem>
               <PaginationItem>
@@ -41,7 +41,7 @@ export function PaginationPreview() {
               <PaginationItem>
                 <PaginationNext iconOnly />
               </PaginationItem>
-              <PaginationItem>
+              <PaginationItem className="max-sm:hidden">
                 <PaginationLast />
               </PaginationItem>
             </>

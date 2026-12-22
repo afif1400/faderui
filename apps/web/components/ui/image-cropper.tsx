@@ -252,7 +252,8 @@ export function ImageCropperZoom({
       aria-label={ariaLabel ?? t("zoomLabel")}
       className={withClasses(
         className,
-        "h-2 w-full cursor-pointer appearance-none rounded-full bg-surface-3 accent-fader-accent",
+        // An 8 px track inside a see-through border, so a press just above or below it still counts.
+        "-m-2 h-6 w-[calc(100%+1rem)] cursor-pointer appearance-none rounded-full border-8 border-transparent bg-surface-3 bg-clip-padding accent-fader-accent",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "disabled:cursor-not-allowed disabled:opacity-45",
       )}

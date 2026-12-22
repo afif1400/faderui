@@ -101,7 +101,7 @@ export function TimeInput({
         defaultValue={controlledValue === undefined ? defaultValue : undefined}
         className={withClasses(
           className,
-          "inline-flex w-full min-w-0 items-center border border-border bg-card text-foreground shadow-xs outline-none",
+          "inline-flex w-full min-w-0 items-center border border-border bg-card pointer-coarse:text-base text-foreground shadow-xs outline-none",
           "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
           "hover:border-border-strong focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/25",
           "data-[invalid]:border-destructive data-[invalid]:focus-within:ring-destructive/25",

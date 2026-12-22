@@ -53,7 +53,7 @@ type PaginationMessagesContextValue = Partial<typeof paginationMessages> | undef
 const PaginationMessagesContext = createContext<PaginationMessagesContextValue>(undefined);
 
 const CONTROL_BASE = cn(
-  "inline-flex h-9 min-w-9 cursor-pointer select-none items-center justify-center gap-1.5 rounded-full border border-transparent px-2.5 text-sm font-medium text-foreground no-underline",
+  "inline-flex h-9 min-w-9 max-sm:h-8 max-sm:min-w-8 cursor-pointer select-none items-center justify-center gap-1.5 rounded-full border border-transparent px-2.5 text-sm font-medium text-foreground no-underline",
   "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
   "hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -114,7 +114,7 @@ export function PaginationList({ className, ...props }: PaginationListProps) {
   return (
     <UiPaginationList
       {...props}
-      className={withClasses(className, "m-0 flex list-none flex-wrap items-center gap-1 p-0")}
+      className={withClasses(className, "m-0 flex list-none flex-wrap items-center justify-center gap-1 p-0 max-sm:gap-x-0")}
     />
   );
 }
@@ -282,7 +282,7 @@ export function PaginationEllipsis({
       {...props}
       className={withClasses(
         className,
-        "inline-flex size-9 select-none items-center justify-center text-muted-foreground",
+        "inline-flex size-9 max-sm:size-8 select-none items-center justify-center text-muted-foreground",
       )}
     >
       {children ?? <MoreHorizontal className="size-4" aria-hidden="true" />}

@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, Code2, Columns2, Copy, Eye, FileCode2, X } from "lucide-react";
-import { type ComponentProps, type ReactNode, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 import {
   Resizable,
   ResizableHandle,
@@ -12,6 +12,7 @@ import {
   SegmentedControlItem,
 } from "@/components/ui/segmented-control";
 import { useMessages } from "@/lib/i18n";
+import { mergeRefs } from "@/lib/merge-refs";
 import { useSound } from "@/lib/sound";
 import { confirmSound } from "@/lib/sounds/confirm";
 import { cn } from "@/lib/utils";
@@ -73,7 +74,7 @@ export type ArtifactSplitViewProps = Omit<ComponentProps<"section">, "children" 
   defaultMode?: ArtifactViewMode;
   /** Callback fired when the layout mode changes. */
   onModeChange?: (mode: ArtifactViewMode) => void;
-  /** Initial horizontal split percentages `[code, preview]`. Dragging stops at 28 percent for each pane, or at its starting share when that is smaller. Default: [56, 44] */
+  /** Initial split percentages `[code, preview]`, side by side, or one above the other in a narrow frame. Dragging stops at 28 percent for each pane, or at its starting share when that is smaller. Default: [56, 44] */
   defaultLayout?: number[];
   /** Play synthesized tick and confirm audio cues on mode/version switch and copy. Default: false */
   sound?: boolean;
@@ -81,7 +82,10 @@ export type ArtifactSplitViewProps = Omit<ComponentProps<"section">, "children" 
   labels?: Partial<typeof artifactSplitViewMessages>;
 };
 
-/** Smallest share of the width, in percent, a pane can be dragged to. */
+/** Narrower than this, in pixels, the preview sits under the code. The same width as the `@max-md` classes below. */
+const STACK_BELOW = 448;
+
+/** Smallest share of the frame, in percent, a pane can be dragged to. */
 const MIN_PANE_SIZE = 28;
 
 const CODE_TOKEN_RE =
@@ -152,6 +156,7 @@ export function ArtifactSplitView({
   sound = false,
   labels,
   className,
+  ref,
   "aria-label": ariaLabel,
   ...props
 }: ArtifactSplitViewProps) {
@@ -179,6 +184,18 @@ export function ArtifactSplitView({
   const resolvedCode = activeVersion ? activeVersion.code : code;
   const resolvedPreview = activeVersion ? activeVersion.preview : preview;
   const resolvedFilename = activeVersion?.filename ?? filename;
+
+  const root = useRef<HTMLElement>(null);
+  const [stacked, setStacked] = useState(false);
+  useEffect(() => {
+    const frame = root.current;
+    if (!frame || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setStacked(entry.contentRect.width < STACK_BELOW);
+    });
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, []);
 
   const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
   const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -221,11 +238,14 @@ export function ArtifactSplitView({
   }));
 
   const codePane = (
+    // Long code scrolls, and Safari's keyboard only reaches a scroller that is a tab stop.
     <section
       aria-label={t("codeRegion")}
-      className="flex h-full flex-col bg-background"
+      // biome-ignore lint/a11y/noNoninteractiveTabindex: the scrolling code is a tab stop
+      tabIndex={0}
+      className="h-full overflow-auto bg-background focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
     >
-      <pre className="h-full overflow-auto px-3.5 py-3.5 font-mono text-[11.5px] leading-[1.68] text-foreground">
+      <pre className="min-w-max px-3.5 py-3.5 font-mono text-[11.5px] leading-[1.68] text-foreground">
         <code>
           {codeEntries.map((entry) => (
             <span key={entry.key} className="flex">
@@ -257,11 +277,12 @@ export function ArtifactSplitView({
   return (
     <section
       {...props}
+      ref={mergeRefs(ref, root)}
       aria-label={ariaLabel ?? title}
       data-slot="artifact-split-view"
       data-mode={activeMode}
       className={cn(
-        "flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs",
+        "@container flex w-full flex-col overflow-hidden rounded-2xl border border-border bg-card shadow-xs",
         className,
       )}
     >
@@ -353,11 +374,11 @@ export function ArtifactSplitView({
         </div>
       </div>
 
-      <div className="h-[21.5rem] min-h-72 w-full">
+      <div className={cn("h-[21.5rem] min-h-72 w-full", activeMode === "split" && "@max-md:h-[32rem]")}>
         {activeMode === "split" ? (
           <Resizable
             framed={false}
-            orientation="horizontal"
+            orientation={stacked ? "vertical" : "horizontal"}
             defaultLayout={defaultLayout}
             labels={{ handle: t("resizeHandle") }}
           >

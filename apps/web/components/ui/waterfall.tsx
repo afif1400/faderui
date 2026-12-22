@@ -24,10 +24,13 @@ import {
   type CSSProperties,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useRef,
+  useState,
 } from "react";
 import { useMessages } from "@/lib/i18n";
+import { mergeRefs } from "@/lib/merge-refs";
 import { useSound } from "@/lib/sound";
 import { clickSound } from "@/lib/sounds/click";
 import { tickSound } from "@/lib/sounds/tick";
@@ -92,8 +95,9 @@ export const waterfallMessages = {
 export type WaterfallColumns = 2 | 3;
 
 const COLUMN_TEMPLATES: Record<WaterfallColumns, string> = {
-  2: "minmax(9.5rem, 13rem) minmax(0, 1fr)",
-  3: "minmax(8.5rem, 12rem) 5.25rem minmax(0, 1fr)",
+  // The names take a share of a narrow grid, never all of it: the bars are the point.
+  2: "min(13rem, 45%) minmax(0, 1fr)",
+  3: "min(12rem, 42%) 5.25rem minmax(0, 1fr)",
 };
 
 export type WaterfallProps = Omit<
@@ -260,11 +264,31 @@ export function WaterfallColumnHeader({ className, ...props }: WaterfallColumnHe
 
 export type WaterfallAxisProps = ComponentProps<typeof UiWaterfallAxis>;
 
-/** Time-axis ruler rendering evenly spaced round-number `WaterfallTick` labels. */
-export function WaterfallAxis({ className, children, ...props }: WaterfallAxisProps) {
+/** Room one tick label needs, in pixels, so it does not run into the next one. */
+const TICK_ROOM = 48;
+
+/**
+ * Time-axis ruler rendering evenly spaced round-number `WaterfallTick` labels.
+ * Shows up to `maxTicks` of them, and fewer on an axis too narrow to keep them apart.
+ */
+export function WaterfallAxis({ maxTicks = 6, className, children, ref, ...props }: WaterfallAxisProps) {
+  const root = useRef<HTMLDivElement>(null);
+  const [fits, setFits] = useState(Number.POSITIVE_INFINITY);
+  useEffect(() => {
+    const axis = root.current;
+    if (!axis || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry) setFits(Math.max(2, Math.floor(entry.contentRect.width / TICK_ROOM)));
+    });
+    observer.observe(axis);
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <UiWaterfallAxis
       {...props}
+      ref={mergeRefs(ref, root)}
+      maxTicks={Math.min(maxTicks, fits)}
       className={withClasses(className, "relative flex h-full w-full items-end overflow-hidden")}
     >
       {children ??

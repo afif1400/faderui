@@ -347,40 +347,39 @@ export function SortableList<TItem extends { id: string } = SortableListItemData
       const currentIndex = list.findIndex((entry) => entry.id === session.id);
       if (currentIndex === -1) return;
 
-      if (!reduced) {
-        setDragOffsetY(moveEvent.clientY - session.anchorY);
-      }
+      const pointerY = moveEvent.clientY;
+      const middleOf = (index: number) => {
+        const entry = list[index];
+        const rect = entry && rowRefs.current.get(entry.id)?.getBoundingClientRect();
+        return rect ? { middle: rect.top + rect.height / 2, step: rect.height + 8 } : null;
+      };
 
-      if (currentIndex > 0) {
-        const prevItem = list[currentIndex - 1];
-        const prevEl = prevItem ? rowRefs.current.get(prevItem.id) : undefined;
-        if (prevEl) {
-          const rect = prevEl.getBoundingClientRect();
-          if (moveEvent.clientY < rect.top + rect.height / 2) {
-            const next = moveArrayItem(list, currentIndex, currentIndex - 1);
-            session.anchorY -= rect.height + 8;
-            if (!reduced) setDragOffsetY(moveEvent.clientY - session.anchorY);
-            commitItems(next);
-            if (sound) playTick({ pitch: 1.08 });
-            return;
-          }
+      // A quick flick crosses several rows between two pointer events, so go on to the row under
+      // the pointer and make it one change.
+      let target = currentIndex;
+      let anchorY = session.anchorY;
+      for (let row = middleOf(target - 1); row && pointerY < row.middle; row = middleOf(target - 1)) {
+        anchorY -= row.step;
+        target -= 1;
+      }
+      if (target === currentIndex) {
+        for (let row = middleOf(target + 1); row && pointerY > row.middle; row = middleOf(target + 1)) {
+          anchorY += row.step;
+          target += 1;
         }
       }
 
-      if (currentIndex < list.length - 1) {
-        const nextItem = list[currentIndex + 1];
-        const nextEl = nextItem ? rowRefs.current.get(nextItem.id) : undefined;
-        if (nextEl) {
-          const rect = nextEl.getBoundingClientRect();
-          if (moveEvent.clientY > rect.top + rect.height / 2) {
-            const next = moveArrayItem(list, currentIndex, currentIndex + 1);
-            session.anchorY += rect.height + 8;
-            if (!reduced) setDragOffsetY(moveEvent.clientY - session.anchorY);
-            commitItems(next);
-            if (sound) playTick({ pitch: 0.94 });
-          }
-        }
+      if (target === currentIndex) {
+        if (!reduced) setDragOffsetY(pointerY - anchorY);
+        return;
       }
+      session.anchorY = anchorY;
+      // Rendered at once, so the next pointer event starts from the new order.
+      flushSync(() => {
+        if (!reduced) setDragOffsetY(pointerY - anchorY);
+        commitItems(moveArrayItem(list, currentIndex, target));
+      });
+      if (sound) playTick({ pitch: target < currentIndex ? 1.08 : 0.94 });
     };
 
     const onWindowPointerEnd = (endEvent: Event) => {

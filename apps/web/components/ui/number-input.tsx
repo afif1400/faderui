@@ -137,7 +137,7 @@ export function NumberInputControl({
       {...props}
       className={withClasses(
         className,
-        "h-full w-full min-w-0 flex-1 bg-transparent px-2.5 text-center font-medium tabular-nums text-foreground outline-none",
+        "h-full w-full min-w-0 flex-1 bg-transparent px-2.5 text-center font-medium tabular-nums pointer-coarse:text-base text-foreground outline-none",
         "placeholder:text-muted-foreground/75 disabled:cursor-not-allowed",
       )}
     />
