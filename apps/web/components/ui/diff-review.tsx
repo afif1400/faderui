@@ -229,8 +229,10 @@ type Segment = { text: string; changed: boolean };
 /** Lines this long are marked whole rather than word by word. */
 const MAX_WORDS = 400;
 
-/** Marks the words that differ between a removed line and the added line that replaced it. */
-function markWords(before: string, after: string): [Segment[], Segment[]] | undefined {
+type Marks = { left: Segment[]; right: Segment[]; alike: number };
+
+/** Marks the words that differ between a removed line and the added line that replaced it, and how alike they are. */
+function markWords(before: string, after: string): Marks | undefined {
   const pattern = /\s+|[\p{L}\p{N}_]+|[^\s\p{L}\p{N}_]/gu;
   const a = before.match(pattern) ?? [];
   const b = after.match(pattern) ?? [];
@@ -254,9 +256,12 @@ function markWords(before: string, after: string): [Segment[], Segment[]] | unde
     else push(right, b[y], true);
   }
   // Mostly rewritten: marking nearly every word helps no one.
-  if (same < Math.max(before.length, after.length) * 0.35) return undefined;
-  return [left, right];
+  const alike = same / Math.max(before.length, after.length, 1);
+  return alike < 0.35 ? undefined : { left, right, alike };
 }
+
+/** Runs longer than this pair their lines in order, without looking for the closest match. */
+const MAX_PAIRED = 40;
 
 type Row = { kind: Edit; old?: number; new?: number; text: string; marks?: Segment[] };
 
@@ -293,7 +298,8 @@ function parseFile(file: DiffReviewFile, key: string): Parsed {
         : { kind, new: y + 1, text: after[y] },
   );
 
-  // Pair each run of removed lines with the added run after it, for word marks.
+  // Pair each run of removed lines with the added run after it, for word marks. When one run is
+  // longer, a line looks as far ahead as the extra lines allow and takes the one most like it.
   for (let i = 0; i < rows.length; ) {
     if (rows[i].kind !== 1) {
       i++;
@@ -303,12 +309,21 @@ function parseFile(file: DiffReviewFile, key: string): Parsed {
     while (j < rows.length && rows[j].kind === 1) j++;
     let k = j;
     while (k < rows.length && rows[k].kind === 2) k++;
-    for (let p = 0; p < Math.min(j - i, k - j); p++) {
-      const marks = markWords(rows[i + p].text, rows[j + p].text);
-      if (marks) {
-        rows[i + p].marks = marks[0];
-        rows[j + p].marks = marks[1];
+    const removedRun = j - i;
+    const addedRun = k - j;
+    const extra = Math.max(removedRun, addedRun) > MAX_PAIRED ? 0 : addedRun - removedRun;
+    let free = 0;
+    for (let p = 0; p < removedRun; p++) {
+      let best: { marks: Marks; at: number } | undefined;
+      const last = Math.min(addedRun - 1, p + Math.max(0, extra));
+      for (let q = Math.max(free, p + Math.min(0, extra)); q <= last; q++) {
+        const marks = markWords(rows[i + p].text, rows[j + q].text);
+        if (marks && (!best || marks.alike > best.marks.alike)) best = { marks, at: q };
       }
+      if (!best) continue;
+      rows[i + p].marks = best.marks.left;
+      rows[j + best.at].marks = best.marks.right;
+      free = best.at + 1;
     }
     i = k;
   }

@@ -55,6 +55,12 @@ describe("DiffReview", () => {
     expect(hunk(1).textContent).toContain("Added: line three");
     // Only the changed word is marked, not the whole line.
     expect([...hunk(1).querySelectorAll("mark")].map((mark) => mark.textContent)).toEqual(["3", "three"]);
+    // A line reworded below a brand new one is still compared with the line it replaced.
+    const moved = render(
+      <DiffReview files={[{ path: "b.ts", before: "save(all, one);\n", after: "cache.set(id);\nsave(all, two);\n" }]} />,
+    );
+    expect([...moved.container.querySelectorAll("mark")].map((mark) => mark.textContent)).toEqual(["one", "two"]);
+    moved.unmount();
     // Rows 7 to 12 sit between the two hunks.
     expect(file.textContent).not.toContain("line 9");
     const fold = getByRole("button", { name: "Show 6 unchanged lines" });
