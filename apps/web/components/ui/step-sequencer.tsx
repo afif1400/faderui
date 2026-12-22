@@ -2,7 +2,7 @@
 
 import { bindDrag, type ChangeDetails, createChange, createGridFocus, definePrimitive, type GridCell } from "@ui-sdk/core";
 import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
-import { type ComponentProps, type ReactNode, useId } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
@@ -72,6 +72,8 @@ const samePattern = (a: StepSequencerPattern, b: StepSequencerPattern) => {
   const keys = Object.keys(a);
   return keys.length === Object.keys(b).length && keys.every((key) => a[key] === b[key]);
 };
+
+const overflows = (box: HTMLElement | null | undefined) => Boolean(box && box.scrollWidth > box.clientWidth + 1);
 
 const playingOf = (options: SequencerOptions) => {
   const at = options.playhead;
@@ -172,6 +174,28 @@ const sequencerPrimitive = definePrimitive({
       return change("value", withTrack(value, track.id, empty), { reason, event });
     };
 
+    /** A finger on a grid that scrolls: the step changes on release, unless the browser took the touch to scroll. */
+    const tap = (event: PointerEvent, cell: GridCell, el: HTMLElement) => {
+      stopPaint?.();
+      const release = (end: PointerEvent) => {
+        if (end.pointerId !== event.pointerId) return;
+        stopPaint?.();
+        if (end.type === "pointercancel" || Math.hypot(end.clientX - event.clientX, end.clientY - event.clientY) > 10) return;
+        grid.focus(cell, { reason: "item-press", event: end });
+        const track = tracksOf(context.options())[cell.row];
+        if (context.options().disabled || !track) return;
+        const current = (context.store.get().value[track.id]?.[cell.col] ?? ".") as StepChar;
+        setStep(cell.row, cell.col, NEXT[current], "press", end);
+      };
+      stopPaint = () => {
+        stopPaint = undefined;
+        el.removeEventListener("pointerup", release);
+        el.removeEventListener("pointercancel", release);
+      };
+      el.addEventListener("pointerup", release);
+      el.addEventListener("pointercancel", release);
+    };
+
     const guard = () => {
       if (context.options().disabled) throw new Error("The step sequencer is disabled.");
     };
@@ -248,10 +272,16 @@ const sequencerPrimitive = definePrimitive({
       },
       pointerdown: (event: PointerEvent, cell: GridCell, el: HTMLElement) => {
         if (event.button !== 0) return;
+        const surface = el.closest<HTMLElement>("[data-step-grid]");
+        // Where the grid is wider than its box, a finger scrolls it, so a tap
+        // sets the step as it lifts and a swipe never paints on its way.
+        if (event.pointerType === "touch" && overflows(surface?.parentElement)) {
+          tap(event, cell, el);
+          return;
+        }
         grid.focus(cell, { reason: "item-press", event });
         if (context.options().disabled) return;
         const track = tracksOf(context.options())[cell.row];
-        const surface = el.closest<HTMLElement>("[data-step-grid]");
         if (!track || !surface) return;
         event.preventDefault();
         stopPaint?.();
@@ -314,7 +344,7 @@ const sequencerPrimitive = definePrimitive({
           "data-accent": char === "X" ? "" : undefined,
           "data-playing": state.playingStep === props.col + 1 ? "" : undefined,
           "data-active": api.grid.isActive(state, props) ? "" : undefined,
-          style: "touch-action:none;user-select:none;-webkit-user-select:none",
+          style: "user-select:none;-webkit-user-select:none",
         };
       },
       on: {
@@ -432,7 +462,7 @@ export function StepSequencer({
     {
       ...props,
       ...named,
-      className: cn("flex w-fit max-w-full flex-col gap-2", disabled && "opacity-45", className),
+      className: cn("group/sequencer flex w-fit max-w-full flex-col gap-2", disabled && "opacity-45", className),
       children: (state: SequencerState) => (
         <>
           {label ? (
@@ -440,7 +470,7 @@ export function StepSequencer({
               {label}
             </span>
           ) : null}
-          <div className="max-w-full overflow-x-auto overscroll-x-contain pb-1">
+          <StepScroller>
             <div data-step-grid="" className="relative w-max">
               <StepLeds steps={state.steps} playing={state.playingStep} reduced={reduced} />
               <GridPart named={named} hintId={hintId}>
@@ -482,7 +512,7 @@ export function StepSequencer({
                 })}
               </GridPart>
             </div>
-          </div>
+          </StepScroller>
           <span id={hintId} hidden>
             {t("hint")}
           </span>
@@ -490,6 +520,28 @@ export function StepSequencer({
       ),
     },
     "div",
+  );
+}
+
+/** The box the grid scrolls in; it knows when the steps are wider than it, so a swipe scrolls there and paints elsewhere. */
+function StepScroller({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const measure = () => setScrolls(overflows(box));
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    if (box.firstElementChild) observer.observe(box.firstElementChild);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={ref} data-scrolls={scrolls ? "" : undefined} className="group/scroller max-w-full overflow-x-auto overscroll-x-contain pb-1">
+      {children}
+    </div>
   );
 }
 
@@ -560,16 +612,20 @@ function StepCell({
       "aria-describedby": hintId,
       className: cn(
         "group/step relative grid size-7 shrink-0 cursor-pointer place-items-center rounded-md border",
+        "touch-none group-data-[scrolls]/scroller:touch-manipulation",
         beatStart && "ml-1.5",
         "border-border bg-surface-2",
         "transition-[background-color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong",
-        "data-[on]:border-transparent data-[on]:bg-foreground/55 data-[accent]:bg-foreground",
+        "data-[on]:border-transparent",
+        // Each shade is chosen here, not by competing variants, so an accent is always the strongest.
+        char === "X" ? "data-[on]:bg-foreground" : "data-[on]:bg-foreground/50",
         // The playing column brightens; a step that fires lifts a touch.
         "data-[playing]:border-foreground/25 data-[playing]:bg-surface-3",
-        "data-[playing]:data-[on]:scale-[1.08] data-[playing]:data-[on]:bg-foreground/75 data-[playing]:data-[accent]:bg-foreground motion-reduce:data-[playing]:data-[on]:scale-100",
+        "data-[playing]:data-[on]:scale-[1.08] motion-reduce:data-[playing]:data-[on]:scale-100",
+        char === "x" && "data-[playing]:data-[on]:bg-foreground/75",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        "group-data-[disabled]:cursor-not-allowed",
+        "group-data-[disabled]/sequencer:cursor-not-allowed",
       ),
       children:
         char === "X" ? (

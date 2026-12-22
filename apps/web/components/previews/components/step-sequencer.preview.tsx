@@ -1,6 +1,6 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
+import { Play, Square } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { StepSequencer, type StepSequencerPattern } from "@/components/ui/step-sequencer";
@@ -92,7 +92,7 @@ export function StepSequencerPreview() {
     <div className="flex w-full max-w-full flex-col items-center gap-5">
       <StepSequencer label="Beat" tracks={TRACKS} value={pattern} onValueChange={setPattern} playhead={playhead} sound />
       <Button variant="outline" onClick={() => setRunning((on) => !on)}>
-        {running ? <Pause aria-hidden="true" className="size-4" /> : <Play aria-hidden="true" className="size-4" />}
+        {running ? <Square aria-hidden="true" className="size-4" /> : <Play aria-hidden="true" className="size-4" />}
         {running ? "Stop" : "Play pattern"}
       </Button>
     </div>

@@ -20,7 +20,7 @@ export const stepSequencerMeta = defineCatalogItem({
   },
   about: {
     overview:
-      "Step Sequencer lays out a beat as tracks by steps. A press turns a step on, a second press accents it, and a third turns it off; dragging paints whatever the first step became across every step the pointer crosses. A row of LEDs above the grid lights the playing step and lets it fade like a lamp, and the playing column brightens while the steps it fires lift a touch. Each track has a clear button that shows only when there is something to clear. The pattern is plain text, one character a step, so it is easy to save, share, and read. Your app owns the clock and passes back the playing step; the demo plays its pattern with the library's own Web Audio engine once you press play.",
+      "Step Sequencer lays out a beat as tracks by steps. A press turns a step on, a second press accents it, and a third turns it off; dragging paints whatever the first step became across every step the pointer crosses. On a small touch screen where the grid is wider than its box, a swipe scrolls it and a tap sets a step. A row of LEDs above the grid lights the playing step and lets it fade like a lamp, and the playing column brightens while the steps it fires lift a touch. Each track has a clear button that shows only when there is something to clear. The pattern is plain text, one character a step, so it is easy to save, share, and read. Your app owns the clock and passes back the playing step; the demo plays its pattern with the library's own Web Audio engine once you press play.",
     useWhen: [
       "Drum machines, groove boxes, and music toys.",
       "Any repeating on-off schedule laid out in time, such as lights, reminders, or a practice routine.",

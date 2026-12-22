@@ -88,7 +88,6 @@ describe("StepSequencer", () => {
       <StepSequencer label="Beat" tracks={TRACKS} steps={8} defaultValue={{ kick: "x...x..." }} playhead={2} />,
     );
     const entry = agent.snapshot().find((item) => item.component === "step-sequencer");
-    console.log("step-sequencer snapshot entry:", JSON.stringify(entry));
     expect(entry).toMatchObject({
       component: "step-sequencer",
       label: "Beat",
@@ -169,5 +168,24 @@ describe("StepSequencer", () => {
     fireEvent.keyDown(cell, { key: " " });
     expect(patternOf(held, "Kick")).toBe("x..x");
     expect(container).toBeTruthy();
+  });
+
+  test("on a grid that scrolls, a tap sets a step on release and a swipe sets nothing", () => {
+    const { container } = render(<StepSequencer tracks={TRACKS} steps={8} />);
+    const scroller = container.querySelector("[data-step-grid]")?.parentElement as HTMLElement;
+    Object.defineProperty(scroller, "scrollWidth", { value: 600 });
+    Object.defineProperty(scroller, "clientWidth", { value: 300 });
+    const cell = cellsOf(container, "Kick")[2];
+    const touch = { button: 0, pointerId: 7, pointerType: "touch", clientX: 40, clientY: 20 };
+
+    fireEvent.pointerDown(cell, touch);
+    expect(patternOf(container, "Kick")).toBe("........");
+    fireEvent.pointerCancel(cell, touch);
+    fireEvent.pointerUp(cell, touch);
+    expect(patternOf(container, "Kick")).toBe("........");
+
+    fireEvent.pointerDown(cell, touch);
+    fireEvent.pointerUp(cell, touch);
+    expect(patternOf(container, "Kick")).toBe("..x.....");
   });
 });
