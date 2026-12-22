@@ -732,7 +732,7 @@ function Row({ item, depth, ctx }: { item: SidebarItem; depth: number; ctx: RowC
       </span>
       <motion.span style={{ opacity: ctx.labelOpacity }} className="relative min-w-0 flex-1 truncate text-left">
         {item.label}
-      </motion.span>
+      </motion.span>{" "}
       {count !== undefined ? (
         <motion.span style={{ opacity: ctx.labelOpacity }} className="relative shrink-0 pr-3">
           <RollingCounter
