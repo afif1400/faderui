@@ -85,3 +85,8 @@ export const messageActions = lazyPreview("components/message-actions", () => im
 export const promptSuggestions = lazyPreview("components/prompt-suggestions", () => import("./prompt-suggestions.preview").then((m) => m.PromptSuggestionsPreview));
 export const citations = lazyPreview("components/citations", () => import("./citations.preview").then((m) => m.CitationsPreview));
 export const conversation = lazyPreview("components/conversation", () => import("./conversation.preview").then((m) => m.ConversationPreview));
+export const modelSelector = lazyPreview("components/model-selector", () => import("./model-selector.preview").then((m) => m.ModelSelectorPreview));
+export const contextMeter = lazyPreview("components/context-meter", () => import("./context-meter.preview").then((m) => m.ContextMeterPreview));
+export const taskPlan = lazyPreview("components/task-plan", () => import("./task-plan.preview").then((m) => m.TaskPlanPreview));
+export const voiceInput = lazyPreview("components/voice-input", () => import("./voice-input.preview").then((m) => m.VoiceInputPreview));
+export const diffReview = lazyPreview("components/diff-review", () => import("./diff-review.preview").then((m) => m.DiffReviewPreview));
