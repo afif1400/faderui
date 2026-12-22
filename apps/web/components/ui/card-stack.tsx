@@ -301,6 +301,11 @@ export function CardStack({
       controlsRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
     }
     const intent = intentRef.current && performance.now() - intentRef.current.at < 1500 ? intentRef.current : null;
+    // Cards that are back in the pile are undecided again, one undone or all of them.
+    if (index < before) {
+      const ahead = new Set(cards.slice(index).map((card) => card.id));
+      setDecisions((current) => Object.fromEntries(Object.entries(current).filter(([id]) => !ahead.has(id))));
+    }
     const top = cards[index];
     const where = top ? t("position", { card: top.label, position: index + 1, total: cards.length }) : t("endAnnouncement");
     if (index === before + 1) {
@@ -317,7 +322,6 @@ export function CardStack({
     } else if (index === before - 1) {
       const back = cards[index];
       if (back) {
-        setDecisions(({ [back.id]: _, ...rest }) => rest);
         setAnnouncement(t("wentBack", { card: back.label }));
       }
       if (intent?.person) playPop();
@@ -372,7 +376,7 @@ export function CardStack({
     ? (["left", "right"] as const).map((side) => ({
         side,
         label: choices[side],
-        count: Object.values(decisions).filter((choice) => choice === side).length,
+        count: cards.filter((card) => decisions[card.id] === side).length,
       }))
     : [];
 

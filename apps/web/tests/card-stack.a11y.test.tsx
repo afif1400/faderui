@@ -107,6 +107,28 @@ describe("CardStack", () => {
     expect(getByRole("status").textContent).toBe("");
   });
 
+  test("starting over forgets the choices made on the cards that are back", async () => {
+    function Restart() {
+      const [index, setIndex] = useState(0);
+      return (
+        <>
+          <Homes index={index} onIndexChange={setIndex} />
+          <button type="button" onClick={() => setIndex(0)}>
+            Start over
+          </button>
+        </>
+      );
+    }
+    const agent = createAgent();
+    const { getByRole } = render(<Restart />);
+    const decisions = () => agent.snapshot().find((item) => item.component === "card-stack" && !item.offPage)?.decisions;
+    fireEvent.click(getByRole("button", { name: "Keep" }));
+    fireEvent.click(getByRole("button", { name: "Skip" }));
+    expect(decisions()).toHaveLength(2);
+    fireEvent.click(getByRole("button", { name: "Start over" }));
+    expect(decisions()).toEqual([]);
+  });
+
   test("an agent reads the stack and goes on, decides and goes back", () =>
     live(async () => {
       function Held() {
