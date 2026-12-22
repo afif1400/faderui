@@ -34,7 +34,7 @@ export function ChatMessagePreview() {
         </p>
       </ChatMessage>
       <ChatMessage from="user" author="Maya" time={at(4)} status={invoice} onRetry={retry}>
-        Please email the invoice to finance@northwind.io
+        Please email the invoice to finance@example.com
       </ChatMessage>
     </div>
   );
