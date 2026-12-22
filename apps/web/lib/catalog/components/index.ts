@@ -81,3 +81,4 @@ export { agentCursorMeta } from "./agent-cursor";
 export { agentStatusBarMeta } from "./agent-status-bar";
 export { modelSelectorMeta } from "./model-selector";
 export { contextMeterMeta } from "./context-meter";
+export { taskPlanMeta } from "./task-plan";
