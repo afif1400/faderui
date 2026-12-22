@@ -104,3 +104,4 @@ export const thinkingIndicator = lazyPreview("components/thinking-indicator", ()
 export const messageBranches = lazyPreview("components/message-branches", () => import("./message-branches.preview").then((m) => m.MessageBranchesPreview));
 export const toolApproval = lazyPreview("components/tool-approval", () => import("./tool-approval.preview").then((m) => m.ToolApprovalPreview));
 export const messageQueue = lazyPreview("components/message-queue", () => import("./message-queue.preview").then((m) => m.MessageQueuePreview));
+export const waveformScrubber = lazyPreview("components/waveform-scrubber", () => import("./waveform-scrubber.preview").then((m) => m.WaveformScrubberPreview));

@@ -103,3 +103,4 @@ export { thinkingIndicatorMeta } from "./thinking-indicator";
 export { messageBranchesMeta } from "./message-branches";
 export { toolApprovalMeta } from "./tool-approval";
 export { messageQueueMeta } from "./message-queue";
+export { waveformScrubberMeta } from "./waveform-scrubber";
