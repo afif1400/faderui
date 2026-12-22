@@ -83,3 +83,4 @@ export { modelSelectorMeta } from "./model-selector";
 export { contextMeterMeta } from "./context-meter";
 export { taskPlanMeta } from "./task-plan";
 export { voiceInputMeta } from "./voice-input";
+export { diffReviewMeta } from "./diff-review";

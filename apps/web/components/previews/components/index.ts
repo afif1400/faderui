@@ -84,3 +84,4 @@ export const modelSelector = lazyPreview("components/model-selector", () => impo
 export const contextMeter = lazyPreview("components/context-meter", () => import("./context-meter.preview").then((m) => m.ContextMeterPreview));
 export const taskPlan = lazyPreview("components/task-plan", () => import("./task-plan.preview").then((m) => m.TaskPlanPreview));
 export const voiceInput = lazyPreview("components/voice-input", () => import("./voice-input.preview").then((m) => m.VoiceInputPreview));
+export const diffReview = lazyPreview("components/diff-review", () => import("./diff-review.preview").then((m) => m.DiffReviewPreview));
