@@ -498,10 +498,9 @@ export function Knob({
   const playDetent = useSound(detentSound, { enabled: sound });
   const lastNotchRef = useRef(0);
 
-  const format = (num: number) =>
-    formatValue
-      ? formatValue(num)
-      : new Intl.NumberFormat(locale, { maximumFractionDigits: Math.min(20, decimalsOf(num)) }).format(num);
+  const plain = (num: number) =>
+    new Intl.NumberFormat(locale, { maximumFractionDigits: Math.min(20, decimalsOf(num)) }).format(num);
+  const format = (num: number) => (formatValue ? formatValue(num) : plain(num));
   const spoken = (num: number) =>
     unit && !formatValue ? t("valueTextUnit", { value: format(num), unit }) : t("valueText", { value: format(num) });
 
@@ -569,6 +568,7 @@ export function Knob({
               value={state.value}
               disabled={state.disabled}
               shown={format(state.value) + (unit && !formatValue ? ` ${unit}` : "")}
+              editText={(num) => plain(num) + (unit && !formatValue ? ` ${unit}` : "")}
               locale={locale}
               labelledBy={label ? `${labelId} ${editId}` : undefined}
               fallbackLabel={label ? undefined : `${ariaLabel ?? ""} ${t("editValue")}`.trim()}
@@ -733,6 +733,8 @@ type KnobFieldProps = {
   value: number;
   disabled: boolean;
   shown: string;
+  /** The value as a number to edit; formatted text such as `L 30` cannot be read back. */
+  editText: (value: number) => string;
   locale?: string;
   labelledBy?: string;
   fallbackLabel?: string;
@@ -743,16 +745,22 @@ type KnobFieldProps = {
  * The value under the knob, as a field: type a number and press Enter, or
  * leave the field, to set it. Escape puts the shown value back.
  */
-function KnobField({ value, disabled, shown, locale, labelledBy, fallbackLabel, onType }: KnobFieldProps) {
+function KnobField({ value, disabled, shown, editText, locale, labelledBy, fallbackLabel, onType }: KnobFieldProps) {
   const [draft, setDraft] = useState<string | null>(null);
+  // The text the edit began from: leaving it as it was changes nothing.
+  const startText = useRef("");
 
-  const settleDraft = (event: Event, text: string | null) => {
-    setDraft(null);
-    if (text === null) return;
-    const parsed = parseNumber(text.trim(), locale) ?? parseNumber(text.replace(/[^\d.,\-−]/g, ""), locale);
+  const begin = (num: number) => {
+    startText.current = editText(num);
+    setDraft(startText.current);
+  };
+
+  /** Sets the typed value and returns the one the knob shows after. */
+  const apply = (event: Event) => {
+    if (draft === null || draft === startText.current) return value;
+    const parsed = parseNumber(draft.trim(), locale) ?? parseNumber(draft.replace(/[^\d.,\-−]/g, ""), locale);
     // Text that is not a number changes nothing; the field shows the value again.
-    if (parsed === null || parsed === value) return;
-    onType(parsed, event);
+    return parsed === null || parsed === value ? value : onType(parsed, event);
   };
 
   return (
@@ -766,18 +774,21 @@ function KnobField({ value, disabled, shown, locale, labelledBy, fallbackLabel, 
       aria-label={labelledBy ? undefined : fallbackLabel}
       value={draft ?? shown}
       onFocus={(event) => {
-        setDraft(shown);
+        begin(value);
         event.currentTarget.select();
       }}
       onChange={(event) => setDraft(event.currentTarget.value)}
-      onBlur={(event) => settleDraft(event.nativeEvent, draft)}
+      onBlur={(event) => {
+        apply(event.nativeEvent);
+        setDraft(null);
+      }}
       onKeyDown={(event) => {
         if (event.key === "Enter") {
           event.preventDefault();
-          settleDraft(event.nativeEvent, draft);
-        } else if (event.key === "Escape" && draft !== null && draft !== shown) {
+          begin(apply(event.nativeEvent));
+        } else if (event.key === "Escape" && draft !== null && draft !== startText.current) {
           event.preventDefault();
-          setDraft(shown);
+          begin(value);
         }
       }}
       className={cn(

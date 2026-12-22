@@ -109,7 +109,6 @@ describe("Knob", () => {
     const dial = getByRole("slider", { name: "Cutoff" });
 
     const entry = agent.snapshot().find((item) => item.component === "knob");
-    console.log("knob snapshot entry:", JSON.stringify(entry));
     expect(entry).toMatchObject({
       component: "knob",
       label: "Cutoff",
@@ -190,5 +189,30 @@ describe("Knob", () => {
     expect(dial.getAttribute("aria-valuenow")).toBe("5");
     fireEvent.keyDown(dial, { key: "ArrowUp" });
     expect(dial.getAttribute("aria-valuenow")).toBe("5");
+  });
+
+  test("a formatted value is edited as a plain number, and leaving the field untouched keeps it", () => {
+    const changes: number[] = [];
+    const pan = (value: number) => (value < 0 ? `L ${-value}` : `R ${value}`);
+    const { getByRole } = render(
+      <Knob label="Pan" min={-50} max={50} defaultValue={-18} formatValue={pan} onValueChange={(v) => changes.push(v)} />,
+    );
+    const field = getByRole("textbox", { name: "Pan value" }) as HTMLInputElement;
+    expect(field.value).toBe("L 18");
+
+    fireEvent.focus(field);
+    expect(field.value).toBe("-18");
+    fireEvent.blur(field);
+    expect(field.value).toBe("L 18");
+    expect(changes).toEqual([]);
+
+    // Enter keeps the field open on the plain number, ready for another edit.
+    fireEvent.focus(field);
+    fireEvent.change(field, { target: { value: "-30" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(field.value).toBe("-30");
+    fireEvent.blur(field);
+    expect(field.value).toBe("L 30");
+    expect(changes).toEqual([-30]);
   });
 });
