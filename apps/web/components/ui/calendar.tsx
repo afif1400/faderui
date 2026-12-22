@@ -264,6 +264,15 @@ export function CalendarNext({
   );
 }
 
+/**
+ * The month and year selects, drawn as pills like the other controls. Safari gives a native select
+ * its own shape and arrow, so both come from here; the arrow's grey reads on light and dark.
+ */
+const SELECT_CLASS = cn(
+  "h-8 cursor-pointer appearance-none rounded-full border border-border bg-background ps-3.5 pe-7 text-xs pointer-coarse:text-base font-medium text-foreground outline-none",
+  "bg-[image:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23858585%27%20stroke-width=%272.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27m6%209%206%206%206-6%27/%3E%3C/svg%3E)] bg-[size:0.75rem] bg-[position:right_0.75rem_center] bg-no-repeat rtl:bg-[position:left_0.75rem_center]",
+);
+
 export type CalendarMonthSelectProps = ComponentProps<typeof UiCalendarMonthSelect> & {
   /** Localized accessible label overrides for the month select element. */
   labels?: Partial<typeof calendarMessages>;
@@ -283,11 +292,9 @@ export function CalendarMonthSelect({
     <UiCalendarMonthSelect
       {...props}
       aria-label={ariaLabel ?? t("monthSelect")}
-      // A pill like the other controls. The browser draws a native select's arrow a few px
-      // from the end whatever the padding, so the end padding only sets the gap before it.
       className={withClasses(
         className,
-        "h-8 cursor-pointer rounded-full border border-border bg-background ps-3.5 pe-2 text-xs font-medium text-foreground outline-none",
+        SELECT_CLASS,
         "transition-[border-color,box-shadow] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
@@ -315,10 +322,10 @@ export function CalendarYearSelect({
     <UiCalendarYearSelect
       {...props}
       aria-label={ariaLabel ?? t("yearSelect")}
-      // Shaped like CalendarMonthSelect, whose comment explains the native arrow.
       className={withClasses(
         className,
-        "h-8 cursor-pointer rounded-full border border-border bg-background ps-3.5 pe-2 text-xs font-medium text-foreground tabular-nums outline-none",
+        SELECT_CLASS,
+        "tabular-nums",
         "transition-[border-color,box-shadow] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
