@@ -321,9 +321,17 @@ export function ModelSelector({
               className="max-w-full overflow-x-auto"
             >
               {efforts.map((level) => (
-                <SegmentedControlItem key={level} value={level}>
+                <SegmentedControlItem
+                  key={level}
+                  value={level}
+                  // The tray scrolls when it must, which would cut a ring drawn outside the item.
+                  className={cn("group/effort focus-visible:-outline-offset-2", efforts.length > 3 && "max-sm:px-2.5")}
+                >
                   <EffortBars level={efforts.indexOf(level)} of={efforts.length} />
-                  {t(EFFORT_LABEL[level])}
+                  {/* Five words do not fit on a phone, so there the bars stand in for the levels not chosen. */}
+                  <span className={cn(efforts.length > 3 && "max-sm:sr-only max-sm:group-data-[checked]/effort:not-sr-only")}>
+                    {t(EFFORT_LABEL[level])}
+                  </span>
                 </SegmentedControlItem>
               ))}
             </SegmentedControl>
