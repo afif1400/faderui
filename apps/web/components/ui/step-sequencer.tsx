@@ -48,6 +48,8 @@ type SequencerOptions = {
 };
 
 const NEXT: Record<StepChar, StepChar> = { ".": "x", x: "X", X: "." };
+/** Pixels between the points checked along a painted stroke; well under a step's width. */
+const PAINT_HOP = 8;
 const WORDS: Record<string, StepChar> = { off: ".", on: "x", accent: "X" };
 
 const stepsOf = (options: SequencerOptions) =>
@@ -151,19 +153,28 @@ const sequencerPrimitive = definePrimitive({
 
     const withTrack = (pattern: StepSequencerPattern, id: string, row: string) => ({ ...pattern, [id]: row });
 
-    /** Sets one step for a person; true when the grid accepted it. */
-    const setStep = (row: number, col: number, char: StepChar, reason: SequencerReason, event?: Event) => {
-      const track = tracksOf(context.options())[row];
-      if (!track) return false;
+    /** Sets steps to one state in a single change; true when the grid accepted it. */
+    const setSteps = (cells: readonly GridCell[], char: StepChar, reason: SequencerReason, event?: Event) => {
+      const tracks = tracksOf(context.options());
       const { value } = context.store.get();
-      const current = value[track.id] ?? "";
-      if (current[col] === char) return true;
-      const nextRow = current.slice(0, col) + char + current.slice(col + 1);
-      expected = reason === "imperative" ? null : { id: track.id, step: col, char };
-      const accepted = change("value", withTrack(value, track.id, nextRow), { reason, event });
+      let next = value;
+      let changed: typeof expected = null;
+      for (const { row, col } of cells) {
+        const track = tracks[row];
+        if (!track) return false;
+        const current = next[track.id] ?? "";
+        if (current[col] === char) continue;
+        next = withTrack(next, track.id, current.slice(0, col) + char + current.slice(col + 1));
+        changed = { id: track.id, step: col, char };
+      }
+      if (!changed) return true;
+      expected = reason === "imperative" ? null : changed;
+      const accepted = change("value", next, { reason, event });
       if (!accepted) expected = null;
       return accepted;
     };
+    const setStep = (row: number, col: number, char: StepChar, reason: SequencerReason, event?: Event) =>
+      setSteps([{ row, col }], char, reason, event);
 
     const clearRow = (row: number, reason: SequencerReason, event?: Event) => {
       const track = tracksOf(context.options())[row];
@@ -289,18 +300,28 @@ const sequencerPrimitive = definePrimitive({
         const paint = NEXT[(context.store.get().value[track.id]?.[cell.col] ?? ".") as StepChar];
         setStep(cell.row, cell.col, paint, "press", event);
         let last = `${cell.row}:${cell.col}`;
+        let from = { x: event.clientX, y: event.clientY };
         context.store.set({ painting: true });
         stopPaint = bindDrag(surface, event, {
           threshold: 0,
           onMove: ({ x, y, event: moveEvent }) => {
-            const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>("[data-step]");
-            if (!hit || !surface.contains(hit)) return;
-            const place = grid.placeOf(hit);
-            if (!place || place.col >= stepsOf(context.options())) return;
-            const key = `${place.row}:${place.col}`;
-            if (key === last) return;
-            last = key;
-            setStep(place.row, place.col, paint, "paint", moveEvent);
+            // A fast pointer jumps over steps between two frames, so walk the line between them.
+            const crossed: GridCell[] = [];
+            const hops = Math.max(1, Math.ceil(Math.hypot(x - from.x, y - from.y) / PAINT_HOP));
+            for (let hop = 1; hop <= hops; hop++) {
+              const hit = document
+                .elementFromPoint(from.x + ((x - from.x) * hop) / hops, from.y + ((y - from.y) * hop) / hops)
+                ?.closest<HTMLElement>("[data-step]");
+              const place = hit && surface.contains(hit) ? grid.placeOf(hit) : null;
+              if (!place || place.col >= stepsOf(context.options())) continue;
+              const key = `${place.row}:${place.col}`;
+              if (key === last) continue;
+              last = key;
+              crossed.push({ row: place.row, col: place.col });
+            }
+            from = { x, y };
+            // One change for the whole frame, so an app that holds the value never loses a step.
+            if (crossed.length > 0) setSteps(crossed, paint, "paint", moveEvent);
           },
           onEnd: () => {
             stopPaint = undefined;

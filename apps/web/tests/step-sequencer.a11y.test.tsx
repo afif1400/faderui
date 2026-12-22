@@ -188,4 +188,38 @@ describe("StepSequencer", () => {
     fireEvent.pointerUp(cell, touch);
     expect(patternOf(container, "Kick")).toBe("..x.....");
   });
+
+  test("a fast drag paints every step it passes, also when the app holds the pattern", () => {
+    const changes: StepSequencerPattern[] = [];
+    function Held() {
+      const [value, setValue] = useState<StepSequencerPattern>({ kick: "........", hat: "........" });
+      return (
+        <StepSequencer
+          tracks={TRACKS}
+          steps={8}
+          value={value}
+          onValueChange={(next) => {
+            changes.push(next);
+            setValue(next);
+          }}
+        />
+      );
+    }
+    const { container } = render(<Held />);
+    const kick = cellsOf(container, "Kick");
+    const original = document.elementFromPoint;
+    // Each step is 30 px wide in this layout.
+    document.elementFromPoint = (x: number) => kick[Math.floor(x / 30)] ?? null;
+    try {
+      fireEvent.pointerDown(kick[0], { button: 0, buttons: 1, pointerId: 3, pointerType: "mouse", clientX: 15, clientY: 10 });
+      // One move from the first step to the sixth, then the release.
+      fireEvent.pointerMove(document, { buttons: 1, pointerId: 3, pointerType: "mouse", clientX: 165, clientY: 10 });
+      fireEvent.pointerUp(document, { pointerId: 3, pointerType: "mouse", clientX: 165, clientY: 10 });
+    } finally {
+      document.elementFromPoint = original;
+    }
+    expect(patternOf(container, "Kick")).toBe("xxxxxx..");
+    // The press and then one change for the whole stroke.
+    expect(changes.map((value) => value.kick)).toEqual(["x.......", "xxxxxx.."]);
+  });
 });
