@@ -83,3 +83,4 @@ export const agentStatusBar = lazyPreview("components/agent-status-bar", () => i
 export const gauge = lazyPreview("components/gauge", () => import("./gauge.preview").then((m) => m.GaugePreview));
 export const flipCard = lazyPreview("components/flip-card", () => import("./flip-card.preview").then((m) => m.FlipCardPreview));
 export const terminal = lazyPreview("components/terminal", () => import("./terminal.preview").then((m) => m.TerminalPreview));
+export const cardStack = lazyPreview("components/card-stack", () => import("./card-stack.preview").then((m) => m.CardStackPreview));

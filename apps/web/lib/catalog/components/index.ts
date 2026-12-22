@@ -82,3 +82,4 @@ export { agentStatusBarMeta } from "./agent-status-bar";
 export { gaugeMeta } from "./gauge";
 export { flipCardMeta } from "./flip-card";
 export { terminalMeta } from "./terminal";
+export { cardStackMeta } from "./card-stack";
