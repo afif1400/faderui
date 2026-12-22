@@ -83,3 +83,4 @@ export const agentStatusBar = lazyPreview("components/agent-status-bar", () => i
 export const modelSelector = lazyPreview("components/model-selector", () => import("./model-selector.preview").then((m) => m.ModelSelectorPreview));
 export const contextMeter = lazyPreview("components/context-meter", () => import("./context-meter.preview").then((m) => m.ContextMeterPreview));
 export const taskPlan = lazyPreview("components/task-plan", () => import("./task-plan.preview").then((m) => m.TaskPlanPreview));
+export const voiceInput = lazyPreview("components/voice-input", () => import("./voice-input.preview").then((m) => m.VoiceInputPreview));
