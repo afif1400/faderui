@@ -65,7 +65,7 @@ export function Textarea({
       defaultValue={value === undefined ? defaultValue : undefined}
       className={withClasses(
         className,
-        "w-full min-w-0 border border-border bg-card text-foreground shadow-xs outline-none",
+        "w-full min-w-0 border border-border bg-card pointer-coarse:text-base pointer-coarse:leading-6 text-foreground shadow-xs outline-none",
         "placeholder:text-muted-foreground/75",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",

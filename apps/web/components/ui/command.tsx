@@ -178,7 +178,7 @@ export function CommandInput({
         placeholder={placeholder ?? t("searchPlaceholder")}
         className={withClasses(
           className,
-          "h-11 w-full min-w-0 bg-transparent text-sm text-foreground outline-none",
+          "h-11 w-full min-w-0 bg-transparent text-sm pointer-coarse:text-base text-foreground outline-none",
           "placeholder:text-muted-foreground/75",
           "disabled:cursor-not-allowed disabled:opacity-50",
         )}

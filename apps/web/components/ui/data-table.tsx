@@ -753,7 +753,7 @@ export function DataTable<TData>({
                 aria-label={t("searchLabel")}
                 placeholder={t("searchPlaceholder")}
                 className={cn(
-                  "h-9 w-full rounded-full border border-border bg-card pr-8 pl-9 text-sm text-foreground placeholder:text-ink-3 outline-none",
+                  "h-9 w-full rounded-full border border-border bg-card pr-8 pl-9 text-sm pointer-coarse:text-base text-foreground placeholder:text-ink-3 outline-none",
                   "transition-[border-color,box-shadow] duration-150 ease-[var(--ease-fader-out)]",
                   "focus:border-border-strong focus-visible:ring-2 focus-visible:ring-ring/25",
                   "disabled:cursor-not-allowed disabled:opacity-50",

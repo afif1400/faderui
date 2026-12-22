@@ -361,6 +361,7 @@ export function ColorPickerSlider({
         className={withClasses(
           className,
           "relative cursor-pointer touch-none select-none rounded-full border border-border shadow-inner",
+          "any-pointer-coarse:before:absolute any-pointer-coarse:before:-inset-2",
           "data-[orientation=horizontal]:h-3.5 data-[orientation=horizontal]:w-full",
           "data-[orientation=vertical]:h-40 data-[orientation=vertical]:w-3.5",
           "data-[disabled]:cursor-not-allowed",
@@ -453,7 +454,7 @@ export function ColorPickerInput({
       aria-label={ariaLabel ?? t("colorInput")}
       className={withClasses(
         className,
-        "h-8 w-full min-w-0 rounded-full border border-border bg-card px-3.5 font-mono text-xs text-foreground tabular-nums shadow-xs outline-none",
+        "h-8 w-full min-w-0 rounded-full border border-border bg-card px-3.5 font-mono text-xs pointer-coarse:text-base text-foreground tabular-nums shadow-xs outline-none",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
         "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",
@@ -492,7 +493,7 @@ export function ColorPickerChannelInput({
       aria-label={ariaLabel ?? t(channel)}
       className={withClasses(
         className,
-        "h-8 w-16 min-w-0 rounded-full border border-border bg-card px-2 text-center font-mono text-xs text-foreground tabular-nums shadow-xs outline-none",
+        "h-8 w-16 min-w-0 rounded-full border border-border bg-card px-2 text-center font-mono text-xs pointer-coarse:text-base text-foreground tabular-nums shadow-xs outline-none",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
         "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",

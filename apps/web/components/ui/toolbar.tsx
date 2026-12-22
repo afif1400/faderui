@@ -125,7 +125,7 @@ export function ToolbarInput({ className, ...props }: ToolbarInputProps) {
       {...props}
       className={withClasses(
         className,
-        "h-8 w-36 min-w-0 rounded-full border border-border bg-background px-3.5 text-sm text-foreground outline-none",
+        "h-8 w-36 min-w-0 rounded-full border border-border bg-background px-3.5 text-sm pointer-coarse:text-base text-foreground outline-none",
         "placeholder:text-muted-foreground/75",
         "transition-[border-color,box-shadow,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",

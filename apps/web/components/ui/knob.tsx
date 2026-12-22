@@ -792,7 +792,7 @@ function KnobField({ value, disabled, shown, editText, locale, labelledBy, fallb
         }
       }}
       className={cn(
-        "h-7 w-20 rounded-full bg-transparent px-2 text-center text-sm font-medium tabular-nums text-foreground",
+        "h-7 w-20 rounded-full bg-transparent px-2 text-center text-sm pointer-coarse:text-base font-medium tabular-nums text-foreground",
         "transition-[background-color] duration-150 hover:bg-surface-2 focus:bg-surface-2",
         "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring disabled:cursor-not-allowed disabled:hover:bg-transparent",
       )}

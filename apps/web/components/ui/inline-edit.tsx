@@ -191,8 +191,8 @@ export type InlineEditProps = Omit<
 };
 
 const SIZE_TEXT: Record<InlineEditSize, string> = {
-  sm: "text-[13px] font-medium leading-snug",
-  md: "text-sm font-medium leading-snug",
+  sm: "text-[13px] pointer-coarse:text-base font-medium leading-snug",
+  md: "text-sm pointer-coarse:text-base font-medium leading-snug",
   lg: "text-lg font-semibold tracking-[-0.02em] leading-tight sm:text-xl",
 };
 

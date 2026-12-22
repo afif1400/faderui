@@ -129,6 +129,7 @@ export function RatingItem({ className, children, ...props }: RatingItemProps) {
         "transition-[scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "data-[highlighted]:scale-110 motion-reduce:transition-none motion-reduce:data-[highlighted]:scale-100",
         "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ring",
+        "any-pointer-coarse:[&>button]:before:absolute any-pointer-coarse:[&>button]:before:inset-x-0 any-pointer-coarse:[&>button]:before:-inset-y-2",
         "[&>button]:cursor-pointer [&>button]:outline-none data-[disabled]:[&>button]:cursor-not-allowed data-[readonly]:[&>button]:cursor-default",
       )}
     >
