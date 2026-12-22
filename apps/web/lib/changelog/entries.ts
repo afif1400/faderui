@@ -139,6 +139,10 @@ export const changelogEntries: ChangelogEntry[] = [
         href: "/components/tool-call-card",
         label: "Tool Call Card",
       },
+      {
+        type: "fixed",
+        text: "With reduced motion on, server-rendered components no longer log a hydration error as the page loads.",
+      },
     ],
   },
   {
