@@ -95,3 +95,8 @@ export const channelFader = lazyPreview("components/channel-fader", () => import
 export const xyPad = lazyPreview("components/xy-pad", () => import("./xy-pad.preview").then((m) => m.XYPadPreview));
 export const transportBar = lazyPreview("components/transport-bar", () => import("./transport-bar.preview").then((m) => m.TransportBarPreview));
 export const stepSequencer = lazyPreview("components/step-sequencer", () => import("./step-sequencer.preview").then((m) => m.StepSequencerPreview));
+export const gauge = lazyPreview("components/gauge", () => import("./gauge.preview").then((m) => m.GaugePreview));
+export const flipCard = lazyPreview("components/flip-card", () => import("./flip-card.preview").then((m) => m.FlipCardPreview));
+export const terminal = lazyPreview("components/terminal", () => import("./terminal.preview").then((m) => m.TerminalPreview));
+export const cardStack = lazyPreview("components/card-stack", () => import("./card-stack.preview").then((m) => m.CardStackPreview));
+export const sidebar = lazyPreview("components/sidebar", () => import("./sidebar.preview").then((m) => m.SidebarPreview));

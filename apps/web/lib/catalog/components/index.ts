@@ -94,3 +94,8 @@ export { channelFaderMeta } from "./channel-fader";
 export { xyPadMeta } from "./xy-pad";
 export { transportBarMeta } from "./transport-bar";
 export { stepSequencerMeta } from "./step-sequencer";
+export { gaugeMeta } from "./gauge";
+export { flipCardMeta } from "./flip-card";
+export { terminalMeta } from "./terminal";
+export { cardStackMeta } from "./card-stack";
+export { sidebarMeta } from "./sidebar";
