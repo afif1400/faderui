@@ -74,6 +74,36 @@ describe("Citations", () => {
     expect(mark.hasAttribute("data-lit")).toBe(true);
   });
 
+  test("Tab leaves a card that has no link, in both directions", async () => {
+    const agent = createAgent();
+    const { container, getByRole } = render(
+      <>
+        <Citations sources={SOURCES} showSources={false}>
+          <p>
+            Cap the attempts <CitationMark source="rfc" />, and keep the budget small <CitationMark source="notes" />.
+          </p>
+        </Citations>
+        <button type="button">After</button>
+      </>,
+    );
+    const mark = container.querySelector<HTMLElement>('[data-citation-mark="notes"]') as HTMLElement;
+    const openAndEnter = async () => {
+      await act(() => agent.act({ steps: [{ ref: entryOf(agent).ref, action: "open", args: ["notes"] }] }));
+      await waitFor(() => expect(card()?.textContent).toContain("Team notes"));
+      // Nothing inside takes focus, so the card itself holds it.
+      act(() => card()?.focus());
+      expect(document.activeElement).toBe(card());
+    };
+
+    await openAndEnter();
+    fireEvent.keyDown(card() as HTMLElement, { key: "Tab" });
+    expect(document.activeElement).toBe(getByRole("button", { name: "After" }));
+
+    await openAndEnter();
+    fireEvent.keyDown(card() as HTMLElement, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(mark);
+  });
+
   test("an agent lists the sources, opens one by id, number or title, and closes it", async () => {
     const agent = createAgent();
     render(<Answer />);
