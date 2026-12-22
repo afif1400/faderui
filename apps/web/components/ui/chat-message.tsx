@@ -404,6 +404,9 @@ export function ChatMessage({
   // The thread counts this turn, follows its status and announces it.
   const latest = useRef({ role, author: name, status });
   latest.current = { role, author: name, status };
+  // Read through a ref: the handle can change between renders, and the turn stays registered once.
+  const handleRef = useRef(handle);
+  handleRef.current = handle;
   useLayoutEffect(() => {
     const element = rootRef.current;
     if (!thread || !element) return;
@@ -411,9 +414,9 @@ export function ChatMessage({
       id,
       ...latest.current,
       element,
-      text: () => handle.state.text,
+      text: () => handleRef.current.state.text,
     });
-  }, [thread, id, handle]);
+  }, [thread, id]);
   useEffect(() => {
     thread?.update(id, { role, author: name, status });
   }, [thread, id, role, name, status]);
