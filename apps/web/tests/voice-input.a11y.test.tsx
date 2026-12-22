@@ -267,7 +267,13 @@ describe("VoiceInput", () => {
     await waitFor(() => expect(mic.getAttribute("aria-label")).toBe("Release to transcribe"));
     fireEvent.keyUp(mic, { key: " " });
     await waitFor(() => expect(transcribed).toBe(2));
-    expect(media.tracks).toHaveLength(2);
+
+    // Focus leaves while the key is down, as when the window changes: no key-up comes, so the mic must stop.
+    fireEvent.keyDown(mic, { key: " " });
+    await waitFor(() => expect(mic.getAttribute("aria-label")).toBe("Release to transcribe"));
+    fireEvent.blur(mic);
+    await waitFor(() => expect(transcribed).toBe(3));
+    expect(media.tracks).toHaveLength(3);
     expect(allReleased()).toBe(true);
   });
 

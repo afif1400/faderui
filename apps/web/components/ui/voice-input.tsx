@@ -658,6 +658,8 @@ export function VoiceInput({
         onLostPointerCapture={finishHold}
         onKeyDown={onMicKeyDown}
         onKeyUp={onMicKeyUp}
+        // Leaving the button or the window means the key-up never arrives, so it counts as letting go.
+        onBlur={finishHold}
         onContextMenu={(event) => {
           if (mode === "hold") event.preventDefault();
         }}
