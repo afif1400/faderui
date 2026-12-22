@@ -80,3 +80,4 @@ export const statCard = lazyPreview("components/stat-card", () => import("./stat
 export const expandableCard = lazyPreview("components/expandable-card", () => import("./expandable-card.preview").then((m) => m.ExpandableCardPreview));
 export const agentCursor = lazyPreview("components/agent-cursor", () => import("./agent-cursor.preview").then((m) => m.AgentCursorPreview));
 export const agentStatusBar = lazyPreview("components/agent-status-bar", () => import("./agent-status-bar.preview").then((m) => m.AgentStatusBarPreview));
+export const modelSelector = lazyPreview("components/model-selector", () => import("./model-selector.preview").then((m) => m.ModelSelectorPreview));
