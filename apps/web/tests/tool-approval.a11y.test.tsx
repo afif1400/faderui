@@ -102,6 +102,39 @@ describe("ToolApproval", () => {
     expect(queryByRole("alert") === null).toBe(true);
   });
 
+  test("takes one answer: a second press while the first is on its way does nothing", async () => {
+    const answers: ToolApprovalDecision[] = [];
+    let land: (value: boolean) => void = () => {};
+    const { getByRole, card } = setup({
+      onDecide: (decision) => {
+        answers.push(decision);
+        return new Promise<boolean>((resolve) => {
+          land = resolve;
+        });
+      },
+    });
+    await settled();
+    const allow = getByRole("button", { name: "Allow once" });
+    allow.focus();
+    fireEvent.click(allow);
+    await waitFor(() => expect(getByRole("button", { name: "Always allow" }).getAttribute("aria-disabled")).toBe("true"));
+    fireEvent.click(getByRole("button", { name: "Always allow" }));
+    fireEvent.click(getByRole("button", { name: "Deny" }));
+    expect(answers).toEqual(["allow-once"]);
+    expect(card().querySelector("input") === null).toBe(true);
+
+    land(true);
+    await waitFor(() => expect(card().getAttribute("data-status")).toBe("allowed-once"));
+    // The button left with the question, so focus waits on the card.
+    await waitFor(() => expect(document.activeElement === card()).toBe(true));
+  });
+
+  test("shows a long argument whole, line breaks included", () => {
+    const command = `echo start\n${"echo fine; ".repeat(60)}\nrm -rf /srv/data`;
+    const { card } = setup({ args: { command } });
+    expect(card().querySelector("dd")?.textContent).toBe(command);
+  });
+
   test("shows expired and already-answered requests without buttons", async () => {
     const expired = render(<ToolApproval tool="send_email" risk="medium" expired onDecide={() => true} />);
     const card = expired.getByRole("group", { name: "Run send_email?" });

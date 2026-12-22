@@ -8,6 +8,7 @@ import { type ComponentProps, type ReactNode, useEffect, useId, useLayoutEffect,
 import { Button } from "@/components/ui/button";
 import { EASE_OUT } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
+import { mergeRefs } from "@/lib/merge-refs";
 import { useMotionPresets } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -89,7 +90,6 @@ const { Root: ApprovalRoot } = createParts(toolApprovalPrimitive, { root: "div" 
 // A request that appears under a moving pointer could take a press meant for
 // the conversation, so presses in its first moments are not answers.
 const SETTLE_MS = 400;
-const MAX_VALUE = 240;
 
 /** Small text in a status colour, leaned toward the foreground so it stays readable on its tint. */
 const RISK_STYLE: Record<ToolApprovalRisk, { bars: number; pill: string; bar: string }> = {
@@ -116,12 +116,23 @@ function Leaving(props: HTMLMotionProps<"div">) {
   return <motion.div {...props} inert={!present} />;
 }
 
-function formatValue(value: unknown) {
-  const text = typeof value === "string" ? value : (JSON.stringify(value) ?? String(value));
-  return text.length > MAX_VALUE ? `${text.slice(0, MAX_VALUE)}…` : text;
-}
+// Never shortened: the part cut off could be the part that does harm.
+const formatValue = (value: unknown) => (typeof value === "string" ? value : (JSON.stringify(value) ?? String(value)));
 
 function Args({ args, label, empty }: { args: unknown; label: string; empty: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const measure = () => setScrolls(el.scrollHeight > el.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => observer.disconnect();
+  }, []);
+
   if (args === undefined || args === null) return null;
   const plain = typeof args !== "object" || Array.isArray(args);
   const entries = plain ? [] : Object.entries(args as Record<string, unknown>);
@@ -129,18 +140,25 @@ function Args({ args, label, empty }: { args: unknown; label: string; empty: str
     return <p className="text-xs text-muted-foreground">{empty}</p>;
   }
   return (
-    <div className="@container rounded-lg border border-border/70 bg-surface-2/45 px-3 py-2.5">
-      <p className="sr-only">{label}</p>
+    // Long arguments scroll, and Safari's keyboard only reaches a scroller that is a tab stop.
+    // biome-ignore lint/a11y/useSemanticElements: a fieldset groups form fields, this groups what the tool will run with
+    <div
+      ref={box}
+      role="group"
+      aria-label={label}
+      tabIndex={scrolls ? 0 : undefined}
+      className="@container max-h-60 overflow-y-auto overscroll-contain rounded-lg border border-border/70 bg-surface-2/45 px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+    >
       {plain ? (
-        <p className="font-mono text-[12px] leading-relaxed text-foreground [overflow-wrap:anywhere]">
+        <p className="font-mono text-[12px] leading-relaxed whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
           {formatValue(args)}
         </p>
       ) : (
         <dl className="grid grid-cols-1 gap-x-4 gap-y-0.5 font-mono @xs:grid-cols-[minmax(0,auto)_minmax(0,1fr)] @xs:gap-y-1.5 text-[12px] leading-relaxed">
           {entries.map(([key, value]) => (
             <div key={key} className="contents">
-              <dt className="max-w-32 truncate text-muted-foreground">{key}</dt>
-              <dd className="mb-1.5 min-w-0 text-foreground [overflow-wrap:anywhere] last:mb-0 @xs:mb-0">{formatValue(value)}</dd>
+              <dt className="max-w-32 text-muted-foreground [overflow-wrap:anywhere]">{key}</dt>
+              <dd className="mb-1.5 min-w-0 whitespace-pre-wrap text-foreground [overflow-wrap:anywhere] last:mb-0 @xs:mb-0">{formatValue(value)}</dd>
             </div>
           ))}
         </dl>
@@ -254,25 +272,33 @@ export function ToolApproval({
   askReason = true,
   labels,
   className,
+  ref,
   ...props
 }: ToolApprovalProps) {
   const t = useMessages("tool-approval", toolApprovalMessages, labels);
   const { reduced, layout, swap } = useMotionPresets();
   const uid = useId();
   const titleId = useId();
+  const root = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLDivElement>(null);
   const inner = useRef<HTMLDivElement>(null);
   const reasonRef = useRef<HTMLInputElement>(null);
   const buttonsRef = useRef<HTMLDivElement>(null);
+  // A request whose tool or arguments change is a new question, read from the start.
+  const question = JSON.stringify([tool, args]);
   const shownAt = useRef(0);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: runs once per question
   useEffect(() => {
     shownAt.current = performance.now();
-  }, []);
+  }, [question]);
 
   const [own, setOwn] = useState<{ decision: ToolApprovalDecision; reason?: string } | null>(null);
   const [denying, setDenying] = useState(false);
   const [draft, setDraft] = useState("");
   const [failed, setFailed] = useState(false);
+  // The answer on its way to the app; until it lands, no other can follow it.
+  const [sending, setSending] = useState<ToolApprovalDecision | null>(null);
+  const sendingNow = useRef(false);
   const [said, setSaid] = useState("");
 
   const controlled = decisionProp !== undefined;
@@ -311,14 +337,27 @@ export function ToolApproval({
     }
   }, [denying]);
   const back = () => {
+    if (sendingNow.current) return;
     returning.current = true;
     setDenying(false);
   };
 
+  // The buttons leave with the question. Focus that was on one waits on the
+  // card, so the keyboard goes on from here and not from the top of the page.
+  const held = useRef(false);
+  useLayoutEffect(() => {
+    const card = root.current;
+    if (open || !card) return;
+    const active = document.activeElement;
+    const inside = card.contains(active) && active !== card;
+    if (inside || (held.current && (!active || active === document.body))) card.focus({ preventScroll: true });
+    held.current = false;
+  }, [open]);
+
   const answer = async (choice: ToolApprovalDecision, source?: string) => {
     // The answer belongs to the person: a press from an agent, or one in the
     // card's first moments, is not an answer.
-    if (source === "agent" || !open || !onDecide || performance.now() - shownAt.current < SETTLE_MS) return;
+    if (source === "agent" || !open || !onDecide || sendingNow.current || performance.now() - shownAt.current < SETTLE_MS) return;
     if (choice === "deny" && askReason && !denying) {
       setFailed(false);
       setDenying(true);
@@ -326,13 +365,19 @@ export function ToolApproval({
     }
     const given = choice === "deny" ? draft.trim() || undefined : undefined;
     setFailed(false);
+    sendingNow.current = true;
+    setSending(choice);
+    held.current = Boolean(root.current?.contains(document.activeElement));
     let ok = true;
     try {
       ok = (await onDecide(choice, { reason: given })) !== false;
     } catch {
       ok = false;
     }
+    sendingNow.current = false;
+    setSending(null);
     if (!ok) {
+      held.current = false;
       // The alert below says so, once each time.
       setFailed(true);
       return;
@@ -356,6 +401,8 @@ export function ToolApproval({
   return (
     <ApprovalRoot
       {...props}
+      ref={mergeRefs(root, ref)}
+      tabIndex={-1}
       tool={tool}
       args={args ?? null}
       risk={risk}
@@ -363,7 +410,11 @@ export function ToolApproval({
       reason={status === "denied" ? (reason ?? null) : null}
       aria-labelledby={titleId}
       data-status={status}
-      className={cn("w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-xs", className)}
+      className={cn(
+        "w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-xs",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+        className,
+      )}
     >
       <div ref={box}>
         <div ref={inner}>
@@ -420,6 +471,7 @@ export function ToolApproval({
                             <input
                               ref={reasonRef}
                               value={draft}
+                              readOnly={sending !== null}
                               onChange={(event) => setDraft(event.target.value)}
                               onKeyDown={(event) => {
                                 if (event.key !== "Escape") return;
@@ -429,10 +481,10 @@ export function ToolApproval({
                               aria-label={t("reasonLabel")}
                               placeholder={t("reasonPlaceholder")}
                               maxLength={280}
-                              className="h-9 min-w-0 flex-[1_1_12rem] rounded-full border border-border bg-background px-4 text-sm text-foreground outline-none placeholder:text-ink-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/15"
+                              className="h-9 min-w-0 flex-[1_1_12rem] rounded-full border border-border bg-background px-4 text-sm text-foreground outline-none pointer-coarse:text-base placeholder:text-ink-3 focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/15"
                             />
                             <div className="ml-auto flex shrink-0 items-center gap-2">
-                              <Button variant="ghost" onClick={back}>
+                              <Button variant="ghost" disabled={sending !== null} focusableWhenDisabled onClick={back}>
                                 {t("back")}
                               </Button>
                               <Button variant="destructive" onClick={(_event, { source }) => answer("deny", source)}>
@@ -454,7 +506,12 @@ export function ToolApproval({
                             className="@container"
                           >
                             <div className="flex flex-col gap-2 @sm:flex-row @sm:items-center">
-                            <Button variant="outline" onClick={(_event, { source }) => answer("deny", source)}>
+                            <Button
+                              variant="outline"
+                              disabled={sending !== null && sending !== "deny"}
+                              focusableWhenDisabled
+                              onClick={(_event, { source }) => answer("deny", source)}
+                            >
                               {askReason ? (
                                 t("deny")
                               ) : (
@@ -465,13 +522,22 @@ export function ToolApproval({
                             </Button>
                             <div className="flex flex-col gap-2 @sm:ml-auto @sm:flex-row @sm:items-center">
                               {alwaysAllow ? (
-                                <Button variant="outline" onClick={(_event, { source }) => answer("always-allow", source)}>
+                                <Button
+                                  variant="outline"
+                                  disabled={sending !== null && sending !== "always-allow"}
+                                  focusableWhenDisabled
+                                  onClick={(_event, { source }) => answer("always-allow", source)}
+                                >
                                   <motion.span layoutId={layoutKey("always-allow")} transition={layout}>
                                     {t("alwaysAllow")}
                                   </motion.span>
                                 </Button>
                               ) : null}
-                              <Button onClick={(_event, { source }) => answer("allow-once", source)}>
+                              <Button
+                                disabled={sending !== null && sending !== "allow-once"}
+                                focusableWhenDisabled
+                                onClick={(_event, { source }) => answer("allow-once", source)}
+                              >
                                 <motion.span layoutId={layoutKey("allow-once")} transition={layout}>
                                   {t("allowOnce")}
                                 </motion.span>
