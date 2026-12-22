@@ -41,4 +41,11 @@ export const messageActionsMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "copy, thumbs up, regenerate and edit buttons under an AI reply",
+      install: ["message-actions"],
+      avoid: "Avoid `toolbar` here; it has no feedback or copy states. Use `copy-button` for a single copy action.",
+    },
+  ],
 });

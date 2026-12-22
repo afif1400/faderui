@@ -41,4 +41,11 @@ export const cardStackMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "a stack of cards to swipe through and decide on one at a time",
+      install: ["card-stack"],
+      avoid: "Use `carousel` to browse slides and `notification-stack` for notices.",
+    },
+  ],
 });

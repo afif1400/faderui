@@ -41,4 +41,11 @@ export const conversationMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "a chat scroll area that sticks to the newest message and has a jump to latest button",
+      install: ["conversation"],
+      avoid: "Avoid plain `scroll-area` for a chat; it does not follow new messages.",
+    },
+  ],
 });

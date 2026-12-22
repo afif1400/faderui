@@ -41,4 +41,11 @@ export const xyPadMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "an XY pad or 2D slider that sets two values at once",
+      install: ["xy-pad"],
+      avoid: "Use `color-picker` for colours and two `slider`s when the values are set apart.",
+    },
+  ],
 });

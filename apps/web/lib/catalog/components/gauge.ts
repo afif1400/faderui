@@ -41,4 +41,11 @@ export const gaugeMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "a speedometer style dial for one reading with named zones",
+      install: ["gauge"],
+      avoid: "Use `meter` for a straight bar and `knob` when people set the value.",
+    },
+  ],
 });

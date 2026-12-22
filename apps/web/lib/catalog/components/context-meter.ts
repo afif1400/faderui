@@ -41,4 +41,11 @@ export const contextMeterMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "how full an AI model's context window is, token usage",
+      install: ["context-meter"],
+      avoid: "Use `progress` for a task that moves toward done and `meter` for other measured amounts.",
+    },
+  ],
 });

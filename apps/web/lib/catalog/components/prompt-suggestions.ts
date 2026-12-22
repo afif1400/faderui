@@ -41,4 +41,11 @@ export const promptSuggestionsMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "starter prompts or follow-up questions as chips in an AI chat",
+      install: ["prompt-suggestions"],
+      avoid: "Avoid `segmented-control` for prompts; it picks one lasting option.",
+    },
+  ],
 });

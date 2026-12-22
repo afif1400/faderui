@@ -40,4 +40,11 @@ export const terminalMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "an animated terminal that types commands and prints their output",
+      install: ["terminal"],
+      avoid: "Use `code-block` for code or commands that do not play.",
+    },
+  ],
 });

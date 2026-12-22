@@ -41,4 +41,11 @@ export const taskPlanMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "an AI agent's plan or to-do list that updates as it works",
+      install: ["task-plan"],
+      avoid: "Use `stepper` for steps a person clicks through and `tool-call-card` for a single call.",
+    },
+  ],
 });

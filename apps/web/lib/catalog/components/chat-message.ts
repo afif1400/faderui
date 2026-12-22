@@ -41,4 +41,11 @@ export const chatMessageMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "a chat bubble or message row with avatar, name, time and delivery status",
+      install: ["chat-message"],
+      avoid: "Use `ai-prompt-input` for the box people type in and `streaming-text` for text that arrives bit by bit.",
+    },
+  ],
 });

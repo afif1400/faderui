@@ -41,4 +41,11 @@ export const citationsMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "sources, footnotes or numbered references in an AI answer",
+      install: ["citations"],
+      avoid: "Avoid plain `hover-card` for sources; it has no numbers and no source list.",
+    },
+  ],
 });

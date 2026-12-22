@@ -41,4 +41,11 @@ export const diffReviewMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "review, approve or reject an AI agent's code change, a diff viewer",
+      install: ["diff-review"],
+      avoid: "Use `code-block` for code with no change to decide on and `diff-slider` to compare two images.",
+    },
+  ],
 });

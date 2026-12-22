@@ -41,4 +41,11 @@ export const channelFaderMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "a mixer channel strip, volume fader in dB, mute and solo",
+      install: ["channel-fader"],
+      avoid: "Use `slider` for a simple volume control and `audio-meter` for a level with no fader.",
+    },
+  ],
 });

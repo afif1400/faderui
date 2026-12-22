@@ -46,4 +46,11 @@ export const sidebarMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "app side navigation that collapses to icons and becomes a drawer on phones",
+      install: ["sidebar"],
+      avoid: "Use `navigation-menu` for a top site menu and `tree` for files or outlines.",
+    },
+  ],
 });

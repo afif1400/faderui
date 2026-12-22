@@ -41,4 +41,11 @@ export const flipCardMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "a card that flips to show its back, flashcards",
+      install: ["flip-card"],
+      avoid: "Use `expandable-card` to show more detail in place.",
+    },
+  ],
 });

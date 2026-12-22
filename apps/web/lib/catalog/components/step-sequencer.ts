@@ -41,4 +41,11 @@ export const stepSequencerMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "a drum machine grid or beat step sequencer",
+      install: ["step-sequencer"],
+      avoid: "Avoid `data-table` or a grid of `checkbox`es; they cannot paint or show a playhead.",
+    },
+  ],
 });

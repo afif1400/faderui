@@ -41,4 +41,11 @@ export const voiceInputMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "a microphone button that records speech for dictation or a voice prompt",
+      install: ["voice-input"],
+      avoid: "Use `audio-meter` when you only show a level and record nothing.",
+    },
+  ],
 });

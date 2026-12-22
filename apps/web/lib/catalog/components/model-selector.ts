@@ -46,4 +46,11 @@ export const modelSelectorMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "an AI model picker with context size, price and reasoning effort",
+      install: ["model-selector"],
+      avoid: "Avoid `select` when people compare models before they choose.",
+    },
+  ],
 });

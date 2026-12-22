@@ -41,4 +41,11 @@ export const transportBarMeta = defineCatalogItem({
     ],
   },
   dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  picker: [
+    {
+      ask: "play, stop, record and loop controls with a timeline for audio or animation",
+      install: ["transport-bar"],
+      avoid: "Use `slider` for a plain scrub bar with no transport.",
+    },
+  ],
 });
