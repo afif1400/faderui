@@ -422,7 +422,9 @@ export function Terminal({
                   transition={{ duration: seen.exit ? 0.2 : 0, ease: EASE_OUT }}
                   className={cn(
                     "mt-0.5 mb-2 inline-flex h-5 origin-left items-center gap-1 rounded-full px-2 text-[11px] leading-none",
-                    step.exitCode === 0 ? "bg-success/12 text-success" : "bg-destructive/12 text-destructive",
+                    step.exitCode === 0
+                      ? "bg-success/12 text-[color-mix(in_oklab,var(--success)_82%,var(--foreground))]"
+                      : "bg-destructive/12 text-[color-mix(in_oklab,var(--destructive)_82%,var(--foreground))]",
                   )}
                 >
                   {step.exitCode === 0 ? <Check className="size-3" /> : <X className="size-3" />}
