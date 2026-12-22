@@ -65,9 +65,23 @@ async function renderClip(): Promise<AudioBuffer | null> {
   return ctx.startRendering();
 }
 
+// The clip's own peaks, a digit from 0 to z each, so the waveform is there from
+// the first paint. The rendered audio replaces them with finer ones.
+const FIRST_PEAKS = Array.from(
+  "53456a98756332251111500005000050000500005244699875643225111151000500005000050000" +
+  "5246699866643225111150000500005000050000533588a78654322521115000050000q000050000" +
+  "v657adbha67543351e72v7100x7g715000050f81x6579bcfa77543262h71y7100v7j715000050i71" +
+  "x7678cdlb76543361f71v7100v6f715000050d61v747aadm986543252h61v7200x7i615000050f61" +
+  "v888cfgih99753362f81w7100w7f715000050h61z769dggpc89653362j72x6110v7f715000050g61" +
+  "w87abffgca8553363e52u7200v7h715000050i81u86aedjuba8653352h62v7200y7g815000050f71" +
+  "w7679cdba77543262111y7100w71005000050000o54579a8865432251111o5110n51004000040000" +
+  "g4345666543322231111g4100g410020000200008212333332221111110082100821001000010000",
+  (digit) => Number.parseInt(digit, 36) / 35,
+);
+
 /** Plays the clip from the demo's own clock; the scrubber shows and seeks it. */
 export function WaveformScrubberPreview() {
-  const [peaks, setPeaks] = useState<number[]>([]);
+  const [peaks, setPeaks] = useState<number[]>(FIRST_PEAKS);
   const [position, setPosition] = useState(BAR * 8);
   const [range, setRange] = useState<WaveformRange | null>({ start: BAR * 8, end: BAR * 12 });
   const [playing, setPlaying] = useState(false);
