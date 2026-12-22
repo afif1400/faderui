@@ -368,21 +368,26 @@ export function Conversation({
       measure();
     };
     const onWheel = (event: WheelEvent) => {
-      if (event.deltaY < 0) stuck.current = false;
+      // A chat that still fits its box has nowhere to go, so it keeps following.
+      if (event.deltaY < 0 && el.scrollTop > 0) stuck.current = false;
     };
     const onKey = (event: KeyboardEvent) => {
       if (["ArrowUp", "PageUp", "Home"].includes(event.key) || (event.key === " " && event.shiftKey)) stuck.current = false;
     };
+    let heldTop = 0;
     const hold = (event: Event) => {
       // A press on the bar itself, or a finger on the list, holds the view where it is.
-      if (event.type === "touchstart" || event.target === el) held.current = true;
+      if (event.type !== "touchstart" && event.target !== el) return;
+      held.current = true;
+      heldTop = el.scrollTop;
     };
     const release = () => {
       if (!held.current) return;
       held.current = false;
       if (distance(el) <= latest.current.threshold) stuck.current = true;
-      else stuck.current = false;
-      measure();
+      else if (el.scrollTop < heldTop - 1) stuck.current = false;
+      // A tap that moved nothing goes back to following whatever arrived under it.
+      settle();
     };
 
     el.addEventListener("scroll", onScroll, { passive: true });

@@ -41,16 +41,20 @@ const entryOf = (agent: ReturnType<typeof createAgent>) => {
 /** happy-dom has no layout: give the log a tall content and a short view. */
 function fakeGeometry(log: HTMLElement, { stubborn = false } = {}) {
   let top = 0;
+  let height = 1000;
   Object.defineProperty(log, "clientHeight", { configurable: true, get: () => 100 });
-  Object.defineProperty(log, "scrollHeight", { configurable: true, get: () => 1000 });
+  Object.defineProperty(log, "scrollHeight", { configurable: true, get: () => height });
   Object.defineProperty(log, "scrollTop", {
     configurable: true,
     get: () => top,
     set: (value: number) => {
-      if (!stubborn) top = Math.max(0, Math.min(value, 900));
+      if (!stubborn) top = Math.max(0, Math.min(value, height - 100));
     },
   });
   return {
+    setHeight(value: number) {
+      height = value;
+    },
     scrollTo(value: number) {
       top = value;
       fireEvent.scroll(log);
@@ -120,6 +124,38 @@ describe("Conversation", () => {
     );
     await waitFor(() => expect(entryOf(agent)).toMatchObject({ messageCount: 4, atEnd: true, unreadCount: 0 }));
     expect(log.scrollTop).toBe(900);
+  });
+
+  test("keeps following after a wheel with nowhere to scroll and after a tap during a reply", async () => {
+    const reply = (id: string): Turn => ({ id, from: "assistant", text: `Reply ${id}` });
+    const { getByRole, rerender } = render(<Thread turns={BASE} />);
+    const log = getByRole("log");
+    const view = fakeGeometry(log);
+
+    // The chat still fits its box, so a wheel up over it moves nothing.
+    view.setHeight(100);
+    fireEvent.wheel(log, { deltaY: -40 });
+    view.setHeight(600);
+    rerender(<Thread turns={[...BASE, reply("c")]} />);
+    await waitFor(() => expect(log.scrollTop).toBe(500));
+
+    // A tap holds the view while the reply grows under it, then following goes on.
+    fireEvent.touchStart(log);
+    view.setHeight(800);
+    rerender(<Thread turns={[...BASE, reply("c"), reply("d")]} />);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 60)));
+    expect(log.scrollTop).toBe(500);
+    fireEvent.touchEnd(window);
+    expect(log.scrollTop).toBe(700);
+
+    // A drag up lets go.
+    fireEvent.touchStart(log);
+    view.scrollTo(300);
+    fireEvent.touchEnd(window);
+    view.setHeight(900);
+    rerender(<Thread turns={[...BASE, reply("c"), reply("d"), reply("e")]} />);
+    await waitFor(() => expect(getByRole("button", { name: "Jump to latest, 1 new" })).toBeTruthy());
+    expect(log.scrollTop).toBe(300);
   });
 
   test("an agent jumps to the end, and the step fails when the view does not move", async () => {
