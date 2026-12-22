@@ -79,3 +79,4 @@ export { statCardMeta } from "./stat-card";
 export { expandableCardMeta } from "./expandable-card";
 export { agentCursorMeta } from "./agent-cursor";
 export { agentStatusBarMeta } from "./agent-status-bar";
+export { chatMessageMeta } from "./chat-message";
