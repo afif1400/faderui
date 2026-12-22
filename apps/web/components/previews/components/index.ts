@@ -83,3 +83,4 @@ export const agentStatusBar = lazyPreview("components/agent-status-bar", () => i
 export const chatMessage = lazyPreview("components/chat-message", () => import("./chat-message.preview").then((m) => m.ChatMessagePreview));
 export const messageActions = lazyPreview("components/message-actions", () => import("./message-actions.preview").then((m) => m.MessageActionsPreview));
 export const promptSuggestions = lazyPreview("components/prompt-suggestions", () => import("./prompt-suggestions.preview").then((m) => m.PromptSuggestionsPreview));
+export const citations = lazyPreview("components/citations", () => import("./citations.preview").then((m) => m.CitationsPreview));

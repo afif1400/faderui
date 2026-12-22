@@ -82,3 +82,4 @@ export { agentStatusBarMeta } from "./agent-status-bar";
 export { chatMessageMeta } from "./chat-message";
 export { messageActionsMeta } from "./message-actions";
 export { promptSuggestionsMeta } from "./prompt-suggestions";
+export { citationsMeta } from "./citations";
