@@ -3,7 +3,7 @@
 import { type ChangeDetails, createChange, definePrimitive } from "@ui-sdk/core";
 import { createParts } from "@ui-sdk/react/primitive";
 import { RotateCw } from "lucide-react";
-import { motion, useSpring, useTransform } from "motion/react";
+import { motion, useMotionValueEvent, useSpring, useTransform } from "motion/react";
 import { type ComponentProps, type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SPRING_PANEL } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
@@ -240,6 +240,9 @@ function FlipBody({
   // Each turn keeps going the same way, so the card never spins back on itself.
   const turnsRef = useRef(side === "back" ? 1 : 0);
   const angle = useSpring(turnsRef.current * 180, SPRING_PANEL);
+  // The side turned toward the reader right now; it swaps as the card stands on its edge.
+  const [facing, setFacing] = useState(side);
+  useMotionValueEvent(angle, "change", (deg) => setFacing(Math.abs(Math.round(deg / 180)) % 2 === 1 ? "back" : "front"));
   const [announcement, setAnnouncement] = useState("");
   const lastSide = useRef(side);
 
@@ -297,6 +300,8 @@ function FlipBody({
                 // Under reduced motion the sides cross-fade in place.
                 reduced && "transition-opacity duration-200",
                 reduced && !visible && "opacity-0",
+                // Do not lean on backface-visibility alone. Opacity, not visibility, so focus can move here mid-turn.
+                !reduced && facing !== face && "opacity-0",
                 faceClassName,
               )}
               style={reduced || face === "front" ? undefined : { transform: backTurn }}
