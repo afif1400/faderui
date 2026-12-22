@@ -90,3 +90,8 @@ export const contextMeter = lazyPreview("components/context-meter", () => import
 export const taskPlan = lazyPreview("components/task-plan", () => import("./task-plan.preview").then((m) => m.TaskPlanPreview));
 export const voiceInput = lazyPreview("components/voice-input", () => import("./voice-input.preview").then((m) => m.VoiceInputPreview));
 export const diffReview = lazyPreview("components/diff-review", () => import("./diff-review.preview").then((m) => m.DiffReviewPreview));
+export const knob = lazyPreview("components/knob", () => import("./knob.preview").then((m) => m.KnobPreview));
+export const channelFader = lazyPreview("components/channel-fader", () => import("./channel-fader.preview").then((m) => m.ChannelFaderPreview));
+export const xyPad = lazyPreview("components/xy-pad", () => import("./xy-pad.preview").then((m) => m.XYPadPreview));
+export const transportBar = lazyPreview("components/transport-bar", () => import("./transport-bar.preview").then((m) => m.TransportBarPreview));
+export const stepSequencer = lazyPreview("components/step-sequencer", () => import("./step-sequencer.preview").then((m) => m.StepSequencerPreview));

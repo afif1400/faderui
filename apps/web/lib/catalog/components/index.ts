@@ -89,3 +89,8 @@ export { contextMeterMeta } from "./context-meter";
 export { taskPlanMeta } from "./task-plan";
 export { voiceInputMeta } from "./voice-input";
 export { diffReviewMeta } from "./diff-review";
+export { knobMeta } from "./knob";
+export { channelFaderMeta } from "./channel-fader";
+export { xyPadMeta } from "./xy-pad";
+export { transportBarMeta } from "./transport-bar";
+export { stepSequencerMeta } from "./step-sequencer";
