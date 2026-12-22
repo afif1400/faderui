@@ -238,4 +238,21 @@ describe("DiffReview", () => {
     expect(files[1].hunks).toHaveLength(1);
     big.unmount();
   });
+
+  test("code wider than the card is a named tab stop, and code that fits is not", () => {
+    const { queryAllByRole, unmount } = render(<DiffReview files={FILES} />);
+    expect(queryAllByRole("group", { name: "Code in src/a.ts" })).toHaveLength(0);
+    unmount();
+
+    const width = Object.getOwnPropertyDescriptor(Element.prototype, "scrollWidth");
+    Object.defineProperty(Element.prototype, "scrollWidth", { configurable: true, get: () => 900 });
+    try {
+      const wide = render(<DiffReview files={FILES} />);
+      const code = wide.getAllByRole("group", { name: "Code in src/a.ts" });
+      expect(code).toHaveLength(2);
+      expect(code[0].tabIndex).toBe(0);
+    } finally {
+      if (width) Object.defineProperty(Element.prototype, "scrollWidth", width);
+    }
+  });
 });

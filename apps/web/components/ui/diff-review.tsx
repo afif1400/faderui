@@ -34,6 +34,7 @@ export const diffReviewMessages = {
   rejectHunk: "Reject change {index} in {path}",
   undoHunk: "Undo decision on change {index} in {path}",
   hunkLabel: "Change {index} of {total} in {path}",
+  codeLabel: "Code in {path}",
   accepted: "Accepted",
   rejected: "Rejected",
   addedLine: "Added:",
@@ -516,6 +517,10 @@ export type DiffReviewProps = Omit<ComponentProps<"div">, "children" | "onChange
   labels?: Partial<typeof diffReviewMessages>;
 };
 
+// The status colours sit close to the 4.5:1 limit on a tint, so small text leans toward the foreground.
+const ADDED_TEXT = "text-[color-mix(in_oklab,var(--success)_82%,var(--foreground))]";
+const REMOVED_TEXT = "text-[color-mix(in_oklab,var(--destructive)_82%,var(--foreground))]";
+
 const BUTTON =
   "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-medium select-none " +
   "transition-[background-color,border-color,color,scale,opacity] duration-150 ease-[var(--ease-fader-out)] " +
@@ -804,7 +809,7 @@ export function DiffReview({
                   {file.blocks.map((block) =>
                     block.type === "fold" ? (
                       open.has(block.id) ? (
-                        <Rows key={block.id} rows={block.rows} t={t} />
+                        <Rows key={block.id} rows={block.rows} path={file.path} t={t} />
                       ) : (
                         <button
                           key={block.id}
@@ -854,10 +859,10 @@ type T = (key: keyof typeof diffReviewMessages, values?: Record<string, string |
 function Counts({ added, removed, t }: { added: number; removed: number; t: T }) {
   return (
     <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-xs tabular-nums">
-      <span className="text-success" aria-hidden="true">
+      <span className={ADDED_TEXT} aria-hidden="true">
         {t("added", { count: added })}
       </span>
-      <span className="text-destructive" aria-hidden="true">
+      <span className={REMOVED_TEXT} aria-hidden="true">
         {t("removed", { count: removed })}
       </span>
       <span className="sr-only">
@@ -947,7 +952,7 @@ function HunkView({
               <span
                 className={cn(
                   "inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium",
-                  decision === "accepted" ? "bg-success/12 text-success" : "bg-foreground/8 text-muted-foreground",
+                  decision === "accepted" ? cn("bg-success/12", ADDED_TEXT) : "bg-foreground/8 text-muted-foreground",
                 )}
               >
                 {decision === "accepted" ? (
@@ -1003,20 +1008,47 @@ function HunkView({
           )}
         </AnimatePresence>
       </div>
-      <Rows rows={hunk.rows} t={t} className={cn("transition-opacity duration-300", decision === "rejected" && "opacity-45")} />
+      <Rows rows={hunk.rows} path={path} t={t} className={cn("transition-opacity duration-300", decision === "rejected" && "opacity-45")} />
     </fieldset>
   );
 }
 
 /** Lines scroll sideways on their own, so long code never pushes the buttons off screen. */
 // Rows never change once parsed, so a decision re-renders only the hunk headers, not every line.
-const Rows = memo(function Rows({ rows, t, className }: { rows: Row[]; t: T; className?: string }) {
+const Rows = memo(function Rows({ rows, path, t, className }: { rows: Row[]; path: string; t: T; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  // Code wider than the card takes focus, so the arrow keys can scroll it; code that fits adds no tab stop.
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const box = ref.current;
+    if (!box) return;
+    const measure = () => setScrolls(box.scrollWidth > box.clientWidth);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    // The code widens on its own when the mono font arrives.
+    if (box.firstElementChild) observer.observe(box.firstElementChild);
+    return () => observer.disconnect();
+  }, []);
   return (
-    <div className={cn("overflow-x-auto", className)}>
-      <div className="min-w-max font-mono text-xs leading-5">
-        {rows.map((row) => (
-          <Line key={`${row.old}:${row.new}`} row={row} t={t} />
-        ))}
+    // The ring is drawn over the box, since the pinned line numbers would cover an outline.
+    <div
+      className={cn(
+        "relative after:pointer-events-none after:absolute after:inset-0 after:border-2 after:border-ring after:opacity-0 has-focus-visible:after:opacity-100",
+        className,
+      )}
+    >
+      <div
+        ref={ref}
+        {...(scrolls ? { role: "group", tabIndex: 0, "aria-label": t("codeLabel", { path }) } : {})}
+        className="overflow-x-auto outline-none"
+      >
+        <div className="min-w-max font-mono text-xs leading-5">
+          {rows.map((row) => (
+            <Line key={`${row.old}:${row.new}`} row={row} t={t} />
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -1034,7 +1066,7 @@ function Line({ row, t }: { row: Row; t: T }) {
       <span
         aria-hidden="true"
         className={cn(
-          "sticky left-0 flex shrink-0 bg-card text-end text-muted-foreground/70 tabular-nums select-none",
+          "sticky left-0 flex shrink-0 bg-card text-end text-muted-foreground tabular-nums select-none",
         )}
       >
         <span className={cn("w-10 pe-2", row.kind === 1 && "bg-destructive/10")}>{row.old ?? ""}</span>
@@ -1044,7 +1076,7 @@ function Line({ row, t }: { row: Row; t: T }) {
         aria-hidden="true"
         className={cn(
           "w-5 shrink-0 text-center select-none",
-          row.kind === 2 ? "text-success" : row.kind === 1 ? "text-destructive" : "text-transparent",
+          row.kind === 2 ? ADDED_TEXT : row.kind === 1 ? REMOVED_TEXT : "text-transparent",
         )}
       >
         {row.kind === 2 ? "+" : row.kind === 1 ? "−" : " "}

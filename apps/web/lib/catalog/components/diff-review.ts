@@ -26,7 +26,7 @@ export const diffReviewMeta = defineCatalogItem({
       "Reviewing generated migrations, config changes or refactors one hunk at a time.",
     ],
     accessibility:
-      "The review is a group named Review changes, each file is a section named by its path, and each change is a group such as Change 2 of 3 in src/store.ts. Accept, Reject and Undo say which change they act on. Added and removed lines say so in words for screen readers, and counts read as lines added and removed rather than plus and minus signs. A polite status reads each decision only after it has taken effect, and the summary when every change is decided.",
+      "The review is a group named Review changes, each file is a section named by its path, and each change is a group such as Change 2 of 3 in src/store.ts. Accept, Reject and Undo say which change they act on. Added and removed lines say so in words for screen readers, and counts read as lines added and removed rather than plus and minus signs. Code wider than the card takes focus, so the arrow keys can scroll it. A polite status reads each decision only after it has taken effect, and the summary when every change is decided.",
     faq: [
       {
         question: "Can an agent approve its own change?",
