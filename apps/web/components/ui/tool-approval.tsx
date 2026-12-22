@@ -122,15 +122,24 @@ const formatValue = (value: unknown) => (typeof value === "string" ? value : (JS
 function Args({ args, label, empty }: { args: unknown; label: string; empty: string }) {
   const box = useRef<HTMLDivElement>(null);
   const [scrolls, setScrolls] = useState(false);
+  // Whether there is more to read below; hidden scrollbars would not say so.
+  const [more, setMore] = useState(false);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const measure = () => setScrolls(el.scrollHeight > el.clientHeight + 1);
+    const measure = () => {
+      setScrolls(el.scrollHeight > el.clientHeight + 1);
+      setMore(el.scrollHeight - el.clientHeight - el.scrollTop > 4);
+    };
     measure();
+    el.addEventListener("scroll", measure, { passive: true });
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     if (el.firstElementChild) observer.observe(el.firstElementChild);
-    return () => observer.disconnect();
+    return () => {
+      el.removeEventListener("scroll", measure);
+      observer.disconnect();
+    };
   }, []);
 
   if (args === undefined || args === null) return null;
@@ -140,29 +149,38 @@ function Args({ args, label, empty }: { args: unknown; label: string; empty: str
     return <p className="text-xs text-muted-foreground">{empty}</p>;
   }
   return (
-    // Long arguments scroll, and Safari's keyboard only reaches a scroller that is a tab stop.
-    // biome-ignore lint/a11y/useSemanticElements: a fieldset groups form fields, this groups what the tool will run with
-    <div
-      ref={box}
-      role="group"
-      aria-label={label}
-      tabIndex={scrolls ? 0 : undefined}
-      className="@container max-h-60 overflow-y-auto overscroll-contain rounded-lg border border-border/70 bg-surface-2/45 px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-    >
-      {plain ? (
-        <p className="font-mono text-[12px] leading-relaxed whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
-          {formatValue(args)}
-        </p>
-      ) : (
-        <dl className="grid grid-cols-1 gap-x-4 gap-y-0.5 font-mono @xs:grid-cols-[minmax(0,auto)_minmax(0,1fr)] @xs:gap-y-1.5 text-[12px] leading-relaxed">
-          {entries.map(([key, value]) => (
-            <div key={key} className="contents">
-              <dt className="max-w-32 text-muted-foreground [overflow-wrap:anywhere]">{key}</dt>
-              <dd className="mb-1.5 min-w-0 whitespace-pre-wrap text-foreground [overflow-wrap:anywhere] last:mb-0 @xs:mb-0">{formatValue(value)}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
+    <div className="relative rounded-lg border border-border/70 bg-surface-2/45">
+      {/* Long arguments scroll, and Safari's keyboard only reaches a scroller that is a tab stop. */}
+      {/* biome-ignore lint/a11y/useSemanticElements: a fieldset groups form fields, this groups what the tool will run with */}
+      <div
+        ref={box}
+        role="group"
+        aria-label={label}
+        tabIndex={scrolls ? 0 : undefined}
+        className="@container max-h-60 overflow-y-auto overscroll-contain rounded-[inherit] px-3 py-2.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      >
+        {plain ? (
+          <p className="font-mono text-[12px] leading-relaxed whitespace-pre-wrap text-foreground [overflow-wrap:anywhere]">
+            {formatValue(args)}
+          </p>
+        ) : (
+          <dl className="grid grid-cols-1 gap-x-4 gap-y-0.5 font-mono @xs:grid-cols-[minmax(0,auto)_minmax(0,1fr)] @xs:gap-y-1.5 text-[12px] leading-relaxed">
+            {entries.map(([key, value]) => (
+              <div key={key} className="contents">
+                <dt className="max-w-32 text-muted-foreground [overflow-wrap:anywhere]">{key}</dt>
+                <dd className="mb-1.5 min-w-0 whitespace-pre-wrap text-foreground [overflow-wrap:anywhere] last:mb-0 @xs:mb-0">{formatValue(value)}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+      <span
+        aria-hidden="true"
+        className={cn(
+          "pointer-events-none absolute inset-x-px bottom-0 h-14 rounded-b-lg bg-gradient-to-t from-card to-transparent transition-opacity duration-200",
+          more ? "opacity-100" : "opacity-0",
+        )}
+      />
     </div>
   );
 }
