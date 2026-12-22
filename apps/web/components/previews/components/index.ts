@@ -82,3 +82,4 @@ export const agentCursor = lazyPreview("components/agent-cursor", () => import("
 export const agentStatusBar = lazyPreview("components/agent-status-bar", () => import("./agent-status-bar.preview").then((m) => m.AgentStatusBarPreview));
 export const knob = lazyPreview("components/knob", () => import("./knob.preview").then((m) => m.KnobPreview));
 export const channelFader = lazyPreview("components/channel-fader", () => import("./channel-fader.preview").then((m) => m.ChannelFaderPreview));
+export const xyPad = lazyPreview("components/xy-pad", () => import("./xy-pad.preview").then((m) => m.XYPadPreview));

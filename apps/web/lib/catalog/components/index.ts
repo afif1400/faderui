@@ -81,3 +81,4 @@ export { agentCursorMeta } from "./agent-cursor";
 export { agentStatusBarMeta } from "./agent-status-bar";
 export { knobMeta } from "./knob";
 export { channelFaderMeta } from "./channel-fader";
+export { xyPadMeta } from "./xy-pad";
