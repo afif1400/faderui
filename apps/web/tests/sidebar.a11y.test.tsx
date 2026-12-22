@@ -224,6 +224,20 @@ describe("Sidebar", () => {
       expect(current(getByRole("navigation", { name: "Held" }))).toBe("/inbox");
     }));
 
+  test("a go that failed because the drawer stayed shut is not carried out later", () =>
+    onSmallScreen(() =>
+      live(async () => {
+        const agent = createAgent();
+        const { getByRole, rerender } = render(<App open={false} />);
+        const went = await agent.act({ steps: [{ ref: "Workspace navigation", action: "go", args: ["Activity"] }] });
+        expect(went.ok).toBe(false);
+        rerender(<App open />);
+        await waitFor(() => expect(getByRole("dialog", { name: "Workspace navigation" })).toBeTruthy());
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        expect(getByRole("heading", { name: "/inbox", hidden: true })).toBeTruthy();
+      }),
+    ));
+
   test("on a small screen it is a drawer: a menu button opens it and an agent's go uses it", () =>
     onSmallScreen(() =>
       live(async () => {

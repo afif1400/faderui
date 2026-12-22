@@ -128,6 +128,9 @@ const read = (options: SidebarPrimitiveOptions) => {
   };
 };
 
+/** How long an agent's go waits for the app to make the item active, ms. */
+const GO_MS = 1500;
+
 const truthy = (value: unknown) => value === true || value === "true";
 
 type SidebarApi = {
@@ -215,7 +218,7 @@ const sidebarPrimitive = definePrimitive({
           const timer = setTimeout(() => {
             stop();
             reject(new Error(`The app kept ${before ? `"${before}"` : "no item"} active; "${item.label}" did not open.`));
-          }, 1500);
+          }, GO_MS);
           waits.add(stop);
         });
       },
@@ -372,7 +375,7 @@ export function Sidebar({
 
   // Item elements by id, so an agent's go presses the real link.
   const elements = useRef(new Map<string, HTMLElement>());
-  const pendingPress = useRef<string | null>(null);
+  const pendingPress = useRef<{ id: string; until: number } | null>(null);
   const refs = useRef(new Map<string, (node: HTMLElement | null) => void>());
   const register = (id: string) => {
     let ref = refs.current.get(id);
@@ -383,9 +386,11 @@ export function Sidebar({
           return;
         }
         elements.current.set(id, node);
-        if (pendingPress.current === id) {
+        if (pendingPress.current?.id === id) {
+          // One that already failed is not carried out when a person opens the drawer later.
+          const due = performance.now() < pendingPress.current.until;
           pendingPress.current = null;
-          queueMicrotask(() => node.isConnected && node.click());
+          if (due) queueMicrotask(() => node.isConnected && node.click());
         }
       };
       refs.current.set(id, ref);
@@ -400,7 +405,7 @@ export function Sidebar({
       return;
     }
     // Not on screen yet: open its group, or the drawer, and press it once it is there.
-    pendingPress.current = id;
+    pendingPress.current = { id, until: performance.now() + GO_MS };
     const parents = findItem(sections, id)?.parents.map((parent) => parent.id) ?? [];
     setExpanded((current) => new Set([...current, ...parents]));
     if (small && !open) controller.setOpen(true, "agent");
@@ -729,7 +734,7 @@ function Row({ item, depth, ctx }: { item: SidebarItem; depth: number; ctx: RowC
         {item.label}
       </motion.span>
       {count !== undefined ? (
-        <motion.span style={{ opacity: ctx.labelOpacity }} className="relative shrink-0 pr-1">
+        <motion.span style={{ opacity: ctx.labelOpacity }} className="relative shrink-0 pr-3">
           <RollingCounter
             value={count}
             size="sm"
@@ -739,7 +744,7 @@ function Row({ item, depth, ctx }: { item: SidebarItem; depth: number; ctx: RowC
         </motion.span>
       ) : null}
       {group ? (
-        <motion.span style={{ opacity: ctx.labelOpacity }} className="relative shrink-0 pr-2">
+        <motion.span style={{ opacity: ctx.labelOpacity }} className="relative shrink-0 pr-3">
           <motion.span
             aria-hidden="true"
             className="grid place-items-center"
