@@ -40,7 +40,7 @@ export const eqCurveMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-23" },
   picker: [
     {
       ask: "a parametric equalizer with bands you drag on a frequency curve",
