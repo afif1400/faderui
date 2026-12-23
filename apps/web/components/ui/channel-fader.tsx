@@ -23,6 +23,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { flushSync } from "react-dom";
 import { SPRING_GLIDE } from "@/lib/ease";
 import { useLocale, useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
@@ -208,7 +209,8 @@ const faderPrimitive = definePrimitive({
       const { points, min, max } = rangeOf(context.options());
       const crossed = points.some((point) => point === next || (previous - point) * (next - point) < 0);
       expected = reason !== "imperative" && (crossed || next === min || next === max) ? next : null;
-      const accepted = change("level", next, { reason, event });
+      // An app that holds the level renders it here, so the commit after a drag reads the one the strip shows.
+      const accepted = flushSync(() => change("level", next, { reason, event }));
       if (!accepted) expected = null;
       if (accepted && reason !== "drag" && reason !== "track-press") commitLevel("level", next, { reason, event });
       return accepted;
@@ -218,15 +220,19 @@ const faderPrimitive = definePrimitive({
       if (context.options().disabled) throw new Error("The channel fader is disabled.");
     };
 
+    // An agent's change renders at once, so its answer comes from what the strip
+    // shows after it. `false` means the app has not taken it: the agent waits a
+    // moment, and the step fails if nothing comes.
     const agentFlag = (key: "muted" | "soloed", next: unknown) => {
       guard();
       if (typeof next !== "boolean") throw new Error(`${key === "muted" ? "Mute" : "Solo"} takes true or false, not ${String(next)}.`);
       if (context.store.get()[key] === next) return next;
       expectedFlag = null;
-      if (!change(key, next, { reason: "imperative" })) {
+      if (!flushSync(() => change(key, next, { reason: "imperative" }))) {
         throw new Error(`The app kept ${key === "muted" ? "mute" : "solo"} ${next ? "off" : "on"}; the change was canceled.`);
       }
-      return context.store.get()[key];
+      // A mute turned off must not answer with its own `false`, which reads as a failure.
+      return context.store.get()[key] === next ? undefined : false;
     };
 
     const stepped = (direction: 1 | -1, size: "step" | "large" | "small") => {
@@ -260,7 +266,8 @@ const faderPrimitive = definePrimitive({
         if (!setLevel(level, "imperative")) {
           throw new Error(`The app kept the fader at ${before}; the change to ${level} was canceled.`);
         }
-        return context.store.get().level;
+        const after = context.store.get().level;
+        return after === before ? false : after;
       },
       /** Turns mute on or off. */
       setMuted: (muted: boolean) => agentFlag("muted", muted),

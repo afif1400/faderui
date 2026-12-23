@@ -40,7 +40,7 @@ export const knobMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-23" },
   picker: [
     {
       ask: "a rotary knob or dial for audio and synth settings",

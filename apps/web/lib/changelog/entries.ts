@@ -2,6 +2,42 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    date: "2026-12-23",
+    title: "Studio controls save and report the value you see",
+    summary:
+      "When your app holds the value, these controls now pass the new value to your commit callback, and an agent's step answers with it.",
+    items: [
+      {
+        type: "fixed",
+        text: "Transport Bar, XY Pad, Tap Tempo and EQ Curve passed the old value to their commit callback after a key press, and Waveform Scrubber did not call it. All five now pass the new value, also after a marker, a button, the wheel or a typed tempo.",
+      },
+      {
+        type: "fixed",
+        text: "After a quick release or Escape during a drag, the same five, Knob and Channel Fader could commit an earlier value. They now commit the one the control shows.",
+      },
+      {
+        type: "fixed",
+        text: "Tap Tempo told screen readers the old tempo after Double and Half. It now says the new one.",
+        href: "/components/tap-tempo",
+        label: "Tap Tempo",
+      },
+      {
+        type: "fixed",
+        text: "Knob, Channel Fader, XY Pad, Step Sequencer, Transport Bar and Scrub Number answered an agent with the value from before the change. They now answer with the new one.",
+      },
+      {
+        type: "fixed",
+        text: "On the same six controls, a change your app ignores no longer passes as done: the step fails, or its answer says the app has not taken it yet.",
+      },
+      {
+        type: "fixed",
+        text: "Transport Bar passed the old position to onPositionCommit after an agent's seek, and after Stop. It now passes the new one.",
+        href: "/components/transport-bar",
+        label: "Transport Bar",
+      },
+    ],
+  },
+  {
     date: "2026-12-22",
     title: "Twenty-eight new components for chat, studio controls and app screens",
     summary:

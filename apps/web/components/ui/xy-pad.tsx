@@ -12,6 +12,7 @@ import { clamp, decimalsOf, roundTo } from "@ui-sdk/core/number";
 import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 import { animate, motion, useMotionValue, useTransform } from "motion/react";
 import { type ComponentProps, type ReactNode, useEffect, useId, useRef } from "react";
+import { flushSync } from "react-dom";
 import { SPRING_GLIDE, SPRING_LAYOUT } from "@/lib/ease";
 import { useLocale, useMessages } from "@/lib/i18n";
 import { useMotionPresets } from "@/lib/motion";
@@ -150,7 +151,8 @@ const xyPadPrimitive = definePrimitive({
           if (!context.store.get().dragging) context.store.set({ dragging: true });
         }
         expected = options.snapToGrid && details.reason !== "imperative" && !same(previous, value) ? value : null;
-        const accepted = change("value", value, details);
+        // An app that holds the point renders it here, so a commit right after reads the one the pad shows.
+        const accepted = flushSync(() => change("value", value, details));
         if (!accepted) expected = null;
         return accepted;
       },
@@ -166,7 +168,7 @@ const xyPadPrimitive = definePrimitive({
         if (options.springBack && details.reason !== "step-key" && !options.disabled) {
           const rest = restOf(options);
           if (!same(context.store.get().value, rest)) {
-            change("value", rest, { reason: "spring" });
+            flushSync(() => change("value", rest, { reason: "spring" }));
           }
         }
         options.onValueCommit?.(context.store.get().value);
@@ -177,7 +179,12 @@ const xyPadPrimitive = definePrimitive({
       if (context.options().disabled) throw new Error("The XY pad is disabled.");
     };
 
-    /** An agent's move to a point: refused outside the axes or between steps. */
+    /**
+     * An agent's move to a point: refused outside the axes or between steps.
+     * The app's change renders at once, so the answer is the point the pad
+     * shows after it. `false` means the app has not taken it: the agent waits a
+     * moment, and the step fails if nothing comes.
+     */
     const agentMove = (next: AreaValue) => {
       guard();
       const options = context.options();
@@ -194,16 +201,23 @@ const xyPadPrimitive = definePrimitive({
       }
       const before = context.store.get().value;
       if (same(before, next)) return before;
-      if (!change("value", { x: next.x, y: next.y }, { reason: "imperative" })) {
+      if (!flushSync(() => change("value", { x: next.x, y: next.y }, { reason: "imperative" }))) {
         throw new Error(`The app kept the pad at ${before.x}, ${before.y}; the move was canceled.`);
       }
-      return context.store.get().value;
+      const after = context.store.get().value;
+      return same(after, before) ? false : after;
     };
 
     return {
       area,
       /** Moves the puck to a point: x, then y. */
-      setValue: (x: number, y: number) => agentMove({ x, y }),
+      setValue: (x: number, y: number) => {
+        const answer = agentMove({ x, y });
+        if (answer !== false) return answer;
+        // The step's own check of a `setValue` skips a value that is an object, so this one says it in words.
+        const { value } = context.store.get();
+        return `The app has not moved the pad yet: it is still at ${value.x}, ${value.y}.`;
+      },
       /** Moves the puck along x only. */
       setX: (x: number) => agentMove({ x, y: context.store.get().value.y }),
       /** Moves the puck along y only. */

@@ -40,7 +40,7 @@ export const waveformScrubberMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-23" },
   picker: [
     {
       ask: "an audio waveform to seek, select, loop and mark",
