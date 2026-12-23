@@ -23,6 +23,12 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         type: "fixed",
+        text: "Tap Tempo threw away a typed tempo when you left the field with Tab, or pressed a key such as Shift or the left arrow first. It now sets it.",
+        href: "/components/tap-tempo",
+        label: "Tap Tempo",
+      },
+      {
+        type: "fixed",
         text: "Knob, Channel Fader, XY Pad, Step Sequencer, Transport Bar and Scrub Number answered an agent with the value from before the change. They now answer with the new one.",
       },
       {
