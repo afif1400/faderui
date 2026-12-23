@@ -209,10 +209,10 @@ const faderPrimitive = definePrimitive({
       const { points, min, max } = rangeOf(context.options());
       const crossed = points.some((point) => point === next || (previous - point) * (next - point) < 0);
       expected = reason !== "imperative" && (crossed || next === min || next === max) ? next : null;
-      // An app that holds the level renders it here, so the commit after a drag reads the one the strip shows.
+      // An app that holds the level renders it here, so every commit reads the one the strip shows.
       const accepted = flushSync(() => change("level", next, { reason, event }));
       if (!accepted) expected = null;
-      if (accepted && reason !== "drag" && reason !== "track-press") commitLevel("level", next, { reason, event });
+      if (accepted && reason !== "drag" && reason !== "track-press") commitLevel("level", context.store.get().level, { reason, event });
       return accepted;
     };
 

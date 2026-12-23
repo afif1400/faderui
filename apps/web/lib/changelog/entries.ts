@@ -17,6 +17,10 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         type: "fixed",
+        text: "Knob, Channel Fader and Transport Bar's Skip and Stop committed the value asked for, even when your app kept its own or rounded it. They now commit the one the control shows, so update the value in the change callback itself, not later.",
+      },
+      {
+        type: "fixed",
         text: "Tap Tempo told screen readers the old tempo after Double and Half. It now says the new one.",
         href: "/components/tap-tempo",
         label: "Tap Tempo",
