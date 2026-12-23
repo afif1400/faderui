@@ -240,9 +240,9 @@ const transportPrimitive = definePrimitive({
       const next = barLine(direction);
       if (next === context.store.get().position) return true;
       if (reason !== "imperative") expectedSkip = next;
-      const accepted = change("position", next, { reason, event });
+      const accepted = setPosition(next, reason, event);
       if (!accepted) expectedSkip = null;
-      if (accepted) commit("position", next, { reason, event });
+      if (accepted) commit("position", context.store.get().position, { reason, event });
       return accepted;
     };
 
@@ -256,10 +256,8 @@ const transportPrimitive = definePrimitive({
       // An agent's stop stays silent, like every other agent move.
       const why = reason === "imperative" ? "imperative" : "stop";
       const results = [setFlag("recording", false, why, event), setFlag("playing", false, why, event)];
-      const next = home();
-      const accepted = setPosition(next, "stop", event);
-      // The store still holds the old position when the app holds the value, so the new one is named.
-      if (accepted) commit("position", next, { reason: "stop", event });
+      const accepted = setPosition(home(), "stop", event);
+      if (accepted) commit("position", context.store.get().position, { reason: "stop", event });
       return [...results, accepted].every(Boolean);
     };
 
@@ -332,7 +330,7 @@ const transportPrimitive = definePrimitive({
         const before = context.store.get().position;
         const next = settlePosition(seconds, context.options());
         if (!setPosition(next, "imperative")) throw kept(`the playhead at ${before} seconds`);
-        commit("position", next, { reason: "imperative" });
+        commit("position", context.store.get().position, { reason: "imperative" });
         return answer(next === before || context.store.get().position !== before);
       },
       /** Moves to the previous bar line ("back") or the next one ("forward"). */
@@ -342,7 +340,7 @@ const transportPrimitive = definePrimitive({
         const before = context.store.get().position;
         const way = direction === "forward" ? 1 : -1;
         const next = barLine(way);
-        if (!flushSync(() => skip(way, "imperative"))) throw kept(`the playhead at ${before} seconds`);
+        if (!skip(way, "imperative")) throw kept(`the playhead at ${before} seconds`);
         return answer(next === before || context.store.get().position !== before);
       },
       /** Turns looping on or off. */

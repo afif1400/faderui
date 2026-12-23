@@ -81,6 +81,25 @@ const CASES: { name: string; view: (commit: Commit) => ReactElement; act: () => 
   { name: "EQ Curve bypass", view: eq, act: press(/bypass/i), commit: band({ bypass: true }) },
 ];
 
+/** The app keeps its own value here, without canceling the change. */
+const none = () => false;
+const LEFT_OUT: { name: string; view: (commit: Commit) => ReactElement; act: () => void; kept: number }[] = [
+  {
+    name: "Knob key",
+    view: (commit) => <Held start={20} takes={none}>{(value, set) => <Knob label="Turn" value={value} onValueChange={set} onValueCommit={commit} />}</Held>,
+    act: key("End"),
+    kept: 20,
+  },
+  {
+    name: "Channel Fader key",
+    view: (commit) => <Held start={-10} takes={none}>{(value, set) => <ChannelFader name="Drums" level={value} onLevelChange={set} onLevelCommit={commit} />}</Held>,
+    act: key("End"),
+    kept: -10,
+  },
+  { name: "Transport Bar skip", view: (commit) => transport(commit, none), act: press(/forward|next/i), kept: 10 },
+  { name: "Transport Bar stop", view: (commit) => transport(commit, none), act: press(/stop/i), kept: 10 },
+];
+
 /** Presses at one point, then moves and lets go before the browser draws another frame. */
 function flick(el: HTMLElement, from: [number, number], to: [number, number], end: "release" | "escape" = "release") {
   const at = ([clientX, clientY]: [number, number]) => ({ button: 0, pointerId: 1, isPrimary: true, clientX, clientY });
@@ -97,6 +116,15 @@ describe("a commit when the app holds the value", () => {
       render(view((value) => commits.push(value)));
       act();
       expect(commits).toEqual([commit]);
+    });
+  }
+
+  for (const { name, view, act, kept } of LEFT_OUT) {
+    test(`${name}: a change the app leaves out is not committed`, () => {
+      const commits: unknown[] = [];
+      render(view((value) => commits.push(value)));
+      act();
+      expect(commits).toEqual([kept]);
     });
   }
 
