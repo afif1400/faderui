@@ -220,7 +220,8 @@ const transportPrimitive = definePrimitive({
     const setPosition = (raw: number, reason: TransportReason, event?: Event) => {
       const next = settlePosition(raw, context.options());
       if (next === context.store.get().position) return true;
-      return change("position", next, { reason, event });
+      // An app that holds the position renders it here, so a commit right after reads the one the bar shows.
+      return flushSync(() => change("position", next, { reason, event }));
     };
 
     const setFlag = (key: Latch, next: boolean, reason: TransportReason, event?: Event) => {
@@ -330,7 +331,7 @@ const transportPrimitive = definePrimitive({
         if (seconds < 0 || seconds > duration) throw new Error(`The song runs from 0 to ${duration} seconds; ${seconds} is outside.`);
         const before = context.store.get().position;
         const next = settlePosition(seconds, context.options());
-        if (!flushSync(() => setPosition(next, "imperative"))) throw kept(`the playhead at ${before} seconds`);
+        if (!setPosition(next, "imperative")) throw kept(`the playhead at ${before} seconds`);
         commit("position", next, { reason: "imperative" });
         return answer(next === before || context.store.get().position !== before);
       },

@@ -151,7 +151,8 @@ const xyPadPrimitive = definePrimitive({
           if (!context.store.get().dragging) context.store.set({ dragging: true });
         }
         expected = options.snapToGrid && details.reason !== "imperative" && !same(previous, value) ? value : null;
-        const accepted = change("value", value, details);
+        // An app that holds the point renders it here, so a commit right after reads the one the pad shows.
+        const accepted = flushSync(() => change("value", value, details));
         if (!accepted) expected = null;
         return accepted;
       },
@@ -167,7 +168,7 @@ const xyPadPrimitive = definePrimitive({
         if (options.springBack && details.reason !== "step-key" && !options.disabled) {
           const rest = restOf(options);
           if (!same(context.store.get().value, rest)) {
-            change("value", rest, { reason: "spring" });
+            flushSync(() => change("value", rest, { reason: "spring" }));
           }
         }
         options.onValueCommit?.(context.store.get().value);

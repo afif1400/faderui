@@ -167,7 +167,8 @@ const knobPrimitive = definePrimitive({
       if (next === previous) return false;
       const person = reason !== "imperative";
       expected = person ? { value: next, tick: tickFor(previous, next) } : null;
-      const accepted = change("value", next, { reason, event });
+      // An app that holds the value renders it here, so the commit after a drag reads the one the knob shows.
+      const accepted = flushSync(() => change("value", next, { reason, event }));
       if (!accepted) expected = null;
       // A drag commits once on release; every other change is its own commit.
       if (accepted && reason !== "drag") commitValue("value", next, { reason, event });
@@ -188,7 +189,7 @@ const knobPrimitive = definePrimitive({
       guard();
       const before = context.store.get().value;
       if (next === before) return before;
-      if (!flushSync(() => commit(next, "imperative"))) {
+      if (!commit(next, "imperative")) {
         throw new Error(`The app kept the knob at ${before}; the change to ${next} was canceled.`);
       }
       const after = context.store.get().value;

@@ -772,8 +772,8 @@ export function EqCurve({
     minQ,
     maxQ,
     disabled,
-    // An agent's step renders at once, so its result can say what the app did with it.
-    onValueChange: onValueChange && ((next, details) => (details.reason === "imperative" ? flushSync(() => onValueChange(next, details)) : onValueChange(next, details))),
+    // Each change renders at once, so a commit right after it, and an agent's result, read what the app did with it.
+    onValueChange: onValueChange && ((next, details) => flushSync(() => onValueChange(next, details))),
     onValueCommit,
     onTick: (kind: "notch" | "detent") => {
       if (kind === "detent") {

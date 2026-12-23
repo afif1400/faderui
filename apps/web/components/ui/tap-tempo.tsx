@@ -497,8 +497,8 @@ export function TapTempo({
     max,
     resetAfter,
     disabled,
-    // An agent's step renders at once, so its result can say what the app did with it.
-    onBpmChange: onBpmChange && ((next, details) => (details.reason === "imperative" ? flushSync(() => onBpmChange(next, details)) : onBpmChange(next, details))),
+    // Each change renders at once, so a commit right after it, and an agent's result, read what the app did with it.
+    onBpmChange: onBpmChange && ((next, details) => flushSync(() => onBpmChange(next, details))),
     onBpmCommit,
     onTap,
     onTick: (kind: "tap" | "detent") => (kind === "tap" ? playTap() : playDetent()),

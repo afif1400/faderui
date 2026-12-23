@@ -692,9 +692,10 @@ export function WaveformScrubber({
     minRange,
     selectable,
     disabled,
-    // An agent's step renders at once, so its result can say what the app did with it.
-    onPositionChange: onPositionChange && ((next, details) => (details.reason === "imperative" ? flushSync(() => onPositionChange(next, details)) : onPositionChange(next, details))),
+    // Each change renders at once, so a commit right after it, and an agent's result, read what the app did with it.
+    onPositionChange: onPositionChange && ((next, details) => flushSync(() => onPositionChange(next, details))),
     onPositionCommit,
+    // The range has no commit, so only an agent's step renders it at once.
     onRangeChange: onRangeChange && ((next, details) => (details.reason === "imperative" ? flushSync(() => onRangeChange(next, details)) : onRangeChange(next, details))),
     onTick: (kind: "notch" | "detent") => {
       if (kind === "detent") {
