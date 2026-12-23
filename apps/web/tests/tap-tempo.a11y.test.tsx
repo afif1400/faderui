@@ -132,6 +132,20 @@ describe("TapTempo", () => {
     expect(field.getAttribute("aria-valuenow")).toBe("200");
   });
 
+  test("a typed tempo is set on leaving the field, whichever key came last", () => {
+    for (const key of ["Tab", "Shift", "ArrowLeft"]) {
+      const commits: number[] = [];
+      const { getByRole, unmount } = render(<TapTempo aria-label="Tempo" defaultBpm={96} onBpmCommit={(bpm) => commits.push(bpm)} />);
+      const field = getByRole("spinbutton", { name: "Tempo in BPM" }) as HTMLInputElement;
+      act(() => field.focus());
+      fireEvent.input(field, { target: { value: "140" } });
+      fireEvent.keyDown(field, { key });
+      act(() => getByRole("button", { name: "Half" }).focus());
+      expect([key, field.value, commits]).toEqual([key, "140.0", [140]]);
+      unmount();
+    }
+  });
+
   test("Half and Double change the tempo and stop at the limits", async () => {
     const { container, getByRole } = render(<TapTempo aria-label="Tempo" defaultBpm={140} max={300} min={40} />);
     const field = getByRole("spinbutton", { name: "Tempo in BPM" });

@@ -302,7 +302,6 @@ const tapPrimitive = definePrimitive({
           edited = false;
           return;
         }
-        edited = false;
         if (context.options().disabled) return;
         const { bpm, min, max } = context.store.get();
         const step = event.shiftKey ? 10 : event.altKey ? 0.1 : 1;
@@ -329,6 +328,8 @@ const tapPrimitive = definePrimitive({
           default:
             return;
         }
+        // Only a step replaces what was typed. After Tab, Shift or a move of the caret it is still there to set.
+        edited = false;
         event.preventDefault();
         // A step from a whole tempo stays whole: 119.8 goes up to 120, not 120.8.
         if (step === 1 && (event.key === "ArrowUp" || event.key === "ArrowDown") && !Number.isInteger(bpm)) {
