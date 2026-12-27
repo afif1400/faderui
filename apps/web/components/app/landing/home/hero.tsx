@@ -239,7 +239,7 @@ export function Hero() {
               <SegmentedControl<HeroTheme>
                 aria-label={t("rows.theme")}
                 value={theme}
-                onValueChange={(next, details) => hero.changeTheme(next, details)}
+                onValueChange={(next, { source }) => hero.changeTheme(next, source)}
                 showIndicator={false}
                 sound
                 className={cn("border-0 bg-transparent p-0", REVEAL)}

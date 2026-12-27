@@ -55,13 +55,16 @@ function pause(ms: number, signal: AbortSignal) {
 export const heroConfirm = createAgentConfirm();
 const isAsking = () => heroConfirm.requests().length > 0;
 
-/** Undo sets the values through the same bridge, and it is the person's own press: nothing waits. */
-let restoring = false;
+/**
+ * Set while an undo runs: whether a value may go back. Undo sets the values
+ * through the same bridge, and it is the person's own press, so nothing waits.
+ */
+let restoring: ((step: AgentAction) => boolean) | null = null;
 /** Hears each step as the cursor sets off for it. */
 let onStep: ((step: AgentAction) => void) | null = null;
 
 export const heroAllow = allowWithCursor(async (step, context) => {
-  if (restoring) return true;
+  if (restoring) return restoring(step);
   if (step.action !== "press") await pause(LOOK_MS, context.signal);
   onStep?.(step);
   await pause(REACH_MS, context.signal);
@@ -195,17 +198,12 @@ export function useHeroAgent(labels: { weight: string; theme: string; star: stri
   const changeWeight = (value: number, source?: Source) => {
     if (value === weight.value) return;
     note("weight", weight.value, source);
-    setWeight({ value, glides: source === "agent" || restoring || value === before.weight });
+    setWeight({ value, glides: source === "agent" || restoring !== null || value === before.weight });
   };
-  const changeTheme = (next: HeroTheme | null, { source, cancel }: { source: Source; cancel: () => void }) => {
+  const changeTheme = (next: HeroTheme | null, source?: Source) => {
     if (!next || next === theme) return;
     // Undo gives back the choice, which can be to follow the system, and not just the colours.
-    const choice = restoring ? before.theme : next;
-    if (choice === undefined) {
-      // Nothing to give back: the person has picked a theme elsewhere since, and that one stays.
-      cancel();
-      return;
-    }
+    const choice = restoring ? (before.theme ?? next) : next;
     note("theme", chosen ?? "system", source);
     fadePage(() => {
       seen.current = choice;
@@ -254,11 +252,12 @@ export function useHeroAgent(labels: { weight: string; theme: string; star: stri
   const undo = async (source: Source) => {
     // First, so the bar never offers the next turn while this one is being taken back.
     setPhase("undone");
-    restoring = true;
+    // A theme the person has picked elsewhere since stays. The history could not hear of it.
+    restoring = (step) => step.label !== labels.theme || before.theme !== undefined;
     try {
       await withSource(source, () => history.current?.undoSource("agent"));
     } finally {
-      restoring = false;
+      restoring = null;
     }
   };
 
