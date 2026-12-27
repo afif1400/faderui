@@ -2,6 +2,26 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    date: "2026-12-28",
+    title: "A home page you set up with its own components",
+    summary:
+      "The first screen is now a short list of components that change the page you are on, and one request to an AI that uses them, asks before it opens a link, and can be undone.",
+    items: [
+      {
+        type: "improved",
+        text: "Rebuilt the first screen of the home page around five components by the name you write in code. What the AI changes turns orange and keeps the old value beside it, and Undo takes back the AI's changes and leaves yours. The steps of the demo are scripted.",
+        href: "/",
+        label: "Home",
+      },
+      {
+        type: "improved",
+        text: "Agent Cursor now holds a slider by its handle and moves with it. It also stays with a control that moves or scrolls while the cursor is still on its way.",
+        href: "/components/agent-cursor",
+        label: "Agent Cursor",
+      },
+    ],
+  },
+  {
     date: "2026-12-23",
     title: "Studio controls save and report the value you see",
     summary:
