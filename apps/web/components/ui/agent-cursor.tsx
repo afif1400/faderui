@@ -4,7 +4,16 @@ import { bindPersistentLayer, definePrimitive, dispatch, supportsTopLayer } from
 import type { AgentAction, createAgent } from "@ui-sdk/react/agent";
 import { elementOf, type ObservedChange } from "@ui-sdk/react/observe";
 import { createParts } from "@ui-sdk/react/primitive";
-import { AnimatePresence, animate, motion, useMotionValue } from "motion/react";
+import {
+  AnimatePresence,
+  animate,
+  cancelFrame,
+  frame,
+  type MotionValue,
+  motion,
+  useMotionValue,
+  useTransform,
+} from "motion/react";
 import { type ComponentProps, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EASE_OUT, SPRING_LAYOUT } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
@@ -511,11 +520,9 @@ function useElementRect(element: HTMLElement, onRect: (rect: DOMRect, moved: boo
   });
   useLayoutEffect(() => {
     let last: DOMRect | undefined;
-    let frame = 0;
     // One box read a frame, only while the cursor shows, covers scrolling,
     // resizing and content that moves the control without either.
     const read = () => {
-      frame = requestAnimationFrame(read);
       if (!element.isConnected) return;
       const rect = element.getBoundingClientRect();
       if (
@@ -531,8 +538,21 @@ function useElementRect(element: HTMLElement, onRect: (rect: DOMRect, moved: boo
       last = rect;
     };
     read();
-    return () => cancelAnimationFrame(frame);
+    // After Motion's values have moved and before it draws, so the cursor keeps up
+    // with a control that Motion moves.
+    frame.preRender(read, true);
+    return () => cancelFrame(read);
   }, [element]);
+}
+
+/**
+ * What the arrow points at: a slider's only handle, so it rides along as the
+ * value moves, or else the control itself. The ring stays around the control.
+ */
+function pointElement(element: HTMLElement) {
+  if (!element.matches('[data-slot="slider"]')) return element;
+  const handles = element.querySelectorAll<HTMLElement>('[data-slot="slider-thumb"]');
+  return handles.length === 1 && handles[0].checkVisibility?.() !== false ? handles[0] : element;
 }
 
 /** Where the tip lands: inside the control, low and right so the arrow hides little of it. */
@@ -570,10 +590,23 @@ function TargetRing({ element, reduced }: { element: HTMLElement; reduced: boole
   );
 }
 
+/** Lets what is left of the way run out from `distance`, at the speed the cursor already has. */
+function travel(way: MotionValue<number>, distance: number) {
+  const velocity = way.getVelocity();
+  way.jump(distance);
+  animate(way, 0, { ...SPRING_LAYOUT, velocity });
+}
+
 /** The arrow and its tag, gliding from control to control. */
 function Marker({ step, element, reduced }: { step: CursorStep; element: HTMLElement; reduced: boolean }) {
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
+  // Where the tip belongs, and how much of the way there is left. Kept apart, so a
+  // control that moves or scrolls carries the cursor along, also one still arriving.
+  const tipX = useMotionValue(0);
+  const tipY = useMotionValue(0);
+  const wayX = useMotionValue(0);
+  const wayY = useMotionValue(0);
+  const x = useTransform(() => tipX.get() + wayX.get());
+  const y = useTransform(() => tipY.get() + wayY.get());
   const placed = useRef(false);
   const [side, setSide] = useState({ left: false, above: false });
 
@@ -584,24 +617,22 @@ function Marker({ step, element, reduced }: { step: CursorStep; element: HTMLEle
     },
     [],
   );
-  useElementRect(element, (rect, moved) => {
+  useElementRect(pointElement(element), (rect, moved) => {
     const tip = tipIn(rect);
     const left = tip.x + TAG_ROOM.x > window.innerWidth && tip.x > window.innerWidth / 2;
     const above = tip.y + TAG_ROOM.y > window.innerHeight;
     setSide((now) => (now.left === left && now.above === above ? now : { left, above }));
-    // A control that scrolls under a resting cursor carries it along.
-    if (reduced || (moved && !x.isAnimating() && !y.isAnimating())) {
-      x.jump(tip.x);
-      y.jump(tip.y);
-      return;
-    }
-    if (!placed.current) {
-      placed.current = true;
-      x.jump(tip.x + (left ? -ENTER_OFFSET : ENTER_OFFSET));
-      y.jump(tip.y + (above ? -ENTER_OFFSET : ENTER_OFFSET));
-    }
-    animate(x, tip.x, SPRING_LAYOUT);
-    animate(y, tip.y, SPRING_LAYOUT);
+
+    const from = { x: tipX.get() + wayX.get(), y: tipY.get() + wayY.get() };
+    tipX.jump(tip.x);
+    tipY.jump(tip.y);
+    if (reduced || moved) return;
+    // The first control is entered from close by, every later one from the one before.
+    let way = { x: from.x - tip.x, y: from.y - tip.y };
+    if (!placed.current) way = { x: left ? -ENTER_OFFSET : ENTER_OFFSET, y: above ? -ENTER_OFFSET : ENTER_OFFSET };
+    placed.current = true;
+    travel(wayX, way.x);
+    travel(wayY, way.y);
   });
 
   return (

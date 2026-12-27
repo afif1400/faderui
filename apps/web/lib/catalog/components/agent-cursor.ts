@@ -27,7 +27,7 @@ export const agentCursorMeta = defineCatalogItem({
   },
   about: {
     overview:
-      "Listens to the bridge your app already has with agent.subscribe, keeps the changes whose source is the agent, and finds each changed component with elementOf. A fast turn is played back one control at a time, so no step is lost, and a list that opens and closes around a choice counts as one action. The overlay sits in the browser's top layer, so it stays above open dialogs. A press changes no value, so it needs one more line: wrap your allow callback with allowWithCursor, give the result to createAgent, and pass the same callback to steps.",
+      "Listens to the bridge your app already has with agent.subscribe, keeps the changes whose source is the agent, and finds each changed component with elementOf. A fast turn is played back one control at a time, so no step is lost, and a list that opens and closes around a choice counts as one action. On a slider the arrow holds the handle and moves with it. The overlay sits in the browser's top layer, so it stays above open dialogs. A press changes no value, so it needs one more line: wrap your allow callback with allowWithCursor, give the result to createAgent, and pass the same callback to steps.",
     useWhen: [
       "An assistant operates the page while a person watches, and each change needs to be seen where it happens.",
       "An agent asks before a risky step, and the person should see which control the question is about.",
@@ -63,7 +63,7 @@ export const agentCursorMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-28" },
   picker: [
     {
       ask: "show a person where an AI agent is acting on the live page, agent cursor, agent presence",
