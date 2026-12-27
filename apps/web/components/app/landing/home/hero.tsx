@@ -177,7 +177,7 @@ function HeroBar({ hero }: { hero: HeroAgent }) {
 export function Hero() {
   const t = useTranslations("Landing.hero");
   const hero = useHeroAgent({ weight: t("rows.weight"), theme: t("rows.theme"), star: t("rows.star") });
-  const { weight, theme, font, sound, before, panel } = hero;
+  const { weight, theme, font, sound, soundKnown, before, panel } = hero;
 
   return (
     // The spacing gives way first, so that a laptop shows the whole screen down to the bar.
@@ -239,7 +239,7 @@ export function Hero() {
               <SegmentedControl<HeroTheme>
                 aria-label={t("rows.theme")}
                 value={theme}
-                onValueChange={(next, { source }) => hero.changeTheme(next, source)}
+                onValueChange={(next, details) => hero.changeTheme(next, details)}
                 showIndicator={false}
                 sound
                 className={cn("border-0 bg-transparent p-0", REVEAL)}
@@ -284,11 +284,13 @@ export function Hero() {
           <Row name="Switch" slug="switch" label={t("rows.sound")}>
             <span className={cn(VALUE, before.sound !== undefined && BY_AI)}>
               <Switch
+                key={soundKnown ? "live" : "server"}
+                data-ready={soundKnown ? "" : undefined}
                 aria-label={t("rows.sound")}
                 checked={sound}
                 onCheckedChange={(next, { source }) => hero.changeSound(next, source)}
                 sound
-                className="origin-right scale-125 border-transparent shadow-none"
+                className="fader-sound origin-right scale-125 border-transparent shadow-none"
               />
             </span>
           </Row>

@@ -132,6 +132,11 @@
   box-shadow: none;
 }
 
+/* The server writes the switch as on. Where the sound was turned off, it waits for the right one. */
+:root[data-sound="off"] .fader-sound:not([data-ready]) {
+  visibility: hidden;
+}
+
 /* The library's cursor in the AI's colour, large enough to follow across the page. */
 .fader-hero-cursor {
   --fader-accent: var(--hero-ai);

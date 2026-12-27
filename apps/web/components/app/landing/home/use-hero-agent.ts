@@ -4,7 +4,7 @@ import { type AgentAction, createAgent } from "@ui-sdk/react/agent";
 import { createHistory } from "@ui-sdk/react/history";
 import { elementOf, withSource } from "@ui-sdk/react/observe";
 import { useTheme } from "next-themes";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import { useSiteSound } from "@/components/app/chrome/site-sound";
 import { createAgentConfirm } from "@/components/ui/agent-confirm";
@@ -136,8 +136,10 @@ export function useHeroAgent(labels: { weight: string; theme: string; star: stri
   // `glides`: the AI or an undo moved it, so it travels where a drag follows the hand.
   const [weight, setWeight] = useState({ value: WEIGHT_START, glides: false });
   const [font, setFont] = useState<HeroFont>("geist");
-  const { enabled: sound, setEnabled: setSound } = useSiteSound();
+  const { enabled: sound, known: soundKnown, setEnabled: setSound } = useSiteSound();
   const { theme: chosen, resolvedTheme, setTheme } = useTheme();
+  /** The theme as this screen left or found it. Another one was picked elsewhere: with Shift+D, or in another tab. */
+  const seen = useRef(chosen);
   // The server can't know the theme, so nothing is picked until the page is live.
   const hydrated = useHydrated();
   const theme: HeroTheme | null = hydrated ? (resolvedTheme === "dark" ? "dark" : "light") : null;
@@ -147,7 +149,7 @@ export function useHeroAgent(labels: { weight: string; theme: string; star: stri
   const [step, setStep] = useState<AgentAction | null>(null);
   /** What each setting was before the agent changed it. A person's change settles it. */
   const [before, setBefore] = useState<Partial<Settings>>({});
-  /** What the person changed since the last turn began. */
+  /** What the person changed since the last turn began, up to its undo. */
   const [mine, setMine] = useState<(keyof Settings)[]>([]);
   const asking = useSyncExternalStore(heroConfirm.subscribe, isAsking, () => false);
 
@@ -179,20 +181,36 @@ export function useHeroAgent(labels: { weight: string; theme: string; star: stri
       return;
     }
     setBefore(({ [key]: _settled, ...rest }) => rest);
-    if (!restoring) setMine((now) => (now.includes(key) ? now : [...now, key]));
+    if (!restoring && phase !== "undone") setMine((now) => (now.includes(key) ? now : [...now, key]));
   };
+
+  // The bridge only hears the components, so a theme picked elsewhere is noted here, as the person's.
+  const noteTheme = useEffectEvent((now: string | undefined) => {
+    if (now === seen.current) return;
+    seen.current = now;
+    note("theme", now);
+  });
+  useEffect(() => noteTheme(chosen), [chosen]);
 
   const changeWeight = (value: number, source?: Source) => {
     if (value === weight.value) return;
     note("weight", weight.value, source);
     setWeight({ value, glides: source === "agent" || restoring || value === before.weight });
   };
-  const changeTheme = (next: HeroTheme | null, source?: Source) => {
+  const changeTheme = (next: HeroTheme | null, { source, cancel }: { source: Source; cancel: () => void }) => {
     if (!next || next === theme) return;
     // Undo gives back the choice, which can be to follow the system, and not just the colours.
-    const choice = restoring ? (before.theme ?? next) : next;
+    const choice = restoring ? before.theme : next;
+    if (choice === undefined) {
+      // Nothing to give back: the person has picked a theme elsewhere since, and that one stays.
+      cancel();
+      return;
+    }
     note("theme", chosen ?? "system", source);
-    fadePage(() => setTheme(choice));
+    fadePage(() => {
+      seen.current = choice;
+      setTheme(choice);
+    });
   };
   const changeFont = (next: HeroFont | null, source?: Source) => {
     if (!next || next === font) return;
@@ -209,6 +227,8 @@ export function useHeroAgent(labels: { weight: string; theme: string; star: stri
     const controller = new AbortController();
     const { signal } = controller;
     turn.current = controller;
+    // What the last turn left is settled by now, so undo only ever reaches this one.
+    history.current?.clear();
     setStep(null);
     setMine([]);
     setPhase("working");
@@ -249,6 +269,7 @@ export function useHeroAgent(labels: { weight: string; theme: string; star: stri
     theme,
     font,
     sound,
+    soundKnown,
     changeWeight,
     changeTheme,
     changeFont,

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, animate, motion } from "motion/react";
-import { type ComponentProps, useLayoutEffect, useRef, useState } from "react";
+import { type ComponentProps, type MouseEvent, useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
 import { CopyButton } from "@/components/app/docs/copy-button";
 import { Slider, SliderControl, SliderThumb, SliderTrack } from "@/components/ui/slider";
@@ -48,13 +48,21 @@ export function OldValue({
   const t = useTranslations("Landing.hero.rows");
   const { reduced, swap } = useMotionPresets();
   const away = reduced ? { opacity: 0 } : { opacity: 0, x: 12 };
+  const press = (event: MouseEvent<HTMLButtonElement>) => {
+    const button = event.currentTarget;
+    // It goes away once pressed, so focus that is on it moves to the control in the same row.
+    if (button.matches(":focus")) {
+      button.closest("li")?.querySelector<HTMLElement>("input, [role=combobox]")?.focus({ preventScroll: true });
+    }
+    onPutBack();
+  };
   return (
     <AnimatePresence initial={false}>
       {children === undefined ? null : (
         <motion.button
           key="old"
           type="button"
-          onClick={onPutBack}
+          onClick={press}
           aria-label={t("putBack", { value: children })}
           initial={away}
           animate={{ opacity: 1, x: 0 }}
