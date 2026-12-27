@@ -29,15 +29,12 @@ export type MorphNavItem = {
   current?: boolean;
 };
 
-export type MorphNavEntry =
-  | {
-      kind: "menu";
-      id: string;
-      label: string;
-      items: MorphNavItem[];
-      active: boolean;
-    }
-  | { kind: "link"; id: string; label: string; href: string; active: boolean };
+export type MorphNavEntry = {
+  id: string;
+  label: string;
+  active: boolean;
+  className?: string;
+} & ({ kind: "menu"; items: MorphNavItem[] } | { kind: "link"; href: string });
 
 const TRIGGER =
   "inline-flex h-9 items-center gap-1 rounded-full px-4 text-sm whitespace-nowrap transition-colors hover:bg-surface-2";
@@ -63,7 +60,16 @@ const SLIDE_MAX_PX = 240;
  * trigger. Devices without hover open a menu on tap. The panel holds real links, so Tab walks them and Escape hands focus
  * back to the menu's trigger.
  */
-export function MorphNav({ entries, className }: { entries: MorphNavEntry[]; className?: string }) {
+export function MorphNav({
+  entries,
+  align = "start",
+  className,
+}: {
+  entries: MorphNavEntry[];
+  /** The side the panel shares with its trigger: "end" for a nav at the end of the bar. */
+  align?: "start" | "end";
+  className?: string;
+}) {
   const canHover = useHoverCapable();
   const reduce = useReducedMotion() ?? false;
   const panelId = useId();
@@ -97,7 +103,9 @@ export function MorphNav({ entries, className }: { entries: MorphNavEntry[]; cla
     cancelClose();
     cancelOpen();
     if (open === id) return;
-    const nextX = triggers.current.get(id)?.offsetLeft ?? 0;
+    const trigger = triggers.current.get(id);
+    let nextX = trigger?.offsetLeft ?? 0;
+    if (trigger && align === "end") nextX += trigger.offsetWidth - (rootRef.current?.offsetWidth ?? 0);
     const far = open !== null && Math.abs(nextX - x) > SLIDE_MAX_PX;
     if (far) setPanelKey((key) => key + 1);
     setX(nextX);
@@ -170,6 +178,7 @@ export function MorphNav({ entries, className }: { entries: MorphNavEntry[]; cla
               className={cn(
                 TRIGGER,
                 entry.active ? "text-foreground" : "text-muted-foreground hover:text-foreground",
+                entry.className,
               )}
             >
               {entry.label}
@@ -216,6 +225,7 @@ export function MorphNav({ entries, className }: { entries: MorphNavEntry[]; cla
               entry.active || expanded
                 ? "text-foreground"
                 : "text-muted-foreground hover:text-foreground",
+              entry.className,
             )}
           >
             {entry.label}
@@ -244,7 +254,7 @@ export function MorphNav({ entries, className }: { entries: MorphNavEntry[]; cla
                 {...gate}
                 // The top padding is the bridge the pointer crosses from a
                 // trigger to the panel without leaving the nav.
-                className="absolute top-full left-0 z-50 pt-2"
+                className={cn("absolute top-full z-50 pt-2", align === "end" ? "right-0" : "left-0")}
                 // Opacity and a short drop, no scale: the panel holds text,
                 // and scaling it reads as a bounce. The exit mirrors the
                 // entry, a little faster.

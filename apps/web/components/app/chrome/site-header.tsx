@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "use-intl";
 import { BrandMark } from "@/components/app/chrome/brand-mark";
-import { HeaderNav } from "@/components/app/chrome/header-nav";
+import { HeaderNav, HomeNav } from "@/components/app/chrome/header-nav";
 import { MobileNav } from "@/components/app/chrome/mobile-nav";
 import { SiteSearch } from "@/components/app/chrome/site-search";
 import { SoundToggle } from "@/components/app/chrome/sound-toggle";
@@ -21,9 +21,19 @@ function formatStarCount(count: number) {
   return String(count);
 }
 
+function onScroll(listener: () => void) {
+  window.addEventListener("scroll", listener, { passive: true });
+  return () => window.removeEventListener("scroll", listener);
+}
+
+function useScrolled() {
+  return useSyncExternalStore(onScroll, () => window.scrollY > 0, () => false);
+}
+
 /**
  * The top bar on every page: wordmark and primary navigation links on the left,
- * search, theme, sound, and GitHub on the right.
+ * search, theme, sound, and GitHub on the right. The home page has a shorter one,
+ * without a line until the page scrolls: its first screen sets theme and sound.
  */
 export function SiteHeader() {
   const t = useTranslations("Chrome.header");
@@ -43,30 +53,45 @@ export function SiteHeader() {
     return () => controller.abort();
   }, []);
   const pathname = usePathname();
+  const home = pathname === "/";
+  const scrolled = useScrolled();
   const formattedStarCount =
     typeof githubStarCount === "number"
       ? formatStarCount(githubStarCount)
       : null;
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-xl backdrop-saturate-150">
+    <header
+      className={cn(
+        "sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-xl backdrop-saturate-150 transition-[border-color] duration-200",
+        home && !scrolled && "border-transparent",
+      )}
+    >
       <div className="site-wrap flex h-14 items-center justify-between gap-2 md:h-16 md:gap-6">
         <div className="flex min-w-0 items-center gap-1 xl:gap-7">
-          <MobileNav />
+          {home ? null : <MobileNav className="xl:hidden" />}
           <Link
             href="/"
             aria-label={t("home")}
-            className="shrink-0 rounded-md text-[17px] text-foreground md:text-[18px]"
+            className={cn(
+              "shrink-0 rounded-md text-foreground",
+              home ? "text-[21px] md:text-[23px]" : "text-[17px] md:text-[18px]",
+            )}
           >
             <BrandMark />
           </Link>
-          <HeaderNav pathname={pathname} className="hidden xl:flex" />
+          {home ? null : <HeaderNav pathname={pathname} className="hidden xl:flex" />}
         </div>
 
-        <div className="flex shrink-0 items-center justify-end gap-1.5 md:gap-2">
-          <SiteSearch />
-          <ThemeToggle />
-          <SoundToggle />
+        <div className={cn("flex shrink-0 items-center justify-end", home ? "gap-0.5" : "gap-1.5 md:gap-2")}>
+          {home ? <HomeNav /> : null}
+          <SiteSearch compact={home} className={home ? "text-foreground" : undefined} />
+          {home ? null : (
+            <>
+              <ThemeToggle />
+              <SoundToggle />
+            </>
+          )}
           <a
             href="https://github.com/afif1400/faderui"
             target="_blank"
@@ -74,7 +99,8 @@ export function SiteHeader() {
             className={cn(
               "hidden h-9 shrink-0 items-center justify-center gap-1.5 rounded-full text-[13px] font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground md:inline-flex",
               // A circle until the star count loads, then a pill whose count clears the curve.
-              formattedStarCount ? "pr-4 pl-3" : "w-9",
+              formattedStarCount && !home ? "pr-4 pl-3" : "w-9",
+              home && "-mr-2 text-foreground",
             )}
             aria-label={
               formattedStarCount
@@ -82,9 +108,10 @@ export function SiteHeader() {
                 : t("starOnGithub")
             }
           >
-            <GithubIcon className="size-[18px]" />
-            {formattedStarCount ? <span className="tabular-nums">{formattedStarCount}</span> : null}
+            <GithubIcon className={home ? "size-5.5" : "size-[18px]"} />
+            {formattedStarCount && !home ? <span className="tabular-nums">{formattedStarCount}</span> : null}
           </a>
+          {home ? <MobileNav side="right" className="md:hidden" /> : null}
         </div>
       </div>
     </header>

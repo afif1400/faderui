@@ -51,8 +51,8 @@ function useIsMac() {
   );
 }
 
-/** Site search trigger backed by Fader UI's v1 `Dialog` and `Command`. */
-export function SiteSearch({ className }: { className?: string }) {
+/** Site search trigger backed by Fader UI's v1 `Dialog` and `Command`. `compact` keeps it an icon at every width. */
+export function SiteSearch({ compact = false, className }: { compact?: boolean; className?: string }) {
   const t = useTranslations("Chrome");
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -106,16 +106,21 @@ export function SiteSearch({ className }: { className?: string }) {
         onClick={() => setOpen(true)}
         className={cn(
           BAR_ICON_BUTTON,
-          "min-[1400px]:flex min-[1400px]:h-9 min-[1400px]:w-auto min-[1400px]:items-center min-[1400px]:gap-2.5 min-[1400px]:border min-[1400px]:border-border min-[1400px]:bg-card min-[1400px]:pr-2 min-[1400px]:pl-3 min-[1400px]:text-sm min-[1400px]:text-ink-3 min-[1400px]:hover:border-border-strong min-[1400px]:hover:bg-card min-[1400px]:hover:text-muted-foreground",
+          !compact &&
+            "min-[1400px]:flex min-[1400px]:h-9 min-[1400px]:w-auto min-[1400px]:items-center min-[1400px]:gap-2.5 min-[1400px]:border min-[1400px]:border-border min-[1400px]:bg-card min-[1400px]:pr-2 min-[1400px]:pl-3 min-[1400px]:text-sm min-[1400px]:text-ink-3 min-[1400px]:hover:border-border-strong min-[1400px]:hover:bg-card min-[1400px]:hover:text-muted-foreground",
           className,
         )}
       >
-        <Search aria-hidden="true" className="shrink-0 min-[1400px]:size-4!" />
-        <span className="hidden whitespace-nowrap min-[1400px]:block">{t("search.trigger")}</span>
-        <kbd className="hidden h-[22px] shrink-0 items-center gap-0.5 rounded-md border border-b-2 border-border bg-surface-2 px-1.5 font-sans text-[11px] font-medium text-muted-foreground min-[1400px]:inline-flex">
-          <span className={isMac ? "text-xs" : undefined}>{isMac ? "⌘" : "Ctrl"}</span>
-          <span>K</span>
-        </kbd>
+        <Search aria-hidden="true" className={cn("shrink-0", !compact && "min-[1400px]:size-4!")} />
+        {compact ? null : (
+          <>
+            <span className="hidden whitespace-nowrap min-[1400px]:block">{t("search.trigger")}</span>
+            <kbd className="hidden h-[22px] shrink-0 items-center gap-0.5 rounded-md border border-b-2 border-border bg-surface-2 px-1.5 font-sans text-[11px] font-medium text-muted-foreground min-[1400px]:inline-flex">
+              <span className={isMac ? "text-xs" : undefined}>{isMac ? "⌘" : "Ctrl"}</span>
+              <span>K</span>
+            </kbd>
+          </>
+        )}
       </button>
 
       <Dialog open={open} onOpenChange={setOpen}>

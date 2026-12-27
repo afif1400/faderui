@@ -1,6 +1,7 @@
 {
   "header": {
     "components": "Components",
+    "docs": "Docs",
     "micro-interactions": "Interactions",
     "sounds": "Sounds",
     "playground": "Playground",
@@ -14,6 +15,8 @@
     "changelog": "Changelog",
     "menu": {
       "gettingStarted": "Prerequisites, UI SDK CSS layer, and first install",
+      "micro-interactions": "Counters, toggles and other small moves",
+      "sounds": "Clicks, ticks and chimes, no audio files",
       "playground": "Shape a spring or a curve, take the code",
       "themes": "Try your colors on every component",
       "motionGuides": "How long, which curve, and reduced motion",

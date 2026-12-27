@@ -22,10 +22,11 @@ const ROW =
   "flex h-10 items-center truncate rounded-lg px-3 text-sm transition-colors focus-visible:outline-offset-[-2px]";
 
 /**
- * The phone menu: a v1 left drawer with every place the top bar reaches,
- * the component categories first. Closes itself on desktop viewports.
+ * The phone menu: a v1 drawer with every place the top bar reaches, the
+ * component categories first. It opens from the side its button is on, and
+ * closes itself on desktop viewports.
  */
-export function MobileNav() {
+export function MobileNav({ side = "left", className }: { side?: "left" | "right"; className?: string }) {
   const t = useTranslations("Chrome");
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
@@ -86,10 +87,10 @@ export function MobileNav() {
   );
 
   return (
-    <div className="xl:hidden">
+    <div className={className}>
       <button
         type="button"
-        className={cn(BAR_ICON_BUTTON, "-ml-2")}
+        className={cn(BAR_ICON_BUTTON, side === "left" ? "-ml-2" : "-mr-2 text-foreground")}
         onClick={() => setOpen(true)}
         aria-label={t("mobileNav.open")}
         aria-haspopup="dialog"
@@ -97,7 +98,7 @@ export function MobileNav() {
       >
         <Menu aria-hidden="true" />
       </button>
-      <Drawer side="left" open={open} onOpenChange={setOpen}>
+      <Drawer side={side} open={open} onOpenChange={setOpen}>
         <DrawerBackdrop />
         <DrawerContent className="w-72 gap-0 bg-background p-0">
           <DrawerTitle className="sr-only">{t("mobileNav.title")}</DrawerTitle>
