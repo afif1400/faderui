@@ -30,7 +30,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/preview-dark.png" />
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/preview-light.png" />
-    <img alt="Fader UI documentation and interactive component wall" src=".github/assets/preview-dark.png" width="100%" />
+    <img alt="The Fader UI home page: a desk full of components in the look an AI has just given them, with one button to undo it" src=".github/assets/preview-dark.png" width="100%" />
   </picture>
 </a>
 
