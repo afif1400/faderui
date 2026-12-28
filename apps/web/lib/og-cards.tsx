@@ -1,5 +1,5 @@
 import type { ReactElement } from "react";
-import { homeCard, itemCard, type OgContent } from "@/lib/og";
+import { homeCard, itemCard, type OgBackdrop, type OgContent } from "@/lib/og";
 import { type OgCardKind, ogCardFile } from "@/lib/og-paths";
 import { allComponents, registry } from "@/lib/registry";
 import { clampText } from "@/lib/seo";
@@ -14,7 +14,6 @@ const PAGE_CARDS = {
     title: "Animated UI, built step by step",
     description:
       "Walkthroughs that build a familiar piece of animated React UI, then show the Fader UI version.",
-    label: "Guides",
     command: `${SITE_HOST}/guides`,
   },
 } as const;
@@ -24,12 +23,6 @@ type Card = {
   path: string;
   /** Left out for the home card, whose text is fixed. */
   content?: OgContent;
-};
-
-const CATEGORY_ITEM_LABELS: Record<string, string> = {
-  components: "Component",
-  "micro-interactions": "Micro-interaction",
-  sounds: "Sound",
 };
 
 /**
@@ -50,7 +43,6 @@ export function ogCards(): Card[] {
       card("component", component.slug, {
         title: component.name,
         description: component.description,
-        label: CATEGORY_ITEM_LABELS[component.category.slug] ?? "Component",
         command: `npx shadcn@latest add ${SITE_URL}/r/${component.slug}.json`,
       }),
     ),
@@ -58,7 +50,6 @@ export function ogCards(): Card[] {
       card("category", category.slug, {
         title: category.name,
         description: category.description,
-        label: category.name,
         command: `npx shadcn@latest add ${SITE_URL}/r/<slug>.json`,
       }),
     ),
@@ -69,13 +60,12 @@ export function ogCards(): Card[] {
       card("guide", page.slug, {
         title: page.heading,
         description: page.description,
-        label: "Guide",
         command: `${SITE_HOST}${seoPagePath("guides", page.slug)}`,
       }),
     ),
   ];
 }
 
-export function ogCardElement(card: Card, backdrop: string): ReactElement {
-  return card.content ? itemCard(card.content, backdrop) : homeCard(backdrop);
+export function ogCardElement(card: Card, backdrops: Record<OgBackdrop, string>): ReactElement {
+  return card.content ? itemCard(card.content, backdrops.item) : homeCard(backdrops.home);
 }

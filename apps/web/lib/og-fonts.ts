@@ -2,23 +2,28 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 /**
- * Geist, the site's typeface, for the social cards. Satori needs static files
- * (WOFF works, WOFF2 does not), so these live in public/og/fonts instead of
- * coming from the variable fontsource package the site uses. Build scripts
- * only.
+ * Geist and Geist Mono, the site's typefaces, for the social cards. Satori
+ * needs static files (WOFF works, WOFF2 does not), so these live in
+ * public/og/fonts instead of coming from the variable fontsource packages the
+ * site uses. Build scripts only.
  */
 export const CARD_FONT = "Geist";
+export const CARD_MONO_FONT = "Geist Mono";
 
-export async function loadCardFonts() {
-  const read = (file: string) => readFile(path.join("public/og/fonts", file));
-  const [regular, medium, semibold] = await Promise.all([
-    read("Geist-Regular.woff"),
-    read("Geist-Medium.woff"),
-    read("Geist-SemiBold.woff"),
-  ]);
-  return [
-    { name: CARD_FONT, data: regular, weight: 400 as const, style: "normal" as const },
-    { name: CARD_FONT, data: medium, weight: 500 as const, style: "normal" as const },
-    { name: CARD_FONT, data: semibold, weight: 600 as const, style: "normal" as const },
-  ];
+const FILES = [
+  [CARD_FONT, 400, "Geist-Regular"],
+  [CARD_FONT, 600, "Geist-SemiBold"],
+  [CARD_MONO_FONT, 400, "GeistMono-Regular"],
+  [CARD_MONO_FONT, 500, "GeistMono-Medium"],
+] as const;
+
+export function loadCardFonts() {
+  return Promise.all(
+    FILES.map(async ([name, weight, file]) => ({
+      name,
+      data: await readFile(path.join("public/og/fonts", `${file}.woff`)),
+      weight,
+      style: "normal" as const,
+    })),
+  );
 }

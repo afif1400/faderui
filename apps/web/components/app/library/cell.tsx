@@ -1,11 +1,12 @@
 "use client";
 
 import { useInView } from "motion/react";
-import { type CSSProperties, type FocusEvent, type PointerEvent, type RefObject, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type RefObject, useLayoutEffect, useRef, useState } from "react";
 import { CopyInstall } from "@/components/app/library/copy-install";
+import { NameInCode } from "@/components/app/library/name-in-code";
+import { useLive } from "@/components/app/library/use-live";
 import { cells, type LibraryCell } from "@/components/previews/cells";
 import { componentPath } from "@/lib/component-paths";
-import { codeName } from "@/lib/library-groups";
 import { Link } from "@/lib/navigation";
 import type { ComponentEntry } from "@/lib/registry";
 import { cn } from "@/lib/utils";
@@ -34,37 +35,6 @@ function useScale(room: RefObject<HTMLElement | null>, stage: RefObject<HTMLElem
     return () => observer.disconnect();
   }, [room, stage, most, edge, ready]);
   return scale;
-}
-
-/**
- * Whether the component in a cell can be used now. It can while a mouse is over
- * the cell or the keyboard is in it. The rest of the time it is out of the way:
- * a finger that scrolls the page past it changes nothing, and Tab goes from name
- * to name.
- */
-function useLive() {
-  const [over, setOver] = useState(false);
-  const [inside, setInside] = useState(false);
-  const cell = useRef<HTMLLIElement>(null);
-  return {
-    live: over || inside,
-    handlers: {
-      ref: cell,
-      onPointerEnter: (event: PointerEvent) => {
-        if (event.pointerType === "mouse") setOver(true);
-      },
-      onPointerLeave: (event: PointerEvent) => {
-        if (!event.buttons) return setOver(false);
-        // Still dragging, a slider for one: it stays in use until the button is up.
-        window.addEventListener("pointerup", () => setOver(cell.current?.matches(":hover") ?? false), { once: true });
-      },
-      // A tap focuses the name as well. If that woke the component, the finger would
-      // come up on another element than it went down on, and the link would get no click.
-      onFocus: ({ currentTarget, target }: FocusEvent) =>
-        setInside(target !== currentTarget.firstElementChild || target.matches(":focus-visible")),
-      onBlur: (event: FocusEvent) => setInside(event.currentTarget.contains(event.relatedTarget)),
-    },
-  };
 }
 
 function Stage({ Component, width = 290, zoom = 1, edge, phone, live }: LibraryCell & { live: boolean }) {
@@ -107,7 +77,7 @@ function Stage({ Component, width = 290, zoom = 1, edge, phone, live }: LibraryC
 
 /** One component of a sheet: its name in code, itself at work, and its install command on hover. */
 export function Cell({ category, item, className }: { category: string; item: ComponentEntry; className?: string }) {
-  const { live, handlers } = useLive();
+  const { live, handlers } = useLive<HTMLLIElement>();
   const small = cells[item.slug];
   return (
     <li
@@ -123,9 +93,7 @@ export function Cell({ category, item, className }: { category: string; item: Co
         prefetch={false}
         className="block shrink-0 truncate px-3 pt-3 font-mono text-xs tracking-[-0.02em] text-ink-3 transition-colors after:absolute after:inset-0 focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:-outline-offset-2 focus-visible:after:outline-ring group-hover/cell:text-foreground md:px-5 md:pt-4.5 md:text-[13px]"
       >
-        <span aria-hidden="true">{"<"}</span>
-        {codeName(item.slug)}
-        <span aria-hidden="true">{" />"}</span>
+        <NameInCode slug={item.slug} />
       </Link>
       <CopyInstall
         slug={item.slug}

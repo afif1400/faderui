@@ -24,19 +24,19 @@ function useScrolled() {
 /**
  * The top bar, the same on every page: the wordmark, the two places of the
  * site, search, theme, sound and GitHub. It gets its line once the page moves
- * under it. The home page's first screen sets theme and sound itself, so its bar
- * leaves them out.
+ * under it. The home page's first screen goes up to the top of the window, so
+ * there the bar is clear until then.
  */
 export function SiteHeader() {
   const t = useTranslations("Chrome.header");
   const pathname = usePathname();
-  const home = pathname === "/";
   const scrolled = useScrolled();
 
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b bg-background/80 backdrop-blur-xl backdrop-saturate-150 transition-[border-color] duration-200",
+        "sticky top-0 z-40 border-b transition-[background-color,border-color] duration-200",
+        pathname === "/" && !scrolled ? "bg-transparent" : "bg-background/80 backdrop-blur-xl backdrop-saturate-150",
         scrolled ? "border-border/70" : "border-transparent",
       )}
     >
@@ -51,12 +51,10 @@ export function SiteHeader() {
         <div className="flex shrink-0 items-center justify-end gap-0.5 [&_button]:text-foreground">
           <HeaderNav pathname={pathname} />
           <SiteSearch />
-          {home ? null : (
-            <span className="hidden items-center gap-0.5 md:flex">
-              <ThemeToggle />
-              <SoundToggle />
-            </span>
-          )}
+          <span className="hidden items-center gap-0.5 md:flex">
+            <ThemeToggle />
+            <SoundToggle />
+          </span>
           <GithubLink className="-mr-2 max-lg:mr-0 max-md:hidden" />
           <MobileNav className="lg:hidden" />
         </div>

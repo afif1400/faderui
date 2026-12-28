@@ -71,6 +71,8 @@ Run `bun run check` and `bun test` before every commit.
 
 Every page is one sheet: the name first, the real thing beside it, a hairline between rows. No box inside a box, no small label above a heading, few words. Orange marks only what the AI changed.
 
+The first screen of the home page is the exception: a desk of components, each on its own card (`components/app/landing/home/`). A `Piece` shows the small version from `components/previews/cells`. The look reaches the pieces through CSS variables alone, so a change never renders them again. Keep it that way: a piece that gets new props before it has hydrated is thrown away and drawn anew.
+
 - Build a page from the parts that exist: `PageTitle` (`components/app/page-title.tsx`) for its top, `DocPage` and `DocRows` (`components/app/docs/doc-page.tsx`) for a guide, `SheetRow` for a labelled row, `Sheet` (`components/app/library/gallery.tsx`) for a grid of small versions.
 - `SiteFrame` puts the list beside a page: `library-list.tsx` for the library, `docs-list.tsx` for the docs. A new docs page goes in `docs-list.tsx`.
 - Install commands and copy buttons for library items follow the package manager the visitor picked (`lib/package-manager.ts`). Guides write `npx`.

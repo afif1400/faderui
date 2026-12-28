@@ -1,64 +1,94 @@
-import type { CSSProperties, ReactElement, ReactNode } from "react";
-import { CARD_FONT } from "@/lib/og-fonts";
-import { findCategory } from "@/lib/registry";
+import type { ReactElement, ReactNode } from "react";
+import { CARD_FONT, CARD_MONO_FONT } from "@/lib/og-fonts";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
-// Dark tokens from src/styles/globals.css, and the copper accent of the home
-// page from components/app/landing/home/landing-home.css.
-const BG = "#09090b";
-const CARD = "#111113";
-const FG = "#f4f4f5";
-const MUTED = "#a1a1aa";
-const INK_3 = "#71717a";
-const BORDER_STRONG = "rgba(255, 255, 255, 0.16)";
-const COPPER = "#ee8243";
-// The copper light, already mixed into BG: see-through stops are rounded twice
-// and show as green and red rings.
-const LIGHT = `radial-gradient(520px 430px at 920px 325px, #4e2d1c 0%, #261812 46%, ${BG} 100%)`;
-
-const COUNTS = [
-  [findCategory("components")?.components.length ?? 0, "components"],
-  [findCategory("micro-interactions")?.components.length ?? 0, "micro-interactions"],
-  [findCategory("sounds")?.components.length ?? 0, "sounds"],
-] as const;
+// Light tokens from src/styles/globals.css, and the desk and the headline's
+// orange from components/app/landing/home/landing-home.css.
+const FG = "#09090b";
+const MUTED = "#52525b";
+const AI = "#f4500f";
+const DESK = "linear-gradient(180deg, #f8f8f9 0%, #e5e5e7 100%)";
+// Without a spread: satori cuts a shadow that has one off at a visible edge.
+const SHADOW = "0 2px 6px rgba(20, 20, 26, 0.08), 0 20px 44px rgba(20, 20, 26, 0.17)";
 
 /**
- * Pictures of the real components in public/og/art, taken from their docs
- * previews in the dark theme at 2x with a transparent background. The dock's
- * picture includes its tooltip and shadow. Back to front.
+ * Pictures of the real components in public/og/art: the pieces on the home
+ * page's desk after the AI's turn, in the light theme at 2x, without their
+ * shadow and on a transparent background. Each with its width, height and
+ * corner.
  */
-const ART = [
-  { name: "command", left: 884, top: 44, width: 410, height: 287, radius: 15 },
-  { name: "image-cropper", left: 700, top: 178, width: 436, height: 286, radius: 12 },
-  { name: "floating-dock", left: 606, top: 374, width: 624, height: 309, radius: 0 },
-] as const;
+const ART = {
+  "agent-status-bar": [464, 64, 32],
+  calendar: [300, 294, 24],
+  "code-block": [300, 158, 24],
+  "color-picker": [300, 227, 24],
+  command: [300, 171, 24],
+  "image-cropper": [300, 197, 24],
+  knob: [140, 155, 24],
+  slider: [300, 121, 24],
+  "stat-card": [300, 175, 24],
+  switch: [140, 155, 24],
+  timeline: [300, 176, 24],
+  toggle: [300, 86, 24],
+  "tool-approval": [300, 200, 24],
+} as const;
 
-export type OgArt = Record<(typeof ART)[number]["name"], string>;
-export const OG_ART_NAMES = ART.map((art) => art.name);
+type ArtName = keyof typeof ART;
+export type OgArt = Record<ArtName, string>;
+export const OG_ART_NAMES = Object.keys(ART) as ArtName[];
+
+export type OgBackdrop = "home" | "item";
+
+/** The pieces behind the text, back to front: name, left and top. The gap between them is the one of the desk, 20 px. */
+const BACKDROPS: Record<OgBackdrop, [ArtName, number, number][]> = {
+  /** On all sides of the headline, like the first screen of the home page. */
+  home: [
+    ["calendar", -190, -98],
+    ["stat-card", -190, 216],
+    ["tool-approval", -190, 411],
+    ["command", 1090, -26],
+    ["timeline", 1090, 165],
+    ["toggle", 1090, 361],
+    ["code-block", 1090, 467],
+    ["slider", 130, 394],
+    ["knob", 130, 535],
+    ["switch", 290, 535],
+    ["image-cropper", 450, 394],
+    ["color-picker", 770, 394],
+    ["agent-status-bar", 368, 302],
+  ],
+  /** Two columns to the right of the text. */
+  item: [
+    ["color-picker", 776, -62],
+    ["slider", 776, 185],
+    ["knob", 776, 326],
+    ["switch", 936, 326],
+    ["command", 776, 501],
+    ["calendar", 1096, -118],
+    ["timeline", 1096, 196],
+    ["toggle", 1096, 392],
+    ["code-block", 1096, 498],
+  ],
+};
 
 export type OgContent = {
   title: string;
   description: string;
-  label: string;
   command: string;
 };
-
-const clipToText = (gradient: string): CSSProperties => ({
-  backgroundImage: gradient,
-  backgroundClip: "text",
-  color: "transparent",
-});
 
 /** The wordmark of components/app/chrome/brand-mark.tsx. */
 function Wordmark({ size }: { size: number }) {
   return (
-    <div style={{ display: "flex", alignItems: "baseline", gap: size * 0.26, fontSize: size, lineHeight: 1 }}>
+    <div style={{ display: "flex", alignItems: "baseline", gap: size * 0.24, fontSize: size, lineHeight: 1 }}>
       <div
         style={{
           fontWeight: 600,
           letterSpacing: "-0.035em",
-          ...clipToText(`linear-gradient(90deg, ${FG} 22%, rgba(244, 244, 245, 0.38) 100%)`),
+          backgroundImage: `linear-gradient(90deg, ${FG} 22%, rgba(9, 9, 11, 0.38) 100%)`,
+          backgroundClip: "text",
+          color: "transparent",
         }}
       >
         Fader
@@ -69,86 +99,74 @@ function Wordmark({ size }: { size: number }) {
 }
 
 /**
- * What every card shares: the light and the components. The build draws it once
- * and passes the picture to each card, because the blurred shadows are slow.
+ * The desk and its pieces. The build draws each backdrop once and passes the
+ * picture to every card on it, because the blurred shadows are slow.
  */
-export function cardBackdrop(art: OgArt): ReactElement {
+export function cardBackdrop(name: OgBackdrop, art: OgArt): ReactElement {
   return (
-    <div style={{ display: "flex", ...OG_SIZE, overflow: "hidden", backgroundImage: LIGHT }}>
-      {ART.map(({ name, left, top, width, height, radius }) => (
-        <div
-          key={name}
-          style={{
-            display: "flex",
-            position: "absolute",
-            left,
-            top,
-            width,
-            height,
-            borderRadius: radius,
-            ...(radius ? { boxShadow: "0 30px 70px rgba(0, 0, 0, 0.8), 0 8px 24px rgba(0, 0, 0, 0.55)" } : {}),
-          }}
-        >
-          <img alt="" src={art[name]} width={width} height={height} />
-        </div>
-      ))}
+    <div style={{ display: "flex", ...OG_SIZE, overflow: "hidden", backgroundImage: DESK }}>
+      {BACKDROPS[name].map(([piece, left, top]) => {
+        const [width, height, borderRadius] = ART[piece];
+        return (
+          <div
+            key={piece}
+            style={{ display: "flex", position: "absolute", left, top, width, height, borderRadius, boxShadow: SHADOW }}
+          >
+            <img alt="" src={art[piece]} width={width} height={height} />
+          </div>
+        );
+      })}
     </div>
   );
 }
 
 /**
- * The backdrop with a column of text on its left. X lays a label over the
- * bottom left corner, so the lowest fifth stays free of text:
+ * The backdrop and the text on it. X lays a label over the bottom left corner,
+ * so the lowest fifth stays free of text:
  * https://polypane.app/blog/where-to-put-text-so-it-doesnt-overlap-in-the-new-x-twitter-preview
  */
 function Canvas({ backdrop, children }: { backdrop: string; children: ReactNode }) {
   return (
     <div style={{ display: "flex", ...OG_SIZE, color: FG, fontFamily: CARD_FONT }}>
       <img alt="" src={backdrop} {...OG_SIZE} style={{ position: "absolute", left: 0, top: 0 }} />
-      <div
-        style={{
-          display: "flex",
-          position: "absolute",
-          left: 72,
-          top: 64,
-          width: 604,
-          height: 440,
-          flexDirection: "column",
-          justifyContent: "space-between",
-        }}
-      >
-        {children}
-      </div>
+      {children}
     </div>
   );
 }
 
-/** The site's own card: the home page headline and what the library holds. */
+/** The site's own card: the headline of the home page, on its desk. */
 export function homeCard(backdrop: string): ReactElement {
   return (
     <Canvas backdrop={backdrop}>
-      <Wordmark size={46} />
-      <div style={{ display: "flex", flexDirection: "column", gap: 30 }}>
+      <div
+        style={{
+          display: "flex",
+          position: "absolute",
+          left: 0,
+          top: 42,
+          width: OG_SIZE.width,
+          flexDirection: "column",
+          alignItems: "center",
+        }}
+      >
+        <Wordmark size={32} />
         <div
           style={{
-            whiteSpace: "pre",
-            fontSize: 71,
+            display: "flex",
+            marginTop: 18,
+            flexDirection: "column",
+            alignItems: "center",
+            fontSize: 88,
             fontWeight: 600,
-            letterSpacing: "-0.045em",
-            lineHeight: 1.05,
-            ...clipToText(`linear-gradient(180deg, #ffffff 0%, ${FG} 54%, ${MUTED} 100%)`),
+            letterSpacing: "-0.05em",
+            lineHeight: 1.03,
           }}
         >
-          {"Animated React UI,\nbuilt for people\nand agents."}
-        </div>
-        <div style={{ display: "flex", fontSize: 24, letterSpacing: "-0.01em", color: MUTED }}>
-          {COUNTS.map(([count, name], index) => (
-            <div key={name} style={{ display: "flex" }}>
-              {index ? <div style={{ margin: "0 11px", color: INK_3 }}>·</div> : null}
-              <div style={{ marginRight: 7, fontWeight: 500, color: FG }}>{count}</div>
-              <div>{name}</div>
-            </div>
-          ))}
+          <div style={{ display: "flex", whiteSpace: "pre" }}>
+            {"Components "}
+            <span style={{ color: AI }}>AI can use.</span>
+          </div>
+          <div>Changes you can undo.</div>
         </div>
       </div>
     </Canvas>
@@ -156,70 +174,69 @@ export function homeCard(backdrop: string): ReactElement {
 }
 
 function titleFontSize(title: string) {
-  if (title.length <= 8) return 96;
-  if (title.length <= 12) return 84;
-  if (title.length <= 16) return 72;
-  if (title.length <= 24) return 60;
-  return 48;
+  if (title.length <= 8) return 128;
+  if (title.length <= 12) return 100;
+  if (title.length <= 15) return 84;
+  if (title.length <= 20) return 72;
+  return 56;
 }
 
 /** The card of one component, micro-interaction, sound, list or guide. */
-export function itemCard({ title, description, label, command }: OgContent, backdrop: string): ReactElement {
-  // The command stays whole, scheme included, so it runs as printed.
-  const slugStart = command.lastIndexOf("/") + 1;
+export function itemCard({ title, description, command }: OgContent, backdrop: string): ReactElement {
+  const size = titleFontSize(title);
+  // The command stays whole, so it runs as printed. It takes two lines to be large enough to read.
+  const address = command.slice(command.lastIndexOf(" ") + 1);
+  const install = command.slice(0, -address.length);
+  const nameStart = address.lastIndexOf("/") + 1;
   return (
     <Canvas backdrop={backdrop}>
-      <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-        <Wordmark size={34} />
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            gap: 9,
-            padding: "7px 15px",
-            borderRadius: 999,
-            background: CARD,
-            border: `1px solid ${BORDER_STRONG}`,
-            fontSize: 18,
-            fontWeight: 500,
-          }}
-        >
-          <div style={{ display: "flex", width: 8, height: 8, borderRadius: 999, background: COPPER }} />
-          <div>{label}</div>
-        </div>
+      <div style={{ display: "flex", position: "absolute", left: 64, top: 56 }}>
+        <Wordmark size={36} />
       </div>
-      <div style={{ display: "flex", flexDirection: "column" }}>
+      <div
+        style={{
+          display: "flex",
+          position: "absolute",
+          left: 64,
+          top: 128,
+          width: 660,
+          height: 396,
+          flexDirection: "column",
+          justifyContent: "center",
+        }}
+      >
         <div
           style={{
-            fontSize: titleFontSize(title),
+            // A large letter stands further in than a small one. This puts it over the text below.
+            marginLeft: size * -0.05,
+            fontSize: size,
             fontWeight: 600,
-            letterSpacing: "-0.045em",
-            lineHeight: 1.05,
-            color: "#ffffff",
+            letterSpacing: "-0.05em",
+            lineHeight: 1,
           }}
         >
           {title}
         </div>
-        <div style={{ marginTop: 20, width: 560, fontSize: 23, lineHeight: 1.45, color: MUTED }}>{description}</div>
+        <div style={{ marginTop: 26, width: 620, fontSize: 27, letterSpacing: "-0.012em", lineHeight: 1.4, color: MUTED }}>
+          {description}
+        </div>
         <div
           style={{
             display: "flex",
-            alignItems: "center",
-            alignSelf: "flex-start",
             marginTop: 34,
-            height: 52,
-            padding: "0 22px",
-            borderRadius: 999,
-            background: CARD,
-            border: `1px solid ${BORDER_STRONG}`,
-            fontSize: 15,
-            whiteSpace: "nowrap",
+            flexDirection: "column",
+            fontFamily: CARD_MONO_FONT,
+            fontSize: 20,
+            letterSpacing: "-0.02em",
+            lineHeight: 1.5,
             color: MUTED,
           }}
         >
-          <div style={{ marginRight: 10, fontWeight: 500, color: COPPER }}>$</div>
-          <div>{command.slice(0, slugStart)}</div>
-          <div style={{ fontWeight: 500, color: FG }}>{command.slice(slugStart)}</div>
+          {install ? <div>{`${install}\\`}</div> : null}
+          <div style={{ display: "flex" }}>
+            <div>{address.slice(0, nameStart)}</div>
+            <div style={{ fontWeight: 500, color: FG }}>{address.slice(nameStart)}</div>
+          </div>
         </div>
       </div>
     </Canvas>

@@ -15,7 +15,7 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         type: "improved",
-        text: "Rebuilt the first screen of the home page around five components by the name you write in code. What the AI changes turns orange and keeps the old value beside it, and Undo takes back the AI's changes and leaves yours. The steps of the demo are scripted.",
+        text: "The home page opens on a desk full of working components. An AI changes their color, corners and depth, and all of them follow. What it changed keeps the old value beside it, and Undo takes back the AI's changes and leaves yours. The steps of the demo are scripted.",
         href: "/",
         label: "Home",
       },
@@ -33,6 +33,10 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         type: "improved",
+        text: "A link you share shows the new home page. For a component it shows the name and the install command, in larger type than before.",
+      },
+      {
+        type: "improved",
         text: "Agent Cursor now holds a slider by its handle and moves with it. It also stays with a control that moves or scrolls while the cursor is still on its way.",
         href: "/components/agent-cursor",
         label: "Agent Cursor",
@@ -46,6 +50,16 @@ export const changelogEntries: ChangelogEntry[] = [
       {
         type: "fixed",
         text: "A wrong address under a section, such as a component that doesn't exist, now shows Page not found and a way back, not an error message.",
+      },
+      {
+        type: "fixed",
+        text: "For a visitor who had turned the site's sound off, demos could go blank for a moment while a page loaded. They now stay in place.",
+      },
+      {
+        type: "fixed",
+        text: "Color Picker's area and sliders showed a thin line of the wrong color along their edges. The gradient now runs to the edge.",
+        href: "/components/color-picker",
+        label: "Color Picker",
       },
     ],
   },
