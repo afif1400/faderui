@@ -32,7 +32,7 @@ export function Controls({
   const t = useTranslations("Pages.playground.controls");
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-7">
       {controls.map((c) => {
         if (c.kind === "slider") {
           const v = typeof values[c.key] === "number" ? (values[c.key] as number) : c.min;
@@ -40,9 +40,9 @@ export function Controls({
             // not a <label>: RangeSlider is a custom control (carries its own
             // aria-label), so a wrapping label would have no associated input.
             <div key={c.key} className="block">
-              <span className="flex items-baseline justify-between text-sm">
+              <span className="flex items-baseline justify-between text-[15px]">
                 <span className="font-medium text-foreground">{c.label}</span>
-                <span className="font-mono text-xs text-muted-foreground tabular-nums">
+                <span className="font-mono text-[14px] tabular-nums">
                   {+v.toFixed(decimals(c.step))}
                   {c.unit ?? ""}
                 </span>
@@ -65,7 +65,7 @@ export function Controls({
           const v = typeof values[c.key] === "string" ? (values[c.key] as string) : c.options[0]?.value;
           return (
             <div key={c.key} className="block">
-              <span className="text-sm font-medium text-foreground">{c.label}</span>
+              <span className="text-[15px] font-medium text-foreground">{c.label}</span>
               <div className="mt-2">
                 <Select
                   value={v}
@@ -113,14 +113,12 @@ export function Controls({
 
           return (
             <div key={c.key} className="block">
-              <span className="text-sm font-medium text-foreground">
-                {c.label}
-              </span>
+              <span className="text-[15px] font-medium text-foreground">{c.label}</span>
               <div className="mt-3 flex flex-col gap-4">
                 {list.map((n, i) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: positional checkpoint slots
                   <div key={i}>
-                    <span className="flex items-baseline justify-between text-xs">
+                    <span className="flex items-baseline justify-between text-[13px]">
                       <span className="font-medium text-muted-foreground">
                         {i === 0
                           ? t("checkpointStart", { index: i + 1 })
@@ -154,7 +152,7 @@ export function Controls({
                       onValueChange={(val) => setAt(i, Array.isArray(val) ? (val[0] ?? b.min) : val)}
                     />
                     {c.describe ? (
-                      <p className="mt-1 text-xs text-muted-foreground">
+                      <p className="mt-1 text-[13px] text-muted-foreground">
                         {c.describe(n, values)}
                       </p>
                     ) : null}
@@ -164,7 +162,7 @@ export function Controls({
                   <button
                     type="button"
                     onClick={add}
-                    className="inline-flex h-8 items-center gap-1.5 self-start rounded-full border border-dashed border-border px-3.5 text-xs text-muted-foreground transition-colors hover:text-foreground"
+                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 self-start rounded-full bg-surface-2 px-3.5 text-[13px] font-medium transition-colors hover:bg-surface-3 pointer-coarse:h-10"
                   >
                     <Plus className="h-3.5 w-3.5" />
                     {t("addCheckpoint")}
@@ -180,9 +178,9 @@ export function Controls({
         const v = Array.isArray(values[c.key]) ? (values[c.key] as number[]) : [0.16, 1, 0.3, 1];
         return (
           <div key={c.key}>
-            <span className="flex items-baseline justify-between text-sm">
+            <span className="flex items-baseline justify-between text-[15px]">
               <span className="font-medium text-foreground">{c.label}</span>
-              <span className="font-mono text-xs text-muted-foreground">
+              <span className="font-mono text-[14px]">
                 [{v.map((n) => +n.toFixed(2)).join(", ")}]
               </span>
             </span>
@@ -199,6 +197,6 @@ export function Controls({
 
 function Hint({ children }: { children: ReactNode }) {
   return (
-    <p className="mt-1.5 text-xs leading-5 text-muted-foreground">{children}</p>
+    <p className="mt-2 text-[14px] leading-normal text-muted-foreground">{children}</p>
   );
 }

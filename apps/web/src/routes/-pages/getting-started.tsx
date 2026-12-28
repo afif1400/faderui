@@ -1,14 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
-import { ArrowRight, Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
 import { CodeBlock } from "@/components/app/docs/code-block";
-import { CopyPage } from "@/components/app/docs/copy-page";
-import { DocColumns, DocCrumbs, DocTitle, SECTION_HEADING } from "@/components/app/docs/doc-layout";
-import { DocRail, type TocItem } from "@/components/app/docs/doc-rail";
-import { GuideShell } from "@/components/app/docs/guide-shell";
-import { AnchorHeading } from "@/components/app/docs/heading-anchor";
+import { code, DocPage, DocRow, DocRows, strong } from "@/components/app/docs/doc-page";
+import { TEXT_LINK } from "@/components/app/docs/text-link";
 import { messages } from "@/i18n/messages";
 import { getTranslations } from "@/i18n/server";
 import { pageMetadata } from "@/lib/head";
@@ -84,12 +80,12 @@ export const getGettingStartedPage = createServerFn({ method: "GET" })
       soundInstall,
       soundUsage,
     ] = await Promise.all([
-      highlight(PREREQ_SNIPPET, { lang: "bash", filename: "terminal" }),
+      highlight(PREREQ_SNIPPET, { lang: "bash" }),
       highlight(CSS_LAYER_SNIPPET, { lang: "css", filename: "globals.css" }),
-      highlight(DIRECT_INSTALL_SNIPPET, { lang: "bash", filename: "terminal" }),
+      highlight(DIRECT_INSTALL_SNIPPET, { lang: "bash" }),
       highlight(NAMESPACE_CONFIG_SNIPPET, { lang: "json", filename: "components.json" }),
-      highlight(NAMESPACE_INSTALL_SNIPPET, { lang: "bash", filename: "terminal" }),
-      highlight(SOUND_INSTALL_SNIPPET, { lang: "bash", filename: "terminal" }),
+      highlight(NAMESPACE_INSTALL_SNIPPET, { lang: "bash" }),
+      highlight(SOUND_INSTALL_SNIPPET, { lang: "bash" }),
       highlight(SOUND_USAGE_SNIPPET, { lang: "tsx", filename: "app.tsx" }),
     ]);
     return {
@@ -109,16 +105,6 @@ export const getGettingStartedPage = createServerFn({ method: "GET" })
 
 export type GettingStartedPageData = Awaited<ReturnType<typeof getGettingStartedPage>>;
 
-const code = (chunks: ReactNode) => (
-  <code className="rounded bg-foreground/5 px-1.5 py-0.5 font-mono text-xs text-foreground">
-    {chunks}
-  </code>
-);
-
-const strong = (chunks: ReactNode) => (
-  <strong className="font-semibold text-foreground">{chunks}</strong>
-);
-
 export function GettingStartedPage({ data }: { data: GettingStartedPageData }) {
   return (
     <PageMessages page="gettingStarted" messages={data.messages}>
@@ -129,206 +115,96 @@ export function GettingStartedPage({ data }: { data: GettingStartedPageData }) {
 
 function GettingStartedContent({ data }: { data: GettingStartedPageData }) {
   const t = useTranslations("Pages.gettingStarted");
-  const td = useTranslations("Docs");
   const blocks = data.code;
-
-  const toc: TocItem[] = [
-    { id: "prerequisites", label: t("prerequisites.title") },
-    { id: "css-layer", label: t("cssLayer.title") },
-    { id: "install", label: t("install.title") },
-    { id: "sounds", label: t("sounds.title") },
-    { id: "next-steps", label: t("nextSteps.title") },
-  ];
+  const link = (href: string) => (chunks: ReactNode) => (
+    <Link href={href} className={TEXT_LINK}>
+      {chunks}
+    </Link>
+  );
 
   return (
-    <GuideShell>
-      <DocCrumbs
-        items={[
-          { name: td("component.home"), href: "/" },
-          { name: t("header.title") },
-        ]}
-      />
-      <DocColumns railLabel={td("rail.label")} rail={<DocRail toc={toc} />}>
-        <DocTitle
-          title={t("header.title")}
-          summary={t("header.intro")}
-          action={
-            <CopyPage
-              pageUrl={`${SITE_URL}${PAGE_PATH}`}
-              markdownPath={`${PAGE_PATH}.md`}
-            />
-          }
-        />
-
-        <AnchorHeading
-          id="prerequisites"
-          className="mt-14"
-          headingClassName={SECTION_HEADING}
-        >
-          {t("prerequisites.title")}
-        </AnchorHeading>
-        <p className="mt-3 max-w-[44em] text-muted-foreground">
-          {t("prerequisites.body")}
-        </p>
-        <ul className="mt-5 divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-          {PREREQ_ITEMS.map((item) => (
-            <li
-              key={item}
-              className="grid grid-cols-[1.5rem_minmax(0,1fr)] items-start gap-3 px-4 py-3.5"
-            >
-              <span className="mt-0.5 grid size-5.5 place-items-center rounded-md border border-border-strong bg-surface-2 text-foreground">
-                <Check aria-hidden="true" className="size-3" strokeWidth={2.5} />
-              </span>
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-foreground">
-                  {t(`prerequisites.${item}.label`)}
-                </p>
-                <p className="mt-0.5 text-[13.5px] text-muted-foreground">
-                  {t.rich(`prerequisites.${item}.detail`, { code })}
-                </p>
-              </div>
-            </li>
-          ))}
-        </ul>
-        <div className="mt-4">
-          <CodeBlock {...blocks.prereq} />
-        </div>
-
-        <div className="mt-14 flex flex-wrap items-center gap-3">
-          <AnchorHeading id="css-layer" headingClassName={SECTION_HEADING}>
-            {t("cssLayer.title")}
-          </AnchorHeading>
-          <span className="inline-flex h-6 items-center rounded-full border border-border-strong bg-surface-2 px-2.5 text-xs font-semibold text-foreground">
-            {t("cssLayer.badge")}
-          </span>
-        </div>
-        <p className="mt-3 max-w-[44em] text-muted-foreground">
-          {t.rich("cssLayer.body", { code, strong })}
-        </p>
-        <div className="mt-4">
-          <CodeBlock {...blocks.cssLayer} />
-        </div>
-        <div className="mt-4 rounded-2xl border border-border-strong bg-card p-5">
-          <p className="text-sm font-semibold text-foreground">{t("cssLayer.whyTitle")}</p>
-          <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-            {t.rich("cssLayer.whyBody", { code })}
-          </p>
-        </div>
-        <p className="mt-4 max-w-[44em] text-sm text-muted-foreground">
-          {t.rich("cssLayer.themeNote", {
-            link: (chunks) => (
-              <Link
-                href="/docs/theme"
-                className="text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground"
-              >
-                {chunks}
-              </Link>
-            ),
-          })}
-        </p>
-
-        <AnchorHeading
-          id="install"
-          className="mt-14"
-          headingClassName={SECTION_HEADING}
-        >
-          {t("install.title")}
-        </AnchorHeading>
-        <p className="mt-3 max-w-[44em] text-muted-foreground">
-          {t.rich("install.body", { code })}
-        </p>
-
-        <h3 className="mt-7 font-sans text-base font-semibold text-foreground">
-          {t("install.directTitle")}
-        </h3>
-        <p className="mt-1.5 max-w-[44em] text-sm text-muted-foreground">
-          {t.rich("install.directBody", { code })}
-        </p>
-        <div className="mt-3">
-          <CodeBlock {...blocks.directInstall} />
-        </div>
-
-        <h3 className="mt-8 font-sans text-base font-semibold text-foreground">
-          {t("install.namespaceTitle")}
-        </h3>
-        <p className="mt-1.5 max-w-[44em] text-sm text-muted-foreground">
-          {t.rich("install.namespaceBody", { code })}
-        </p>
-        <div className="mt-3">
-          <CodeBlock {...blocks.namespaceConfig} />
-        </div>
-        <p className="mt-4 text-sm text-muted-foreground">
-          {t("install.namespaceAfter")}
-        </p>
-        <div className="mt-3">
-          <CodeBlock {...blocks.namespaceInstall} />
-        </div>
-
-        <AnchorHeading
-          id="sounds"
-          className="mt-14"
-          headingClassName={SECTION_HEADING}
-        >
-          {t("sounds.title")}
-        </AnchorHeading>
-        <p className="mt-3 max-w-[44em] text-muted-foreground">
-          {t("sounds.body")}
-        </p>
-        <p className="mt-4 max-w-[44em] text-sm text-muted-foreground">
-          {t.rich("sounds.installBody", { code })}
-        </p>
-        <div className="mt-3">
-          <CodeBlock {...blocks.soundInstall} />
-        </div>
-        <p className="mt-5 max-w-[44em] text-sm text-muted-foreground">
-          {t.rich("sounds.usageBody", { code })}
-        </p>
-        <div className="mt-3">
-          <CodeBlock {...blocks.soundUsage} />
-        </div>
-        <p className="mt-4 text-sm">
-          <Link
-            href="/sounds"
-            className="inline-flex items-center gap-1.5 font-medium text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground"
-          >
-            {t("sounds.browseLink")}
-            <ArrowRight aria-hidden="true" className="size-3.5" />
-          </Link>
-        </p>
-
-        <AnchorHeading
-          id="next-steps"
-          className="mt-14"
-          headingClassName={SECTION_HEADING}
-        >
-          {t("nextSteps.title")}
-        </AnchorHeading>
-        <p className="mt-3 max-w-[44em] text-muted-foreground">
-          {t("nextSteps.body")}
-        </p>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
-          {NEXT_LINKS.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="group flex flex-col justify-between gap-3 rounded-2xl border border-border bg-card p-5 transition-[border-color,background-color] duration-150 hover:border-border-strong hover:bg-surface-2/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            >
-              <div>
-                <p className="flex items-center justify-between gap-2 text-[15px] font-semibold text-foreground">
-                  <span>{t(`nextSteps.${item.key}.title`)}</span>
-                  <ArrowRight
-                    aria-hidden="true"
-                    className="size-4 shrink-0 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:text-foreground"
-                  />
-                </p>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
-                  {t(`nextSteps.${item.key}.description`)}
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </DocColumns>
-    </GuideShell>
+    <DocPage
+      title={t("header.title")}
+      line={t("header.intro")}
+      path={PAGE_PATH}
+      parts={[
+        {
+          id: "prerequisites",
+          title: t("prerequisites.title"),
+          body: (
+            <>
+              <p>{t("prerequisites.body")}</p>
+              <DocRows>
+                {PREREQ_ITEMS.map((item) => (
+                  <DocRow key={item} name={t(`prerequisites.${item}.label`)}>
+                    {t.rich(`prerequisites.${item}.detail`, { code })}
+                  </DocRow>
+                ))}
+              </DocRows>
+              <CodeBlock {...blocks.prereq} />
+            </>
+          ),
+        },
+        {
+          id: "css-layer",
+          title: t("cssLayer.title"),
+          body: (
+            <>
+              <p>{t.rich("cssLayer.body", { code, strong })}</p>
+              <CodeBlock {...blocks.cssLayer} />
+              <p>{t.rich("cssLayer.why", { code, strong })}</p>
+              <p>{t.rich("cssLayer.themeNote", { link: link("/docs/theme") })}</p>
+            </>
+          ),
+        },
+        {
+          id: "install",
+          title: t("install.title"),
+          body: (
+            <>
+              <p>{t.rich("install.body", { code })}</p>
+              <h3>{t("install.directTitle")}</h3>
+              <p>{t.rich("install.directBody", { code })}</p>
+              <CodeBlock {...blocks.directInstall} />
+              <h3>{t("install.namespaceTitle")}</h3>
+              <p>{t.rich("install.namespaceBody", { code })}</p>
+              <CodeBlock {...blocks.namespaceConfig} />
+              <p>{t("install.namespaceAfter")}</p>
+              <CodeBlock {...blocks.namespaceInstall} />
+            </>
+          ),
+        },
+        {
+          id: "sounds",
+          title: t("sounds.title"),
+          body: (
+            <>
+              <p>{t("sounds.body")}</p>
+              <p>{t.rich("sounds.installBody", { code })}</p>
+              <CodeBlock {...blocks.soundInstall} />
+              <p>{t.rich("sounds.usageBody", { code })}</p>
+              <CodeBlock {...blocks.soundUsage} />
+              <p>{link("/sounds")(t("sounds.browseLink"))}</p>
+            </>
+          ),
+        },
+        {
+          id: "next-steps",
+          title: t("nextSteps.title"),
+          body: (
+            <>
+              <p>{t("nextSteps.body")}</p>
+              <DocRows>
+                {NEXT_LINKS.map(({ key, href }) => (
+                  <DocRow key={href} href={href} name={t(`nextSteps.${key}.title`)}>
+                    {t(`nextSteps.${key}.description`)}
+                  </DocRow>
+                ))}
+              </DocRows>
+            </>
+          ),
+        },
+      ]}
+    />
   );
 }

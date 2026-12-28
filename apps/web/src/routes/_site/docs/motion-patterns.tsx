@@ -1,17 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
-import { useTranslations } from "use-intl";
-import { CopyPage } from "@/components/app/docs/copy-page";
-import { DocColumns, DocCrumbs, DocTitle } from "@/components/app/docs/doc-layout";
-import { DocRail, type TocItem } from "@/components/app/docs/doc-rail";
-import { GuideShell } from "@/components/app/docs/guide-shell";
 import { MotionPatterns } from "@/components/app/docs/motion-patterns";
+import { MOTION_RECIPES, type MotionRecipe } from "@/components/app/docs/motion-recipes";
 import { messages } from "@/i18n/messages";
 import { getTranslations } from "@/i18n/server";
 import { loaderHead, pageMetadata } from "@/lib/head";
-import { type HighlightedCode, highlight } from "@/lib/highlight";
-import { SITE_URL } from "@/lib/site";
+import { highlight } from "@/lib/highlight";
 import { PageMessages } from "../../-pages/page-messages";
 
 const PAGE_PATH = "/docs/motion-patterns";
@@ -40,11 +35,14 @@ const getMotionPatternsPage = createServerFn({ method: "GET" })
       type: "article",
       types: { "text/markdown": `${PAGE_PATH}.md` },
     });
-    const reducedMotionCode = await highlight(REDUCED_MOTION_SNIPPET, {
-      lang: "tsx",
-      filename: "reduced-motion.tsx",
-    });
-    return { metadata, messages: messages.Pages.motionPatterns, reducedMotionCode };
+    const [reducedMotion, ...recipes] = await Promise.all([
+      highlight(REDUCED_MOTION_SNIPPET),
+      ...(Object.keys(MOTION_RECIPES) as MotionRecipe[]).map(async (recipe) => ({
+        recipe,
+        code: await highlight(MOTION_RECIPES[recipe]),
+      })),
+    ]);
+    return { metadata, messages: messages.Pages.motionPatterns, code: { reducedMotion, recipes } };
   });
 
 export const Route = createFileRoute("/_site/docs/motion-patterns")({
@@ -54,46 +52,8 @@ export const Route = createFileRoute("/_site/docs/motion-patterns")({
     const data = Route.useLoaderData();
     return (
       <PageMessages page="motionPatterns" messages={data.messages}>
-        <MotionPatternsPage reducedMotionCode={data.reducedMotionCode} />
+        <MotionPatterns path={PAGE_PATH} code={data.code} />
       </PageMessages>
     );
   },
 });
-
-function MotionPatternsPage({ reducedMotionCode }: { reducedMotionCode: HighlightedCode }) {
-  const t = useTranslations("Pages.motionPatterns");
-  const td = useTranslations("Docs");
-
-  const toc: TocItem[] = [
-    { id: "decision-framework", label: t("sections.decisionFramework.eyebrow") },
-    { id: "motion-tokens", label: t("sections.motionTokens.eyebrow") },
-    { id: "timing", label: t("sections.timing.eyebrow") },
-    { id: "recipes", label: t("sections.recipes.eyebrow") },
-    { id: "accessibility", label: t("sections.accessibility.eyebrow") },
-  ];
-
-  return (
-    <GuideShell>
-      <DocCrumbs
-        items={[
-          { name: td("component.home"), href: "/" },
-          { name: t("meta.title") },
-        ]}
-      />
-      <DocColumns railLabel={td("rail.label")} rail={<DocRail toc={toc} />}>
-        <DocTitle
-          title={t("header.title")}
-          summary={t("header.intro")}
-          action={
-            <CopyPage
-              pageUrl={`${SITE_URL}${PAGE_PATH}`}
-              markdownPath={`${PAGE_PATH}.md`}
-            />
-          }
-        />
-
-        <MotionPatterns reducedMotionCode={reducedMotionCode} />
-      </DocColumns>
-    </GuideShell>
-  );
-}

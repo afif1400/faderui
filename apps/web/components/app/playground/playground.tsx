@@ -1,91 +1,19 @@
 "use client";
 
-import { RotateCw } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslations } from "use-intl";
 import { SpeedQuickToggle } from "@/components/app/chrome/speed-control";
-import {
-  DOC_FOCUS,
-  DocColumns,
-  DocCrumbs,
-  DocTitle,
-  STAGE_DOTS,
-} from "@/components/app/docs/doc-layout";
-import { RailCard } from "@/components/app/docs/doc-rail";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { cn } from "@/lib/utils";
+import { STAGE_TOOL, StageButton } from "@/components/app/docs/stage";
+import { PageTitle } from "@/components/app/page-title";
+import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
 import { CodePanel } from "./code-panel";
 import { Controls } from "./controls";
-import type { ControlValue, ExplainPoint, Preset, Values } from "./core";
-import { PLAYGROUND_ITEMS, PLAYGROUND_SOON } from "./items";
-
-/** Plain-English decode of the current code - the teaching layer. */
-function ExplainPanel({ points }: { points: ExplainPoint[] }) {
-  const t = useTranslations("Pages.playground");
-
-  return (
-    <div className="rounded-2xl border border-border bg-card p-5">
-      <h3 className="text-sm font-semibold text-foreground">
-        {t("howItWorks")}
-      </h3>
-      <ul className="mt-3.5 flex flex-col gap-3.5">
-        {points.map((p) => (
-          <li key={p.code}>
-            <code className="inline-block rounded-md bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-foreground">
-              {p.code}
-            </code>
-            <p className="mt-1.5 text-sm leading-6 text-muted-foreground">
-              {p.text}
-            </p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
-
-/** Quick-start preset chips. Plain starting points to play from - the type's
- *  own defaults load first. */
-function PresetSection({
-  presets,
-  onApply,
-}: {
-  presets: Preset[];
-  onApply: (values: Values) => void;
-}) {
-  const t = useTranslations("Pages.playground");
-
-  if (presets.length === 0) return null;
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <span className="text-xs font-medium text-ink-3">
-        {t("try")}
-      </span>
-      <div className="flex flex-wrap gap-1.5">
-        {presets.map((p) => (
-          <button
-            key={p.name}
-            type="button"
-            onClick={() => onApply(p.values)}
-            className="inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-background px-3.5 font-mono text-xs text-foreground transition-colors hover:border-border-strong hover:bg-surface-2"
-          >
-            {p.name}
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-}
+import type { ControlValue, Values } from "./core";
+import { PLAYGROUND_ITEMS } from "./items";
 
 export function Playground() {
   const t = useTranslations("Pages.playground");
-  const td = useTranslations("Docs");
   // items carry translated copy, so they are built per translator
   const items = useMemo(() => PLAYGROUND_ITEMS.map((make) => make(t)), [t]);
   const [activeSlug, setActiveSlug] = useState(items[0].slug);
@@ -131,138 +59,70 @@ export function Playground() {
 
   const Preview = active.Preview;
 
-  const rail = (
-    <nav aria-label={t("motionTypes")} className="hidden lg:block">
-      <RailCard title={t("motionTypes")}>
-        <ul className="grid gap-0.5 border-l border-border">
-          {items.map((it) => {
-            const isCurrent = it.slug === active.slug;
-            return (
-              <li key={it.slug}>
-                <button
-                  type="button"
-                  aria-current={isCurrent ? "page" : undefined}
-                  onClick={() => select(it.slug)}
-                  className={cn(
-                    "-ml-px block w-full cursor-pointer rounded-r-md border-l-2 px-3 py-1.5 text-left text-[13px] transition-colors duration-150",
-                    isCurrent
-                      ? "border-foreground font-medium text-foreground"
-                      : "border-transparent text-ink-3 hover:text-foreground",
-                    DOC_FOCUS,
-                  )}
-                >
-                  {it.label}
-                </button>
-              </li>
-            );
-          })}
-          {PLAYGROUND_SOON.length > 0 ? (
-            <li className="mt-3 px-3 text-[11px] font-medium uppercase tracking-wider text-ink-3">
-              {t("soon")}
-            </li>
-          ) : null}
-          {PLAYGROUND_SOON.map((it) => (
-            <li key={it.slug}>
-              <span className="block cursor-not-allowed px-3 py-1.5 text-[13px] text-muted-foreground/40">
-                {it.label}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </RailCard>
-    </nav>
-  );
-
   return (
-    <div className="site-wrap pt-6 pb-8">
-      <DocCrumbs
-        items={[
-          { name: td("component.home"), href: "/" },
-          { name: t("header.title") },
-        ]}
-      />
-      <DocColumns railLabel={t("motionTypes")} rail={rail}>
-        <DocTitle title={t("header.title")} summary={t("header.body")} />
-
-        {/* Mobile / tablet type switcher */}
-        <div className="mt-6 lg:hidden">
-          <Select
-            value={active.slug}
-            onValueChange={(next) => {
-              if (typeof next === "string") select(next);
-            }}
-          >
-            <SelectTrigger aria-label={t("motionTypes")}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {items.map((it) => (
-                <SelectItem key={it.slug} value={it.slug}>
-                  {it.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+    <>
+      <PageTitle title={t("header.title")} line={t("header.body")} />
+      <Tabs value={active.slug} onValueChange={(next) => next && select(String(next))} className="mt-9 gap-0">
+        {/* More kinds than a phone is wide: they scroll. */}
+        <div className="scrollbar-hide -mx-(--gutter) min-w-0 overflow-x-auto px-(--gutter)">
+          <TabsList aria-label={t("motionTypes")}>
+            {items.map((item) => (
+              <TabsTab key={item.slug} value={item.slug}>
+                {item.label}
+              </TabsTab>
+            ))}
+          </TabsList>
         </div>
+        <TabsPanel value={active.slug} className="min-w-0 pt-5">
+          <p className="max-w-[44em] leading-relaxed text-pretty text-muted-foreground">{active.blurb}</p>
 
-        <div className="mt-8 min-w-0">
-          {/* vocab: define the type for first-timers */}
-          <div className="mb-5">
-            <h2 className="font-sans text-xl font-semibold tracking-[-0.025em] text-foreground">
-              {active.label}
-            </h2>
-            <p className="mt-1.5 max-w-[42em] text-sm leading-6 text-muted-foreground">
-              {active.blurb}
-            </p>
+          <div className="relative mt-6 rounded-[20px] bg-card">
+            <div className="absolute top-3 right-3 z-10 flex">
+              <SpeedQuickToggle className={STAGE_TOOL} />
+              <StageButton label={t("replay")} onClick={replay}>
+                <RotateCcw aria-hidden="true" className="size-4" />
+              </StageButton>
+            </div>
+            <div className="overflow-hidden px-6 py-16">
+              <Preview values={values} replayKey={replayKey} />
+            </div>
           </div>
 
-          <div className="flex flex-col gap-5">
-            {/* Preview on Fader UI's studio dotted stage with Slow-mo + Replay. */}
-            <div className="overflow-hidden rounded-2xl border border-border bg-card">
-              <div className="flex items-center justify-between border-b border-border px-4 py-3 sm:px-5">
-                <span className="text-[13.5px] font-medium text-muted-foreground">
-                  {t("preview")}
-                </span>
-                <div className="flex items-center gap-1.5">
-                  <SpeedQuickToggle />
-                  <button
-                    type="button"
-                    onClick={replay}
-                    className={cn(
-                      "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground",
-                      DOC_FOCUS,
-                    )}
-                  >
-                    <RotateCw aria-hidden="true" className="size-3.5" />
-                    {t("replay")}
-                  </button>
+          <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-x-16 gap-y-10 xl:grid-cols-2 xl:items-start">
+            <div className="space-y-7">
+              {active.presets.length ? (
+                <div className="flex flex-wrap gap-1.5">
+                  {active.presets.map((preset) => (
+                    <button
+                      key={preset.name}
+                      type="button"
+                      onClick={() => applyPreset(preset.values)}
+                      className="inline-flex h-8 cursor-pointer items-center rounded-full bg-surface-2 px-3.5 text-[13px] font-medium transition-colors hover:bg-surface-3 pointer-coarse:h-10"
+                    >
+                      {preset.name}
+                    </button>
+                  ))}
                 </div>
-              </div>
-              <div style={STAGE_DOTS} className="overflow-hidden px-6 py-10">
-                <Preview values={values} replayKey={replayKey} />
-              </div>
+              ) : null}
+              <Controls controls={active.controls} values={values} onChange={setValue} />
             </div>
-
-            {/* Controls card */}
-            <div className="rounded-2xl border border-border bg-card p-5">
-              <PresetSection presets={active.presets} onApply={applyPreset} />
-              <div className={cn(active.presets.length > 0 && "mt-4 border-t border-border pt-4")}>
-                <Controls
-                  controls={active.controls}
-                  values={values}
-                  onChange={setValue}
-                />
-              </div>
-            </div>
-
-            {/* Generated code beside its plain-English breakdown on desktop. */}
-            <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start">
-              <CodePanel code={active.toCode(values)} />
-              <ExplainPanel points={active.explain(values)} />
-            </div>
+            <CodePanel code={active.toCode(values)} />
           </div>
-        </div>
-      </DocColumns>
-    </div>
+
+          {/* What each line of the code does, in plain words. */}
+          <dl className="mt-12 border-b border-border">
+            {active.explain(values).map((point) => (
+              <div
+                key={point.code}
+                className="grid grid-cols-[minmax(0,1fr)] gap-x-8 gap-y-1 border-t border-border py-4 md:grid-cols-[14rem_minmax(0,1fr)]"
+              >
+                <dt className="font-mono text-[14px] leading-6 wrap-anywhere">{point.code}</dt>
+                <dd className="text-[15px] leading-relaxed text-pretty text-muted-foreground">{point.text}</dd>
+              </div>
+            ))}
+          </dl>
+        </TabsPanel>
+      </Tabs>
+    </>
   );
 }

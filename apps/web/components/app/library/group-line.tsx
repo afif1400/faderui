@@ -1,13 +1,11 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { useTranslations } from "use-intl";
+import { useSectionInView } from "@/components/app/use-section-in-view";
 import { categoryPath } from "@/lib/component-paths";
 import type { LibraryGroup } from "@/lib/library-groups";
 import { Link } from "@/lib/navigation";
-
-/** How far under the header a group's title counts as reached, px. */
-const REACHED = 180;
 
 const LINK =
   "flex h-12 items-center rounded-sm text-[15px] font-medium text-ink-3 transition-colors hover:text-foreground aria-[current]:text-foreground focus-visible:-outline-offset-2";
@@ -24,28 +22,7 @@ export function GroupLine({ groups, more = [] }: {
   const t = useTranslations("Library.list");
   const names = useTranslations("Chrome.pages");
   const line = useRef<HTMLUListElement>(null);
-  const [at, setAt] = useState(groups[0]?.id);
-
-  useEffect(() => {
-    let frame = 0;
-    const read = () => {
-      const reached = groups.filter(({ id }) => {
-        const top = document.getElementById(id)?.getBoundingClientRect().top;
-        return top !== undefined && top < REACHED;
-      });
-      setAt((reached.at(-1) ?? groups[0])?.id);
-    };
-    const later = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(read);
-    };
-    later();
-    window.addEventListener("scroll", later, { passive: true });
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", later);
-    };
-  }, [groups]);
+  const at = useSectionInView(groups.map((group) => group.id));
 
   useEffect(() => {
     const current = at && line.current?.querySelector<HTMLElement>("[aria-current]");

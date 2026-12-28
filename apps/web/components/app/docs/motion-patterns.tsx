@@ -1,39 +1,16 @@
 "use client";
 
-import {
-  Accessibility,
-  Bell,
-  CircleGauge,
-  type LucideIcon,
-  MousePointer2,
-  PanelTopOpen,
-  RefreshCw,
-  Rows3,
-  Sparkles,
-  Zap,
-} from "lucide-react";
-import {
-  AnimatePresence,
-  motion,
-  type Transition,
-  useReducedMotion,
-  type Variants,
-} from "motion/react";
-import { type ReactNode, useId, useState } from "react";
+import { Bell, ChevronDown, PanelTopOpen, RefreshCw } from "lucide-react";
+import { AnimatePresence, motion, type Transition, useReducedMotion, type Variants } from "motion/react";
+import { useId, useState } from "react";
 import { useTranslations } from "use-intl";
 import { CodeBlock } from "@/components/app/docs/code-block";
-import { SECTION_HEADING, STAGE_DOTS } from "@/components/app/docs/doc-layout";
-import { AnchorHeading } from "@/components/app/docs/heading-anchor";
-import {
-  EASE_IN_OUT,
-  EASE_OUT,
-  SPRING_PRESS,
-} from "@/lib/ease";
+import { DocPage, DocRow, DocRows, DocTable } from "@/components/app/docs/doc-page";
+import type { MotionRecipe } from "@/components/app/docs/motion-recipes";
+import { EASE_IN_OUT, EASE_OUT, SPRING_PRESS } from "@/lib/ease";
 import type { HighlightedCode } from "@/lib/highlight";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { cn } from "@/lib/utils";
-
-type RecipeDemo = "press" | "icon" | "reveal" | "layout" | "swap";
 
 const CONTINUITY_SPRING: Transition = {
   type: "spring",
@@ -48,483 +25,158 @@ const CONTINUITY_LABEL: Variants = {
   exit: { opacity: 0, filter: "blur(4px)" },
 };
 
-type Recipe = {
-  key: "press" | "icon" | "reveal" | "layout" | "swap";
-  icon: LucideIcon;
-  demo: RecipeDemo;
-  code: string;
+const DECISIONS = ["frequency", "purpose", "physics", "fallback"] as const;
+const TIMINGS = ["press", "tooltip", "dropdown", "modal", "marketing"] as const;
+const SECTIONS = ["decisionFramework", "motionTokens", "timing", "recipes", "accessibility"] as const;
+const IDS = { decisionFramework: "decision-framework", motionTokens: "motion-tokens", timing: "timing", recipes: "recipes", accessibility: "accessibility" };
+
+export type MotionCode = {
+  recipes: { recipe: MotionRecipe; code: HighlightedCode }[];
+  reducedMotion: HighlightedCode;
 };
 
-const decisions = [
-  { number: "01", key: "frequency" },
-  { number: "02", key: "purpose" },
-  { number: "03", key: "physics" },
-  { number: "04", key: "fallback" },
-] as const;
-
-const timings = [
-  "press",
-  "tooltip",
-  "dropdown",
-  "modal",
-  "marketing",
-] as const;
-
-const recipes: Recipe[] = [
-  {
-    key: "press",
-    icon: MousePointer2,
-    demo: "press",
-    code: `import { motion, useReducedMotion } from "motion/react";
-import { SPRING_PRESS } from "@/lib/ease";
-
-const reduce = useReducedMotion();
-
-<motion.button
-  whileTap={reduce ? undefined : { scale: 0.97 }}
-  transition={SPRING_PRESS}
->
-  Continue
-</motion.button>`,
-  },
-  {
-    key: "icon",
-    icon: Bell,
-    demo: "icon",
-    code: `const reduce = useReducedMotion();
-const canHover = useHoverCapable();
-
-<motion.span
-  style={{ transformOrigin: "top center" }}
-  animate={active && canHover && !reduce
-    ? { rotate: [0, 12, -8, 4, 0] }
-    : { rotate: 0 }}
-  transition={{ duration: 0.28, ease: EASE_OUT }}
->
-  <Bell />
-</motion.span>`,
-  },
-  {
-    key: "reveal",
-    icon: Sparkles,
-    demo: "reveal",
-    code: `const reduce = useReducedMotion();
-
-<motion.div
-  initial={{
-    opacity: 0,
-    transform: reduce ? "none" : "translateY(8px)",
-    filter: reduce ? "none" : "blur(4px)",
-  }}
-  animate={{
-    opacity: 1,
-    transform: "translateY(0px)",
-    filter: "blur(0px)",
-  }}
-  transition={{ duration: 0.22, ease: EASE_OUT }}
-/>`,
-  },
-  {
-    key: "layout",
-    icon: PanelTopOpen,
-    demo: "layout",
-    code: `<motion.div layout transition={CONTINUITY_SPRING}>
-  <motion.button layout transition={CONTINUITY_SPRING}>
-    <motion.span layout="position">
-      <PanelTopOpen />
-    </motion.span>
-
-    <AnimatePresence mode="popLayout" initial={false}>
-      {expanded ? (
-        <motion.span
-          layout
-          variants={CONTINUITY_LABEL}
-          initial="hidden"
-          animate="visible"
-          exit="exit"
-          transition={CONTINUITY_SPRING}
-        >
-          Open panel
-        </motion.span>
-      ) : null}
-    </AnimatePresence>
-  </motion.button>
-</motion.div>`,
-  },
-  {
-    key: "swap",
-    icon: Rows3,
-    demo: "swap",
-    code: `<AnimatePresence mode="wait" initial={false}>
-  <motion.div
-    key={tab}
-    initial={{ opacity: 0, transform: "translateY(4px)" }}
-    animate={{ opacity: 1, transform: "translateY(0px)" }}
-    exit={{
-      opacity: 0,
-      transform: "translateY(-4px)",
-      transition: { duration: 0.12, ease: EASE_OUT },
-    }}
-    transition={{ duration: 0.18, ease: EASE_OUT }}
-  />
-</AnimatePresence>`,
-  },
-];
-
-export function MotionPatterns({
-  reducedMotionCode,
-}: {
-  reducedMotionCode?: HighlightedCode;
-}) {
+/** The motion guide: when to move, with what, for how long, and what stays without it. */
+export function MotionPatterns({ path, code }: { path: string; code: MotionCode }) {
   const t = useTranslations("Pages.motionPatterns");
+  const bodies = {
+    decisionFramework: (
+      <DocRows>
+        {DECISIONS.map((key) => (
+          <DocRow key={key} name={<h3>{t(`decisions.${key}.title`)}</h3>}>
+            <p>{t(`decisions.${key}.body`)}</p>
+            <p className="mt-1 text-foreground">{t(`decisions.${key}.note`)}</p>
+          </DocRow>
+        ))}
+      </DocRows>
+    ),
+    motionTokens: <Curves />,
+    timing: (
+      <>
+        <DocTable
+          columns={[t("timing.interaction"), t("timing.range"), t("timing.desiredFeel")]}
+          rows={TIMINGS.map((key) => [
+            t(`timing.rows.${key}.use`),
+            <span key={key} className="font-mono text-[14px] whitespace-nowrap text-foreground tabular-nums">
+              {t(`timing.rows.${key}.range`)}
+            </span>,
+            t(`timing.rows.${key}.feel`),
+          ])}
+        />
+        <p>{t("timing.note")}</p>
+      </>
+    ),
+    recipes: (
+      <div className="divide-y divide-border border-y border-border">
+        {code.recipes.map(({ recipe, code: block }) => (
+          <Recipe key={recipe} recipe={recipe} code={block} />
+        ))}
+      </div>
+    ),
+    accessibility: (
+      <>
+        <p>{t("accessibility.body")}</p>
+        <CodeBlock {...code.reducedMotion} />
+      </>
+    ),
+  };
 
   return (
-    <div className="mt-14 space-y-18">
-      <GuideSection
-        id="decision-framework"
-        title={t("sections.decisionFramework.title")}
-        description={t("sections.decisionFramework.description")}
-      >
-        <div className="divide-y divide-border overflow-hidden rounded-2xl border border-border bg-card">
-          {decisions.map((decision) => (
-            <article
-              key={decision.number}
-              className="grid gap-2.5 p-5 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-6 sm:p-6"
-            >
-              <h3 className="text-sm font-semibold text-foreground">
-                {t(`decisions.${decision.key}.title`)}
-              </h3>
-              <div>
-                <p className="text-sm leading-6 text-muted-foreground">
-                  {t(`decisions.${decision.key}.body`)}
-                </p>
-                <p className="mt-2 text-xs leading-5 text-ink-3">
-                  {t(`decisions.${decision.key}.note`)}
-                </p>
-              </div>
-            </article>
-          ))}
-        </div>
-      </GuideSection>
-
-      <GuideSection
-        id="motion-tokens"
-        title={t("sections.motionTokens.title")}
-        description={t("sections.motionTokens.description")}
-      >
-        <EasingLab />
-      </GuideSection>
-
-      <GuideSection
-        id="timing"
-        title={t("sections.timing.title")}
-        description={t("sections.timing.description")}
-      >
-        <div className="overflow-hidden rounded-2xl border border-border bg-card">
-          <div className="hidden grid-cols-[1fr_8rem_1.4fr] gap-4 border-b border-border bg-surface-2/70 px-5 py-3 text-xs font-medium text-muted-foreground sm:grid">
-            <span>{t("timing.interaction")}</span>
-            <span>{t("timing.range")}</span>
-            <span>{t("timing.desiredFeel")}</span>
-          </div>
-          {timings.map((timing) => (
-            <div
-              key={timing}
-              className="grid gap-1 border-b border-border/70 px-5 py-4 last:border-b-0 sm:grid-cols-[1fr_8rem_1.4fr] sm:items-center sm:gap-4"
-            >
-              <span className="text-sm font-medium text-foreground">
-                {t(`timing.rows.${timing}.use`)}
-              </span>
-              <span className="font-mono text-xs tabular-nums text-foreground">
-                {t(`timing.rows.${timing}.range`)}
-              </span>
-              <span className="text-sm text-muted-foreground">
-                {t(`timing.rows.${timing}.feel`)}
-              </span>
-            </div>
-          ))}
-        </div>
-        <div className="mt-4 flex gap-3 rounded-xl border border-border bg-card/70 px-4 py-3">
-          <Zap className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
-          <p className="text-sm leading-6 text-muted-foreground">
-            {t("timing.note")}
-          </p>
-        </div>
-      </GuideSection>
-
-      <GuideSection
-        id="recipes"
-        title={t("sections.recipes.title")}
-        description={t("sections.recipes.description")}
-      >
-        <div className="divide-y divide-border border-y border-border">
-          {recipes.map((recipe) => (
-            <RecipeCard key={recipe.key} recipe={recipe} />
-          ))}
-        </div>
-      </GuideSection>
-
-      <GuideSection
-        id="accessibility"
-        title={t("sections.accessibility.title")}
-        description={t("sections.accessibility.description")}
-      >
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:items-start">
-          <div className="rounded-2xl border border-border bg-card p-6">
-            <Accessibility className="size-5 text-accent" aria-hidden="true" />
-            <h3 className="mt-5 text-base font-semibold text-foreground">
-              {t("accessibility.title")}
-            </h3>
-            <p className="mt-2 text-sm leading-6 text-muted-foreground">
-              {t("accessibility.body")}
-            </p>
-          </div>
-          {reducedMotionCode ? (
-            <CodeBlock {...reducedMotionCode} />
-          ) : (
-            <CodeRecipe
-              alwaysOpen
-              code={`const reduce = useReducedMotion();
-
-const hidden = {
-  opacity: 0,
-  transform: reduce ? "none" : "translateY(8px)",
-};
-
-const visible = {
-  opacity: 1,
-  transform: "translateY(0px)",
-};`}
-            />
-          )}
-        </div>
-      </GuideSection>
-    </div>
+    <DocPage
+      title={t("header.title")}
+      line={t("header.intro")}
+      path={path}
+      parts={SECTIONS.map((key) => ({
+        id: IDS[key],
+        title: t(`sections.${key}.title`),
+        name: t(`sections.${key}.name`),
+        body: (
+          <>
+            <p>{t(`sections.${key}.description`)}</p>
+            {bodies[key]}
+          </>
+        ),
+      }))}
+    />
   );
 }
 
-function GuideSection({
-  id,
-  title,
-  description,
-  children,
-}: {
-  id: string;
-  title: string;
-  description: string;
-  children: ReactNode;
-}) {
-  return (
-    <section id={id} className="scroll-mt-24">
-      <AnchorHeading section={id} headingClassName={SECTION_HEADING}>
-        {title}
-      </AnchorHeading>
-      <p className="mt-2.5 max-w-[42em] text-sm leading-6 text-muted-foreground sm:text-[15px]">
-        {description}
-      </p>
-      <div className="mt-6">{children}</div>
-    </section>
-  );
-}
-
-function EasingLab() {
+/** The two curves beside each other, moving at the same time, and the two springs. */
+function Curves() {
   const t = useTranslations("Pages.motionPatterns.easing");
   const [replay, setReplay] = useState(0);
-  const reduce = useReducedMotion();
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border">
-      <div className="flex items-start justify-between gap-4 border-b border-border bg-card px-5 py-4">
-        <div>
-          <p className="text-sm font-medium text-foreground">{t("title")}</p>
-          <p className="mt-1 text-xs leading-5 text-muted-foreground">
-            {t("subtitle")}
-          </p>
-        </div>
-        <ReplayButton
-          onClick={() => setReplay((current) => current + 1)}
-          reduce={Boolean(reduce)}
-        />
+    <div>
+      <div className="flex items-center justify-between gap-4 pb-4 text-[15px] text-muted-foreground">
+        <p>{t("subtitle")}</p>
+        <ReplayButton onClick={() => setReplay((current) => current + 1)} />
       </div>
-      <div className="grid gap-px bg-border md:grid-cols-2">
-        <EasingTrack
-          key={`out-${replay}`}
-          label="EASE_OUT"
-          value={`[${EASE_OUT.join(", ")}]`}
-          description={t("easeOut")}
-          ease={EASE_OUT}
-          reduce={Boolean(reduce)}
-        />
-        <EasingTrack
-          key={`in-out-${replay}`}
-          label="EASE_IN_OUT"
-          value={`[${EASE_IN_OUT.join(", ")}]`}
-          description={t("easeInOut")}
-          ease={EASE_IN_OUT}
-          reduce={Boolean(reduce)}
-        />
+      <div className="grid border-t border-border max-md:divide-y max-md:divide-border md:grid-cols-2 md:divide-x md:divide-border">
+        <Curve key={`out-${replay}`} name="EASE_OUT" ease={EASE_OUT} text={t("easeOut")} />
+        <Curve key={`in-out-${replay}`} name="EASE_IN_OUT" ease={EASE_IN_OUT} text={t("easeInOut")} />
       </div>
-      <div className="grid gap-px border-t border-border bg-border sm:grid-cols-2">
-        <TokenNote
-          icon={MousePointer2}
-          title="SPRING_PRESS"
-          body={t("springPress")}
-        />
-        <TokenNote
-          icon={CircleGauge}
-          title="SPRING_LAYOUT"
-          body={t("springLayout")}
-        />
-      </div>
+      <DocRows>
+        <DocRow name={<code className="font-mono text-[14px]">SPRING_PRESS</code>}>{t("springPress")}</DocRow>
+        <DocRow name={<code className="font-mono text-[14px]">SPRING_LAYOUT</code>}>{t("springLayout")}</DocRow>
+      </DocRows>
     </div>
   );
 }
 
-function EasingTrack({
-  label,
-  value,
-  description,
-  ease,
-  reduce,
-}: {
-  label: string;
-  value: string;
-  description: string;
-  ease: readonly [number, number, number, number];
-  reduce: boolean;
-}) {
+function Curve({ name, ease, text }: { name: string; ease: readonly [number, number, number, number]; text: string }) {
+  const reduce = useReducedMotion();
   return (
-    <div className="bg-background p-5">
-      <div className="flex items-center justify-between gap-3">
-        <span className="font-mono text-xs font-medium text-foreground">
-          {label}
-        </span>
-        <span className="font-mono text-[11px] text-muted-foreground">
-          {value}
-        </span>
+    <div className="py-6 md:first:pr-8 md:last:pl-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 font-mono">
+        <span className="text-[14px] font-medium">{name}</span>
+        <span className="text-[13px] text-ink-3">[{ease.join(", ")}]</span>
       </div>
-      <div className="mt-8 h-2 w-48 max-w-full rounded-full bg-card p-0.5">
+      <div className="mt-7 h-3 w-48 max-w-full rounded-full bg-surface-2 p-0.5">
         <motion.div
           initial={{ opacity: 0.5, transform: "translateX(0px)" }}
-          animate={{
-            opacity: 1,
-            transform: reduce ? "translateX(0px)" : "translateX(176px)",
-          }}
+          animate={{ opacity: 1, transform: reduce ? "translateX(0px)" : "translateX(180px)" }}
           transition={{ duration: reduce ? 0.18 : 0.9, ease }}
-          className="size-1 rounded-full bg-foreground"
+          className="size-2 rounded-full bg-foreground"
         />
       </div>
-      <p className="mt-6 text-sm leading-6 text-muted-foreground">
-        {description}
-      </p>
+      <p className="mt-6 text-[15px] leading-normal text-muted-foreground">{text}</p>
     </div>
   );
 }
 
-function TokenNote({
-  icon: Icon,
-  title,
-  body,
-}: {
-  icon: LucideIcon;
-  title: string;
-  body: string;
-}) {
-  return (
-    <div className="flex gap-3 bg-card p-5">
-      <span className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-background">
-        <Icon className="size-3.5 text-foreground" aria-hidden="true" />
-      </span>
-      <div>
-        <p className="font-mono text-xs text-foreground">{title}</p>
-        <p className="mt-1 text-xs leading-5 text-muted-foreground">{body}</p>
-      </div>
-    </div>
-  );
-}
-
-function RecipeCard({ recipe }: { recipe: Recipe }) {
+function Recipe({ recipe, code }: { recipe: MotionRecipe; code: HighlightedCode }) {
   const t = useTranslations("Pages.motionPatterns.recipes");
-  const Icon = recipe.icon;
-
   return (
     <article className="py-8">
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,0.8fr)_minmax(18rem,1.2fr)] lg:items-stretch lg:gap-8">
-        <div className="flex flex-col">
-          <div className="flex items-center gap-3">
-            <span className="flex size-8 items-center justify-center rounded-full border border-border bg-card">
-              <Icon className="size-3.5 text-foreground" aria-hidden="true" />
-            </span>
-            <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-              {t(`${recipe.key}.eyebrow`)}
-            </span>
-          </div>
-          <h3 className="mt-5 text-lg font-medium text-foreground">
-            {t(`${recipe.key}.title`)}
-          </h3>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">
-            {t(`${recipe.key}.description`)}
-          </p>
-          <div className="mt-6 grid gap-3 text-xs leading-5">
-            <Rule label={t("purpose")} value={t(`${recipe.key}.purpose`)} />
-            <Rule label={t("avoid")} value={t(`${recipe.key}.avoid`)} />
-          </div>
+      <div className="grid gap-6 lg:grid-cols-2 lg:gap-10">
+        <div className="text-[15px] leading-normal text-muted-foreground">
+          <h3 className="text-[19px] font-medium tracking-[-0.012em] text-foreground">{t(`${recipe}.title`)}</h3>
+          <p className="mt-2">{t(`${recipe}.description`)}</p>
+          <dl className="mt-5 grid grid-cols-[4.5rem_minmax(0,1fr)] gap-y-2">
+            {(["purpose", "avoid"] as const).map((rule) => (
+              <div key={rule} className="contents">
+                <dt className="font-medium text-foreground">{t(rule)}</dt>
+                <dd>{t(`${recipe}.${rule}`)}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
-        <div
-          style={STAGE_DOTS}
-          className="flex min-h-48 items-center justify-center rounded-2xl border border-border bg-card p-6"
-        >
-          <RecipeDemoView demo={recipe.demo} />
+        <div className="flex min-h-52 items-center justify-center rounded-[20px] bg-card p-6">
+          <RecipeDemo recipe={recipe} />
         </div>
       </div>
-      <div className="mt-6">
-        <CodeRecipe code={recipe.code} />
-      </div>
+      <details className="group/code mt-5">
+        <summary className="inline-flex h-8 cursor-pointer list-none items-center gap-1.5 rounded-sm text-[14px] font-medium text-ink-3 transition-colors group-open/code:text-foreground hover:text-foreground pointer-coarse:h-10 [&::-webkit-details-marker]:hidden">
+          {t("viewRecipe")}
+          <ChevronDown aria-hidden="true" className="size-4 group-open/code:rotate-180" />
+        </summary>
+        <CodeBlock {...code} className="mt-3" />
+      </details>
     </article>
   );
 }
 
-function Rule({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-3">
-      <span className="font-mono uppercase text-muted-foreground">{label}</span>
-      <span className="text-muted-foreground">{value}</span>
-    </div>
-  );
-}
-
-function CodeRecipe({
-  code,
-  alwaysOpen = false,
-}: {
-  code: string;
-  alwaysOpen?: boolean;
-}) {
-  const t = useTranslations("Pages.motionPatterns.recipes");
-
-  if (alwaysOpen) {
-    return (
-      <pre className="overflow-x-auto bg-card/60 p-5 font-mono text-xs leading-6 text-foreground sm:p-6">
-        <code>{code}</code>
-      </pre>
-    );
-  }
-
-  return (
-    <details className="group/code border-t border-border">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 text-xs font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
-        {t("viewRecipe")}
-        <span className="font-mono text-muted-foreground transition-transform group-open/code:rotate-45">
-          +
-        </span>
-      </summary>
-      <pre className="overflow-x-auto border-t border-border bg-card p-5 font-mono text-xs leading-6 text-foreground">
-        <code>{code}</code>
-      </pre>
-    </details>
-  );
-}
-
-function RecipeDemoView({ demo }: { demo: RecipeDemo }) {
+function RecipeDemo({ recipe }: { recipe: MotionRecipe }) {
   const t = useTranslations("Pages.motionPatterns.demos");
   const reduce = useReducedMotion();
   const hoverCapable = useHoverCapable();
@@ -534,7 +186,7 @@ function RecipeDemoView({ demo }: { demo: RecipeDemo }) {
   const [tab, setTab] = useState<"Preview" | "Code">("Preview");
   const tabsId = useId();
 
-  if (demo === "press") {
+  if (recipe === "press") {
     return (
       <motion.button
         type="button"
@@ -547,7 +199,7 @@ function RecipeDemoView({ demo }: { demo: RecipeDemo }) {
     );
   }
 
-  if (demo === "icon") {
+  if (recipe === "icon") {
     const active = iconActive && hoverCapable && !reduce;
 
     return (
@@ -571,13 +223,10 @@ function RecipeDemoView({ demo }: { demo: RecipeDemo }) {
     );
   }
 
-  if (demo === "reveal") {
+  if (recipe === "reveal") {
     return (
       <div className="flex w-full flex-col items-center">
-        <ReplayButton
-          onClick={() => setReplay((current) => current + 1)}
-          reduce={Boolean(reduce)}
-        />
+        <ReplayButton onClick={() => setReplay((current) => current + 1)} />
         <motion.div
           key={replay}
           initial={{
@@ -602,7 +251,7 @@ function RecipeDemoView({ demo }: { demo: RecipeDemo }) {
     );
   }
 
-  if (demo === "layout") {
+  if (recipe === "layout") {
     const transition = reduce ? { duration: 0 } : CONTINUITY_SPRING;
 
     return (
@@ -704,22 +353,15 @@ function RecipeDemoView({ demo }: { demo: RecipeDemo }) {
   );
 }
 
-function ReplayButton({
-  onClick,
-  reduce,
-}: {
-  onClick: () => void;
-  reduce: boolean;
-}) {
+function ReplayButton({ onClick }: { onClick: () => void }) {
   const t = useTranslations("Pages.motionPatterns.demos");
-
   return (
     <motion.button
       type="button"
       onClick={onClick}
-      whileTap={reduce ? undefined : { scale: 0.97 }}
+      whileTap={useReducedMotion() ? undefined : { scale: 0.97 }}
       transition={SPRING_PRESS}
-      className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-medium text-muted-foreground outline-none transition-colors hover:border-border-strong hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+      className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full bg-surface-2 px-3.5 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-surface-3 hover:text-foreground pointer-coarse:h-10"
     >
       <RefreshCw className="size-3.5" aria-hidden="true" />
       {t("replay")}

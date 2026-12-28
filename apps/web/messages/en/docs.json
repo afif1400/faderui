@@ -57,7 +57,7 @@
     "copied": "Link copied"
   },
   "copyPage": {
-    "copy": "Copy Page",
+    "copy": "Copy page",
     "tryAgain": "Try again",
     "copyAria": "Copy page as Markdown",
     "copiedAria": "Page copied",
@@ -71,6 +71,7 @@
     "previousNamed": "Previous: {name}",
     "nextNamed": "Next: {name}"
   },
+  "onThisPage": "On this page",
   "rail": {
     "label": "Install and contents",
     "install": "Install",

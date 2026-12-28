@@ -6,7 +6,6 @@
       "ogDescription": "Install animated, agent-operable React components in minutes: prerequisites, UI SDK CSS layer, shadcn CLI, and tactile Web Audio sounds."
     },
     "header": {
-      "eyebrow": "Setup",
       "title": "Getting started",
       "intro": "Fader UI ships as copy-paste TypeScript source built on Vercel Labs' UI SDK, Motion, and Tailwind CSS v4. Add one CSS layer line once, then install only the components, micro-interactions, and sounds you need."
     },
@@ -28,10 +27,8 @@
     },
     "cssLayer": {
       "title": "Add the UI SDK CSS layer",
-      "badge": "Required",
       "body": "Put <code>@import \"@ui-sdk/core/layer.css\";</code> on the very first line of your global stylesheet (<code>globals.css</code>), <strong>above</strong> <code>@import \"tailwindcss\";</code>.",
-      "whyTitle": "Why this line has to come first",
-      "whyBody": "<code>@ui-sdk/core/layer.css</code> declares the <code>ui-sdk</code> cascade layer so UI SDK's base popup and overlay rules stay underneath Tailwind's utilities. If it is missing or placed below Tailwind, popups, dialogs, menus, and overlays will not style or layer reliably. Because the shadcn CLI can only append imports after Tailwind, add this line once by hand.",
+      "why": "<strong>Why this line has to come first.</strong> <code>@ui-sdk/core/layer.css</code> declares the <code>ui-sdk</code> cascade layer so UI SDK's base popup and overlay rules stay underneath Tailwind's utilities. If it is missing or placed below Tailwind, popups, dialogs, menus, and overlays will not style or layer reliably. Because the shadcn CLI can only append imports after Tailwind, add this line once by hand.",
       "themeNote": "Components that use Fader UI's extra color or surface tokens pull in the theme item automatically on install. To configure custom colors up front, see <link>Theme setup</link>."
     },
     "install": {
@@ -77,7 +74,6 @@
       "description": "Set up the tokens that Fader UI components take their colors from: add them through shadcn, or paste the theme CSS into globals.css. You do it once.",
       "ogDescription": "Add Fader UI's theme tokens through shadcn or as plain CSS, once per project."
     },
-    "eyebrow": "Setup",
     "title": "Theme setup",
     "intro": "Components take their colors from shadcn's semantic tokens (<code>bg-primary</code>, <code>text-muted-foreground</code>, border, ring). Once a project has them, any component you add looks right. There are two ways to get them:",
     "option1": {
@@ -100,7 +96,6 @@
       "description": "How coding agents use Fader UI: an agent skill, an MCP server, and static endpoints such as llms.txt, the JSON registry and raw source files."
     },
     "header": {
-      "eyebrow": "Agent guide",
       "title": "For AI agents",
       "intro": "Everything an agent needs is served as static files. Give your agent the Fader UI skill, connect the MCP server below, use the WebMCP tools from a browser tab, or read the endpoints directly. Claude, Codex, Cursor, Amp and other coding agents can then find a component, fetch it with its dependencies and write the files into a project."
     },
@@ -125,7 +120,6 @@
     },
     "endpoints": {
       "title": "Endpoints",
-      "open": "Open",
       "llmsTxt": {
         "label": "llms.txt",
         "desc": "A Markdown index, following llmstxt.org."
@@ -171,33 +165,32 @@
       "ogDescription": "How to choose timing, easing and springs in React UI, and how to make motion that respects reduced motion."
     },
     "header": {
-      "eyebrow": "Motion guide",
       "title": "Motion with a reason behind it",
       "intro": "How to decide whether something should move, pick a token for it, and keep the result quick, consistent and accessible."
     },
     "sections": {
       "decisionFramework": {
-        "eyebrow": "Decision framework",
+        "name": "Decision framework",
         "title": "Ask these before anything moves",
         "description": "Most motion choices are settled before you pick a duration or a spring."
       },
       "motionTokens": {
-        "eyebrow": "Motion tokens",
+        "name": "Motion tokens",
         "title": "A few tokens, used everywhere",
         "description": "Fader UI's motion lives in a few shared tokens. Pick one for what the motion is for, so components feel like a set without all moving the same way."
       },
       "timing": {
-        "eyebrow": "Timing",
+        "name": "Timing",
         "title": "Short enough that nobody waits",
         "description": "How long a motion takes depends on how big the thing is, how far it travels and how often people see it. Treat the ranges below as a place to start."
       },
       "recipes": {
-        "eyebrow": "Recipes",
+        "name": "Recipes",
         "title": "Recipes for common moments",
         "description": "Each recipe names what the motion is for, the token it uses, what it does under reduced motion, and how it tends to go wrong."
       },
       "accessibility": {
-        "eyebrow": "Accessibility",
+        "name": "Accessibility",
         "title": "Design the reduced-motion version too",
         "description": "Turning everything off is not the goal. Keep the feedback that helps people follow along; drop the movement that can make them unwell."
       }
@@ -258,8 +251,7 @@
       }
     },
     "easing": {
-      "title": "The curves side by side",
-      "subtitle": "Each box travels as far, for as long. Only the curve differs.",
+      "subtitle": "Each dot travels as far, for as long. Only the curve differs.",
       "easeOut": "Things appearing or leaving react at once, then come to rest gently.",
       "easeInOut": "Things already on screen speed up and slow down the way real objects do.",
       "springPress": "Quick feedback with some weight, for buttons and anything else you press.",
@@ -271,42 +263,36 @@
       "viewRecipe": "View recipe",
       "press": {
         "title": "Press feedback",
-        "eyebrow": "Feedback",
         "description": "Show the press before the action is done: a small scale, right away.",
         "purpose": "Tells people the interface got their input.",
         "avoid": "Big scale changes, slow bounces back, or a spring on every child element."
       },
       "icon": {
         "title": "Icons that act out their action",
-        "eyebrow": "Meaning",
         "description": "Make the icon act out what it does: a bell swings on its hinge, a download arrow falls into its tray.",
         "purpose": "Shows what the action does with no extra label.",
         "avoid": "Giving every icon the same bounce, or animating hover on touch devices."
       },
       "reveal": {
         "title": "Content reveal",
-        "eyebrow": "Entrance",
         "description": "Bring in one surface that matters with a short rise and a little blur. It should be done before the eye lands on it.",
         "purpose": "New content arrives without a hard visual cut.",
         "avoid": "UI entrances that take half a second, or long staggers across many small children."
       },
       "layout": {
         "title": "Layout continuity",
-        "eyebrow": "Movement",
         "description": "The surface stays on screen while its size changes. Change the shape first; the label comes after.",
         "purpose": "A small control grows and is still clearly the same object.",
         "avoid": "Animating width directly, or showing text before the surface has room for it."
       },
       "swap": {
         "title": "Content swap",
-        "eyebrow": "State change",
         "description": "When a small view changes, the old content should go quicker than the new one comes in. Move things a few pixels at most.",
         "purpose": "Shows that the content changed and everything around it did not.",
         "avoid": "Big, page-sized transitions for tabs, filters or views that change often."
       }
     },
     "accessibility": {
-      "title": "Drop the travel, keep the signal",
       "body": "What stays: opacity, color and state changes that happen at once. What goes: parallax, big transforms, repeated scaling and spring overshoot."
     },
     "demos": {
@@ -407,12 +393,8 @@
     },
     "header": {
       "title": "Playground",
-      "body": "Change a value and watch the box react. Each line of the code is explained in plain words beside it, and you can copy it once the motion looks right."
+      "body": "Change a value and watch the box react. Copy the code when it moves right."
     },
-    "howItWorks": "How it works",
-    "try": "Try",
-    "soon": "Soon",
-    "preview": "Preview",
     "replay": "Replay",
     "controls": {
       "checkpoint": "Checkpoint {index}",

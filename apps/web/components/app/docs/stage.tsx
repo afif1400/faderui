@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 export const STAGE_TOOL =
   "grid h-8 min-w-8 cursor-pointer place-items-center rounded-full text-ink-3 transition-colors hover:bg-surface-3/60 hover:text-foreground pointer-coarse:h-10 pointer-coarse:min-w-10";
 
-function Tool({ label, ...props }: { label: string } & ComponentProps<"button">) {
+export function StageButton({ label, ...props }: { label: string } & ComponentProps<"button">) {
   return (
     <SiteTooltip content={label} side="bottom">
       <button type="button" aria-label={label} className={STAGE_TOOL} {...props} />
@@ -62,12 +62,12 @@ export function Stage({ ref, children, className }: {
     >
       <div className={cn("absolute top-3 right-3 z-10 flex", full && "fixed")}>
         <SpeedQuickToggle className={STAGE_TOOL} />
-        <Tool label={t("replay")} onClick={() => setRound(round + 1)}>
+        <StageButton label={t("replay")} onClick={() => setRound(round + 1)}>
           <RotateCcw aria-hidden="true" className="size-4" />
-        </Tool>
-        <Tool label={full ? t("back") : t("full")} aria-expanded={full} onClick={() => setFull(!full)}>
+        </StageButton>
+        <StageButton label={full ? t("back") : t("full")} aria-expanded={full} onClick={() => setFull(!full)}>
           {full ? <Minimize2 aria-hidden="true" className="size-4" /> : <Maximize2 aria-hidden="true" className="size-4" />}
-        </Tool>
+        </StageButton>
       </div>
       {/* Clipped at the sides only: what reaches out of a component there would make the whole page scroll. */}
       <div ref={ref} className="flex min-h-84 w-full min-w-0 items-center justify-center overflow-x-clip px-5 py-16 md:min-h-100">
