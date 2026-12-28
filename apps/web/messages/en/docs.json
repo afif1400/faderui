@@ -30,9 +30,7 @@
     "loadError": "This file didn't load. Refresh the page and it will be fetched again.",
     "contributedBy": "Contributed by",
     "includesDesignsBy": "Includes designs by",
-    "opensInNewTab": "(opens in a new tab)",
-    "home": "Home",
-    "breadcrumb": "Breadcrumb"
+    "opensInNewTab": "(opens in a new tab)"
   },
   "install": {
     "copyCommand": "Copy the install command",
@@ -67,17 +65,9 @@
     "openIn": "Open in {app}"
   },
   "pager": {
-    "label": "Previous and next components",
-    "previousNamed": "Previous: {name}",
-    "nextNamed": "Next: {name}"
+    "label": "Previous and next components"
   },
   "onThisPage": "On this page",
-  "rail": {
-    "label": "Install and contents",
-    "install": "Install",
-    "installNote": "Copies the source into your project. No package to update.",
-    "onThisPage": "On this page"
-  },
   "changelog": {
     "title": "Changelog",
     "line": "What is new, and what got better.",
@@ -100,14 +90,10 @@
     }
   },
   "article": {
-    "guide": "Guide",
     "components": "Components in this guide",
     "faq": "FAQ",
     "updated": "Updated <time></time>",
-    "browse": "Browse free components",
-    "opensInNewTab": "(opens in a new tab)",
-    "ctaHeading": "Use the ready-made one",
-    "ctaBody": "Every component here installs with one shadcn command, and the source is yours to change."
+    "browse": "Browse free components"
   },
   "stage": {
     "replay": "Replay",

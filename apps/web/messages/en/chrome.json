@@ -34,14 +34,12 @@
   },
   "speed": {
     "title": "Speed",
-    "group": "Demo speed",
     "label": "Speed of the demos on this page",
     "reset": "{value}, reset to 1×",
     "resetHint": "Reset to 1×. Double click the slider to do the same.",
     "chip": "Speed of the demos on this page, {value}",
     "description": "Pick a preset or drag the fader to slow down every moving demo.",
     "presets": "Speed presets",
-    "slowMoLabel": "Slow-mo",
     "slowMoOn": "Return demos to normal speed (1.0×)",
     "slowMoOff": "Slow down demos to 0.2×"
   },
