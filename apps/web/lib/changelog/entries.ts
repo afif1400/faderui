@@ -3,15 +3,33 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 export const changelogEntries: ChangelogEntry[] = [
   {
     date: "2026-12-28",
-    title: "A home page you set up with its own components",
+    title: "Every component sorted by the job it does",
     summary:
-      "The first screen is now a short list of components that change the page you are on, and one request to an AI that uses them, asks before it opens a link, and can be undone.",
+      "The library's pages show their items small and side by side, and most of them work right there. The home page, the docs and every component's page are rebuilt the same way: the name first, the real thing beside it.",
     items: [
+      {
+        type: "improved",
+        text: "Components, Interactions and Sounds are sorted into groups. Try an item in place, copy its install command, or go to any of them from the list beside the page.",
+        href: "/components",
+        label: "Components",
+      },
       {
         type: "improved",
         text: "Rebuilt the first screen of the home page around five components by the name you write in code. What the AI changes turns orange and keeps the old value beside it, and Undo takes back the AI's changes and leaves yours. The steps of the demo are scripted.",
         href: "/",
         label: "Home",
+      },
+      {
+        type: "improved",
+        text: "A component's page now goes from the demo to the install command, the usage, what it does for people and for AI, and its props. Pick npm, pnpm, yarn or bun once, and the commands on every component's page follow.",
+        href: "/components/slider",
+        label: "Slider",
+      },
+      {
+        type: "improved",
+        text: "The docs, the playground and Theme studio have the same layout and the same list beside them. This page folds each release, so you can look through all of them.",
+        href: "/docs/getting-started",
+        label: "Getting started",
       },
       {
         type: "improved",
