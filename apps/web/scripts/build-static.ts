@@ -19,7 +19,7 @@ import {
   themesMarkdown,
 } from "../lib/page-markdown";
 import { buildGuideMarkdown, GUIDE_SLUGS } from "../lib/guide-markdown";
-import { cardBackdrop, OG_ART_NAMES, OG_SIZE, type OgArt } from "../lib/og";
+import { cardBackdrop, OG_ART_NAMES, OG_SIZE, type OgArt, type OgBackdrop } from "../lib/og";
 import { loadCardFonts } from "../lib/og-fonts";
 import { ogCardElement, ogCards } from "../lib/og-cards";
 import { GITHUB_STARS_PATH, getGithubStarCount } from "../lib/github";
@@ -467,13 +467,14 @@ async function buildOgCards() {
       OG_ART_NAMES.map(async (name) => [name, dataUri(await readFile(path.join("public/og/art", `${name}.png`)))]),
     ),
   );
-  const backdrop = dataUri(await render(cardBackdrop(art)));
+  const backdrop = async (name: OgBackdrop) => dataUri(await render(cardBackdrop(name, art)));
+  const backdrops = { home: await backdrop("home"), item: await backdrop("item") };
   const cards = ogCards();
   // A few at a time: each render holds the 1200x630 bitmap in memory.
   for (let index = 0; index < cards.length; index += 8) {
     await Promise.all(
       cards.slice(index, index + 8).map(async (card) => {
-        await write(card.path, await render(ogCardElement(card, backdrop)));
+        await write(card.path, await render(ogCardElement(card, backdrops)));
       }),
     );
   }

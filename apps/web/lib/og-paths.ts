@@ -12,7 +12,7 @@ export type OgCardKind =
  * X and other sites keep a card image by its URL. Raise this when the card
  * design changes, or they go on showing the old one.
  */
-const OG_CARD_VERSION = 2;
+const OG_CARD_VERSION = 3;
 
 /** Where the build writes a card. */
 export function ogCardFile(kind?: OgCardKind, slug?: string) {

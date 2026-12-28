@@ -33,6 +33,10 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         type: "improved",
+        text: "A link you share shows the new home page. For a component it shows the name and the install command, in larger type than before.",
+      },
+      {
+        type: "improved",
         text: "Agent Cursor now holds a slider by its handle and moves with it. It also stays with a control that moves or scrolls while the cursor is still on its way.",
         href: "/components/agent-cursor",
         label: "Agent Cursor",
