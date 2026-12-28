@@ -1,13 +1,18 @@
 "use client";
 
+import { ChevronDown } from "lucide-react";
 import { useTheme } from "next-themes";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useId, useMemo, useState } from "react";
 import { useTranslations } from "use-intl";
 import { SiteTooltip } from "@/components/app/chrome/site-tooltip";
+import { CODE_SURFACE } from "@/components/app/docs/code-block";
+import { SheetRow } from "@/components/app/docs/sheet-row";
+import { Sheet } from "@/components/app/library/gallery";
+import { PageTitle } from "@/components/app/page-title";
 import { CopyButton } from "@/components/micro/copy-button";
-import { Tabs, TabsList, TabsTab } from "@/components/ui/tabs";
+import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
+import { findComponent } from "@/lib/registry";
 import { cn } from "@/lib/utils";
-import { ThemeBoard } from "./theme-board";
 import {
   COLOR_SWATCH,
   DEFAULT_THEME,
@@ -15,6 +20,7 @@ import {
   previewCss,
   THEME_BASES,
   THEME_COLORS,
+  type ThemeBase,
   type ThemeChoice,
   themeCss,
   themeQuery,
@@ -22,16 +28,27 @@ import {
 
 const STYLE_ID = "faderui-theme-preview";
 
+/** The components that show a color and a gray the best. */
+const SHOWN = [
+  "button", "calendar", "slider", "checkbox", "tabs", "alert",
+  "badge", "stat-card", "chat-message", "segmented-control", "progress", "rating",
+].flatMap((slug) => findComponent("components", slug) ?? []);
+
+/** Every control here is 36 px high, and its name stands level with it. */
+const ROW = "py-3.5 md:[&>h2]:leading-9";
+
 /**
  * Pick a color and a base gray; the whole page wears the theme while you
  * choose, so menus, toasts and the header show it too. The choice lives in
- * the URL to share, and the CSS below is ready for globals.css.
+ * the URL to share, and the CSS is ready for globals.css.
  */
 export function ThemeStudio() {
   const t = useTranslations("Pages.themes");
   const [choice, setChoice] = useState<ThemeChoice>(DEFAULT_THEME);
   const { resolvedTheme, setTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
+  const [showCss, setShowCss] = useState(false);
+  const cssId = useId();
 
   // Read a shared link once. The prerendered page can't know it, so the
   // default renders first and the link's theme follows on mount.
@@ -71,118 +88,103 @@ export function ThemeStudio() {
   const shareUrl = mounted
     ? `${window.location.origin}${window.location.pathname}${themeQuery(choice)}`
     : "";
+  const untouched = choice.color === DEFAULT_THEME.color && choice.base === DEFAULT_THEME.base;
 
   return (
-    <div className="site-wrap pt-8 pb-20 sm:pt-14 sm:pb-28">
-      <header>
-        <h1 className="text-balance font-sans text-[clamp(2.25rem,4.5vw,3.35rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-foreground">
-          {t("title")}
-        </h1>
-        <p className="mt-3 max-w-[44em] text-pretty text-[15.5px] leading-relaxed text-muted-foreground sm:text-base">
-          {t("intro")}
-        </p>
-      </header>
+    <>
+      <PageTitle title={t("title")} line={t("intro")} />
 
-      <div className="mt-10 grid gap-5 lg:grid-cols-[20rem_minmax(0,1fr)] lg:items-start">
-        <aside className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-20">
-          <section className="flex flex-col gap-5 rounded-2xl border border-border bg-card p-5">
-            <div className="flex flex-col gap-2.5">
-              <h2 className="text-sm font-medium text-foreground">{t("color")}</h2>
-              <div className="grid grid-cols-9 gap-1">
-                {THEME_COLORS.map((color) => {
-                  const selected = choice.color === color;
-                  return (
-                    <SiteTooltip key={color} content={t(`colors.${color}`)} side="bottom">
-                      <button
-                        type="button"
-                        aria-pressed={selected}
-                        aria-label={t(`colors.${color}`)}
-                        onClick={() => setChoice((current) => ({ ...current, color }))}
-                        className={cn(
-                          "inline-flex size-7 items-center justify-center rounded-full outline-none transition-shadow duration-150",
-                          "focus-visible:ring-2 focus-visible:ring-ring",
-                          selected ? "ring-2 ring-foreground ring-offset-2 ring-offset-card" : "hover:ring-2 hover:ring-border-strong",
-                        )}
-                      >
-                        <span
-                          aria-hidden="true"
-                          className="size-5 rounded-full border border-border"
-                          style={{ background: COLOR_SWATCH[color] }}
-                        />
-                      </button>
-                    </SiteTooltip>
-                  );
-                })}
-              </div>
-            </div>
+      <div className="mt-10">
+        <SheetRow label={t("color")} className={ROW}>
+          <div className="-mx-1.5 grid max-w-96 grid-cols-9">
+            {THEME_COLORS.map((color) => {
+              const selected = choice.color === color;
+              return (
+                <SiteTooltip key={color} content={t(`colors.${color}`)} side="bottom">
+                  <button
+                    type="button"
+                    aria-pressed={selected}
+                    aria-label={t(`colors.${color}`)}
+                    onClick={() => setChoice((current) => ({ ...current, color }))}
+                    className="grid aspect-square w-full max-w-9 cursor-pointer place-items-center rounded-full"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        "size-5.5 rounded-full ring-offset-3 ring-offset-background transition-shadow duration-150",
+                        selected ? "ring-2 ring-foreground" : "hover:ring-2 hover:ring-border-strong",
+                      )}
+                      style={{ background: COLOR_SWATCH[color] }}
+                    />
+                  </button>
+                </SiteTooltip>
+              );
+            })}
+          </div>
+        </SheetRow>
 
-            <div className="flex flex-col gap-2.5">
-              <h2 className="text-sm font-medium text-foreground">{t("base")}</h2>
-              <Tabs
-                value={choice.base}
-                onValueChange={(base) => {
-                  if (base) setChoice((current) => ({ ...current, base: base as ThemeChoice["base"] }));
-                }}
-              >
-                <TabsList aria-label={t("base")}>
-                  {THEME_BASES.map((base) => (
-                    <TabsTab key={base} value={base}>
-                      {t(`bases.${base}`)}
-                    </TabsTab>
-                  ))}
-                </TabsList>
-              </Tabs>
-            </div>
+        <SheetRow label={t("base")} className={ROW}>
+          <SegmentedControl<ThemeBase>
+            aria-label={t("base")}
+            value={choice.base}
+            onValueChange={(base) => base && setChoice((current) => ({ ...current, base }))}
+          >
+            {THEME_BASES.map((base) => (
+              <SegmentedControlItem key={base} value={base}>
+                {t(`bases.${base}`)}
+              </SegmentedControlItem>
+            ))}
+          </SegmentedControl>
+        </SheetRow>
 
-            <div className="flex flex-col gap-2.5">
-              <h2 className="text-sm font-medium text-foreground">{t("mode")}</h2>
-              <Tabs value={mode} onValueChange={(next) => next && setTheme(next)}>
-                <TabsList aria-label={t("mode")}>
-                  <TabsTab value="light">{t("modes.light")}</TabsTab>
-                  <TabsTab value="dark">{t("modes.dark")}</TabsTab>
-                </TabsList>
-              </Tabs>
-            </div>
+        <SheetRow label={t("mode")} className={ROW}>
+          <SegmentedControl aria-label={t("mode")} value={mode} onValueChange={(next) => next && setTheme(next)}>
+            <SegmentedControlItem value="light">{t("modes.light")}</SegmentedControlItem>
+            <SegmentedControlItem value="dark">{t("modes.dark")}</SegmentedControlItem>
+          </SegmentedControl>
+        </SheetRow>
 
-            <div className="flex flex-wrap gap-2 border-t border-border pt-4">
-              <CopyButton
-                size="sm"
-                value={shareUrl}
-                labels={{ copy: t("copyLink"), copied: t("linkCopied") }}
-              >
-                {t("copyLink")}
-              </CopyButton>
-              <button
-                type="button"
-                onClick={() => setChoice(DEFAULT_THEME)}
-                disabled={choice.color === DEFAULT_THEME.color && choice.base === DEFAULT_THEME.base}
-                className="inline-flex h-8 items-center rounded-full border border-border px-3.5 text-xs font-medium text-muted-foreground transition-colors hover:border-border-strong hover:bg-surface-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:pointer-events-none disabled:border-transparent disabled:text-ink-3"
-              >
-                {t("reset")}
-              </button>
-            </div>
-          </section>
-
-          <section className="min-w-0 overflow-hidden rounded-2xl border border-border bg-card">
-            <div className="flex items-center justify-between gap-2 px-4 pt-3.5 pb-2">
-              <h2 className="text-sm font-medium text-foreground">{t("css")}</h2>
-              <CopyButton
-                size="sm"
-                value={css}
-                labels={{ copy: t("copyCss"), copied: t("cssCopied") }}
-              >
-                {t("copyCss")}
-              </CopyButton>
-            </div>
-            <pre className="mx-3 mb-2 max-h-72 overflow-x-auto overflow-y-auto rounded-xl border border-border bg-background p-3 font-mono text-[11px] leading-5 text-muted-foreground">
+        <SheetRow label={t("css")} className={ROW}>
+          <div className="flex flex-wrap items-center gap-x-1.5 gap-y-2">
+            <CopyButton variant="primary" value={css} labels={{ copy: t("copyCss"), copied: t("cssCopied") }}>
+              {t("copyCss")}
+            </CopyButton>
+            <CopyButton variant="ghost" value={shareUrl} labels={{ copy: t("copyLink"), copied: t("linkCopied") }}>
+              {t("copyLink")}
+            </CopyButton>
+            {/* It keeps the keyboard's place when there is nothing left to undo. */}
+            <button
+              type="button"
+              aria-disabled={untouched}
+              onClick={() => setChoice(DEFAULT_THEME)}
+              className="inline-flex h-9 cursor-pointer items-center rounded-full px-4 text-sm font-medium text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground aria-disabled:pointer-events-none aria-disabled:opacity-45"
+            >
+              {t("reset")}
+            </button>
+          </div>
+          <p className="mt-2.5 flex flex-wrap items-center gap-x-4 text-[14px] text-muted-foreground">
+            {t("cssHint")}
+            <button
+              type="button"
+              aria-expanded={showCss}
+              aria-controls={showCss ? cssId : undefined}
+              onClick={() => setShowCss(!showCss)}
+              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-sm font-medium text-ink-3 transition-colors hover:text-foreground aria-expanded:text-foreground pointer-coarse:h-10"
+            >
+              {t("showCss")}
+              <ChevronDown aria-hidden="true" className={cn("size-4 transition-transform duration-200", showCss && "rotate-180")} />
+            </button>
+          </p>
+          {showCss ? (
+            <pre id={cssId} className={cn(CODE_SURFACE, "mt-3 max-h-96 overflow-auto p-5 leading-[1.7]")}>
               {css}
             </pre>
-            <p className="px-4 pb-3.5 text-xs text-ink-3">{t("cssHint")}</p>
-          </section>
-        </aside>
-
-        <ThemeBoard />
+          ) : null}
+        </SheetRow>
       </div>
-    </div>
+
+      {/* Real components, unchanged, so this shows exactly what a theme does to them. */}
+      <Sheet category="components" items={SHOWN} className="xl:grid-cols-3" />
+    </>
   );
 }

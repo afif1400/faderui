@@ -84,7 +84,7 @@
     },
     "audio": {
       "question": "Do the sounds ship audio files or hurt reduced motion?",
-      "answer": "No audio files at all—every preset is synthesized on demand with the Web Audio API and stays opt-in via the <code>sound</code> prop. All transform motion automatically honors <code>prefers-reduced-motion</code>, and you can customize tokens in <link>Themes</link>."
+      "answer": "No audio files at all—every preset is synthesized on demand with the Web Audio API and stays opt-in via the <code>sound</code> prop. All transform motion automatically honors <code>prefers-reduced-motion</code>, and you can customize tokens in <link>Theme studio</link>."
     }
   }
 }

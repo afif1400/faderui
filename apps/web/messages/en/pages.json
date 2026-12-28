@@ -87,7 +87,7 @@
     },
     "customize": {
       "title": "Use your own colors",
-      "body": "On <link>Themes</link>, choose a primary color and a base gray, check how every component looks with them in light and dark mode, then copy the tokens and paste them under this theme."
+      "body": "In <link>Theme studio</link>, choose a primary color and a base gray, see how the components look with them in light and dark mode, then copy the tokens and paste them under this theme."
     }
   },
   "aiAgents": {
@@ -316,8 +316,8 @@
       "title": "Color themes for Fader UI",
       "description": "Try a primary color and a gray on every Fader UI component, in light and dark mode, then copy the CSS tokens into globals.css."
     },
-    "title": "Themes",
-    "intro": "Choose a color and a gray, and this whole page changes to match. Copy the CSS when you like it.",
+    "title": "Theme studio",
+    "intro": "Pick a color and this whole page wears it. Copy the CSS when you like it.",
     "color": "Color",
     "base": "Base gray",
     "mode": "Mode",
@@ -348,43 +348,8 @@
     "copyCss": "Copy CSS",
     "cssCopied": "Copied",
     "cssHint": "Goes in globals.css, after the Fader UI theme. Covers light and dark mode.",
-    "exportTitle": "Fader UI theme: {color} on {base}",
-    "board": {
-      "buttons": "Buttons",
-      "continue": "Continue",
-      "download": "Download",
-      "outline": "Outline",
-      "ghost": "Ghost",
-      "settings": "Settings",
-      "notifications": "Notifications",
-      "sync": "Back up to the cloud",
-      "volume": "Volume",
-      "tabs": "Tabs",
-      "overview": "Overview",
-      "activity": "Activity",
-      "billing": "Billing",
-      "overviewBody": "The main numbers in one place.",
-      "activityBody": "Recent edits by your team.",
-      "billingBody": "Your plan and past payments.",
-      "reactions": "Reactions",
-      "menus": "Menus",
-      "planFree": "Free",
-      "planPro": "Pro",
-      "planTeam": "Team",
-      "sort": "Sort",
-      "sortRecent": "Most recent",
-      "sortPopular": "Most popular",
-      "export": "Export",
-      "checkout": "Checkout",
-      "poll": "Poll",
-      "pollSprings": "Springs",
-      "pollCurves": "Easing curves",
-      "pollBoth": "A bit of each",
-      "toast": "Toast",
-      "showToast": "Trigger a toast",
-      "toastTitle": "Theme saved",
-      "toastBody": "Copy the CSS whenever you're ready."
-    }
+    "showCss": "Show the CSS",
+    "exportTitle": "Fader UI theme: {color} on {base}"
   },
   "playground": {
     "meta": {
