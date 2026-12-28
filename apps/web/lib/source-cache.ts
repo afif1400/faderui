@@ -1,4 +1,5 @@
 import type { HighlightedCode } from "@/lib/highlight";
+import type { PackageManager } from "@/lib/install-command";
 
 /** A source file as a docs page carries it: no code, just what finds it. */
 export type SourceRef = {
@@ -15,8 +16,8 @@ export type SourceBundle = {
   files: SourceRef[];
   /** Hash of the file shown first: the component itself. */
   selected: string;
-  /** The `npm i` line for its packages, or null when it needs none. */
-  dependencies: HighlightedCode | null;
+  /** The line that adds its packages, for each package manager, or null when it needs none. */
+  dependencies: Record<PackageManager, HighlightedCode> | null;
   /** The stylesheet line a component built on UI SDK needs, or null. */
   layerImport: HighlightedCode | null;
 };

@@ -1,75 +1,18 @@
 {
   "newBadge": "New",
   "category": {
-    "new": "New",
     "ogImageAlt": "{name} by Fader UI",
     "components": {
       "title": "Animated React components for people and agents",
-      "heading": "Components",
-      "description": "Accessible, agent-operable React components built on UI SDK and Tailwind CSS. Preview any component live and copy its TypeScript source.",
-      "allLabel": "All animated components",
-      "count": "{count, plural, one {# component} other {# components}}",
-      "filterLabel": "Filter components by family",
-      "searchPlaceholder": "Filter components…",
-      "clearFilter": "Clear filter",
-      "empty": "No components match that filter.",
-      "filters": {
-        "all": "All",
-        "ai": "AI & Agents",
-        "overlays": "Overlays & Menus",
-        "forms": "Forms & Inputs",
-        "layout": "Layout & Data"
-      }
+      "description": "Accessible, agent-operable React components built on UI SDK and Tailwind CSS. Preview any component live and copy its TypeScript source."
     },
     "micro-interactions": {
       "title": "React Micro-interactions",
-      "heading": "Micro-interactions",
-      "subheading": "Small React controls with a bit of motion. Press one, then take its source.",
-      "description": "Focused interactive moments for common interface actions that answer a press with motion. Each one is a file you copy into your app.",
-      "allLabel": "All micro-interactions",
-      "count": "{count, plural, one {# micro-interaction} other {# micro-interactions}}",
-      "filterLabel": "Filter by interaction",
-      "filters": {
-        "all": "All",
-        "tap": "Tap",
-        "select": "Select",
-        "feedback": "Feedback"
-      },
-      "open": "Open {name}",
-      "play": "Play {name}",
-      "pause": "Pause {name}"
+      "description": "Focused interactive moments for common interface actions that answer a press with motion. Each one is a file you copy into your app."
     },
     "sounds": {
       "title": "UI Sound Effects for React",
-      "heading": "Sounds",
-      "subheading": "Short interface sounds, made in the browser as they play. Press a pad to hear one.",
-      "description": "Tactile UI sound presets synthesized live in the browser with the Web Audio API—zero .mp3 or .wav files to host. Audition any pad below, then copy the install command or pass sound to any Fader UI component.",
-      "allLabel": "All sounds",
-      "count": "{count, plural, one {# sound} other {# sounds}}",
-      "muted": "Sounds are muted — click to enable",
-      "keysHint": "Press Play on any sound to audition it live.",
-      "playLabel": "Play",
-      "play": "Play {name}",
-      "open": "Open {name} docs",
-      "code": "Source",
-      "copyCli": "Copy CLI",
-      "copyCliFor": "Copy install command for {name}",
-      "filterLabel": "Filter sounds by category",
-      "filters": {
-        "all": "All",
-        "clicks": "Clicks & Keys",
-        "toggles": "Toggles & Detents",
-        "feedback": "Feedback & Alerts",
-        "motion": "Motion & Drag"
-      },
-      "how": {
-        "zeroTitle": "Zero audio files",
-        "zeroBody": "Synthesized mathematically in TypeScript via Web Audio. Nothing to host or preload.",
-        "auditionTitle": "Audition live",
-        "auditionBody": "Press any pad below to test feel, pitch, and decay directly in your browser.",
-        "useTitle": "One hook or prop",
-        "useBody": "Call useSound(clickSound) in any handler, or pass sound to Fader UI controls."
-      }
+      "description": "Tactile UI sound presets synthesized live in the browser with the Web Audio API—zero .mp3 or .wav files to host. Audition any pad below, then copy the install command or pass sound to any Fader UI component."
     }
   },
   "component": {
@@ -77,39 +20,29 @@
     "metaDescription": "{description} An open-source motion component for React and Next.js, free to use. Install it with the shadcn CLI or copy the source in.",
     "ogImageAlt": "{name} component preview",
     "preview": "Preview",
-    "usage": "Usage",
-    "code": "Code",
-    "files": "Files",
-    "copyAll": "Copy all",
-    "loadError": "This file didn't load. Refresh the page and it will be fetched again.",
-    "lines": "{count, plural, one {# line} other {# lines}}",
-    "moreVariants": "More in {name}",
-    "variantSeoTitle": "{name} for React",
     "install": "Install",
-    "installDescription": "One shadcn command, or copy the files yourself.",
-    "composition": "Composition",
+    "code": "Code",
     "howItWorks": "How it works",
-    "note": "Note:",
-    "relatedComponents": "Related components",
+    "forPeople": "For people",
+    "forAi": "For AI",
+    "related": "Related",
     "updated": "Updated <time>{date}</time>",
+    "loadError": "This file didn't load. Refresh the page and it will be fetched again.",
     "contributedBy": "Contributed by",
     "includesDesignsBy": "Includes designs by",
-    "opensInNewTab": "(opens in a new tab)",
-    "home": "Home",
-    "breadcrumb": "Breadcrumb",
-    "variants": "Variants",
-    "accessibility": "Keyboard and accessibility",
-    "props": "Props"
+    "opensInNewTab": "(opens in a new tab)"
   },
   "install": {
-    "cli": "CLI",
-    "manual": "Manual",
-    "themeNotice": "The component reads Fader UI's theme tokens. Set them up one time with <code>{command}</code>, or paste the theme CSS. <link>Theme setup</link>",
-    "dependencies": "Install dependencies",
+    "copyCommand": "Copy the install command",
+    "manager": "Package manager",
+    "byHand": "Or copy the files by hand",
+    "themeNotice": "The colors come from Fader UI's theme. Add it one time with <code>{command}</code>, or <link>paste the theme CSS</link>.",
+    "dependencies": "Install its packages",
     "layer": "Add the UI SDK layer",
-    "layerHint": "This component is built on UI SDK. Put this line first in your global stylesheet, above Tailwind, so your own styles win over UI SDK's.",
+    "layerHint": "Put this line first in your global stylesheet, above Tailwind, so your own styles win over UI SDK's.",
     "addFiles": "{count, plural, one {Add # file} other {Add # files}}",
-    "filesHint": "Each file keeps the path shown in this list. To read one before you copy it, open it in the Code tab above.",
+    "filesHint": "Each one goes at the path it has here.",
+    "copyFile": "Copy {path}",
     "copyAll": "Copy all"
   },
   "copyButton": {
@@ -121,9 +54,8 @@
     "copyAria": "Copy link to {section}",
     "copied": "Link copied"
   },
-  "expandCode": "Expand Code",
   "copyPage": {
-    "copy": "Copy Page",
+    "copy": "Copy page",
     "tryAgain": "Try again",
     "copyAria": "Copy page as Markdown",
     "copiedAria": "Page copied",
@@ -132,49 +64,22 @@
     "viewMarkdown": "View as Markdown",
     "openIn": "Open in {app}"
   },
-  "keepInMind": {
-    "title": "Keep in mind",
-    "body": "A number of components here began as someone else's idea on the web, rebuilt to learn how they work and sometimes taken further. The credit belongs to the people who made them first. If something looks familiar and its credit is missing, <link>open an issue</link> and it will be fixed right away."
-  },
   "pager": {
-    "label": "Previous and next components",
-    "previous": "Previous",
-    "next": "Next",
-    "previousNamed": "Previous: {name}",
-    "nextNamed": "Next: {name}"
+    "label": "Previous and next components"
   },
-  "previewExpand": {
-    "expand": "Expand preview",
-    "replay": "Replay preview",
-    "exit": "Exit expanded preview",
-    "exitTitle": "Exit (Esc)",
-    "replayLabel": "Replay",
-    "expandLabel": "Expand"
-  },
-  "propsTable": {
-    "prop": "Prop",
-    "type": "Type",
-    "default": "Default",
-    "description": "What it does"
-  },
-  "rail": {
-    "label": "Install and contents",
-    "install": "Install",
-    "installNote": "Copies the source into your project. No package to update.",
-    "onThisPage": "On this page"
-  },
+  "onThisPage": "On this page",
   "changelog": {
     "title": "Changelog",
-    "heading": "What's new in Fader UI",
+    "line": "What is new, and what got better.",
     "description": "Each Fader UI release: the components it added, and what it changed or fixed.",
     "rss": "RSS feed",
     "new": "New",
     "improved": "Improved",
     "fixed": "Fixed",
-    "view": "View {name}",
     "learnMore": "Learn more",
     "all": "All",
-    "filterLabel": "Filter changes by type"
+    "filterLabel": "Filter changes by type",
+    "changes": "{count, plural, one {# change} other {# changes}}"
   },
   "seoIndex": {
     "guides": {
@@ -185,13 +90,33 @@
     }
   },
   "article": {
-    "guide": "Guide",
     "components": "Components in this guide",
     "faq": "FAQ",
     "updated": "Updated <time></time>",
-    "browse": "Browse free components",
-    "opensInNewTab": "(opens in a new tab)",
-    "ctaHeading": "Use the ready-made one",
-    "ctaBody": "Every component here installs with one shadcn command, and the source is yours to change."
+    "browse": "Browse free components"
+  },
+  "stage": {
+    "replay": "Replay",
+    "full": "Full window",
+    "back": "Back to the page"
+  },
+  "code": {
+    "example": "Example",
+    "all": "All {count} lines",
+    "less": "Show less"
+  },
+  "forAi": {
+    "line": "An AI reads each name and value from the page above, and calls the action.",
+    "nothing": "Nothing here to press or set, so there is nothing for an AI to do.",
+    "how": "How it works",
+    "more": "and {count} more"
+  },
+  "props": {
+    "label": "Props",
+    "parts": "Parts",
+    "calls": "Calls",
+    "required": "required",
+    "also": "And the usual {props}.",
+    "count": "{count, plural, one {# prop} other {# props}}"
   }
 }

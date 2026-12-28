@@ -1,185 +1,343 @@
-import { ArrowRight } from "lucide-react";
+"use client";
+
+import { elementOf } from "@ui-sdk/react/observe";
+import { ArrowRight, Star } from "lucide-react";
+import { type ReactNode, useEffect, useRef } from "react";
 import { useTranslations } from "use-intl";
-import { Link } from "@/lib/navigation";
-import { findCategory, INSTALLABLE_COUNT } from "@/lib/registry";
-import { HeroStage } from "./hero-stage";
-import { InstallLine } from "./install-line";
+import { SiteTooltip } from "@/components/app/chrome/site-tooltip";
+import { RollingCounter } from "@/components/micro/rolling-counter";
+import { AgentConfirm } from "@/components/ui/agent-confirm";
+import { AgentCursor } from "@/components/ui/agent-cursor";
+import { AgentStatusBar } from "@/components/ui/agent-status-bar";
+import { Button } from "@/components/ui/button";
+import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@/components/ui/segmented-control";
+import { Select, SelectContent, SelectTrigger } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { EASE_OUT_CSS } from "@/lib/ease";
+import { findCategory } from "@/lib/registry";
+import { cn } from "@/lib/utils";
+import { GLIDE_S, OldValue, PartName, REVEAL, SNAP_S, WeightFader } from "./hero-parts";
 import { LandingButton } from "./landing-button";
-import { WRAP } from "./section-heading";
+import { type HeroAgent, type HeroFont, type HeroTheme, heroAllow, heroConfirm, useHeroAgent } from "./use-hero-agent";
 
-const COMPONENT_COUNT = findCategory("components")?.components.length ?? 66;
-const MICRO_COUNT = findCategory("micro-interactions")?.components.length ?? 20;
-const SOUND_COUNT = findCategory("sounds")?.components.length ?? 28;
+const COMPONENT_COUNT = findCategory("components")?.components.length ?? 0;
+const REPOSITORY = "https://github.com/afif1400/faderui";
 
-function WorksWithStrip({ label }: { label: string }) {
+const FONTS = ["geist", "mono", "serif"] as const;
+const FONT_CLASSES: Record<HeroFont, string> = {
+  geist: "font-sans",
+  // Geist Mono sets wider, so the same line needs less air.
+  mono: "font-mono text-[0.88em] tracking-[-0.08em]",
+  serif: "font-serif tracking-[-0.03em]",
+};
+
+/** Name, label and control: the columns every row and the bar share. */
+const COLUMNS = "md:grid-cols-[16.75rem_minmax(0,1fr)_auto] lg:grid-cols-[16.75rem_9.375rem_minmax(0,1fr)_auto]";
+/** Text in a row. */
+const ROW_TEXT = "text-[17px] font-medium tracking-[-0.012em] md:text-[19px]";
+/** A value the AI set. Values a person set stay in ink. */
+const BY_AI = "text-(color:--ai-ink) [--fader-accent-foreground:var(--on-ai)] [--fader-accent:var(--ai)]";
+
+function Row({ name, slug, label, className, children }: {
+  name: string;
+  slug: string;
+  label: string;
+  className?: string;
+  children: ReactNode;
+}) {
   return (
-    <div className="mt-8 flex flex-wrap items-center justify-center gap-x-5 gap-y-3 text-[13px] text-muted-foreground sm:mt-10">
-      <span className="text-ink-3">{label}</span>
-      <span aria-hidden="true" className="hidden h-3.5 w-px bg-border-strong sm:block" />
-      <ul className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2.5 font-medium tracking-[-0.01em] text-foreground/80">
-        <li className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <svg
-            aria-hidden="true"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className="opacity-85"
+    <li
+      className={cn(
+        "group/row grid min-h-15 grid-cols-[minmax(0,1fr)_auto] items-center border-t border-border md:min-h-[clamp(3.375rem,8.4vh,4.75rem)]",
+        ROW_TEXT,
+        COLUMNS,
+        className,
+      )}
+    >
+      {/* What it is for stands over its name, until there is room for a column of its own. */}
+      <span className="min-w-0 max-lg:py-2">
+        <span className="block leading-6 lg:hidden">{label}</span>
+        <PartName name={name} slug={slug} />
+      </span>
+      <span className="hidden lg:block">{label}</span>
+      {children}
+    </li>
+  );
+}
+
+/** Where a control sits in its row: at the end. */
+const VALUE = "col-start-2 flex items-center justify-end gap-3.5 md:col-start-3 lg:col-start-4";
+
+/** Ask, stop, answer, undo: one bar, made of the library's own two parts for it. */
+function HeroBar({ hero }: { hero: HeroAgent }) {
+  const t = useTranslations("Landing.hero.bar");
+  const rows = useTranslations("Landing.hero.rows");
+  const { asking, before, mine, phase, step, sound, theme } = hero;
+  const bar = useRef<HTMLDivElement>(null);
+  const holdsFocus = useRef(false);
+
+  // The question takes the bar's place and gives it back. A keyboard user goes along.
+  useEffect(() => {
+    if (!holdsFocus.current) return;
+    const part = asking ? "agent-confirm-banner" : "agent-status-bar";
+    bar.current?.querySelector<HTMLElement>(`[data-slot="${part}"]`)?.focus({ preventScroll: true });
+  }, [asking]);
+
+  const changes = Object.keys(before).length;
+  const working = phase === "working";
+  const done = phase === "ready" && changes > 0;
+
+  let activity: string | undefined;
+  if (working) {
+    activity = t("looking");
+    if (step?.action === "press") activity = t("asking", { label: step.label ?? "" });
+    else if (step) {
+      const value = String(step.args[0]);
+      activity = t("setting", {
+        label: (step.label ?? "").toLowerCase(),
+        value: value === "light" || value === "dark" ? rows(value) : value,
+      });
+    }
+  }
+
+  let rest = theme === "dark" ? t("lighter") : t("calmer");
+  if (done) rest = t("changed", { count: changes });
+  if (phase === "undone") {
+    rest = t("undone");
+    if (mine.length) rest = t("undoneKept");
+    if (mine.length === 1 && mine[0] === "sound") rest = sound ? t("undoneSoundOn") : t("undoneSoundOff");
+  }
+
+  let action: ReactNode = null;
+  if (done) {
+    action = (
+      <Button size="lg" className="px-6 text-base" onClick={(_event, { source }) => void hero.undo(source)}>
+        {t("undo")}
+      </Button>
+    );
+  } else if (phase === "ready") {
+    action = (
+      <SiteTooltip content={t("scripted")}>
+        <Button
+          size="lg"
+          className="bg-(--ai) px-6 text-base text-(color:--on-ai) hover:bg-(--ai)/88"
+          onClick={() => void hero.run()}
+        >
+          {t("ask")}
+        </Button>
+      </SiteTooltip>
+    );
+  }
+
+  return (
+    <div className={cn("grid items-center", "md:grid-cols-[16.75rem_minmax(0,1fr)]", ROW_TEXT)}>
+      <PartName
+        name={asking ? "AgentConfirm" : "AgentStatusBar"}
+        slug={asking ? "agent-confirm" : "agent-status-bar"}
+        className="max-md:hidden"
+      />
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: it only notes whether focus is on the bar; each part handles its own press. */}
+      <div
+        ref={bar}
+        // Which question fits depends on the theme, and the server can't know it.
+        data-ready={theme ? "" : undefined}
+        onFocus={() => {
+          holdsFocus.current = true;
+        }}
+        onBlur={() => {
+          holdsFocus.current = false;
+        }}
+        className="fader-ask min-w-0 rounded-[2rem] bg-surface-2"
+      >
+        {asking ? null : (
+          <AgentStatusBar
+            key={theme ? "live" : "server"}
+            status={working ? "working" : done ? "done" : "idle"}
+            activity={activity}
+            onStop={hero.stop}
+            labels={{ idle: rest, done: rest }}
+            className="h-16 max-w-none gap-3.5 border-0 bg-transparent ps-5 pe-2.5 text-[length:inherit] shadow-none md:gap-4 md:ps-6.5"
           >
-            <path d="M12 2a10 10 0 1 0 6.4 17.68L9.65 8.15v7.6H8.2V6.5h1.68l9.12 12A9.97 9.97 0 0 0 22 12a10 10 0 0 0-10-10Zm2.6 10.65 1.45 1.9V6.5h-1.45v6.15Z" />
-          </svg>
-          <span>Next.js</span>
-        </li>
-        <li className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <svg
-            aria-hidden="true"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            className="opacity-85"
-          >
-            <circle cx="12" cy="12" r="2" fill="currentColor" />
-            <ellipse cx="12" cy="12" rx="9.5" ry="4" />
-            <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(60 12 12)" />
-            <ellipse cx="12" cy="12" rx="9.5" ry="4" transform="rotate(120 12 12)" />
-          </svg>
-          <span>React 19</span>
-        </li>
-        <li className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <svg
-            aria-hidden="true"
-            width="15"
-            height="15"
-            viewBox="0 0 24 24"
-            fill="currentColor"
-            className="opacity-85"
-          >
-            <path d="M12 6c-2.67 0-4.33 1.33-5 4 1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35C13.39 10.84 14.53 12 17 12c2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C15.61 7.16 14.47 6 12 6Zm-5 6c-2.67 0-4.33 1.33-5 4 1-1.33 2.17-1.83 3.5-1.5.76.19 1.31.74 1.91 1.35C8.39 16.84 9.53 18 12 18c2.67 0 4.33-1.33 5-4-1 1.33-2.17 1.83-3.5 1.5-.76-.19-1.31-.74-1.91-1.35C10.61 13.16 9.47 12 7 12Z" />
-          </svg>
-          <span>Tailwind v4</span>
-        </li>
-        <li className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <svg
-            aria-hidden="true"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.9"
-            className="opacity-85"
-          >
-            <line x1="19" y1="5" x2="5" y2="19" />
-            <line x1="18" y1="12" x2="12" y2="18" />
-          </svg>
-          <span>shadcn/ui</span>
-        </li>
-        <li className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <svg
-            aria-hidden="true"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            className="opacity-85"
-          >
-            <rect x="4" y="4" width="16" height="16" rx="3" />
-            <path d="M9 9h6v6H9z" />
-          </svg>
-          <span>UI SDK</span>
-        </li>
-        <li className="inline-flex items-center gap-1.5 whitespace-nowrap">
-          <svg
-            aria-hidden="true"
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            className="opacity-85"
-          >
-            <path d="M12 3v18" />
-            <path d="M5 8l7-5 7 5" />
-            <path d="M5 16l7 5 7-5" />
-          </svg>
-          <span>MCP</span>
-        </li>
-      </ul>
+            {action}
+          </AgentStatusBar>
+        )}
+        <AgentConfirm
+          controller={heroConfirm}
+          placement="inline"
+          labels={{ allow: t("allow"), deny: t("deny") }}
+        />
+      </div>
     </div>
   );
 }
 
 /**
- * Centered editorial hero framed in overhead studio lighting, leading directly
- * into a dominant, sculpted live Fader UI studio console above the fold.
+ * The first screen: the library as a list of components that set up this very
+ * page, and one request to an AI that uses them. What it changes turns orange
+ * and keeps the old value beside it, a press on a marked button asks first, and
+ * one press takes the AI's part back.
  */
 export function Hero() {
   const t = useTranslations("Landing.hero");
+  const hero = useHeroAgent({ weight: t("rows.weight"), theme: t("rows.theme"), star: t("rows.star") });
+  const { weight, theme, font, sound, soundKnown, before, panel } = hero;
+
   return (
-    <section className="relative overflow-x-clip">
-      <div
-        aria-hidden="true"
-        className="fader-hero-backdrop pointer-events-none absolute inset-x-0 -top-24 h-[46rem]"
-      />
-
-      <div className={`${WRAP} relative pt-8 pb-4 sm:pt-10`}>
-        <div className="mx-auto flex max-w-[66rem] flex-col items-center text-center">
-          <Link
-            href="/docs/ai-agents"
-            className="mb-4 inline-flex min-h-7 flex-wrap items-center justify-center gap-x-2 gap-y-0.5 rounded-full border border-border-strong/75 bg-card/85 px-3 py-1 text-[11.5px] text-muted-foreground shadow-xs backdrop-blur-md transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:mb-5 sm:text-xs"
-          >
-            <span
-              aria-hidden="true"
-              className="size-1.5 shrink-0 rounded-full bg-success shadow-[0_0_8px_var(--success)]"
-            />
-            <span className="font-medium text-foreground">{t("eyebrowBadge")}</span>
-            <span aria-hidden="true" className="text-border-strong">
-              ·
-            </span>
-            <span>{t("eyebrowText", { count: INSTALLABLE_COUNT })}</span>
-          </Link>
-
-          <h1 className="fader-display-ink text-balance font-sans text-[clamp(2.2rem,8.4vw,3.05rem)] leading-[1.03] font-semibold tracking-[-0.045em] sm:text-[clamp(2.9rem,4.7vw,4.05rem)]">
+    // The spacing gives way first, so that a laptop shows the whole screen down to the bar.
+    <section className="site-wrap pt-3 pb-7 md:pt-[clamp(1.25rem,15vh-3.75rem,4.25rem)]">
+      <div className="grid gap-x-10 gap-y-5 pb-4 md:pb-[clamp(1.25rem,13vh-3.5rem,3.625rem)] lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:items-end xl:grid-cols-[minmax(0,1fr)_20.5rem]">
+        <h1
+          className="text-[41px] leading-[1.04] tracking-[-0.045em] whitespace-nowrap text-foreground md:text-[clamp(3.375rem,5vw,4.5rem)]"
+          // The one thing here that moves and isn't a transform: the weight is what the fader sets.
+          style={{
+            fontWeight: weight.value,
+            transition: `font-weight ${weight.glides ? GLIDE_S : SNAP_S}s ${EASE_OUT_CSS}`,
+          }}
+        >
+          <span className={FONT_CLASSES[font]}>
             {t.rich("headline", {
-              line: (chunks) => <span className="hero-settle block">{chunks}</span>,
-              last: (chunks) => <span className="hero-settle block">{chunks}</span>,
+              line: (chunks) => <span className="block">{chunks}</span>,
+              part: (chunks) => <span className="block md:inline">{chunks}</span>,
+              ai: (chunks) => <span className="block text-(color:--ai) md:inline">{chunks}</span>,
             })}
-          </h1>
-
-          <p className="mt-4 max-w-[54ch] text-pretty text-[15px] leading-[1.6] text-muted-foreground sm:mt-4 sm:text-[16.5px]">
-            {t.rich("lede", {
-              components: COMPONENT_COUNT,
-              micro: MICRO_COUNT,
-              sounds: SOUND_COUNT,
-              strong: (chunks) => <strong className="font-medium text-foreground">{chunks}</strong>,
-            })}
+          </span>
+        </h1>
+        <div>
+          <p className="max-w-[23rem] text-[17px] leading-normal text-balance text-muted-foreground md:text-lg">
+            {t("lede")}
           </p>
-
-          <div className="mt-5 flex w-full flex-col items-center justify-center gap-2.5 sm:mt-6 sm:w-auto sm:flex-row">
-            <LandingButton
-              href="/components"
-              className="h-11 w-full rounded-full px-5 shadow-[0_1px_0_rgb(255_255_255/0.2)_inset,0_12px_30px_-10px_rgb(0_0_0/0.45)] sm:w-auto"
-            >
-              <span>{t("browse")}</span>
-              <ArrowRight aria-hidden="true" className="size-4" />
-            </LandingButton>
-            <InstallLine
-              slug="slider"
-              copyAriaLabel={t("copyInstall")}
-              className="h-11 w-full rounded-full border-border-strong/70 bg-card/85 text-xs backdrop-blur-md sm:w-[24.5rem]"
-            />
-          </div>
+          <LandingButton href="/components" className="mt-4.5 h-11 px-6 text-base md:mt-5.5">
+            {t("browse", { count: COMPONENT_COUNT })}
+            <ArrowRight aria-hidden="true" />
+          </LandingButton>
         </div>
-
-        <HeroStage />
-        <WorksWithStrip label={t("worksWith")} />
       </div>
+
+      <div ref={panel}>
+        <ul aria-label={t("rows.label")} className="border-b border-border">
+          <Row name="Slider" slug="slider" label={t("rows.weight")}>
+            <span className={cn(VALUE, "row-start-1 h-8.5 md:h-auto md:w-26", before.weight !== undefined && BY_AI)}>
+              <OldValue onPutBack={() => hero.changeWeight(before.weight ?? weight.value)}>
+                {before.weight === undefined ? undefined : String(before.weight)}
+              </OldValue>
+              <RollingCounter
+                aria-hidden="true"
+                value={weight.value}
+                className="text-[length:inherit] font-medium tracking-[-0.012em] text-inherit"
+              />
+            </span>
+            <div className="col-span-full pb-2 md:col-span-1 md:col-start-2 md:row-start-1 md:pr-6 md:pb-0 lg:col-start-3">
+              <WeightFader
+                label={t("rows.weight")}
+                weight={weight}
+                before={before.weight}
+                step={50}
+                onValueChange={(next, { source }) => hero.changeWeight(next, source)}
+              />
+            </div>
+          </Row>
+
+          <Row name="SegmentedControl" slug="segmented-control" label={t("rows.theme")}>
+            <span className={cn(VALUE, before.theme !== undefined && BY_AI)}>
+              <SegmentedControl<HeroTheme>
+                aria-label={t("rows.theme")}
+                value={theme}
+                onValueChange={(next, { source }) => hero.changeTheme(next, source)}
+                showIndicator={false}
+                sound
+                className={cn("border-0 bg-transparent p-0", REVEAL)}
+              >
+                <SegmentedControlIndicator className="border-transparent bg-surface-2 shadow-none" />
+                {(["light", "dark"] as const).map((choice) => (
+                  <SegmentedControlItem
+                    key={choice}
+                    value={choice}
+                    className={cn(
+                      "h-11 px-4 text-[length:inherit]",
+                      before.theme !== undefined && "data-[checked]:text-(color:--ai-ink)",
+                    )}
+                  >
+                    {t(`rows.${choice}`)}
+                  </SegmentedControlItem>
+                ))}
+              </SegmentedControl>
+            </span>
+          </Row>
+
+          <Row name="Select" slug="select" label={t("rows.font")} className="max-md:hidden">
+            <span className={cn(VALUE, before.font !== undefined && BY_AI)}>
+              <OldValue onPutBack={() => hero.changeFont(before.font ?? font)}>
+                {before.font === undefined ? undefined : t(`rows.${before.font}`)}
+              </OldValue>
+              <Select<HeroFont>
+                items={FONTS.map((value) => ({ value, label: t(`rows.${value}`) }))}
+                value={font}
+                onValueChange={(next, { source }) => hero.changeFont(next, source)}
+                sound
+              >
+                <SelectTrigger
+                  aria-label={t("rows.font")}
+                  className="h-11 w-auto min-w-0 rounded-md border-0 bg-transparent p-0 text-[length:inherit] text-inherit shadow-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
+                />
+                <SelectContent align="end" className="min-w-48" />
+              </Select>
+            </span>
+          </Row>
+
+          <Row name="Switch" slug="switch" label={t("rows.sound")}>
+            <span className={cn(VALUE, before.sound !== undefined && BY_AI)}>
+              <Switch
+                key={soundKnown ? "live" : "server"}
+                data-ready={soundKnown ? "" : undefined}
+                aria-label={t("rows.sound")}
+                checked={sound}
+                onCheckedChange={(next, { source }) => hero.changeSound(next, source)}
+                sound
+                className="fader-sound origin-right scale-125 border-transparent shadow-none"
+              />
+            </span>
+          </Row>
+
+          <Row name="Button" slug="button" label={t("rows.github")}>
+            <span className={VALUE}>
+              <span
+                className={cn(
+                  "rounded-full transition-shadow duration-200",
+                  hero.asking && "shadow-[0_0_0_3px_var(--background),0_0_0_5.5px_var(--ai)]",
+                )}
+              >
+                <Button
+                  size="lg"
+                  sound
+                  data-agent-confirm={t("bar.question")}
+                  render={<a href={REPOSITORY} target="_blank" rel="noreferrer noopener" />}
+                  // The question is taller than the bar on a small screen.
+                  className={cn("px-6 text-base", REVEAL, "max-lg:scroll-mb-40")}
+                >
+                  <Star aria-hidden="true" className="size-4.5" />
+                  {t("rows.star")}
+                </Button>
+              </span>
+            </span>
+          </Row>
+        </ul>
+
+        <div className="fader-ask-dock">
+          <HeroBar hero={hero} />
+        </div>
+      </div>
+
+      <AgentCursor
+        agent={hero.agent}
+        steps={heroAllow}
+        hideAfter={1500}
+        // The bar already reads every step out.
+        aria-hidden="true"
+        // Its tag names who is at work, and the lower demo on this page has a bridge of its own.
+        describe={(change) => (panel.current?.contains(elementOf(change.ref) ?? null) ? "AI" : null)}
+        labels={{ change: "AI", step: "AI", press: "AI", pressed: "AI" }}
+        className="fader-hero-cursor"
+      />
     </section>
   );
 }

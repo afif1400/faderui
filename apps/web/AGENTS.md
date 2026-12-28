@@ -57,6 +57,7 @@ Run `bun run check` and `bun test` before every commit.
 - `components/micro/` — v1 curated micro-interactions (brand-new files).
 - `lib/sounds/` — v1 zero-dependency Web Audio engine and curated tactile Sound presets.
 - `components/previews/` — live demos per registry item, registered in `components/previews/index.tsx`. If a preview relies on internal demo helpers, point `usageFile` to a clean standalone example so the Usage tab remains copyable.
+- `components/previews/cells/` — the small version of each component for the library's pages, registered in its `index.tsx`: one thing the component does, at the size it has in an app.
 - `components/app/` — site chrome (header, hero, docs frame, Theme Studio, Playground) built on Fader UI's v1 `components/ui/` and `components/micro/`. Not part of the library and never imported by `lib/` or library components.
 - `lib/registry.ts` — the catalog covering the three v1 top-level sections (`components` at `/components/<slug>`, `micro-interactions` at `/micro-interactions/<slug>`, `sounds` at `/sounds/<slug>`). `TOP_LEVEL_CATEGORIES` lives in `lib/component-paths.ts`. `lib/registry-server.ts` resolves `@/` and relative imports recursively to package every dependency into a registry item.
 - `src/routes/_site/` — all public site pages under a pathless `_site` layout so URLs stay prefix-free. Keep route files minimal (`loader` -> static server fn, `head` -> `metadataToHead`, `component`), placing larger loaders and views under `src/routes/-pages/`.
@@ -66,10 +67,19 @@ Run `bun run check` and `bun test` before every commit.
 - `lib/ease.ts` — shared Motion language tokens.
 - `scripts/check-registry.ts` — validates catalog integrity, metadata, JSDoc prop docs, skill picker sync, redirects, and usage snippet isolation.
 
+## Site pages
+
+Every page is one sheet: the name first, the real thing beside it, a hairline between rows. No box inside a box, no small label above a heading, few words. Orange marks only what the AI changed.
+
+- Build a page from the parts that exist: `PageTitle` (`components/app/page-title.tsx`) for its top, `DocPage` and `DocRows` (`components/app/docs/doc-page.tsx`) for a guide, `SheetRow` for a labelled row, `Sheet` (`components/app/library/gallery.tsx`) for a grid of small versions.
+- `SiteFrame` puts the list beside a page: `library-list.tsx` for the library, `docs-list.tsx` for the docs. A new docs page goes in `docs-list.tsx`.
+- Install commands and copy buttons for library items follow the package manager the visitor picked (`lib/package-manager.ts`). Guides write `npx`.
+
 ## Finding and adding components
 
 `lib/registry.ts` is the sole catalog of public items; never duplicate the list in docs.
 
+- A new item needs its place on the library's pages, and `check:registry` fails until it has one: its slug in one group of `lib/library-groups.ts`, and its small version in `components/previews/cells/` (`still: true` when a press should open its page). A sound is drawn from its own audio instead: run `bun scripts/sound-waves.ts` after you add or change one.
 - One canonical install slug per component: extra visual variants ship as props and examples on the same page, not split variant routes.
 - Every v1 component, micro-interaction, and sound must be written as a brand-new file (never an edited copy of an upstream file) per `docs/adr/0003-origin-credit-and-pro-plumbing.md`.
 - Prefer existing shared utilities:

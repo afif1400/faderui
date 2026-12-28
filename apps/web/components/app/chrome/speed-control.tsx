@@ -2,9 +2,9 @@
 
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@ui-sdk/react/popover";
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "@ui-sdk/react/slider";
-import { Gauge } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { useTranslations } from "use-intl";
+import { SiteTooltip } from "@/components/app/chrome/site-tooltip";
 import { usePathname } from "@/lib/navigation";
 import { SPEED_MAX, SPEED_MIN, setSiteSpeed, useSiteSpeed } from "@/lib/site-speed";
 import { type OpenChange, POPUP_MOTION_CLASS, usePanelMotion } from "@/lib/ui-sdk-popup";
@@ -35,9 +35,8 @@ export function useReducedMotionQuery() {
 /**
  * The fader: 0.1× to 2× in steps of 0.1, the fade as its fill. Arrow keys
  * step, Home and End go to the ends, and a double click returns to 1×.
- * `large` is the home page's desk fader: a taller track and cap.
  */
-export function SpeedSlider({ className, large = false }: { className?: string; large?: boolean }) {
+function SpeedSlider({ className }: { className?: string }) {
   const t = useTranslations("Chrome.speed");
   const speed = useSiteSpeed();
   return (
@@ -52,25 +51,16 @@ export function SpeedSlider({ className, large = false }: { className?: string; 
     >
       <SliderControl
         onDoubleClick={() => setSiteSpeed(1)}
-        className={cn(
-          "relative flex cursor-grab touch-none items-center data-dragging:cursor-grabbing",
-          large ? "h-10" : "h-7",
-        )}
+        className="relative flex h-7 cursor-grab touch-none items-center data-dragging:cursor-grabbing"
       >
         {/* A tick at each 0.1 step: nineteen steps between the ends. */}
-        <SliderTrack
-          className={cn(
-            "relative w-full rounded-[4px] [background:repeating-linear-gradient(90deg,var(--border-strong)_0_1px,transparent_1px_100%)_0_0/calc(100%/19)_100%,var(--surface-3)]",
-            large ? "h-1.5" : "h-1",
-          )}
-        >
+        <SliderTrack className="relative h-1 w-full rounded-[4px] [background:repeating-linear-gradient(90deg,var(--border-strong)_0_1px,transparent_1px_100%)_0_0/calc(100%/19)_100%,var(--surface-3)]">
           <SliderIndicator className="h-full rounded-[4px] [background:var(--fade)]" />
           <SliderThumb
             aria-label={t("label")}
             // A rectangular fader cap, not a round thumb: the desk fader the site is named for keeps its shape.
             className={cn(
-              large ? "h-8 w-4 rounded-[5px]" : "h-[22px] w-3 rounded-[4px]",
-              "border border-border-strong bg-primary shadow-sm",
+              "h-[22px] w-3 rounded-[4px] border border-border-strong bg-primary shadow-sm",
               // Contrasting center hairline across the fader cap in both themes.
               "after:absolute after:inset-x-0.5 after:top-1/2 after:-mt-px after:h-0.5 after:rounded-[1px] after:bg-primary-foreground",
               "outline-offset-3 has-focus-visible:outline-2 has-focus-visible:outline-ring",
@@ -121,7 +111,7 @@ export function SpeedPresets({
 }
 
 /** Shows the speed, and puts it back to 1× when pressed. */
-export function SpeedValue({ className }: { className?: string }) {
+function SpeedValue({ className }: { className?: string }) {
   const t = useTranslations("Chrome.speed");
   const value = formatSpeed(useSiteSpeed());
   return (
@@ -140,35 +130,26 @@ export function SpeedValue({ className }: { className?: string }) {
   );
 }
 
-/**
- * Compact 1-click slow-mo toggle for component preview toolbars: toggles
- * between 0.2× slow motion and 1.0× normal speed right beside Replay / Expand.
- */
+/** Slow motion for every demo on the page: 0.2× on one press, back to 1× on the next. */
 export function SpeedQuickToggle({ className }: { className?: string }) {
   const t = useTranslations("Chrome.speed");
   const reduced = useReducedMotionQuery();
   const speed = useSiteSpeed();
   if (reduced) return null;
   const isSlow = speed < 0.99;
+  const label = isSlow ? t("slowMoOn") : t("slowMoOff");
   return (
-    <button
-      type="button"
-      aria-pressed={isSlow}
-      aria-label={isSlow ? t("slowMoOn") : t("slowMoOff")}
-      title={isSlow ? t("slowMoOn") : t("slowMoOff")}
-      onClick={() => setSiteSpeed(isSlow ? 1 : 0.2)}
-      className={cn(
-        "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium tabular-nums transition-colors motion-reduce:hidden",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        isSlow
-          ? "border-border-strong bg-surface-2 text-foreground"
-          : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground",
-        className,
-      )}
-    >
-      <Gauge aria-hidden="true" className={cn("size-3.5", isSlow ? "text-accent" : "text-muted-foreground")} />
-      <span>{isSlow ? formatSpeed(speed) : t("slowMoLabel")}</span>
-    </button>
+    <SiteTooltip content={label} side="bottom">
+      <button
+        type="button"
+        aria-pressed={isSlow}
+        aria-label={label}
+        onClick={() => setSiteSpeed(isSlow ? 1 : 0.2)}
+        className={cn("px-2 text-[13px] font-medium tabular-nums motion-reduce:hidden", className, isSlow && "text-foreground")}
+      >
+        {`${speed}×`}
+      </button>
+    </SiteTooltip>
   );
 }
 

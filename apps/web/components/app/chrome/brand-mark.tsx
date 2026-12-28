@@ -16,7 +16,7 @@ export function BrandMark({ className }: { className?: string }) {
     >
       <span className="bg-[linear-gradient(90deg,var(--foreground)_22%,color-mix(in_oklab,var(--foreground)_38%,transparent))] bg-clip-text font-semibold text-transparent forced-colors:text-[CanvasText]">
         Fader
-      </span>
+      </span>{" "}
       <span className="font-normal tracking-[-0.02em] text-muted-foreground">UI</span>
     </span>
   );

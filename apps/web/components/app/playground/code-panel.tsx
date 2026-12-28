@@ -2,28 +2,22 @@
 
 import { useEffect, useState } from "react";
 import { getSingletonHighlighter, type Highlighter } from "shiki";
+import { CODE_BODY, CODE_SURFACE } from "@/components/app/docs/code-block";
 import { CopyButton } from "@/components/app/docs/copy-button";
+import { DOCS_THEME_DARK, DOCS_THEME_LIGHT } from "@/lib/docs-code-theme";
 import { cn } from "@/lib/utils";
 
 // One shared highlighter for the page, created lazily on first render.
 let hlPromise: Promise<Highlighter> | null = null;
 function highlighter() {
   if (!hlPromise) {
-    hlPromise = getSingletonHighlighter({
-      themes: ["github-light-high-contrast", "github-dark-high-contrast"],
-      langs: ["tsx"],
-    });
+    hlPromise = getSingletonHighlighter({ themes: [DOCS_THEME_LIGHT, DOCS_THEME_DARK], langs: ["tsx"] });
   }
   return hlPromise;
 }
 
-export function CodePanel({
-  code,
-  className,
-}: {
-  code: string;
-  className?: string;
-}) {
+/** Code that changes with the controls, so it is coloured here and not in the page's loader. */
+export function CodePanel({ code }: { code: string }) {
   const [html, setHtml] = useState<string | null>(null);
 
   useEffect(() => {
@@ -33,10 +27,7 @@ export function CodePanel({
       setHtml(
         hl.codeToHtml(code, {
           lang: "tsx",
-          themes: {
-            light: "github-light-high-contrast",
-            dark: "github-dark-high-contrast",
-          },
+          themes: { light: DOCS_THEME_LIGHT.name, dark: DOCS_THEME_DARK.name },
           defaultColor: false,
         }),
       );
@@ -47,31 +38,17 @@ export function CodePanel({
   }, [code]);
 
   return (
-    <div
-      className={cn(
-        "group relative overflow-hidden rounded-2xl border border-border font-mono text-[13px]",
-        className,
-      )}
-    >
-      <div className="absolute right-3 top-3 z-10">
-        <CopyButton text={code} />
-      </div>
-
+    <div className={CODE_SURFACE}>
+      <CopyButton
+        text={code}
+        className="absolute top-2.5 right-2.5 z-10 border-transparent bg-transparent hover:bg-surface-2"
+      />
       {html ? (
-        <div
-          className={cn(
-            "py-4 text-[13px] leading-relaxed",
-            "[&_pre]:!bg-transparent [&_pre]:overflow-x-auto [&_pre]:!p-0",
-            "[&_code]:font-mono [&_code]:text-[13px]",
-            "[&_.shiki]:bg-transparent",
-            "[&_.line]:px-5",
-          )}
-          // shiki output; input is our own generated source, not user content
-          dangerouslySetInnerHTML={{ __html: html }}
-        />
+        // shiki output; input is our own generated source, not user content
+        <div className={cn(CODE_BODY, "mr-12")} dangerouslySetInnerHTML={{ __html: html }} />
       ) : (
         // pre-highlight fallback keeps layout stable on first paint
-        <pre className="overflow-x-auto px-5 py-4 leading-relaxed text-foreground">
+        <pre className={cn(CODE_BODY, "mr-12 px-5")}>
           <code>{code}</code>
         </pre>
       )}

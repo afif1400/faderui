@@ -2,6 +2,54 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    date: "2026-12-28",
+    title: "Every component sorted by the job it does",
+    summary:
+      "The library's pages show their items small and side by side, and most of them work right there. The home page, the docs and every component's page are rebuilt the same way: the name first, the real thing beside it.",
+    items: [
+      {
+        type: "improved",
+        text: "Components, Interactions and Sounds are sorted into groups. Try an item in place, copy its install command, or go to any of them from the list beside the page.",
+        href: "/components",
+        label: "Components",
+      },
+      {
+        type: "improved",
+        text: "Rebuilt the first screen of the home page around five components by the name you write in code. What the AI changes turns orange and keeps the old value beside it, and Undo takes back the AI's changes and leaves yours. The steps of the demo are scripted.",
+        href: "/",
+        label: "Home",
+      },
+      {
+        type: "improved",
+        text: "A component's page now goes from the demo to the install command, the usage, what it does for people and for AI, and its props. Pick npm, pnpm, yarn or bun once, and the commands on every component's page follow.",
+        href: "/components/slider",
+        label: "Slider",
+      },
+      {
+        type: "improved",
+        text: "The docs, the playground and Theme studio have the same layout and the same list beside them. This page folds each release, so you can look through all of them.",
+        href: "/docs/getting-started",
+        label: "Getting started",
+      },
+      {
+        type: "improved",
+        text: "Agent Cursor now holds a slider by its handle and moves with it. It also stays with a control that moves or scrolls while the cursor is still on its way.",
+        href: "/components/agent-cursor",
+        label: "Agent Cursor",
+      },
+      {
+        type: "fixed",
+        text: "Inside a box that a page scales up or down, EQ Curve drew its curve at the wrong size and a dragged band ran away from the pointer. Both now follow the plot you see.",
+        href: "/components/eq-curve",
+        label: "EQ Curve",
+      },
+      {
+        type: "fixed",
+        text: "A wrong address under a section, such as a component that doesn't exist, now shows Page not found and a way back, not an error message.",
+      },
+    ],
+  },
+  {
     date: "2026-12-23",
     title: "Studio controls save and report the value you see",
     summary:

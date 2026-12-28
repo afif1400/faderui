@@ -1,6 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
+import { cells } from "../components/previews/cells";
 import { agentPicker, pickerSlugs } from "../lib/agent-picker";
-import { allComponents, INSTALL_SLUGS } from "../lib/registry";
+import { codeName, LIBRARY_GROUPS } from "../lib/library-groups";
+import { allComponents, findComponent, INSTALL_SLUGS } from "../lib/registry";
+import { SOUND_WAVES } from "../lib/sound-waves";
 import { SKILL_PATH, syncedSkill } from "./sync-skill";
 import { componentAbout } from "../lib/component-about";
 import { componentDates } from "../lib/component-dates";
@@ -120,6 +123,39 @@ for (const slug of [
   ...Object.keys(componentSummaries),
 ]) {
   if (!componentSlugs.has(slug)) errors.push(`SEO, About or summary entry "${slug}" has no component`);
+}
+
+// The library's pages and the list beside them show items by group, so each item
+// sits in exactly one. A component goes by the name its file exports, and has a
+// small version for its cell. A sound is drawn as its own shape.
+const groupOf = new Map<string, string>();
+for (const group of LIBRARY_GROUPS) {
+  for (const slug of group.slugs) {
+    if (!findComponent(group.category, slug)) {
+      errors.push(`Group "${group.name}": no "${slug}" in ${group.category}`);
+    }
+    if (groupOf.has(slug)) errors.push(`"${slug}" is in two groups: ${groupOf.get(slug)} and ${group.name}`);
+    groupOf.set(slug, group.name);
+  }
+}
+for (const component of allComponents()) {
+  const label = `${component.category.slug}/${component.slug}`;
+  if (!groupOf.has(component.slug)) errors.push(`${label}: add it to a group in lib/library-groups.ts`);
+  if (component.category.slug === "sounds") {
+    if (!SOUND_WAVES[component.slug]) errors.push(`${label}: run bun scripts/sound-waves.ts to draw it`);
+    continue;
+  }
+  const name = codeName(component.slug);
+  if (!new RegExp(`^export (?:function|const|class) ${name}\\b`, "m").test(readFileSync(component.file, "utf8"))) {
+    errors.push(`${label}: ${component.file} exports no ${name}; name it in lib/library-groups.ts`);
+  }
+  if (!cells[component.slug]) errors.push(`${label}: add its small version to components/previews/cells`);
+}
+for (const slug of Object.keys(cells)) {
+  if (!groupOf.has(slug)) errors.push(`components/previews/cells: "${slug}" is not a component`);
+}
+for (const slug of Object.keys(SOUND_WAVES)) {
+  if (!groupOf.has(slug)) errors.push(`lib/sound-waves.ts: "${slug}" is not a sound; run bun scripts/sound-waves.ts`);
 }
 
 // Guides pages: search copy limits, real component links, unique slugs and

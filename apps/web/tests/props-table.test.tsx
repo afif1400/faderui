@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import path from "node:path";
 import { cleanup, render } from "@testing-library/react";
-import { PropsTable } from "@/components/app/docs/props-table";
+import { PropsSheet } from "@/components/app/docs/props-sheet";
 import {
   type ComponentPropsDoc,
   createDocsProgram,
@@ -106,10 +106,9 @@ describe("rows of the catalog's components", () => {
 
 test("a long type is cut to a few lines and still holds its full text", () => {
   const type = `Partial<{ ${Array.from({ length: 20 }, (_, index) => `label${index}: string;`).join(" ")} }>`;
-  const row = { required: false, defaultValue: null, description: "Labels." };
-  const { container } = render(
-    withIntl(<PropsTable docs={[{ displayName: "Demo", props: [{ ...row, name: "labels", type }, { ...row, name: "size", type: "string" }] }]} />),
-  );
+  const prop = { required: false, fallback: null, text: "Labels." };
+  const props = [{ ...prop, name: "labels", type }, { ...prop, name: "size", type: "string" }];
+  const { container } = render(withIntl(<PropsSheet id="props" view={{ own: { name: "Demo", props, usual: [] }, parts: [] }} />));
   expect(container.querySelectorAll("details")).toHaveLength(1);
   expect(container.querySelector("summary code")?.textContent).toBe(type);
 });

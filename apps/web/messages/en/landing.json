@@ -1,334 +1,74 @@
 {
   "hero": {
-    "eyebrowBadge": "Open Source",
-    "eyebrowText": "MIT · {count} items · Built on UI SDK",
-    "headline": "<line>Animated React UI,</line> <last>built for people and agents.</last>",
-    "lede": "<strong>{components} components</strong>, <strong>{micro} micro-interactions</strong>, and <strong>{sounds} Web Audio sounds</strong> for React and Tailwind CSS. Copy the source with one command—accessible for humans, operable by AI agents.",
-    "worksWith": "Works with",
-    "browse": "Browse components",
-    "copyInstall": "Copy hero install command",
-    "getStarted": "Getting started",
-    "copyPrompt": "Agent prompt",
-    "agentGuideLink": "Agent guide",
-    "stage": {
-      "regionLabel": "Interactive Fader UI live showcase",
-      "command": {
-        "title": "Command",
-        "placeholder": "Type a command or search…",
-        "actionsGroup": "Actions",
-        "navigationGroup": "Navigation",
-        "newWorkspace": "Create new workspace",
-        "inviteMember": "Invite team member",
-        "themeTokens": "Open theme tokens",
-        "agentGuide": "Agent operability guide",
-        "soundGallery": "Explore Web Audio sounds",
-        "ran": "Ran {label}",
-        "ready": "⌘K · Keyboard & agent"
-      },
-      "ai": {
-        "title": "AI Prompt Input",
-        "promptPlaceholder": "Ask an agent to install or configure a component…",
-        "promptDefault": "Add an accessible Slider and Switch with tactile sound feedback",
-        "submittedNote": "Queued: {text}",
-        "restoreChips": "Restore files",
-        "reasoningSummary": "Thought for 1.4s",
-        "step1Title": "Inspect registry catalog",
-        "step1Detail": "Matched slider and switch primitives backed by @ui-sdk/react.",
-        "step2Title": "Verify scoped CSS tokens",
-        "step2Detail": "Confirmed --fader-accent and lib/ease.ts motion curves.",
-        "tool1Summary": "slider, switch"
-      },
-      "dock": {
-        "title": "Floating Dock",
-        "label": "Studio tool dock",
-        "active": "Active: {label}",
-        "select": "Select",
-        "inspect": "Inspect",
-        "tokens": "Tokens",
-        "motion": "Motion",
-        "audio": "Audio",
-        "export": "Export"
-      },
-      "otp": {
-        "title": "OTP Input",
-        "label": "Verification code",
-        "hint": "Type or paste a 6-digit code",
-        "progress": "{filled} / 6 digits",
-        "verified": "Code verified"
-      },
-      "shortcut": {
-        "title": "Shortcut Recorder",
-        "label": "Command palette"
-      },
-      "selectMorph": {
-        "title": "Select & Morph",
-        "presetLabel": "Motion preset",
-        "presetPlaceholder": "Choose a preset",
-        "springPress": "Spring press",
-        "springLayout": "Spring layout",
-        "popupSpring": "Popup spring",
-        "easeOut": "Ease out",
-        "curvesGroup": "Curves",
-        "apply": "Apply",
-        "applying": "Applying",
-        "applied": "Applied"
-      },
-      "tactile": {
-        "notif1Title": "Registry validated",
-        "notif1Desc": "All {count} installable items resolved with zero missing files.",
-        "notif1Time": "Just now",
-        "notif2Title": "Agent snapshot ready",
-        "notif2Desc": "Switch, Checkbox, and Slider exposed typed actions.",
-        "notif2Time": "2m ago",
-        "notif3Title": "Web Audio warmed",
-        "notif3Desc": "Synthesized click and confirm transients ready with 0 audio files.",
-        "notif3Time": "6m ago"
-      }
+    "headline": "<line><part>Components</part> <ai>AI can use.</ai></line> <line><part>Changes</part> <part>you can undo.</part></line>",
+    "lede": "React components for your app. People use them, AI uses them, and you see who changed what.",
+    "browse": "Browse {count} components",
+    "rows": {
+      "label": "Components that set up this page",
+      "weight": "Weight",
+      "theme": "Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "font": "Font",
+      "geist": "Geist",
+      "mono": "Geist Mono",
+      "serif": "Serif",
+      "sound": "Sound",
+      "github": "GitHub",
+      "star": "Star",
+      "putBack": "Put back {value}"
+    },
+    "bar": {
+      "calmer": "Make this page calmer",
+      "lighter": "Make this page lighter",
+      "ask": "Ask AI",
+      "scripted": "A scripted demo. No AI model runs here.",
+      "looking": "Looking at the page",
+      "setting": "Setting {label} to {value}",
+      "asking": "Asking to press {label}",
+      "question": "Open GitHub to star Fader UI?",
+      "allow": "Open GitHub",
+      "deny": "Not now",
+      "changed": "AI changed {count, plural, one {# thing} other {# things}}",
+      "undo": "Undo",
+      "undone": "Undone. Everything is back.",
+      "undoneSoundOn": "Undone. Your sound stayed on.",
+      "undoneSoundOff": "Undone. Your sound stayed off.",
+      "undoneKept": "Undone. Your changes stayed."
     }
   },
-  "acoustic": {
-    "eyebrow": "Sound & Tactility",
-    "title": "Zero audio files. Real tactile feedback.",
-    "body": "{sounds} Web Audio presets synthesized live in TypeScript alongside {micro} micro-interactions. Press any pad or scrub a control to hear it respond.",
-    "browseSounds": "All {count} sounds",
-    "browseMicro": "All {count} interactions",
-    "meterLabel": "Live synthesis output",
-    "meterModeLabel": "Meter display mode",
-    "meterBars": "Bars",
-    "meterScope": "Scope",
-    "pitchLabel": "Pitch",
-    "zeroFiles": "0 audio files · Web Audio API",
-    "mutedAction": "Unmute audio",
-    "microRailTitle": "Live tactile controls",
-    "microRailHint": "Click, hold, or drag to trigger sound",
-    "holdAction": "Hold to confirm",
-    "scrubLabel": "Gain trim",
-    "copyLabel": "@faderui/click",
-    "playAria": "Play {name} sound",
-    "inspectAria": "Inspect {name} sound source",
-    "specs": {
-      "presetsTitle": "{count} synthesized presets",
-      "presetsBody": "Generated mathematically in Web Audio on demand—zero .mp3 or .wav assets to ship.",
-      "optInTitle": "Opt-in sound prop",
-      "optInBody": "Add sound to any component. Honors global mute and prefers-reduced-motion automatically.",
-      "microTitle": "{count} micro-interactions",
-      "microBody": "Purpose-built tactile controls sharing the same spring curves from lib/ease.ts."
-    }
+  "take": {
+    "title": "Take what you need.",
+    "line": "Each one is a file you copy into your project. It is yours to change after that.",
+    "more": "All {count} components"
   },
-  "wall": {
-    "title": "Live showcase",
-    "filterLabel": "Filter showcase by category",
-    "filters": {
-      "all": "Featured",
-      "components": "Components",
-      "micro-interactions": "Interactions",
-      "sounds": "Sounds"
-    },
-    "hints": {
-      "hover": "Hover",
-      "press": "Press",
-      "pressHold": "Hold",
-      "drag": "Drag",
-      "type": "Type",
-      "scroll": "Scroll",
-      "plays": "Play",
-      "keys": "Keys"
-    },
-    "showcase": {
-      "calendar": {
-        "title": "Calendar",
-        "meta": "Range + Keyboard",
-        "panelTitle": "Release window",
-        "days": "{count}d",
-        "selectHint": "Pick range"
-      },
-      "cropper": {
-        "title": "Image Cropper",
-        "meta": "Drag + Keyboard",
-        "panelTitle": "Cover image",
-        "cropperLabel": "Cover image cropper",
-        "imageAlt": "Geometric mountain horizon at dusk",
-        "size": "{width} × {height} px",
-        "aspectLabel": "Aspect",
-        "aspectGroupLabel": "Aspect ratio",
-        "free": "Free",
-        "square": "1:1",
-        "wide": "16:9",
-        "zoomLabel": "Zoom"
-      },
-      "notifications": {
-        "title": "Notification Stack",
-        "meta": "Spring fan-out",
-        "panelTitle": "Activity tray",
-        "restore": "Restore"
-      },
-      "aiTrace": {
-        "title": "Reasoning & Tool Call",
-        "meta": "AI Primitives",
-        "panelTitle": "MCP execution trace"
-      },
-      "sortable": {
-        "title": "Sortable List",
-        "meta": "Drag + Keyboard",
-        "panelTitle": "Release pipeline",
-        "listLabel": "Release pipeline order",
-        "lintLabel": "Typecheck & lint",
-        "lintDesc": "Strict TypeScript and Biome checks",
-        "a11yLabel": "A11y & agent suite",
-        "a11yDesc": "Run jest-axe and createAgent() tests",
-        "buildLabel": "Static prerender",
-        "buildDesc": "Emit registry JSON and social cards"
-      },
-      "resizable": {
-        "title": "Resizable Panes",
-        "meta": "Drag + Keys",
-        "panelTitle": "Workspace split",
-        "explorerTitle": "Explorer",
-        "editorTitle": "Editor",
-        "editorBody": "Drag either handle or focus it and step with arrow keys.",
-        "terminalBody": "Ready in 412 ms",
-        "resizeExplorer": "Resize explorer pane",
-        "resizeTerminal": "Resize terminal pane"
-      }
-    },
-    "soundboard": {
-      "note": "Synthesized live in TypeScript · 0 audio files",
-      "mutedNote": "Site sound is muted — press any button to unmute and play.",
-      "browseAll": "Browse all {count} sounds",
-      "play": "Play",
-      "playAria": "Play {name} sound",
-      "pitchLabel": "Pitch",
-      "inspectAria": "Inspect {name} sound source",
-      "items": {
-        "click": { "name": "Click", "note": "Crisp filtered noise transient" },
-        "sharp-click": { "name": "Sharp Click", "note": "Tight high-Q tactile snap" },
-        "tick": { "name": "Tick", "note": "Fine mechanical stepper tick" },
-        "detent": { "name": "Detent", "note": "Subtle scroll-stop notch" },
-        "latch": { "name": "Latch", "note": "Positive lock engagement" },
-        "snap": { "name": "Snap", "note": "Magnetic alignment click" },
-        "toggle-on": { "name": "Toggle On", "note": "Rising switch throw" },
-        "confirm": { "name": "Confirm", "note": "Dual-tone completion tap" },
-        "success-chime": { "name": "Success Chime", "note": "Harmonic success triad" },
-        "notify": { "name": "Notify", "note": "Soft ambient alert ping" },
-        "pop-in": { "name": "Pop In", "note": "Spring surface reveal" },
-        "whoosh": { "name": "Whoosh", "note": "Filtered gesture sweep" }
-      }
-    },
-    "footer": {
-      "showing": "Showing {shown} of {total}",
-      "browseComponents": "Browse all {count} components",
-      "browseMicro": "Browse all {count} micro-interactions",
-      "browseSounds": "Browse all {count} sounds"
-    },
-    "seeAll": "All components",
-    "seeCategory": "All {count} {name}",
-    "themesLink": "Theme Studio",
-    "speedHint": "Slow down demos",
-    "reducedNote": "Reduced motion is enabled."
+  "controls": {
+    "title": "Give AI the controls.",
+    "line": "Every control tells an AI its name, its value and what it can do. No screenshots, no guessing where to click.",
+    "more": "Components for AI",
+    "see": "It sees the page",
+    "sees": "Weight 600, Theme <light>light</light><dark>dark</dark>, Sound on",
+    "use": "It uses a control",
+    "uses": "<old>600</old><to> to </to>300",
+    "ask": "It asks you first",
+    "asks": "Allow?",
+    "back": "You take it back",
+    "backs": "Weight 600"
   },
-  "families": {
-    "eyebrow": "Component Atlas",
-    "title": "{count} primitives, ready to ship.",
-    "body": "Explore every open-source component, micro-interaction, and Web Audio sound. Try live primitives below or open any component's TypeScript source.",
-    "browseAll": "View full catalog",
-    "more": "+{count} more",
-    "overlays": {
-      "title": "Overlays & Menus",
-      "description": "Focus-managed dialogs, sheets, popovers, command palettes, and menus."
-    },
-    "forms": {
-      "title": "Forms & Inputs",
-      "description": "Precision sliders, switches, comboboxes, date pickers, OTP, and color pickers."
-    },
-    "layout": {
-      "title": "Layout & Data",
-      "description": "Animated tabs, accordions, resizable panes, trees, timelines, and waterfalls."
-    },
-    "micro": {
-      "title": "Micro-interactions",
-      "description": "Focused interactive moments—hold to confirm, rolling counters, copy & share."
-    }
-  },
-  "agents": {
-    "eyebrow": "Agent Operability",
-    "title": "Operable by people and AI agents.",
-    "body": "Every interactive control sits on Vercel Labs' UI SDK, exposing structured labels, live values, and typed actions with zero CSS selectors. Coding agents can also search and install directly via our MCP server and Agent Skill.",
-    "mcpLink": "MCP server",
-    "skillCmd": "npx skills add afif1400/faderui",
-    "userPanel": "Live UI controls",
-    "controlsBadge": "Switch · Checkbox · Slider",
-    "switches": {
-      "emailAlerts": "Email alerts",
-      "weeklySummary": "Weekly summary"
-    },
-    "volume": "Alert volume",
-    "promptsLabel": "Run live agent action",
-    "prompts": {
-      "alertsLoud": "Turn on alerts at 80%",
-      "muteAll": "Mute all emails",
-      "reset": "Reset defaults"
-    },
-    "logIdle": "Select a prompt to run real UI SDK actions against the controls.",
-    "logRunning": "Executing {step}…",
-    "logDone": "{count, plural, one {# action} other {# actions}} executed, zero CSS selectors.",
-    "logFail": "Action failed.",
-    "snapshot": "createAgent().snapshot()",
-    "snapshotNote": "@ui-sdk/react/agent",
-    "stateOn": "on",
-    "stateOff": "off",
-    "actionsLabel": "actions"
-  },
-  "tests": {
-    "agentCoverage": { "metric": "{count} / {count}", "label": "Interactive items verified in UI SDK snapshots" },
-    "axe": { "metric": "0", "label": "Axe accessibility violations" },
-    "keyboard": { "metric": "100%", "label": "Keyboard & reduced-motion parity" },
-    "browser": { "metric": "Chromium", "label": "Popup timing verified in CI" }
-  },
-  "own": {
-    "eyebrow": "Ownership & Motion",
-    "title": "Built to own, not lock you in.",
-    "body": "Plain React, Tailwind CSS v4, and TypeScript copied straight into your repo—no runtime wrapper package, no overwritten shadcn colors, and shared physics in one file.",
-    "cli": {
-      "title": "Yours in one command",
-      "body": "Install any component with the shadcn CLI. Dependencies and scoped --fader-accent tokens land beside your code without altering your existing palette.",
-      "added": "added",
-      "copyInstall": "Copy CLI install command",
-      "tokenLabel": "Scoped accent preview",
-      "pickAccent": "Choose scoped accent color",
-      "scopeLabel": "Token scope",
-      "scopeScoped": "Scoped accent",
-      "scopeDefault": "Monochrome default",
-      "budgetLabel": "Rollout progress",
-      "docs": "Getting started",
-      "themes": "Theme Studio"
-    },
-    "motion": {
-      "title": "Shared curves, calm keyboard parity",
-      "body": "Every spring and ease is defined once in <code>lib/ease.ts</code>. Drag the Speed fader below to inspect any curve in slow motion—pointers animate, keyboard actions stay instant.",
-      "speedLabel": "Global motion speed",
-      "keys": "<kbd>Enter</kbd> instant <kbd>Esc</kbd> instant",
-      "popup": "Popup spring",
-      "glide": "Glide spring",
-      "exit": "Exit ease",
-      "replay": "Replay curves",
-      "playground": "Open Playground"
-    }
-  },
-  "card": {
-    "view": "View {name}"
+  "hear": {
+    "title": "Hear it.",
+    "line": "{count} sounds, {seconds} seconds in all, and not one audio file. Your browser makes them as you press.",
+    "more": "All {count} sounds"
   },
   "faq": {
-    "eyebrow": "FAQ",
-    "title": "Questions, answered.",
-    "subtitle": "What engineers ask before adding Fader UI to a codebase.",
-    "docsLink": "Read getting started",
+    "title": "Questions.",
     "free": {
       "question": "Is Fader UI free for commercial projects?",
       "answer": "Yes. Everything in Fader UI is open source under the MIT license—no account, no license key, and no paid tiers. <link>Read the license</link>."
     },
     "install": {
       "question": "How do components install, and do I own the code?",
-      "answer": "Run <code>{command}</code> via the shadcn CLI (bun, npm, pnpm, or yarn), or copy from the Manual tab. Plain TypeScript and Tailwind files land directly in your repo with no runtime Fader UI package."
+      "answer": "Run <code>{command}</code>, or the same with pnpm, yarn or bun. You can also copy the files by hand from a component's page. They are plain TypeScript and Tailwind files in your own repo, with no Fader UI package to install."
     },
     "stack": {
       "question": "Will it work with Next.js, Vite, and my existing shadcn/ui theme?",
@@ -344,20 +84,7 @@
     },
     "audio": {
       "question": "Do the sounds ship audio files or hurt reduced motion?",
-      "answer": "No audio files at all—every preset is synthesized on demand with the Web Audio API and stays opt-in via the <code>sound</code> prop. All transform motion automatically honors <code>prefers-reduced-motion</code>, and you can customize tokens in <link>Themes</link>."
+      "answer": "No audio files at all—every preset is synthesized on demand with the Web Audio API and stays opt-in via the <code>sound</code> prop. All transform motion automatically honors <code>prefers-reduced-motion</code>, and you can customize tokens in <link>Theme studio</link>."
     }
-  },
-  "closing": {
-    "eyebrow": "Open Source · MIT",
-    "title": "Own every line of your UI.",
-    "body": "{count} open-source components, micro-interactions, and sounds for React, Next.js, and Tailwind CSS.",
-    "browse": "Browse components",
-    "docs": "Getting started",
-    "github": "GitHub",
-    "copyInstall": "Copy closing install command"
-  },
-  "category": {
-    "others": "Other categories",
-    "count": "{count, plural, one {# component} other {# components}}"
   }
 }

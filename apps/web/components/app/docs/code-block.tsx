@@ -1,18 +1,14 @@
-import { FileIcon } from "lucide-react";
+import { CodeFold } from "@/components/app/docs/code-fold";
 import type { HighlightedCode } from "@/lib/highlight";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "./copy-button";
-import { ExpandableCode } from "./expandable-code";
 
-/** Pass a block from `highlight()` (lib/highlight.ts), run in the page's loader. */
-type Props = HighlightedCode & {
-  className?: string;
-};
+/** Clipped, not hidden: the button that folds long code again sticks to the bottom of the screen. */
+export const CODE_SURFACE = "relative overflow-clip rounded-[16px] bg-card font-mono text-[13px]";
 
-/** Styles for Shiki output: line padding, highlights, diffs and focus. */
-export const CODE_BODY_CLASS = cn(
-  "relative",
-  "px-0 py-4 text-[13px] leading-relaxed",
+/** Shiki output: line padding, highlights, diffs and focus. */
+export const CODE_BODY = cn(
+  "relative overflow-x-auto py-5 text-[13px] leading-[1.7]",
   "[&_pre]:!bg-transparent [&_pre]:!p-0",
   "[&_code]:font-mono [&_code]:text-[13px]",
   "[&_.shiki]:bg-transparent",
@@ -24,37 +20,28 @@ export const CODE_BODY_CLASS = cn(
   "[&_pre:has(.focused)_.line:not(.focused)]:transition-opacity",
 );
 
-export function CodeBlock({ code, html, filename, className }: Props) {
-  const fileDir = filename ? filename.split("/").slice(0, -1).join("/") : null;
-  const fileName = filename ? filename.split("/").pop() : null;
+/** A command is read whole, so it wraps, between its words: `--flag` is never cut after the dashes. Code keeps its lines and scrolls. */
+const COMMAND = cn(
+  "[&_pre]:whitespace-pre-wrap",
+  "[&_.line]:inline-block [&_.line]:w-full [&_.line]:wrap-anywhere [&_.line>span]:inline-block",
+);
 
+/** Code from `highlight()` (lib/highlight.ts), run in the page's loader. A file says its name; a command needs none. */
+export function CodeBlock({ code, html, lang, filename, className }: HighlightedCode & { className?: string }) {
   return (
-    <div
-      className={cn(
-        // One framed surface: the file row on top, the code under its seam.
-        "group relative overflow-hidden rounded-[14px] border border-border bg-background font-mono text-[13px]",
-        className,
-      )}
-    >
-      {filename ? (
-        <div className="flex items-center justify-between gap-3 border-b border-border py-1.5 pr-1.5 pl-4">
-          <span className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-            <FileIcon aria-hidden="true" className="size-3.5 shrink-0 text-ink-3" />
-            <span className="truncate">
-              {fileDir ? <span>{fileDir}/</span> : null}
-              <span className="font-medium text-foreground">{fileName}</span>
-            </span>
-          </span>
-          <CopyButton text={code} />
-        </div>
-      ) : (
-        <div className="absolute top-2 right-2 z-10">
-          <CopyButton text={code} />
-        </div>
-      )}
-      <ExpandableCode>
-        <div className={cn(CODE_BODY_CLASS, !filename && "pr-12")} dangerouslySetInnerHTML={{ __html: html }} />
-      </ExpandableCode>
+    <div className={cn(CODE_SURFACE, className)}>
+      {filename ? <p className="truncate px-5 pt-4 pr-14 text-xs leading-5 text-muted-foreground">{filename}</p> : null}
+      <CopyButton
+        text={code}
+        className="absolute top-2.5 right-2.5 z-10 border-transparent bg-transparent hover:bg-surface-2"
+      />
+      <CodeFold lines={code.trimEnd().split("\n").length}>
+        {/* With no name above it, the code ends before the button. */}
+        <div
+          className={cn(CODE_BODY, filename ? "pt-2" : "mr-12", lang === "bash" && COMMAND)}
+          dangerouslySetInnerHTML={{ __html: html }}
+        />
+      </CodeFold>
     </div>
   );
 }

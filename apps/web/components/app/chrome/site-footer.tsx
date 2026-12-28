@@ -42,7 +42,8 @@ function FooterAnchor({
   );
 }
 
-const LINK = "rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground";
+// As tall as its row, so a finger finds it.
+const LINK = "flex h-8.5 items-center rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground";
 const ICON_BUTTON =
   "grid size-9 place-items-center rounded-full text-muted-foreground transition-colors hover:bg-surface-2 hover:text-foreground";
 
@@ -59,26 +60,26 @@ export function SiteFooter() {
       id: "library",
       title: t("footer.columns.library"),
       links: [
-        { href: categoryPath("components"), label: t("header.components") },
-        { href: categoryPath("micro-interactions"), label: t("header.micro-interactions") },
-        { href: categoryPath("sounds"), label: t("header.sounds") },
+        { href: categoryPath("components"), label: t("pages.components") },
+        { href: categoryPath("micro-interactions"), label: t("pages.micro-interactions") },
+        { href: categoryPath("sounds"), label: t("pages.sounds") },
       ],
     },
     {
       id: "learn",
       title: t("footer.columns.learn"),
       links: [
-        { href: "/docs/getting-started", label: t("header.gettingStarted") },
-        { href: "/docs/motion-patterns", label: t("header.motionGuides") },
-        { href: "/docs/theme", label: t("docsPages.theming") },
-        { href: "/changelog", label: t("header.changelog") },
+        { href: "/docs/getting-started", label: t("pages.gettingStarted") },
+        { href: "/docs/motion-patterns", label: t("pages.motionGuide") },
+        { href: "/docs/theme", label: t("pages.themeSetup") },
+        { href: "/changelog", label: t("pages.changelog") },
       ],
     },
     {
       id: "agents",
       title: t("footer.columns.agents"),
       links: [
-        { href: "/docs/ai-agents", label: t("footer.agentGuide") },
+        { href: "/docs/ai-agents", label: t("pages.aiAgents") },
         { href: "/docs/ai-agents#mcp-server", label: t("footer.mcpServer") },
         { href: "/llms.txt", label: "llms.txt" },
       ],
@@ -87,8 +88,8 @@ export function SiteFooter() {
       id: "faderui",
       title: t("footer.columns.faderui"),
       links: [
-        { href: "/playground", label: t("header.playground") },
-        { href: "/themes", label: t("header.themes") },
+        { href: "/playground", label: t("pages.playground") },
+        { href: "/themes", label: t("pages.themes") },
         { href: GITHUB_URL, label: t("footer.github") },
       ],
     },
@@ -103,7 +104,7 @@ export function SiteFooter() {
       <div className="site-wrap grid grid-cols-2 gap-x-8 gap-y-10 pt-10 pb-14 md:grid-cols-4 lg:grid-cols-[1.6fr_repeat(4,minmax(0,1fr))]">
         {/* Brand: its own row until the columns fit beside it. */}
         <div className="col-span-2 max-w-sm md:col-span-4 lg:col-span-1">
-          <Link prefetch={false} href="/" aria-label={t("header.home")} className="inline-flex rounded-md text-[18px] text-foreground">
+          <Link prefetch={false} href="/" aria-label={t("header.home")} className="-my-1.5 inline-flex rounded-md py-1.5 text-[18px] text-foreground">
             <BrandMark />
           </Link>
           <p className="mt-3 text-sm leading-6 text-muted-foreground">{t("footer.description")}</p>
@@ -124,9 +125,9 @@ export function SiteFooter() {
         {columns.map((column) => (
           <nav key={column.id} aria-label={column.title}>
             <p className="text-[13px] font-medium text-ink-3">{column.title}</p>
-            <ul className="mt-4 space-y-2.5">
+            <ul className="mt-3">
               {column.links.map((link) => (
-                <li key={link.href}>
+                <li key={link.href} className="flex">
                   <FooterAnchor href={link.href} className={LINK}>
                     {link.label}
                   </FooterAnchor>

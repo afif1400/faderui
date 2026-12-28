@@ -1,42 +1,28 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { DocsList } from "@/components/app/chrome/docs-list";
+import { LibraryList } from "@/components/app/chrome/library-list";
 import { PageTransition } from "@/components/app/chrome/page-transition";
+import { WithSideList } from "@/components/app/chrome/side-list";
 import { SiteFooter } from "@/components/app/chrome/site-footer";
-import { ThreeColumnLayout } from "@/components/app/chrome/three-column-layout";
-import { categoryPath, isDocsPath } from "@/lib/component-paths";
+import { isDocsPath, isTopLevelPath } from "@/lib/component-paths";
 import { usePathname } from "@/lib/navigation";
 
-/** Galleries that read as standalone pages, so they frame themselves and end with the site footer. */
-const FULL_WIDTH_PAGES = new Set([
-  categoryPath("components"),
-  categoryPath("micro-interactions"),
-  categoryPath("sounds"),
-]);
-
 /**
- * The frame around a page. Docs pages get a centred column and draw their own
- * rail where they have one. Standalone catalog pages frame themselves.
+ * The frame around a page. The library and the docs each have the list of their
+ * pages beside them, which stays as you go from one to the next. The home page
+ * stands alone and sets its own widths. Every page ends with the site footer.
  */
 export function SiteFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-
-  if (!isDocsPath(pathname)) {
-    return <PageTransition>{children}</PageTransition>;
-  }
-
-  if (FULL_WIDTH_PAGES.has(pathname)) {
-    return (
-      <>
-        <PageTransition>{children}</PageTransition>
-        <SiteFooter />
-      </>
-    );
-  }
-
+  const list = isTopLevelPath(pathname) ? <LibraryList /> : isDocsPath(pathname) ? <DocsList /> : null;
+  const page = <PageTransition>{children}</PageTransition>;
+  const alone = pathname === "/" ? page : <div className="site-wrap">{page}</div>;
   return (
-    <ThreeColumnLayout>
-      <PageTransition>{children}</PageTransition>
-    </ThreeColumnLayout>
+    <>
+      {list ? <WithSideList list={list}>{page}</WithSideList> : alone}
+      <SiteFooter />
+    </>
   );
 }

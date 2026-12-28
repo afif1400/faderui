@@ -11,6 +11,7 @@ import { CodeBlock } from "@/components/ui/code-block";
 import { Input } from "@/components/ui/input";
 import { Menu, MenuContent, MenuItem, MenuTrigger } from "@/components/ui/menu";
 import { Select, SelectContent, SelectItem, SelectLabel, SelectTrigger } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
 import { Switch } from "@/components/ui/switch";
 
 const env = globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -100,6 +101,40 @@ describe("AgentCursor", () => {
     await says(container, "Turned on Alerts");
     const rings = [...container.querySelectorAll<HTMLElement>("[data-agent-cursor-ring]")];
     expect(rings.some((el) => el.style.width === "54px")).toBe(true);
+  });
+
+  test("holds a slider by its only handle and moves with it, and rings the whole slider", async () => {
+    const agent = createAgent();
+    const { container } = render(
+      <div>
+        <AgentCursor agent={agent} />
+        <Slider aria-label="Weight" defaultValue={60} />
+        <Slider aria-label="Price" defaultValue={[20, 80]} />
+      </div>,
+    );
+    const [weight, price] = container.querySelectorAll<HTMLElement>('[data-slot="slider"]');
+    const handle = weight.querySelector('[data-slot="slider-thumb"]') as HTMLElement;
+    let left = 120;
+    weight.getBoundingClientRect = () => new DOMRect(10, 10, 200, 20);
+    price.getBoundingClientRect = () => new DOMRect(10, 50, 200, 20);
+    handle.getBoundingClientRect = () => new DOMRect(left, 10, 20, 20);
+    const marker = () => container.querySelector<HTMLElement>("[data-agent-cursor-marker]")?.style.transform;
+    const settles = async (transform: string) => {
+      for (let i = 0; i < 100 && marker() !== transform; i++) await wait(20);
+      expect(marker()).toBe(transform);
+    };
+    const set = (ref: string, value: unknown) => act(() => agent.act({ steps: [{ ref, action: "setValue", args: [value] }] }));
+
+    await set("Weight", 30);
+    await says(container, "Set Weight to 30");
+    await settles("translateX(130px) translateY(22.4px)");
+    left = 60;
+    await settles("translateX(70px) translateY(22.4px)");
+    expect(ring(container)?.style.width).toBe("210px");
+
+    // Two handles: neither one is the slider, so it is pointed at as a whole.
+    await set("Price", [30, 80]);
+    await settles("translateX(134px) translateY(62.4px)");
   });
 
   test("ignores a person's changes and never shows a private value", async () => {

@@ -1,34 +1,32 @@
 "use client";
 
 import { Menu, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type MouseEvent, useEffect, useState } from "react";
 import { useTranslations } from "use-intl";
 import { BAR_ICON_BUTTON } from "@/components/app/chrome/bar-button";
-import { BrandMark } from "@/components/app/chrome/brand-mark";
-import { MAIN_SECTIONS, MORE_LINKS, within } from "@/components/app/chrome/header-nav";
-import { SiteTooltip } from "@/components/app/chrome/site-tooltip";
+import { DocsList } from "@/components/app/chrome/docs-list";
+import { GithubLink } from "@/components/app/chrome/github-link";
+import { LibraryList } from "@/components/app/chrome/library-list";
+import { SoundToggle } from "@/components/app/chrome/sound-toggle";
+import { ThemeToggle } from "@/components/app/chrome/theme-toggle";
 import { Drawer, DrawerBackdrop, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
-import { categoryPath } from "@/lib/component-paths";
-import { Link, usePathname } from "@/lib/navigation";
-import { registry } from "@/lib/registry";
+import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
+import { isDocsPath } from "@/lib/component-paths";
+import { usePathname } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
 
-type Destination = { href: string; label: string };
-
-/** Category pages: where components are listed. */
-const CATALOG = new Set(registry.map((category) => categoryPath(category.slug)));
-
-const ROW =
-  "flex h-10 items-center truncate rounded-lg px-3 text-sm transition-colors focus-visible:outline-offset-[-2px]";
+type Place = "library" | "docs";
 
 /**
- * The phone menu: a v1 left drawer with every place the top bar reaches,
- * the component categories first. Closes itself on desktop viewports.
+ * The menu where the screen has no room for a side list: the same two lists in a
+ * drawer, opened at the one the page is in. It closes when a page is picked, and
+ * by itself on a screen with room.
  */
-export function MobileNav() {
+export function MobileNav({ className }: { className?: string }) {
   const t = useTranslations("Chrome");
-  const [open, setOpen] = useState(false);
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const [place, setPlace] = useState<Place>("library");
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: pathname is the trigger - close the drawer on any route change.
   useEffect(() => {
@@ -37,95 +35,62 @@ export function MobileNav() {
 
   useEffect(() => {
     if (!open) return;
-    const desktop = window.matchMedia("(min-width: 1280px)");
-    const closeOnDesktop = () => {
-      if (desktop.matches) setOpen(false);
+    const wide = window.matchMedia("(min-width: 64rem)");
+    const closeOnWide = () => {
+      if (wide.matches) setOpen(false);
     };
-    closeOnDesktop();
-    desktop.addEventListener("change", closeOnDesktop);
-    return () => desktop.removeEventListener("change", closeOnDesktop);
+    closeOnWide();
+    wide.addEventListener("change", closeOnWide);
+    return () => wide.removeEventListener("change", closeOnWide);
   }, [open]);
 
-  const all: Destination[] = [
-    ...MAIN_SECTIONS.map(({ slug, key }) => ({
-      href: categoryPath(slug),
-      label: t(`header.${key}`),
-    })),
-    { href: "/themes", label: t("header.themes") },
-    ...MORE_LINKS.map(({ key, href }) => ({ href, label: t(`header.${key}`) })),
-  ];
-  const browse = all.filter((item) => CATALOG.has(item.href));
-  const rest = all.filter((item) => !CATALOG.has(item.href));
-
-  const close = () => setOpen(false);
-  const list = (items: Destination[], label: string) => (
-    <nav aria-label={label}>
-      <ul className="grid grid-cols-2 gap-0.5">
-        {items.map((item) => {
-          const active = within(pathname, item.href);
-          return (
-            <li key={item.href}>
-              <Link
-                href={item.href}
-                onClick={close}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  ROW,
-                  active
-                    ? "bg-surface-2 font-medium text-foreground"
-                    : "text-muted-foreground hover:bg-surface-2 hover:text-foreground",
-                )}
-              >
-                {item.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
+  // The page you are on is in the list too: picking it goes nowhere, so the path can't close the menu.
+  const closeOnPick = (event: MouseEvent) => {
+    if ((event.target as Element).closest("a")) setOpen(false);
+  };
 
   return (
-    <div className="xl:hidden">
+    <div className={className}>
       <button
         type="button"
-        className={cn(BAR_ICON_BUTTON, "-ml-2")}
-        onClick={() => setOpen(true)}
+        className={cn(BAR_ICON_BUTTON, "-mr-2")}
+        onClick={() => {
+          setPlace(isDocsPath(pathname) ? "docs" : "library");
+          setOpen(true);
+        }}
         aria-label={t("mobileNav.open")}
         aria-haspopup="dialog"
         aria-expanded={open}
       >
         <Menu aria-hidden="true" />
       </button>
-      <Drawer side="left" open={open} onOpenChange={setOpen}>
+      <Drawer side="right" open={open} onOpenChange={setOpen}>
         <DrawerBackdrop />
-        <DrawerContent className="w-72 gap-0 bg-background p-0">
+        <DrawerContent className="w-[min(20rem,100vw-3rem)] gap-0 bg-background p-0">
           <DrawerTitle className="sr-only">{t("mobileNav.title")}</DrawerTitle>
-          <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border px-4">
-            <Link
-              href="/"
-              onClick={close}
-              aria-label={t("header.home")}
-              className="rounded-md text-[19px] text-foreground"
+          <div className="flex h-14 shrink-0 items-center justify-between gap-3 pr-2.5 pl-4">
+            <SegmentedControl<Place>
+              size="sm"
+              aria-label={t("mobileNav.place")}
+              value={place}
+              onValueChange={(next) => next && setPlace(next)}
             >
-              <BrandMark />
-            </Link>
-            <SiteTooltip content={t("mobileNav.close")} side="bottom">
-              <button
-                type="button"
-                className={BAR_ICON_BUTTON}
-                onClick={close}
-                aria-label={t("mobileNav.close")}
-              >
-                <X aria-hidden="true" />
-              </button>
-            </SiteTooltip>
+              <SegmentedControlItem value="library">{t("pages.components")}</SegmentedControlItem>
+              <SegmentedControlItem value="docs">{t("header.docs")}</SegmentedControlItem>
+            </SegmentedControl>
+            <button type="button" className={BAR_ICON_BUTTON} onClick={() => setOpen(false)} aria-label={t("mobileNav.close")}>
+              <X aria-hidden="true" />
+            </button>
           </div>
-
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 pt-3 pb-8">
-            {list(browse, t("mobileNav.browse"))}
-            <div className="my-3 h-px bg-border" />
-            {list(rest, t("mobileNav.more"))}
+          {/* biome-ignore lint/a11y/useKeyWithClickEvents: it hears the links inside it, and Enter on a link is a click too. */}
+          {/* biome-ignore lint/a11y/noStaticElementInteractions: same. */}
+          <div className="min-h-0 flex-1 px-7 pt-3" onClick={closeOnPick}>
+            {place === "docs" ? <DocsList /> : <LibraryList />}
+          </div>
+          <div className="flex h-14 shrink-0 items-center gap-1 border-t border-border px-4 [&_button]:text-foreground">
+            <ThemeToggle />
+            <SoundToggle />
+            <GithubLink className="ml-auto" />
           </div>
         </DrawerContent>
       </Drawer>

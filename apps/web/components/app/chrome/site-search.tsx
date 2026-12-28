@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "use-intl";
 import { BAR_ICON_BUTTON } from "@/components/app/chrome/bar-button";
+import { SiteTooltip } from "@/components/app/chrome/site-tooltip";
 import { NewBadge } from "@/components/app/docs/new-badge";
 import {
   Command,
@@ -18,17 +19,16 @@ import {
 import { Dialog, DialogBackdrop, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { useRouter } from "@/lib/navigation";
 import { componentSearchEntries } from "@/lib/site-search";
-import { cn } from "@/lib/utils";
 
 const PAGES = [
-  { slug: "home", name: "sidebar.home", href: "/" },
-  { slug: "getting-started", name: "docsPages.gettingStarted", href: "/docs/getting-started" },
-  { slug: "playground", name: "header.playground", href: "/playground" },
-  { slug: "themes", name: "header.themes", href: "/themes" },
-  { slug: "theme", name: "docsPages.themeSetup", href: "/docs/theme" },
-  { slug: "ai-agents", name: "docsPages.aiAgents", href: "/docs/ai-agents" },
-  { slug: "motion-patterns", name: "docsPages.motionGuides", href: "/docs/motion-patterns" },
-  { slug: "changelog", name: "header.changelog", href: "/changelog" },
+  { slug: "home", name: "home", href: "/" },
+  { slug: "getting-started", name: "gettingStarted", href: "/docs/getting-started" },
+  { slug: "playground", name: "playground", href: "/playground" },
+  { slug: "themes", name: "themes", href: "/themes" },
+  { slug: "theme", name: "themeSetup", href: "/docs/theme" },
+  { slug: "ai-agents", name: "aiAgents", href: "/docs/ai-agents" },
+  { slug: "motion-patterns", name: "motionGuide", href: "/docs/motion-patterns" },
+  { slug: "changelog", name: "changelog", href: "/changelog" },
 ] as const;
 
 type SearchEntry = {
@@ -51,8 +51,8 @@ function useIsMac() {
   );
 }
 
-/** Site search trigger backed by Fader UI's v1 `Dialog` and `Command`. */
-export function SiteSearch({ className }: { className?: string }) {
+/** Site search, an icon in the top bar, backed by Fader UI's v1 `Dialog` and `Command`. */
+export function SiteSearch() {
   const t = useTranslations("Chrome");
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -82,7 +82,7 @@ export function SiteSearch({ className }: { className?: string }) {
       })),
       ...PAGES.map((page) => ({
         id: `page:${page.slug}`,
-        label: t(page.name),
+        label: t(`pages.${page.name}`),
         group: t("search.pages"),
         keywords: [page.slug],
         href: page.href,
@@ -100,23 +100,24 @@ export function SiteSearch({ className }: { className?: string }) {
 
   return (
     <>
-      <button
-        type="button"
-        aria-label={t("search.label")}
-        onClick={() => setOpen(true)}
-        className={cn(
-          BAR_ICON_BUTTON,
-          "min-[1400px]:flex min-[1400px]:h-9 min-[1400px]:w-auto min-[1400px]:items-center min-[1400px]:gap-2.5 min-[1400px]:border min-[1400px]:border-border min-[1400px]:bg-card min-[1400px]:pr-2 min-[1400px]:pl-3 min-[1400px]:text-sm min-[1400px]:text-ink-3 min-[1400px]:hover:border-border-strong min-[1400px]:hover:bg-card min-[1400px]:hover:text-muted-foreground",
-          className,
-        )}
+      <SiteTooltip
+        side="bottom"
+        content={
+          <>
+            {t("search.label")} <kbd className="ml-1 font-sans opacity-70">{isMac ? "⌘K" : "Ctrl K"}</kbd>
+          </>
+        }
       >
-        <Search aria-hidden="true" className="shrink-0 min-[1400px]:size-4!" />
-        <span className="hidden whitespace-nowrap min-[1400px]:block">{t("search.trigger")}</span>
-        <kbd className="hidden h-[22px] shrink-0 items-center gap-0.5 rounded-md border border-b-2 border-border bg-surface-2 px-1.5 font-sans text-[11px] font-medium text-muted-foreground min-[1400px]:inline-flex">
-          <span className={isMac ? "text-xs" : undefined}>{isMac ? "⌘" : "Ctrl"}</span>
-          <span>K</span>
-        </kbd>
-      </button>
+        <button
+          type="button"
+          aria-label={t("search.label")}
+          aria-keyshortcuts="Meta+K Control+K"
+          onClick={() => setOpen(true)}
+          className={BAR_ICON_BUTTON}
+        >
+          <Search aria-hidden="true" />
+        </button>
+      </SiteTooltip>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogBackdrop />

@@ -2,7 +2,6 @@ import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
 import { ChangelogContent } from "@/components/app/changelog/changelog-content";
-import { SiteFooter } from "@/components/app/chrome/site-footer";
 import { getTranslations } from "@/i18n/server";
 import { CHANGELOG_FEED_PATH, CHANGELOG_PATH } from "@/lib/changelog";
 import { loaderHead, pageMetadata } from "@/lib/head";
@@ -23,14 +22,5 @@ const getChangelogPage = createServerFn({ method: "GET" })
 export const Route = createFileRoute("/_site/changelog")({
   loader: () => getChangelogPage(),
   head: loaderHead,
-  component: ChangelogPage,
+  component: ChangelogContent,
 });
-
-function ChangelogPage() {
-  return (
-    <>
-      <ChangelogContent />
-      <SiteFooter />
-    </>
-  );
-}

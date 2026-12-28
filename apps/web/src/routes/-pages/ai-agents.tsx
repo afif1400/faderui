@@ -4,11 +4,8 @@ import { ArrowUpRight } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
 import { CodeBlock } from "@/components/app/docs/code-block";
-import { CopyPage } from "@/components/app/docs/copy-page";
-import { DocColumns, DocCrumbs, DocTitle, SECTION_HEADING } from "@/components/app/docs/doc-layout";
-import { DocRail, type TocItem } from "@/components/app/docs/doc-rail";
-import { GuideShell } from "@/components/app/docs/guide-shell";
-import { AnchorHeading } from "@/components/app/docs/heading-anchor";
+import { code, DocPage, DocRow, DocRows } from "@/components/app/docs/doc-page";
+import { TEXT_LINK } from "@/components/app/docs/text-link";
 import { messages } from "@/i18n/messages";
 import { getTranslations } from "@/i18n/server";
 import { pageMetadata } from "@/lib/head";
@@ -119,12 +116,12 @@ export const getAIAgentsPage = createServerFn({ method: "GET" })
       types: { "text/markdown": `${PAGE_PATH}.md` },
     });
     const [skill, mcpCli, mcpManual, mcpWindsurf, fetchFlow, shadcn, entryShape] = await Promise.all([
-      highlight(SKILL_SNIPPET, { lang: "bash", filename: "terminal" }),
-      highlight(MCP_CLI_SNIPPET, { lang: "bash", filename: "terminal" }),
+      highlight(SKILL_SNIPPET, { lang: "bash" }),
+      highlight(MCP_CLI_SNIPPET, { lang: "bash" }),
       highlight(MCP_MANUAL_SNIPPET, { lang: "json", filename: "mcp.json" }),
       highlight(WINDSURF_SNIPPET, { lang: "json", filename: "~/.codeium/windsurf/mcp_config.json" }),
       highlight(FETCH_SNIPPET, { lang: "ts", filename: "agent.ts" }),
-      highlight(SHADCN_SNIPPET, { lang: "bash", filename: "terminal" }),
+      highlight(SHADCN_SNIPPET, { lang: "bash" }),
       highlight(ENTRY_SHAPE, { lang: "json", filename: "r/button" }),
     ]);
     return {
@@ -136,10 +133,11 @@ export const getAIAgentsPage = createServerFn({ method: "GET" })
 
 export type AIAgentsPageData = Awaited<ReturnType<typeof getAIAgentsPage>>;
 
-const code = (chunks: ReactNode) => (
-  <code className="rounded bg-foreground/5 px-1.5 py-0.5 font-mono text-xs text-foreground">
+/** Out of the site: a plain anchor in a new tab. */
+const out = (href: string) => (chunks: ReactNode) => (
+  <a href={href} target="_blank" rel="noreferrer noopener" className={TEXT_LINK}>
     {chunks}
-  </code>
+  </a>
 );
 
 export function AIAgentsPage({ data }: { data: AIAgentsPageData }) {
@@ -152,199 +150,114 @@ export function AIAgentsPage({ data }: { data: AIAgentsPageData }) {
 
 function AIAgentsContent({ data }: { data: AIAgentsPageData }) {
   const t = useTranslations("Pages.aiAgents");
-  const td = useTranslations("Docs");
   const blocks = data.code;
 
-  const toc: TocItem[] = [
-    { id: "agent-skill", label: t("agentSkill.title") },
-    { id: "mcp-server", label: t("mcpServer.title") },
-    { id: "webmcp", label: t("webmcp.title") },
-    { id: "endpoints", label: t("endpoints.title") },
-    { id: "agent-flow", label: t("agentFlow.title") },
-    { id: "shadcn-flow", label: t("shadcnFlow.title") },
-    { id: "entry-shape", label: t("entryShape.title") },
-  ];
-
   return (
-    <GuideShell>
-      <DocCrumbs
-        items={[
-          { name: td("component.home"), href: "/" },
-          { name: t("header.title") },
-        ]}
-      />
-      <DocColumns railLabel={td("rail.label")} rail={<DocRail toc={toc} />}>
-        <DocTitle
-          title={t("header.title")}
-          summary={t("header.intro")}
-          action={
-            <CopyPage
-              pageUrl={`${SITE_URL}${PAGE_PATH}`}
-              markdownPath={`${PAGE_PATH}.md`}
-            />
-          }
-        />
-
-        <AnchorHeading
-          id="agent-skill"
-          className="mt-14"
-          headingClassName={SECTION_HEADING}
-        >
-          {t("agentSkill.title")}
-        </AnchorHeading>
-        <p className="mt-3 max-w-[44em] text-muted-foreground">
-          {t.rich("agentSkill.body", { code })}
-        </p>
-        <div className="mt-4">
-          <CodeBlock {...blocks.skill} />
-        </div>
-
-        <AnchorHeading
-          id="mcp-server"
-          className="mt-14"
-          headingClassName={SECTION_HEADING}
-        >
-          {t("mcpServer.title")}
-        </AnchorHeading>
-        <p className="mt-3 max-w-[44em] text-muted-foreground">
-          {t.rich("mcpServer.body", { code, url: MCP_ENDPOINT })}
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          {/* Editor deep links: plain anchors, the editor takes it from there. */}
-          {[
-            { href: CURSOR_INSTALL, label: t("mcpServer.addToCursor") },
-            { href: VSCODE_INSTALL, label: t("mcpServer.addToVsCode") },
-          ].map(({ href, label }) => (
-            <a
-              key={href}
-              href={href}
-              className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground outline-none transition-colors hover:border-(--color-border-strong) hover:bg-surface-2 focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {label}
-              <ArrowUpRight aria-hidden="true" className="size-3.5 text-muted-foreground" />
-            </a>
-          ))}
-        </div>
-        <div className="mt-4">
-          <CodeBlock {...blocks.mcpCli} />
-        </div>
-        <p className="mt-4 text-muted-foreground">{t("mcpServer.manual")}</p>
-        <div className="mt-4">
-          <CodeBlock {...blocks.mcpManual} />
-        </div>
-        <p className="mt-4 text-muted-foreground">{t.rich("mcpServer.windsurf", { code })}</p>
-        <div className="mt-4">
-          <CodeBlock {...blocks.mcpWindsurf} />
-        </div>
-        <p className="mt-4 text-sm text-muted-foreground">
-          {t.rich("mcpServer.tools", { code })}
-        </p>
-
-        <AnchorHeading
-          id="webmcp"
-          className="mt-14"
-          headingClassName={SECTION_HEADING}
-        >
-          {t("webmcp.title")}
-        </AnchorHeading>
-        <p className="mt-3 max-w-[44em] text-muted-foreground">
-          {t.rich("webmcp.body", {
-            code,
-            link: (chunks) => (
-              <a
-                href={WEBMCP_SPEC_URL}
-                target="_blank"
-                rel="noreferrer noopener"
-                className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground"
-              >
-                {chunks}
-              </a>
-            ),
-          })}
-        </p>
-        <p className="mt-4 max-w-[44em] text-muted-foreground">{t.rich("webmcp.tools", { code })}</p>
-        <p className="mt-4 max-w-[44em] text-sm text-muted-foreground">{t.rich("webmcp.discovery", { code })}</p>
-
-        <AnchorHeading
-          id="endpoints"
-          className="mt-14"
-          headingClassName={SECTION_HEADING}
-        >
-          {t("endpoints.title")}
-        </AnchorHeading>
-        <ul className="mt-5 divide-y divide-border rounded-2xl border border-border bg-card">
-          {ENDPOINTS.map((e) => (
-            <li
-              key={e.url}
-              className="flex items-start justify-between gap-4 p-4"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <code className="rounded-md bg-foreground/5 px-2 py-0.5 font-mono text-xs text-foreground">
-                    {e.url}
-                  </code>
-                  <span className="text-sm font-medium text-foreground">
-                    {t(`endpoints.${e.key}.label`)}
-                  </span>
-                </div>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  {t(`endpoints.${e.key}.desc`)}
-                </p>
+    <DocPage
+      title={t("header.title")}
+      line={t("header.intro")}
+      path={PAGE_PATH}
+      parts={[
+        {
+          id: "agent-skill",
+          title: t("agentSkill.title"),
+          body: (
+            <>
+              <p>{t.rich("agentSkill.body", { code })}</p>
+              <CodeBlock {...blocks.skill} />
+            </>
+          ),
+        },
+        {
+          id: "mcp-server",
+          title: t("mcpServer.title"),
+          body: (
+            <>
+              <p>{t.rich("mcpServer.body", { code, url: MCP_ENDPOINT })}</p>
+              <div className="flex flex-wrap gap-2">
+                {/* Editor deep links: plain anchors, the editor takes it from there. */}
+                {[
+                  { href: CURSOR_INSTALL, label: t("mcpServer.addToCursor") },
+                  { href: VSCODE_INSTALL, label: t("mcpServer.addToVsCode") },
+                ].map(({ href, label }) => (
+                  <a
+                    key={href}
+                    href={href}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full bg-surface-2 px-4 text-sm font-medium transition-colors hover:bg-surface-3 pointer-coarse:h-10"
+                  >
+                    {label}
+                    <ArrowUpRight aria-hidden="true" className="size-3.5 text-muted-foreground" />
+                  </a>
+                ))}
               </div>
-              {!e.url.includes("{") ? (
-                // Machine endpoints are not site routes, so a plain anchor.
-                <a
-                  href={e.url}
-                  target="_blank"
-                  rel="noreferrer noopener"
-                  className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-background px-3 py-1 text-xs text-muted-foreground hover:text-foreground"
-                >
-                  {t("endpoints.open")}
-                  <ArrowUpRight className="h-3 w-3" />
-                </a>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-
-        <AnchorHeading
-          id="agent-flow"
-          className="mt-14"
-          headingClassName={SECTION_HEADING}
-        >
-          {t("agentFlow.title")}
-        </AnchorHeading>
-        <p className="mt-3 max-w-[44em] text-muted-foreground">{t("agentFlow.body")}</p>
-        <div className="mt-4">
-          <CodeBlock {...blocks.fetchFlow} />
-        </div>
-
-        <AnchorHeading
-          id="shadcn-flow"
-          className="mt-14"
-          headingClassName={SECTION_HEADING}
-        >
-          {t("shadcnFlow.title")}
-        </AnchorHeading>
-        <p className="mt-3 max-w-[44em] text-muted-foreground">{t("shadcnFlow.body")}</p>
-        <div className="mt-4">
-          <CodeBlock {...blocks.shadcn} />
-        </div>
-
-        <AnchorHeading
-          id="entry-shape"
-          className="mt-14"
-          headingClassName={SECTION_HEADING}
-        >
-          {t("entryShape.title")}
-        </AnchorHeading>
-        <p className="mt-3 max-w-[44em] text-muted-foreground">
-          {t.rich("entryShape.body", { code })}
-        </p>
-        <div className="mt-4">
-          <CodeBlock {...blocks.entryShape} />
-        </div>
-      </DocColumns>
-    </GuideShell>
+              <CodeBlock {...blocks.mcpCli} />
+              <p>{t("mcpServer.manual")}</p>
+              <CodeBlock {...blocks.mcpManual} />
+              <p>{t.rich("mcpServer.windsurf", { code })}</p>
+              <CodeBlock {...blocks.mcpWindsurf} />
+              <p>{t.rich("mcpServer.tools", { code })}</p>
+            </>
+          ),
+        },
+        {
+          id: "webmcp",
+          title: t("webmcp.title"),
+          body: (
+            <>
+              <p>{t.rich("webmcp.body", { code, link: out(WEBMCP_SPEC_URL) })}</p>
+              <p>{t.rich("webmcp.tools", { code })}</p>
+              <p>{t.rich("webmcp.discovery", { code })}</p>
+            </>
+          ),
+        },
+        {
+          id: "endpoints",
+          title: t("endpoints.title"),
+          body: (
+            <DocRows>
+              {ENDPOINTS.map(({ key, url }) => (
+                <DocRow key={key} name={t(`endpoints.${key}.label`)}>
+                  <code className="mb-1 block font-mono text-[14px] leading-6 text-foreground">
+                    {/* A file, not a page of the site. One with a slug to fill in goes nowhere. */}
+                    {url.includes("{") ? url : out(url)(url)}
+                  </code>
+                  {t(`endpoints.${key}.desc`)}
+                </DocRow>
+              ))}
+            </DocRows>
+          ),
+        },
+        {
+          id: "agent-flow",
+          title: t("agentFlow.title"),
+          body: (
+            <>
+              <p>{t("agentFlow.body")}</p>
+              <CodeBlock {...blocks.fetchFlow} />
+            </>
+          ),
+        },
+        {
+          id: "shadcn-flow",
+          title: t("shadcnFlow.title"),
+          body: (
+            <>
+              <p>{t("shadcnFlow.body")}</p>
+              <CodeBlock {...blocks.shadcn} />
+            </>
+          ),
+        },
+        {
+          id: "entry-shape",
+          title: t("entryShape.title"),
+          body: (
+            <>
+              <p>{t.rich("entryShape.body", { code })}</p>
+              <CodeBlock {...blocks.entryShape} />
+            </>
+          ),
+        },
+      ]}
+    />
   );
 }

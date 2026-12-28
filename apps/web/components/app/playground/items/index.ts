@@ -20,5 +20,3 @@ export const PLAYGROUND_ITEMS: ((t: PlaygroundT) => PlaygroundItem)[] = [
   layoutItem,
   scrollItem,
 ];
-
-export const PLAYGROUND_SOON: { slug: string; label: string }[] = [];
