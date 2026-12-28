@@ -80,6 +80,8 @@ function Stage({ Component, width = 290, zoom = 1, edge, phone, live }: LibraryC
         // Only the component itself takes the pointer: a press beside it opens its page.
         "pointer-events-none relative z-[1] flex min-h-0 flex-1 justify-center overflow-hidden",
         "[&_:is([data-slot],a,button,input,label,[tabindex]):not(.pointer-events-none)]:pointer-events-auto",
+        // A list that keeps the wheel to itself in an app would stop the whole page here.
+        "[&_*]:overscroll-y-auto!",
         edge ? "items-start pt-7" : "items-center pb-3",
       )}
     >
