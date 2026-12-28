@@ -1,39 +1,36 @@
 "use client";
 
-import { ScriptOnce } from "@tanstack/react-router";
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, type ReactNode, useCallback, useContext, useMemo, useState, useSyncExternalStore } from "react";
 import { SoundProvider } from "@/lib/sound";
 
 const STORAGE_KEY = "faderui-sound";
-/** The HTML of every page says the sound is on. This runs before the first paint, so CSS knows where it was turned off. */
-const BEFORE_PAINT = `try{if(localStorage.getItem("${STORAGE_KEY}")==="off")document.documentElement.dataset.sound="off"}catch{}`;
 
 type SiteSound = {
   enabled: boolean;
-  /** Whether the visitor's choice is read. Until then `enabled` is what the server says. */
-  known: boolean;
   setEnabled: (enabled: boolean) => void;
 };
 
-const SiteSoundContext = createContext<SiteSound>({ enabled: true, known: false, setEnabled: () => undefined });
+const SiteSoundContext = createContext<SiteSound>({ enabled: true, setEnabled: () => undefined });
+
+/** What the visitor chose on an earlier visit. */
+function readChoice() {
+  if (typeof window === "undefined") return true;
+  try {
+    return window.localStorage.getItem(STORAGE_KEY) !== "off";
+  } catch {
+    // Storage can be blocked; sound stays on.
+    return true;
+  }
+}
 
 /**
  * The site's sound setting: on by default, remembered across visits, and fed
  * to Fader UI's SoundProvider so the header toggle mutes every preview at once.
  */
 export function SiteSoundProvider({ children }: { children: ReactNode }) {
-  const [enabled, setEnabledState] = useState(true);
-  const [known, setKnown] = useState(false);
-
-  // Read after mount: the server render can't know the visitor's choice.
-  useEffect(() => {
-    try {
-      if (window.localStorage.getItem(STORAGE_KEY) === "off") setEnabledState(false);
-    } catch {
-      // Storage can be blocked; sound stays on.
-    }
-    setKnown(true);
-  }, []);
+  // Known from the first render on. Set after it, the new value would reach parts of
+  // the page that have not hydrated yet, and React empties those for a moment.
+  const [enabled, setEnabledState] = useState(readChoice);
 
   const setEnabled = useCallback((next: boolean) => {
     setEnabledState(next);
@@ -44,15 +41,19 @@ export function SiteSoundProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const value = useMemo(() => ({ enabled, known, setEnabled }), [enabled, known, setEnabled]);
+  const value = useMemo(() => ({ enabled, setEnabled }), [enabled, setEnabled]);
   return (
     <SiteSoundContext.Provider value={value}>
-      <ScriptOnce>{BEFORE_PAINT}</ScriptOnce>
       <SoundProvider enabled={enabled}>{children}</SoundProvider>
     </SiteSoundContext.Provider>
   );
 }
 
+const noChange = () => () => undefined;
+
+/** The setting, to show and to change. While a page hydrates it says "on", like the server's HTML. */
 export function useSiteSound() {
-  return useContext(SiteSoundContext);
+  const { enabled, setEnabled } = useContext(SiteSoundContext);
+  const hydrated = useSyncExternalStore(noChange, () => true, () => false);
+  return { enabled: enabled || !hydrated, setEnabled };
 }

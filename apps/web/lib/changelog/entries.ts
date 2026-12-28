@@ -47,6 +47,10 @@ export const changelogEntries: ChangelogEntry[] = [
         type: "fixed",
         text: "A wrong address under a section, such as a component that doesn't exist, now shows Page not found and a way back, not an error message.",
       },
+      {
+        type: "fixed",
+        text: "For a visitor who had turned the site's sound off, demos could go blank for a moment while a page loaded. They now stay in place.",
+      },
     ],
   },
   {
