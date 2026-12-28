@@ -3,10 +3,7 @@ export const TOP_LEVEL_CATEGORIES = ["components", "micro-interactions", "sounds
 
 /** The top-level section a path is in, if any. */
 export function topLevelCategory(pathname: string) {
-  return TOP_LEVEL_CATEGORIES.find((slug) => {
-    const path = categoryPath(slug);
-    return pathname === path || pathname.startsWith(`${path}/`);
-  });
+  return TOP_LEVEL_CATEGORIES.find((slug) => within(pathname, categoryPath(slug)));
 }
 
 export function isTopLevelPath(pathname: string) {
@@ -22,7 +19,14 @@ export function componentPath(category: string, slug: string) {
   return `${categoryPath(category)}/${slug}`;
 }
 
-/** Pages framed as docs: a centred column and the slim footer. */
+const DOCS_ROOTS = ["/docs", "/themes", "/playground", "/changelog", "/guides"];
+
+/** Pages with the list of docs beside them: the docs, and the tools and news that go with them. */
 export function isDocsPath(pathname: string) {
-  return pathname.startsWith("/docs") || isTopLevelPath(pathname);
+  return DOCS_ROOTS.some((root) => within(pathname, root));
+}
+
+/** Whether a page is `href` or below it. */
+export function within(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
 }

@@ -1,6 +1,7 @@
 import chrome from "@/messages/en/chrome.json";
 import docs from "@/messages/en/docs.json";
 import landing from "@/messages/en/landing.json";
+import library from "@/messages/en/library.json";
 import metadata from "@/messages/en/metadata.json";
 import pages from "@/messages/en/pages.json";
 
@@ -16,6 +17,7 @@ export const messages = {
   Metadata: metadata,
   Chrome: chrome,
   Landing: landing,
+  Library: library,
   Docs: docs,
   Pages: pages,
 };

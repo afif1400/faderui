@@ -1,0 +1,29 @@
+{
+  "shelf": {
+    "components": {
+      "line": "People use them, AI uses them. Take one and the code is yours.",
+      "find": "Find a component"
+    },
+    "micro-interactions": {
+      "line": "Small moments that answer a press. Each one is a single file.",
+      "find": "Find an interaction"
+    },
+    "sounds": {
+      "line": "Made in the browser as you press. No audio files to ship.",
+      "find": "Find a sound"
+    }
+  },
+  "list": {
+    "label": "Library",
+    "groups": "Groups",
+    "none": "Nothing with that name."
+  },
+  "cell": {
+    "copyInstall": "Copy the install command for {name}"
+  },
+  "sounds": {
+    "strip": "All {count} sounds",
+    "play": "Play {name}",
+    "length": "{ms} ms"
+  }
+}

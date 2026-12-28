@@ -1,5 +1,4 @@
 import "./landing-home.css";
-import { SiteFooter } from "@/components/app/chrome/site-footer";
 import { AcousticConsole } from "./acoustic-console";
 import { AgentsAndTests } from "./agents-and-tests";
 import { BuiltToOwn } from "./built-to-own";
@@ -24,7 +23,6 @@ export function LandingShowcase() {
       <BuiltToOwn />
       <FaqList />
       <ClosingBand />
-      <SiteFooter />
     </div>
   );
 }

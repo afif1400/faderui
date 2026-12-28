@@ -3,19 +3,19 @@ import { createServerFn } from "@tanstack/react-start";
 import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
 import { useTranslations } from "use-intl";
 import { JsonLd, type JsonLdSchema } from "@/components/app/analytics/json-ld";
-import { CategoryCatalog } from "@/components/app/docs/category-catalog";
-import { SoundGallery } from "@/components/app/docs/sound-gallery";
+import { Gallery } from "@/components/app/library/gallery";
+import { GroupLine } from "@/components/app/library/group-line";
+import { SoundSheet } from "@/components/app/library/sounds";
+import { PageTitle } from "@/components/app/page-title";
 import { getTranslations } from "@/i18n/server";
 import { categoryPath } from "@/lib/component-paths";
-import { isComponentNew } from "@/lib/component-status";
 import { pageMetadata } from "@/lib/head";
-import { Link } from "@/lib/navigation";
+import { groupsOf } from "@/lib/library-groups";
 import { ogImagePath } from "@/lib/og-paths";
-import { findCategory, registry } from "@/lib/registry";
+import { findCategory } from "@/lib/registry";
 import { breadcrumbJsonLd, categoryJsonLd } from "@/lib/seo";
-import { cn } from "@/lib/utils";
 
-/** Copy per category in messages Docs.category; unknown categories read as components. */
+/** Copy per category in messages Library.shelf and Docs.category; unknown categories read as components. */
 const CONTENT_KEYS = ["components", "micro-interactions", "sounds"] as const;
 type ContentKey = (typeof CONTENT_KEYS)[number];
 
@@ -25,21 +25,15 @@ function contentKey(slug: string): ContentKey {
 
 type CategoryPageInput = { category: string };
 
-/**
- * A category listing: cards, metadata and JSON-LD.
- */
+/** A category page's metadata and JSON-LD. Its items come with the site's own code. */
 export const getCategoryPage = createServerFn({ method: "GET" })
   .middleware([staticFunctionMiddleware])
   .validator((input: CategoryPageInput) => input)
   .handler(async ({ data: { category } }) => {
-    const rawCat = findCategory(category);
-    if (!rawCat) return null;
+    const cat = findCategory(category);
+    if (!cat) return null;
 
     const t = getTranslations("Docs.category");
-    const cat = {
-      ...rawCat,
-      components: rawCat.components.map(({ guide: _guide, ...comp }) => comp),
-    };
     const key = contentKey(cat.slug);
     const title = t(`${key}.title`);
     const description = t(`${key}.description`);
@@ -53,7 +47,7 @@ export const getCategoryPage = createServerFn({ method: "GET" })
       imageAlt: t("ogImageAlt", { name: cat.name }),
       types: { "text/markdown": `${path}.md`, "application/json": "/registry.json" },
       keywords: [
-        `${rawCat.name} components`,
+        `${cat.name} components`,
         "React motion components",
         "free motion components",
         "open source motion components",
@@ -61,7 +55,7 @@ export const getCategoryPage = createServerFn({ method: "GET" })
         "shadcn-compatible components",
         "shadcn registry",
         "Fader UI",
-        ...rawCat.components.map((comp) => comp.name),
+        ...cat.components.map((comp) => comp.name),
       ],
     });
 
@@ -70,19 +64,10 @@ export const getCategoryPage = createServerFn({ method: "GET" })
         { name: "Fader UI", path: "/" },
         { name: cat.name, path },
       ]),
-      categoryJsonLd(rawCat),
+      categoryJsonLd(cat),
     ];
 
-    const now = Date.now();
-    return {
-      metadata,
-      jsonLd,
-      slug: cat.slug,
-      name: cat.name,
-      contentKey: key,
-      newComponents: cat.components.filter((comp) => isComponentNew(comp, now)),
-      components: cat.components.filter((comp) => !isComponentNew(comp, now)),
-    };
+    return { metadata, jsonLd, slug: cat.slug, contentKey: key };
   });
 
 export type CategoryPageData = NonNullable<Awaited<ReturnType<typeof getCategoryPage>>>;
@@ -94,71 +79,20 @@ export async function loadCategoryPage(input: CategoryPageInput) {
   return data;
 }
 
-/** Page-level underline section tabs across all three v1 categories. */
-function CategoryLinks({ current }: { current: string }) {
-  const t = useTranslations("Landing.category");
-  return (
-    <nav aria-label={t("others")} className="mt-7 border-b border-border">
-      <ul className="-mb-px flex flex-wrap gap-6">
-        {registry.map((category) => {
-          const active = category.slug === current;
-          return (
-            <li key={category.slug}>
-              <Link
-                href={categoryPath(category.slug)}
-                aria-current={active ? "page" : undefined}
-                className={cn(
-                  "inline-flex items-baseline gap-2 border-b-2 pb-3 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-                  active
-                    ? "border-foreground text-foreground"
-                    : "border-transparent text-muted-foreground hover:text-foreground",
-                )}
-              >
-                <span>{category.name}</span>
-                <span className="font-mono text-[11px] text-ink-3 tabular-nums">
-                  {category.components.length}
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
-}
-
-/**
- * A category page: crisp Geist header, section navigation, then either the
- * interactive Web Audio Soundboard or the filterable flush hairline gallery.
- */
+/** One shelf of the library: every item on it at work, by group. The list of all of them is beside it. */
 export function CategoryPage({ data }: { data: CategoryPageData }) {
-  const t = useTranslations("Docs.category");
-  const { slug, name, contentKey: key, newComponents, components } = data;
-  const all = [...newComponents, ...components];
-
+  const t = useTranslations("Library.shelf");
+  const names = useTranslations("Chrome.pages");
+  const { slug, contentKey: key } = data;
+  const groups = groupsOf(slug);
   return (
-    <div className="site-wrap pt-8 pb-20 sm:pt-14 sm:pb-28">
+    <>
       <JsonLd data={data.jsonLd} />
-      <header>
-        <div className="flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2">
-          <h1 className="text-balance font-sans text-[clamp(2.25rem,4.5vw,3.35rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-foreground">
-            {name}
-          </h1>
-          <p className="font-mono text-xs text-ink-3 tabular-nums">
-            {t(`${key}.count`, { count: all.length })}
-          </p>
-        </div>
-        <p className="mt-3 max-w-[46em] text-pretty text-[15.5px] leading-relaxed text-muted-foreground sm:text-base">
-          {t(`${key}.description`)}
-        </p>
-        <CategoryLinks current={slug} />
-      </header>
-
-      {slug === "sounds" ? (
-        <SoundGallery components={all} />
-      ) : all.length ? (
-        <CategoryCatalog slug={slug} components={all} />
+      <PageTitle title={names(key)} line={t(`${key}.line`)} />
+      {groups.length > 1 ? (
+        <GroupLine groups={groups} more={key === "components" ? ["micro-interactions", "sounds"] : undefined} />
       ) : null}
-    </div>
+      {key === "sounds" ? <SoundSheet /> : <Gallery groups={groups} />}
+    </>
   );
 }

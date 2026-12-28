@@ -1,7 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { staticFunctionMiddleware } from "@tanstack/start-static-server-functions";
-import { SiteFooter } from "@/components/app/chrome/site-footer";
 import { ThemeStudio } from "@/components/app/themes/theme-studio";
 import { messages } from "@/i18n/messages";
 import { getTranslations } from "@/i18n/server";
@@ -31,7 +30,6 @@ export const Route = createFileRoute("/_site/themes")({
     return (
       <PageMessages page="themes" messages={data.messages}>
         <ThemeStudio />
-        <SiteFooter />
       </PageMessages>
     );
   },
