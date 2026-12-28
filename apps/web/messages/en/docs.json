@@ -3,7 +3,7 @@
   "category": {
     "ogImageAlt": "{name} by Fader UI",
     "components": {
-      "title": "Animated React components for people and agents",
+      "title": "React components for people and AI",
       "description": "Accessible, agent-operable React components built on UI SDK and Tailwind CSS. Preview any component live and copy its TypeScript source."
     },
     "micro-interactions": {

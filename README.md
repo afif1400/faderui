@@ -1,7 +1,7 @@
 <div align="center">
   <img src="apps/web/public/mark.png" alt="Fader UI mark" width="48" height="48" />
   <h1>Fader UI</h1>
-  <p><strong>Animated React UI for people and agents.</strong></p>
+  <p><strong>React components AI can use. Changes you can undo.</strong></p>
   <p>
     157 spring-animated, agent-operable React &amp; Next.js components, micro-interactions, and zero-dependency Web Audio sounds built on <a href="https://ui-sdk.dev">Vercel Labs' UI SDK</a>, <a href="https://motion.dev">Motion</a>, and Tailwind CSS v4.
   </p>
