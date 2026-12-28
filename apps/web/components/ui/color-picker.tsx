@@ -248,8 +248,10 @@ export function ColorPickerArea({ x, y, className, style, ...props }: ColorPicke
         {...props}
         x={x}
         y={y}
+        // From the edge of the border on. Drawn inside it, the gradient starts over under the see-through border.
         style={withStyle(style, {
-          background: "var(--color-area-background)",
+          backgroundImage: "var(--color-area-background)",
+          backgroundOrigin: "border-box",
         })}
         className={withClasses(
           className,
@@ -357,6 +359,7 @@ export function ColorPickerSlider({
         style={withStyle(style, {
           backgroundImage: `var(--color-slider-background), ${CHECKERBOARD_BG}`,
           backgroundSize: "100% 100%, 8px 8px",
+          backgroundOrigin: "border-box",
         })}
         className={withClasses(
           className,

@@ -51,6 +51,12 @@ export const changelogEntries: ChangelogEntry[] = [
         type: "fixed",
         text: "For a visitor who had turned the site's sound off, demos could go blank for a moment while a page loaded. They now stay in place.",
       },
+      {
+        type: "fixed",
+        text: "Color Picker's area and sliders showed a thin line of the wrong color along their edges. The gradient now runs to the edge.",
+        href: "/components/color-picker",
+        label: "Color Picker",
+      },
     ],
   },
   {
