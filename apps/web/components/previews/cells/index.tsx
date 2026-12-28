@@ -85,7 +85,8 @@ export const cells: Record<string, LibraryCell> = {
   "color-picker": cell(() => import("./color-picker.cell").then((m) => m.ColorPickerCell), { phone: "half" }),
   rating: cell(() => import("./rating.cell").then((m) => m.RatingCell), { zoom: 1.25, phone: "half" }),
   "file-input": cell(() => import("./file-input.cell").then((m) => m.FileInputCell), { width: 330 }),
-  "image-cropper": cell(() => import("./image-cropper.cell").then((m) => m.ImageCropperCell)),
+  // As wide as fits without being drawn smaller: UI SDK's crop box lags the pointer in a scaled box.
+  "image-cropper": cell(() => import("./image-cropper.cell").then((m) => m.ImageCropperCell), { width: 252 }),
   preferences: cell(() => import("./preferences.cell").then((m) => m.PreferencesCell)),
 
   // Overlays

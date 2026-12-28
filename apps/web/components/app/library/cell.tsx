@@ -60,10 +60,8 @@ function useLive() {
       },
       // A tap focuses the name as well. If that woke the component, the finger would
       // come up on another element than it went down on, and the link would get no click.
-      onFocus: (event: FocusEvent) => {
-        const inPopup = !event.currentTarget.contains(event.target);
-        setInside(inPopup || event.target.matches(":focus-visible"));
-      },
+      onFocus: ({ currentTarget, target }: FocusEvent) =>
+        setInside(target !== currentTarget.firstElementChild || target.matches(":focus-visible")),
       onBlur: (event: FocusEvent) => setInside(event.currentTarget.contains(event.relatedTarget)),
     },
   };
