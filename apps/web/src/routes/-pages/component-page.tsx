@@ -228,7 +228,9 @@ export function ComponentPage({ data }: { data: ComponentPageData }) {
       </PageTitle>
 
       {data.main ? (
-        <section id="preview" aria-label={t("preview")} className="mt-9 scroll-mt-20">
+        <section id="preview" aria-labelledby="preview-title" className="mt-9 scroll-mt-20">
+          {/* Not seen: it stands above the headings some components have of their own. */}
+          <h2 id="preview-title" className="sr-only">{t("preview")}</h2>
           <Stage ref={stage}>{Preview ? <Preview /> : null}</Stage>
         </section>
       ) : null}
