@@ -15,7 +15,7 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         type: "improved",
-        text: "Rebuilt the first screen of the home page around five components by the name you write in code. What the AI changes turns orange and keeps the old value beside it, and Undo takes back the AI's changes and leaves yours. The steps of the demo are scripted.",
+        text: "The home page opens on a desk full of working components. An AI changes their color, corners and depth, and all of them follow. What it changed keeps the old value beside it, and Undo takes back the AI's changes and leaves yours. The steps of the demo are scripted.",
         href: "/",
         label: "Home",
       },

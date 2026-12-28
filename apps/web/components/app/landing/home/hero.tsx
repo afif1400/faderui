@@ -1,340 +1,386 @@
 "use client";
 
 import { elementOf } from "@ui-sdk/react/observe";
-import { ArrowRight, Star } from "lucide-react";
-import { type ReactNode, useEffect, useRef } from "react";
+import { ArrowRight } from "lucide-react";
+import { type CSSProperties, memo, type ReactNode, Suspense, use, useSyncExternalStore } from "react";
 import { useTranslations } from "use-intl";
 import { SiteTooltip } from "@/components/app/chrome/site-tooltip";
-import { RollingCounter } from "@/components/micro/rolling-counter";
-import { AgentConfirm } from "@/components/ui/agent-confirm";
+import { lazyComponent } from "@/components/previews/lazy";
 import { AgentCursor } from "@/components/ui/agent-cursor";
 import { AgentStatusBar } from "@/components/ui/agent-status-bar";
 import { Button } from "@/components/ui/button";
-import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from "@/components/ui/segmented-control";
-import { Select, SelectContent, SelectTrigger } from "@/components/ui/select";
-import { Switch } from "@/components/ui/switch";
-import { EASE_OUT_CSS } from "@/lib/ease";
+import {
+  ColorPicker,
+  ColorPickerArea,
+  ColorPickerAreaThumb,
+  ColorPickerSlider,
+  ColorPickerSliderThumb,
+  ColorPickerSwatches,
+  ColorPickerSwatchItem,
+} from "@/components/ui/color-picker";
+import { Knob } from "@/components/ui/knob";
 import { findCategory } from "@/lib/registry";
 import { cn } from "@/lib/utils";
-import { GLIDE_S, OldValue, PartName, REVEAL, SNAP_S, WeightFader } from "./hero-parts";
+import { Control, Fader, Piece } from "./hero-parts";
 import { LandingButton } from "./landing-button";
-import { type HeroAgent, type HeroFont, type HeroTheme, heroAllow, heroConfirm, useHeroAgent } from "./use-hero-agent";
+import { type HeroAgent, heroAllow, INK, inSight, useHeroAgent } from "./use-hero-agent";
 
 const COMPONENT_COUNT = findCategory("components")?.components.length ?? 0;
-const REPOSITORY = "https://github.com/afif1400/faderui";
+/** The roundest a card gets, px. */
+const MAX_CORNERS = 28;
+/** What a phone picks from. The picker's large area would catch every finger that scrolls the page. */
+const SWATCHES = [INK, "#ff5b1f", "#e11d48", "#7c3aed", "#2563eb", "#15803d"];
 
-const FONTS = ["geist", "mono", "serif"] as const;
-const FONT_CLASSES: Record<HeroFont, string> = {
-  geist: "font-sans",
-  // Geist Mono sets wider, so the same line needs less air.
-  mono: "font-mono text-[0.88em] tracking-[-0.08em]",
-  serif: "font-serif tracking-[-0.03em]",
-};
+const sample = (name: keyof typeof import("./desk-samples")) =>
+  lazyComponent(() => import("./desk-samples").then((samples) => samples[name]));
+const CodeSample = sample("CodeSample");
+const CropSample = sample("CropSample");
+const PublishSample = sample("PublishSample");
+const StyleSample = sample("StyleSample");
+const SwitchSample = sample("SwitchSample");
+const WheelSample = sample("WheelSample");
 
-/** Name, label and control: the columns every row and the bar share. */
-const COLUMNS = "md:grid-cols-[16.75rem_minmax(0,1fr)_auto] lg:grid-cols-[16.75rem_9.375rem_minmax(0,1fr)_auto]";
-/** Text in a row. */
-const ROW_TEXT = "text-[17px] font-medium tracking-[-0.012em] md:text-[19px]";
-/** A value the AI set. Values a person set stay in ink. */
-const BY_AI = "text-(color:--ai-ink) [--fader-accent-foreground:var(--on-ai)] [--fader-accent:var(--ai)]";
+/** Where the columns would end above the bottom of the window. */
+const TALL = "(min-width: 64rem) and (min-height: 57.5rem)";
+function subscribeTall(onChange: () => void) {
+  const query = window.matchMedia(TALL);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
 
-function Row({ name, slug, label, className, children }: {
-  name: string;
-  slug: string;
-  label: string;
-  className?: string;
-  children: ReactNode;
-}) {
+/** More of the library for a tall window. The others don't load it. */
+function Tall({ children }: { children: ReactNode }) {
+  return useSyncExternalStore(subscribeTall, () => window.matchMedia(TALL).matches, () => false) ? children : null;
+}
+
+const waits = new Map<string, Promise<void>>();
+/** Settles once the window is at least this wide. */
+function untilWide(query: string) {
+  const known = waits.get(query);
+  if (known) return known;
+  const wait = new Promise<void>((resolve) => {
+    window.matchMedia(query).addEventListener("change", () => resolve(), { once: true });
+  });
+  waits.set(query, wait);
+  return wait;
+}
+
+function Gate({ from, children }: { from: string; children: ReactNode }) {
+  const query = `(min-width: ${from})`;
+  if (typeof window !== "undefined" && !window.matchMedia(query).matches) use(untilWide(query));
+  return children;
+}
+
+/** A part that CSS hides in a narrower window. There it stays the server's HTML, and its code is never loaded. */
+function From({ width, children }: { width: string; children: ReactNode }) {
   return (
-    <li
-      className={cn(
-        "group/row grid min-h-15 grid-cols-[minmax(0,1fr)_auto] items-center border-t border-border md:min-h-[clamp(3.375rem,8.4vh,4.75rem)]",
-        ROW_TEXT,
-        COLUMNS,
-        className,
-      )}
-    >
-      {/* What it is for stands over its name, until there is room for a column of its own. */}
-      <span className="min-w-0 max-lg:py-2">
-        <span className="block leading-6 lg:hidden">{label}</span>
-        <PartName name={name} slug={slug} />
-      </span>
-      <span className="hidden lg:block">{label}</span>
-      {children}
-    </li>
+    <Suspense fallback={null}>
+      <Gate from={width}>{children}</Gate>
+    </Suspense>
   );
 }
 
-/** Where a control sits in its row: at the end. */
-const VALUE = "col-start-2 flex items-center justify-end gap-3.5 md:col-start-3 lg:col-start-4";
+/** Dark or white text, whichever is easier to read on a color. */
+function textOn(color: string) {
+  const [red, green, blue] = [1, 3, 5].map((at) => (Number.parseInt(color.slice(at, at + 2), 16) / 255) ** 2.2);
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue > 0.18 ? INK : "#ffffff";
+}
 
-/** Ask, stop, answer, undo: one bar, made of the library's own two parts for it. */
+/** Ask, stop, answer, undo: one bar, which is the library's own part for it. */
 function HeroBar({ hero }: { hero: HeroAgent }) {
   const t = useTranslations("Landing.hero.bar");
-  const rows = useTranslations("Landing.hero.rows");
-  const { asking, before, mine, phase, step, sound, theme } = hero;
-  const bar = useRef<HTMLDivElement>(null);
-  const holdsFocus = useRef(false);
-
-  // The question takes the bar's place and gives it back. A keyboard user goes along.
-  useEffect(() => {
-    if (!holdsFocus.current) return;
-    const part = asking ? "agent-confirm-banner" : "agent-status-bar";
-    bar.current?.querySelector<HTMLElement>(`[data-slot="${part}"]`)?.focus({ preventScroll: true });
-  }, [asking]);
-
+  const { before, kept, phase, step } = hero;
   const changes = Object.keys(before).length;
   const working = phase === "working";
   const done = phase === "ready" && changes > 0;
 
-  let activity: string | undefined;
-  if (working) {
-    activity = t("looking");
-    if (step?.action === "press") activity = t("asking", { label: step.label ?? "" });
-    else if (step) {
-      const value = String(step.args[0]);
-      activity = t("setting", {
-        label: (step.label ?? "").toLowerCase(),
-        value: value === "light" || value === "dark" ? rows(value) : value,
-      });
-    }
-  }
-
-  let rest = theme === "dark" ? t("lighter") : t("calmer");
+  let rest = t("request");
   if (done) rest = t("changed", { count: changes });
-  if (phase === "undone") {
-    rest = t("undone");
-    if (mine.length) rest = t("undoneKept");
-    if (mine.length === 1 && mine[0] === "sound") rest = sound ? t("undoneSoundOn") : t("undoneSoundOff");
-  }
+  if (phase === "undone") rest = kept ? t("undoneKept") : t("undone");
 
   let action: ReactNode = null;
   if (done) {
     action = (
-      <Button size="lg" className="px-6 text-base" onClick={(_event, { source }) => void hero.undo(source)}>
+      <Button size="lg" onClick={(_event, { source }) => void hero.undo(source)}>
         {t("undo")}
       </Button>
     );
   } else if (phase === "ready") {
     action = (
-      <SiteTooltip content={t("scripted")}>
-        <Button
-          size="lg"
-          className="bg-(--ai) px-6 text-base text-(color:--on-ai) hover:bg-(--ai)/88"
-          onClick={() => void hero.run()}
-        >
-          {t("ask")}
-        </Button>
-      </SiteTooltip>
+      <Button size="lg" className="bg-(--ai) text-(color:--on-ai) hover:bg-(--ai)/88" onClick={() => void hero.run()}>
+        {t("ask")}
+      </Button>
     );
   }
 
   return (
-    <div className={cn("grid items-center", "md:grid-cols-[16.75rem_minmax(0,1fr)]", ROW_TEXT)}>
-      <PartName
-        name={asking ? "AgentConfirm" : "AgentStatusBar"}
-        slug={asking ? "agent-confirm" : "agent-status-bar"}
-        className="max-md:hidden"
-      />
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: it only notes whether focus is on the bar; each part handles its own press. */}
-      <div
-        ref={bar}
-        // Which question fits depends on the theme, and the server can't know it.
-        data-ready={theme ? "" : undefined}
-        onFocus={() => {
-          holdsFocus.current = true;
-        }}
-        onBlur={() => {
-          holdsFocus.current = false;
-        }}
-        className="fader-ask min-w-0 rounded-[2rem] bg-surface-2"
+    <div className="desk-bar">
+      <AgentStatusBar
+        status={working ? "working" : done ? "done" : "idle"}
+        activity={working ? t(step ?? "looking") : undefined}
+        // Someone who didn't ask hears that the AI works and what came of it, not every step.
+        announceActivity={hero.asked}
+        onStop={hero.stop}
+        labels={{ idle: rest, done: rest }}
+        className="h-16 max-w-none gap-3.5 ps-5.5 pe-2.5"
       >
-        {asking ? null : (
-          <AgentStatusBar
-            key={theme ? "live" : "server"}
-            status={working ? "working" : done ? "done" : "idle"}
-            activity={activity}
-            onStop={hero.stop}
-            labels={{ idle: rest, done: rest }}
-            className="h-16 max-w-none gap-3.5 border-0 bg-transparent ps-5 pe-2.5 text-[length:inherit] shadow-none md:gap-4 md:ps-6.5"
-          >
-            {action}
-          </AgentStatusBar>
-        )}
-        <AgentConfirm
-          controller={heroConfirm}
-          placement="inline"
-          labels={{ allow: t("allow"), deny: t("deny") }}
-        />
-      </div>
+        {action && <SiteTooltip content={t("scripted")}>{action}</SiteTooltip>}
+      </AgentStatusBar>
     </div>
   );
 }
 
+/** The three controls that set the look of everything on the desk. */
+function Controls({ hero }: { hero: HeroAgent }) {
+  const t = useTranslations("Landing.hero.desk");
+  const { look, before, travels, change, putBack } = hero;
+  const colorName = (color: string) => (color === INK ? t("ink") : color.toUpperCase());
+  return (
+    <>
+      <Piece slugs={["color-picker"]} at={0} plate awake className="p-5">
+        <Control
+          ref={hero.first}
+          label={t("accent")}
+          value={colorName(look.accent)}
+          old={before.accent && colorName(before.accent)}
+          onPutBack={() => putBack("accent")}
+        >
+          <ColorPicker
+            aria-label={t("accent")}
+            value={look.accent}
+            onValueChange={(next, { source, reason }) => change("accent", next, source, reason === "item-press")}
+            sound
+            className="mt-4"
+          >
+            <ColorPickerArea className="h-32 max-sm:hidden">
+              <ColorPickerAreaThumb />
+            </ColorPickerArea>
+            <ColorPickerSlider channel="hue" className="max-sm:hidden">
+              <ColorPickerSliderThumb />
+            </ColorPickerSlider>
+            <ColorPickerSwatches className="justify-between sm:hidden">
+              {SWATCHES.map((color) => (
+                <ColorPickerSwatchItem
+                  key={color}
+                  value={color}
+                  aria-label={colorName(color)}
+                  // Ink is white in the dark, like on the pieces.
+                  className={cn("size-9 rounded-full", color === INK && "dark:[--color-picker-color:var(--foreground)]!")}
+                />
+              ))}
+            </ColorPickerSwatches>
+          </ColorPicker>
+        </Control>
+      </Piece>
+      <Piece slugs={["slider"]} at={1} plate awake className="p-5 pb-3">
+        <Control
+          label={t("corners")}
+          value={t("px", { value: look.corners })}
+          old={before.corners === undefined ? undefined : String(before.corners)}
+          onPutBack={() => putBack("corners")}
+        >
+          <div className="mt-2">
+            <Fader
+              label={t("corners")}
+              value={look.corners}
+              before={before.corners}
+              max={MAX_CORNERS}
+              travels={travels}
+              onValueChange={(next, { source }) => change("corners", next, source)}
+            />
+          </div>
+        </Control>
+      </Piece>
+      <div className="grid grid-cols-2 gap-(--gap)">
+        <Piece slugs={["knob"]} at={2} plate awake className="p-5">
+          <Control
+            label={t("depth")}
+            value={String(look.depth)}
+            old={before.depth === undefined ? undefined : String(before.depth)}
+            onPutBack={() => putBack("depth")}
+          >
+            <Knob
+              aria-label={t("depth")}
+              value={look.depth}
+              onValueChange={(next, { source }) => change("depth", next, source)}
+              size="lg"
+              editable={false}
+              sound
+              // The card already says the number.
+              className="mt-7 mb-3 scale-155 self-center [&>span]:hidden"
+            />
+          </Control>
+        </Piece>
+        <Switches />
+      </div>
+    </>
+  );
+}
+
+// The rest of the desk is there to look at and to play with. The look reaches it
+// through CSS alone, so nothing the controls do renders these again.
+
+const Switches = memo(function Switches() {
+  return (
+    <Piece slugs={["switch"]} at={3} plate className="flex h-full flex-col items-center justify-around p-5">
+      <SwitchSample />
+    </Piece>
+  );
+});
+
+const UnderControls = memo(function UnderControls() {
+  return (
+    <>
+      <Piece slugs={["segmented-control", "button"]} at={4} plate className="flex items-center justify-between p-3">
+        <PublishSample />
+      </Piece>
+      <Piece slugs={["task-plan"]} at={5} />
+      <Tall>
+        <Piece slugs={["tree"]} at={6} plate className="p-3" />
+      </Tall>
+    </>
+  );
+});
+
+const UnderHeadline = memo(function UnderHeadline() {
+  return (
+    <div className="desk-under">
+      <div className="desk-col">
+        <Piece slugs={["image-cropper"]} at={5} drags>
+          <CropSample />
+        </Piece>
+        <Piece slugs={["sortable-list"]} at={7} plate drags className="p-2.5" />
+        <Tall>
+          <Piece slugs={["tap-tempo"]} at={8} />
+        </Tall>
+      </div>
+      <div className="desk-col">
+        <Piece slugs={["command"]} at={4} />
+        <Piece slugs={["chat-message"]} at={6} plate className="p-4" />
+        <Tall>
+          <Piece slugs={["reasoning-trace"]} at={7} plate className="p-4" />
+        </Tall>
+      </div>
+    </div>
+  );
+});
+
+const Left = memo(function Left() {
+  return (
+    <div className="desk-col desk-left">
+      <Piece slugs={["calendar"]} at={7} plate className="flex justify-center py-4" />
+      <Piece slugs={["stat-card"]} at={8} />
+      <Piece slugs={["tool-approval"]} at={9} />
+      <Piece slugs={["avatar"]} at={10} plate className="grid place-items-center p-6" />
+      <Tall>
+        <Piece slugs={["accordion"]} at={11} />
+      </Tall>
+    </div>
+  );
+});
+
+const FarLeft = memo(function FarLeft() {
+  return (
+    <div className="desk-col desk-far desk-far-left">
+      <Piece slugs={["tool-call-card"]} at={9} />
+      <Piece slugs={["jog-wheel"]} at={10} plate drags className="grid aspect-square place-items-center">
+        <WheelSample />
+      </Piece>
+      <Piece slugs={["data-table"]} at={11} />
+      <Piece slugs={["progress"]} at={12} plate className="grid place-items-center p-6" />
+      <Tall>
+        <Piece slugs={["terminal"]} at={13} />
+        <Piece slugs={["xy-pad"]} at={14} drags />
+      </Tall>
+    </div>
+  );
+});
+
+const FarRight = memo(function FarRight() {
+  return (
+    <div className="desk-col desk-far desk-far-right">
+      <Piece slugs={["gauge"]} at={3} plate className="p-5" />
+      <Piece slugs={["toggle"]} at={4} plate className="p-5">
+        <StyleSample />
+      </Piece>
+      <Piece slugs={["timeline"]} at={5} plate className="p-6" />
+      <Piece slugs={["rating"]} at={6} plate className="grid place-items-center p-6" />
+      <Piece slugs={["code-block"]} at={7}>
+        <CodeSample />
+      </Piece>
+      <Tall>
+        <Piece slugs={["pagination"]} at={8} plate className="grid place-items-center p-4" />
+        <Piece slugs={["stepper"]} at={9} plate className="p-5" />
+      </Tall>
+    </div>
+  );
+});
+
 /**
- * The first screen: the library as a list of components that set up this very
- * page, and one request to an AI that uses them. What it changes turns orange
- * and keeps the old value beside it, a press on a marked button asks first, and
- * one press takes the AI's part back.
+ * The first screen: the library laid out on a desk, and three controls that set
+ * its look. An AI uses them on request: every piece follows, what it changed
+ * keeps its old value in orange, and one press takes the AI's part back.
  */
 export function Hero() {
   const t = useTranslations("Landing.hero");
-  const hero = useHeroAgent({ weight: t("rows.weight"), theme: t("rows.theme"), star: t("rows.star") });
-  const { weight, theme, font, sound, soundKnown, before, panel } = hero;
-
+  const hero = useHeroAgent({ accent: t("desk.accent"), corners: t("desk.corners"), depth: t("desk.depth") });
+  const { look, panel, travels } = hero;
   return (
-    // The spacing gives way first, so that a laptop shows the whole screen down to the bar.
-    <section className="site-wrap pt-3 pb-7 md:pt-[clamp(1.25rem,15vh-3.75rem,4.25rem)]">
-      <div className="grid gap-x-10 gap-y-5 pb-4 md:pb-[clamp(1.25rem,13vh-3.5rem,3.625rem)] lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:items-end xl:grid-cols-[minmax(0,1fr)_20.5rem]">
-        <h1
-          className="text-[41px] leading-[1.04] tracking-[-0.045em] whitespace-nowrap text-foreground md:text-[clamp(3.375rem,5vw,4.5rem)]"
-          // The one thing here that moves and isn't a transform: the weight is what the fader sets.
-          style={{
-            fontWeight: weight.value,
-            transition: `font-weight ${weight.glides ? GLIDE_S : SNAP_S}s ${EASE_OUT_CSS}`,
-          }}
-        >
-          <span className={FONT_CLASSES[font]}>
+    <section
+      ref={panel}
+      data-travels={travels ? "" : undefined}
+      style={
+        {
+          "--next-r": `${look.corners}px`,
+          "--next-depth": look.depth / 100,
+          // In ink the pieces wear the page's own accent, which is white in the dark.
+          ...(look.accent === INK ? null : { "--next-accent": look.accent, "--next-on": textOn(look.accent) }),
+        } as CSSProperties
+      }
+      className="desk"
+    >
+      <div className="desk-grid">
+        <div className="desk-head">
+          <h1 className="text-[clamp(2.75rem,12vw,4rem)] leading-[1.03] font-semibold tracking-[-0.05em] whitespace-nowrap sm:text-[3.5rem]">
             {t.rich("headline", {
               line: (chunks) => <span className="block">{chunks}</span>,
-              part: (chunks) => <span className="block md:inline">{chunks}</span>,
-              ai: (chunks) => <span className="block text-(color:--ai) md:inline">{chunks}</span>,
+              part: (chunks) => <span className="max-sm:block">{chunks}</span>,
+              ai: (chunks) => <span className="text-(color:--ai-title) max-sm:block">{chunks}</span>,
             })}
-          </span>
-        </h1>
-        <div>
-          <p className="max-w-[23rem] text-[17px] leading-normal text-balance text-muted-foreground md:text-lg">
-            {t("lede")}
-          </p>
-          <LandingButton href="/components" className="mt-4.5 h-11 px-6 text-base md:mt-5.5">
+          </h1>
+          <p className="mx-auto mt-5 max-w-[29rem] text-lg leading-normal text-balance text-muted-foreground">{t("lede")}</p>
+          <LandingButton href="/components" className="mt-7 h-11 px-6.5 text-[17px]">
             {t("browse", { count: COMPONENT_COUNT })}
             <ArrowRight aria-hidden="true" />
           </LandingButton>
         </div>
-      </div>
-
-      <div ref={panel}>
-        <ul aria-label={t("rows.label")} className="border-b border-border">
-          <Row name="Slider" slug="slider" label={t("rows.weight")}>
-            <span className={cn(VALUE, "row-start-1 h-8.5 md:h-auto md:w-26", before.weight !== undefined && BY_AI)}>
-              <OldValue onPutBack={() => hero.changeWeight(before.weight ?? weight.value)}>
-                {before.weight === undefined ? undefined : String(before.weight)}
-              </OldValue>
-              <RollingCounter
-                aria-hidden="true"
-                value={weight.value}
-                className="text-[length:inherit] font-medium tracking-[-0.012em] text-inherit"
-              />
-            </span>
-            <div className="col-span-full pb-2 md:col-span-1 md:col-start-2 md:row-start-1 md:pr-6 md:pb-0 lg:col-start-3">
-              <WeightFader
-                label={t("rows.weight")}
-                weight={weight}
-                before={before.weight}
-                step={50}
-                onValueChange={(next, { source }) => hero.changeWeight(next, source)}
-              />
-            </div>
-          </Row>
-
-          <Row name="SegmentedControl" slug="segmented-control" label={t("rows.theme")}>
-            <span className={cn(VALUE, before.theme !== undefined && BY_AI)}>
-              <SegmentedControl<HeroTheme>
-                aria-label={t("rows.theme")}
-                value={theme}
-                onValueChange={(next, { source }) => hero.changeTheme(next, source)}
-                showIndicator={false}
-                sound
-                className={cn("border-0 bg-transparent p-0", REVEAL)}
-              >
-                <SegmentedControlIndicator className="border-transparent bg-surface-2 shadow-none" />
-                {(["light", "dark"] as const).map((choice) => (
-                  <SegmentedControlItem
-                    key={choice}
-                    value={choice}
-                    className={cn(
-                      "h-11 px-4 text-[length:inherit]",
-                      before.theme !== undefined && "data-[checked]:text-(color:--ai-ink)",
-                    )}
-                  >
-                    {t(`rows.${choice}`)}
-                  </SegmentedControlItem>
-                ))}
-              </SegmentedControl>
-            </span>
-          </Row>
-
-          <Row name="Select" slug="select" label={t("rows.font")} className="max-md:hidden">
-            <span className={cn(VALUE, before.font !== undefined && BY_AI)}>
-              <OldValue onPutBack={() => hero.changeFont(before.font ?? font)}>
-                {before.font === undefined ? undefined : t(`rows.${before.font}`)}
-              </OldValue>
-              <Select<HeroFont>
-                items={FONTS.map((value) => ({ value, label: t(`rows.${value}`) }))}
-                value={font}
-                onValueChange={(next, { source }) => hero.changeFont(next, source)}
-                sound
-              >
-                <SelectTrigger
-                  aria-label={t("rows.font")}
-                  className="h-11 w-auto min-w-0 rounded-md border-0 bg-transparent p-0 text-[length:inherit] text-inherit shadow-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
-                />
-                <SelectContent align="end" className="min-w-48" />
-              </Select>
-            </span>
-          </Row>
-
-          <Row name="Switch" slug="switch" label={t("rows.sound")}>
-            <span className={cn(VALUE, before.sound !== undefined && BY_AI)}>
-              <Switch
-                key={soundKnown ? "live" : "server"}
-                data-ready={soundKnown ? "" : undefined}
-                aria-label={t("rows.sound")}
-                checked={sound}
-                onCheckedChange={(next, { source }) => hero.changeSound(next, source)}
-                sound
-                className="fader-sound origin-right scale-125 border-transparent shadow-none"
-              />
-            </span>
-          </Row>
-
-          <Row name="Button" slug="button" label={t("rows.github")}>
-            <span className={VALUE}>
-              <span
-                className={cn(
-                  "rounded-full transition-shadow duration-200",
-                  hero.asking && "shadow-[0_0_0_3px_var(--background),0_0_0_5.5px_var(--ai)]",
-                )}
-              >
-                <Button
-                  size="lg"
-                  sound
-                  data-agent-confirm={t("bar.question")}
-                  render={<a href={REPOSITORY} target="_blank" rel="noreferrer noopener" />}
-                  // The question is taller than the bar on a small screen.
-                  className={cn("px-6 text-base", REVEAL, "max-lg:scroll-mb-40")}
-                >
-                  <Star aria-hidden="true" className="size-4.5" />
-                  {t("rows.star")}
-                </Button>
-              </span>
-            </span>
-          </Row>
-        </ul>
-
-        <div className="fader-ask-dock">
-          <HeroBar hero={hero} />
+        <HeroBar hero={hero} />
+        <div className="desk-col desk-controls">
+          <Controls hero={hero} />
+          <UnderControls />
         </div>
+        <From width="64rem">
+          <UnderHeadline />
+        </From>
+        <From width="40rem">
+          <Left />
+        </From>
+        <From width="81.25rem">
+          <FarLeft />
+          <FarRight />
+        </From>
       </div>
-
       <AgentCursor
         agent={hero.agent}
         steps={heroAllow}
         hideAfter={1500}
         // The bar already reads every step out.
         aria-hidden="true"
-        // Its tag names who is at work, and the lower demo on this page has a bridge of its own.
-        describe={(change) => (panel.current?.contains(elementOf(change.ref) ?? null) ? "AI" : null)}
+        // Its tag names who is at work. A control below the screen gets no cursor, and the bar says what happens to it.
+        describe={(change) => {
+          const control = elementOf(change.ref);
+          return control && panel.current?.contains(control) && inSight(control) ? "AI" : null;
+        }}
         labels={{ change: "AI", step: "AI", press: "AI", pressed: "AI" }}
         className="fader-hero-cursor"
       />

@@ -10,26 +10,25 @@ import { findCategory, findComponent } from "@/lib/registry";
 
 const COMPONENT_COUNT = findCategory("components")?.components.length ?? 0;
 
-/** Something from every shelf: the ones that say the most in one look. */
+/** Something from every shelf that is not on the first screen: the ones that say the most in one look. */
 const PICKS = [
-  "ai-prompt-input", "tool-approval", "task-plan", "diff-review",
-  "calendar", "color-picker", "otp-input", "command",
-  "waveform-scrubber", "eq-curve", "step-sequencer", "notification-stack",
+  "ai-prompt-input", "agent-action-log", "dialog", "diff-review",
+  "channel-fader", "waveform-scrubber", "eq-curve", "step-sequencer",
+  "otp-input", "menu", "waterfall", "notification-stack",
 ].flatMap((slug) => findComponent("components", slug) ?? []);
 /** A phone shows eight of them. */
-const NOT_ON_PHONE = ["diff-review", "calendar", "step-sequencer", "notification-stack"];
+const NOT_ON_PHONE = ["diff-review", "step-sequencer", "waterfall", "notification-stack"];
 
 /** What an AI does with a control, and the call for it. Each one is real UI SDK code. */
 const CALLS = {
   see: "agent.snapshot()",
-  use: 'agent.act({ steps: [{ ref: "Weight", action: "setValue", args: [300] }] })',
-  ask: 'data-agent-confirm="Opens GitHub"',
+  use: 'agent.act({ steps: [{ ref: "Corners", action: "setValue", args: [24] }] })',
+  ask: 'data-agent-confirm="Publishes the page"',
   back: 'history.undoSource("agent")',
 };
 
 const TITLE = "text-[34px] leading-[1.04] font-semibold tracking-[-0.045em] text-balance md:text-[48px]";
 const ROW_TEXT = "text-[17px] font-medium tracking-[-0.012em] md:text-[19px]";
-/** The first column is as wide as the names on the first screen. */
 const COLUMNS = "grid-cols-[minmax(0,1fr)] md:grid-cols-[16.75rem_minmax(0,1fr)]";
 
 function Section({ id, title, line, more, children }: {
@@ -76,14 +75,7 @@ function Take() {
 function Controls() {
   const t = useTranslations("Landing.controls");
   const rows: { does: string; call: string; gives: ReactNode }[] = [
-    {
-      does: t("see"),
-      call: CALLS.see,
-      gives: t.rich("sees", {
-        light: (chunks) => <span className="dark:hidden">{chunks}</span>,
-        dark: (chunks) => <span className="hidden dark:inline">{chunks}</span>,
-      }),
-    },
+    { does: t("see"), call: CALLS.see, gives: t("sees") },
     {
       does: t("use"),
       call: CALLS.use,
