@@ -2,9 +2,9 @@
 
 import { Popover, PopoverContent, PopoverDescription, PopoverTitle, PopoverTrigger } from "@ui-sdk/react/popover";
 import { Slider, SliderControl, SliderIndicator, SliderThumb, SliderTrack } from "@ui-sdk/react/slider";
-import { Gauge } from "lucide-react";
 import { useState, useSyncExternalStore } from "react";
 import { useTranslations } from "use-intl";
+import { SiteTooltip } from "@/components/app/chrome/site-tooltip";
 import { usePathname } from "@/lib/navigation";
 import { SPEED_MAX, SPEED_MIN, setSiteSpeed, useSiteSpeed } from "@/lib/site-speed";
 import { type OpenChange, POPUP_MOTION_CLASS, usePanelMotion } from "@/lib/ui-sdk-popup";
@@ -140,35 +140,26 @@ export function SpeedValue({ className }: { className?: string }) {
   );
 }
 
-/**
- * Compact 1-click slow-mo toggle for component preview toolbars: toggles
- * between 0.2× slow motion and 1.0× normal speed right beside Replay / Expand.
- */
+/** Slow motion for every demo on the page: 0.2× on one press, back to 1× on the next. */
 export function SpeedQuickToggle({ className }: { className?: string }) {
   const t = useTranslations("Chrome.speed");
   const reduced = useReducedMotionQuery();
   const speed = useSiteSpeed();
   if (reduced) return null;
   const isSlow = speed < 0.99;
+  const label = isSlow ? t("slowMoOn") : t("slowMoOff");
   return (
-    <button
-      type="button"
-      aria-pressed={isSlow}
-      aria-label={isSlow ? t("slowMoOn") : t("slowMoOff")}
-      title={isSlow ? t("slowMoOn") : t("slowMoOff")}
-      onClick={() => setSiteSpeed(isSlow ? 1 : 0.2)}
-      className={cn(
-        "inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium tabular-nums transition-colors motion-reduce:hidden",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        isSlow
-          ? "border-border-strong bg-surface-2 text-foreground"
-          : "border-border bg-card text-muted-foreground hover:border-border-strong hover:text-foreground",
-        className,
-      )}
-    >
-      <Gauge aria-hidden="true" className={cn("size-3.5", isSlow ? "text-accent" : "text-muted-foreground")} />
-      <span>{isSlow ? formatSpeed(speed) : t("slowMoLabel")}</span>
-    </button>
+    <SiteTooltip content={label} side="bottom">
+      <button
+        type="button"
+        aria-pressed={isSlow}
+        aria-label={label}
+        onClick={() => setSiteSpeed(isSlow ? 1 : 0.2)}
+        className={cn("px-2 text-[13px] font-medium tabular-nums motion-reduce:hidden", className, isSlow && "text-foreground")}
+      >
+        {`${speed}×`}
+      </button>
+    </SiteTooltip>
   );
 }
 

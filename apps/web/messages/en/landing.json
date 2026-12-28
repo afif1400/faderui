@@ -17,8 +17,7 @@
       "sound": "Sound",
       "github": "GitHub",
       "star": "Star",
-      "putBack": "Put back {value}",
-      "copyInstall": "Copy the install command for {name}"
+      "putBack": "Put back {value}"
     },
     "bar": {
       "calmer": "Make this page calmer",

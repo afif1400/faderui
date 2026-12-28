@@ -3,14 +3,13 @@
 import { AnimatePresence, animate, motion } from "motion/react";
 import { type ComponentProps, type MouseEvent, useLayoutEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
-import { CopyButton } from "@/components/app/docs/copy-button";
+import { CopyInstall } from "@/components/app/library/copy-install";
 import { Slider, SliderControl, SliderThumb, SliderTrack } from "@/components/ui/slider";
 import { componentPath } from "@/lib/component-paths";
 import { EASE_OUT } from "@/lib/ease";
 import { useMotionPresets } from "@/lib/motion";
 import { Link } from "@/lib/navigation";
 import { cn } from "@/lib/utils";
-import { installCommand } from "./install-line";
 import { WEIGHT_MAX, WEIGHT_MIN } from "./use-hero-agent";
 
 /** Where a control stops when the AI scrolls to it: clear of the header, and of the bar at the bottom. */
@@ -18,7 +17,6 @@ export const REVEAL = "scroll-mt-20 scroll-mb-24";
 
 /** A component by the name you write in code, which opens its page, and its install command. */
 export function PartName({ name, slug, className }: { name: string; slug: string; className?: string }) {
-  const t = useTranslations("Landing.hero.rows");
   return (
     <span className={cn("group/name flex min-w-0 items-center gap-0.5", className)}>
       <Link
@@ -27,10 +25,10 @@ export function PartName({ name, slug, className }: { name: string; slug: string
       >
         {`<${name} />`}
       </Link>
-      <CopyButton
-        text={installCommand(slug)}
-        ariaLabel={t("copyInstall", { name })}
-        className="size-8 border-transparent bg-transparent opacity-0 group-hover/row:opacity-100 hover:bg-surface-2 focus-visible:opacity-100 pointer-coarse:hidden"
+      <CopyInstall
+        slug={slug}
+        name={name}
+        className="opacity-0 group-hover/row:opacity-100 focus-visible:opacity-100 pointer-coarse:hidden"
       />
     </span>
   );

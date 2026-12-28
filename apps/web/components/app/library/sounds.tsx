@@ -4,10 +4,9 @@ import { Play } from "lucide-react";
 import { type KeyboardEvent, type PointerEvent, useEffect, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
 import { useSiteSound } from "@/components/app/chrome/site-sound";
-import { CopyButton } from "@/components/app/docs/copy-button";
+import { CopyInstall } from "@/components/app/library/copy-install";
 import { GroupTitle } from "@/components/app/library/gallery";
 import { componentPath } from "@/lib/component-paths";
-import { installCommand } from "@/lib/install-command";
 import { groupItems, groupsOf } from "@/lib/library-groups";
 import { Link } from "@/lib/navigation";
 import type { ComponentEntry } from "@/lib/registry";
@@ -153,20 +152,20 @@ export function SoundStrip() {
 }
 
 function SoundCell({ item, play }: { item: ComponentEntry; play: (slug: string) => void }) {
-  const t = useTranslations("Library");
+  const t = useTranslations("Library.sounds");
   const { ms, shape } = waveOf(item.slug);
   return (
     <li className="group/cell relative h-47 border-r border-b border-border transition-colors duration-200 hover:bg-card has-[button:active]:bg-surface-2">
       <button
         type="button"
         onClick={() => play(item.slug)}
-        aria-label={t("sounds.play", { name: item.name })}
+        aria-label={t("play", { name: item.name })}
         className="absolute inset-0 cursor-pointer text-muted-foreground/70 transition-colors duration-150 focus-visible:-outline-offset-2 group-hover/cell:text-foreground active:text-foreground"
       >
         <Bars shape={shape} count={Math.round(8 + Math.sqrt(ms) * 2.6)} className="px-5 py-13" />
         <span className="absolute bottom-3.5 left-4 flex items-center gap-2 text-[13px] text-ink-3 tabular-nums transition-colors group-hover/cell:text-foreground md:left-5">
           <Play aria-hidden="true" className="size-3 fill-current" />
-          {t("sounds.length", { ms })}
+          {t("length", { ms })}
         </span>
       </button>
       <div className="pointer-events-none relative flex items-center justify-between px-4 pt-3.5 md:px-5">
@@ -177,11 +176,7 @@ function SoundCell({ item, play }: { item: ComponentEntry; play: (slug: string) 
         >
           {camel(item.slug)}
         </Link>
-        <CopyButton
-          text={installCommand(item.slug)}
-          ariaLabel={t("cell.copyInstall", { name: item.name })}
-          className="pointer-events-auto -mr-2 size-8 border-transparent bg-transparent text-ink-3 hover:bg-surface-2 hover:text-foreground"
-        />
+        <CopyInstall slug={item.slug} name={item.name} className="pointer-events-auto -mr-2 text-ink-3" />
       </div>
     </li>
   );

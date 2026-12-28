@@ -1,88 +1,101 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { ChevronDown } from "lucide-react";
+import { useState } from "react";
 import { useTranslations } from "use-intl";
 import { CodeBlock } from "@/components/app/docs/code-block";
+import { CodeFile } from "@/components/app/docs/code-file";
+import { sourceText } from "@/components/app/docs/source/code-html";
+import { TEXT_LINK } from "@/components/app/docs/text-link";
 import { Link } from "@/lib/navigation";
 import { SITE_URL } from "@/lib/site";
-import type { SourceBundle } from "@/lib/source-cache";
-import { loadSourceFile } from "@/lib/source-file-fn";
+import type { SourceBundle, SourceRef } from "@/lib/source-cache";
+import { cn } from "@/lib/utils";
 import { CopyButton } from "./copy-button";
 
 /** All files as one text, each under a comment with its path. */
-function allFilesText(bundle: SourceBundle) {
-  return Promise.all(bundle.files.map((file) => loadSourceFile(file.hash))).then((loaded) =>
-    loaded.map((file, index) => `// ${bundle.files[index].path}\n${file?.code ?? ""}`).join("\n\n"),
+async function allFilesText({ files }: SourceBundle) {
+  const texts = await Promise.all(files.map((file) => sourceText(file.hash)));
+  return texts.map((text, index) => `// ${files[index]?.path}\n${text}`).join("\n\n");
+}
+
+/** One file by its path, which opens in place. */
+function FileRow({ file }: { file: SourceRef }) {
+  const t = useTranslations("Docs.install");
+  const [open, setOpen] = useState(false);
+  return (
+    <li className="border-t border-border">
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          aria-expanded={open}
+          onClick={() => setOpen(!open)}
+          className="group/file flex h-11 min-w-0 flex-1 cursor-pointer items-center gap-2 rounded-sm text-left font-mono text-[13px]"
+        >
+          <span className="min-w-0 truncate">{file.path}</span>
+          <ChevronDown
+            aria-hidden="true"
+            className={cn("size-4 shrink-0 text-ink-3 transition-transform duration-200 group-hover/file:text-foreground", open && "rotate-180")}
+          />
+        </button>
+        <CopyButton
+          text={() => sourceText(file.hash)}
+          ariaLabel={t("copyFile", { path: file.path })}
+          className="border-transparent bg-transparent hover:bg-surface-2"
+        />
+      </div>
+      {open ? (
+        <div className="pb-4">
+          <CodeFile file={file} />
+        </div>
+      ) : null}
+    </li>
   );
 }
 
-/**
- * The shadcn-free install path: install the packages, add the theme once,
- * then the files at their paths. The files themselves are read in the Code
- * tab's browser; this lists them and copies them all at once.
- */
+/** The way without the shadcn CLI: the theme once, the packages, then every file at its path. */
 export function ManualInstall({ bundle }: { bundle: SourceBundle }) {
   const t = useTranslations("Docs.install");
   const { dependencies, layerImport, files } = bundle;
-
+  const heading = "text-[15px] font-medium";
+  const text = "max-w-[42em] text-[15px] leading-relaxed text-pretty text-muted-foreground";
   return (
-    <div className="flex flex-col gap-6">
-      <p className="max-w-[44em] text-sm text-muted-foreground">
+    <div className="flex flex-col gap-8">
+      <p className={text}>
         {t.rich("themeNotice", {
           command: `npx shadcn@latest add ${SITE_URL}/r/theme.json`,
-          code: (chunks) => (
-            <code className="rounded-md bg-surface-2 px-1.5 py-0.5 font-mono text-xs text-foreground">
-              {chunks}
-            </code>
-          ),
+          code: (chunks) => <code className="font-mono text-[0.92em] wrap-anywhere text-foreground">{chunks}</code>,
           link: (chunks) => (
-            <Link
-              href="/docs/theme"
-              className="inline-flex items-center gap-1 rounded-sm text-foreground underline decoration-border-strong underline-offset-4 hover:decoration-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
-            >
+            <Link href="/docs/theme" className={TEXT_LINK}>
               {chunks}
-              <ArrowUpRight aria-hidden="true" className="size-3" />
             </Link>
           ),
         })}
       </p>
-
       {dependencies ? (
         <section>
-          <h3 className="font-sans text-sm font-semibold text-foreground">{t("dependencies")}</h3>
-          <div className="mt-3">
-            <CodeBlock {...dependencies} />
-          </div>
+          <h3 className={cn(heading, "mb-3")}>{t("dependencies")}</h3>
+          <CodeBlock {...dependencies} />
         </section>
       ) : null}
-
       {layerImport ? (
         <section>
-          <h3 className="font-sans text-sm font-semibold text-foreground">{t("layer")}</h3>
-          <p className="mt-1 text-sm text-muted-foreground">{t("layerHint")}</p>
-          <div className="mt-3">
-            <CodeBlock {...layerImport} />
-          </div>
+          <h3 className={heading}>{t("layer")}</h3>
+          <p className={cn(text, "mt-1 mb-3")}>{t("layerHint")}</p>
+          <CodeBlock {...layerImport} />
         </section>
       ) : null}
-
       <section>
-        <div className="flex items-center justify-between gap-3">
-          <h3 className="font-sans text-sm font-semibold text-foreground">
-            {t("addFiles", { count: files.length })}
-          </h3>
-          <CopyButton
-            text={() => allFilesText(bundle)}
-            label={t("copyAll")}
-          />
+        <div className="flex items-end justify-between gap-6 pb-4">
+          <div>
+            <h3 className={heading}>{t("addFiles", { count: files.length })}</h3>
+            <p className={cn(text, "mt-1")}>{t("filesHint")}</p>
+          </div>
+          {files.length > 1 ? <CopyButton text={() => allFilesText(bundle)} label={t("copyAll")} className="shrink-0" /> : null}
         </div>
-        <p className="mt-1 text-sm text-muted-foreground">{t("filesHint")}</p>
-        <ul className="mt-3 max-h-72 overflow-y-auto rounded-[14px] border border-border py-2 font-mono text-xs">
+        <ul className="border-b border-border">
           {files.map((file) => (
-            <li key={file.hash} className="flex items-center gap-3 px-4 py-1">
-              <span className="min-w-0 flex-1 truncate text-foreground">{file.path}</span>
-              <span className="shrink-0 text-ink-3 tabular-nums">{file.lines}</span>
-            </li>
+            <FileRow key={file.hash} file={file} />
           ))}
         </ul>
       </section>

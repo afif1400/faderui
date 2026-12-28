@@ -2,11 +2,9 @@
 
 import { useInView } from "motion/react";
 import { type CSSProperties, type FocusEvent, type PointerEvent, type RefObject, useLayoutEffect, useRef, useState } from "react";
-import { useTranslations } from "use-intl";
-import { CopyButton } from "@/components/app/docs/copy-button";
+import { CopyInstall } from "@/components/app/library/copy-install";
 import { cells, type LibraryCell } from "@/components/previews/cells";
 import { componentPath } from "@/lib/component-paths";
-import { installCommand } from "@/lib/install-command";
 import { codeName } from "@/lib/library-groups";
 import { Link } from "@/lib/navigation";
 import type { ComponentEntry } from "@/lib/registry";
@@ -109,7 +107,6 @@ function Stage({ Component, width = 290, zoom = 1, edge, phone, live }: LibraryC
 
 /** One component of a sheet: its name in code, itself at work, and its install command on hover. */
 export function Cell({ category, item, className }: { category: string; item: ComponentEntry; className?: string }) {
-  const t = useTranslations("Library.cell");
   const { live, handlers } = useLive();
   const small = cells[item.slug];
   return (
@@ -130,10 +127,10 @@ export function Cell({ category, item, className }: { category: string; item: Co
         {codeName(item.slug)}
         <span aria-hidden="true">{" />"}</span>
       </Link>
-      <CopyButton
-        text={installCommand(item.slug)}
-        ariaLabel={t("copyInstall", { name: item.name })}
-        className="absolute top-2.5 right-3 z-[2] size-8 border-transparent bg-transparent opacity-0 group-hover/cell:opacity-100 hover:bg-surface-2 focus-visible:opacity-100 pointer-coarse:hidden"
+      <CopyInstall
+        slug={item.slug}
+        name={item.name}
+        className="absolute top-2.5 right-3 z-[2] opacity-0 group-hover/cell:opacity-100 focus-visible:opacity-100 pointer-coarse:hidden"
       />
       {small ? <Stage {...small} live={live && !small.still} /> : null}
     </li>

@@ -20,39 +20,31 @@
     "metaDescription": "{description} An open-source motion component for React and Next.js, free to use. Install it with the shadcn CLI or copy the source in.",
     "ogImageAlt": "{name} component preview",
     "preview": "Preview",
-    "usage": "Usage",
-    "code": "Code",
-    "files": "Files",
-    "copyAll": "Copy all",
-    "loadError": "This file didn't load. Refresh the page and it will be fetched again.",
-    "lines": "{count, plural, one {# line} other {# lines}}",
-    "moreVariants": "More in {name}",
-    "variantSeoTitle": "{name} for React",
     "install": "Install",
-    "installDescription": "One shadcn command, or copy the files yourself.",
-    "composition": "Composition",
+    "code": "Code",
     "howItWorks": "How it works",
-    "note": "Note:",
-    "relatedComponents": "Related components",
+    "forPeople": "For people",
+    "forAi": "For AI",
+    "related": "Related",
     "updated": "Updated <time>{date}</time>",
+    "loadError": "This file didn't load. Refresh the page and it will be fetched again.",
     "contributedBy": "Contributed by",
     "includesDesignsBy": "Includes designs by",
     "opensInNewTab": "(opens in a new tab)",
     "home": "Home",
-    "breadcrumb": "Breadcrumb",
-    "variants": "Variants",
-    "accessibility": "Keyboard and accessibility",
-    "props": "Props"
+    "breadcrumb": "Breadcrumb"
   },
   "install": {
-    "cli": "CLI",
-    "manual": "Manual",
-    "themeNotice": "The component reads Fader UI's theme tokens. Set them up one time with <code>{command}</code>, or paste the theme CSS. <link>Theme setup</link>",
-    "dependencies": "Install dependencies",
+    "copyCommand": "Copy the install command",
+    "manager": "Package manager",
+    "byHand": "Or copy the files by hand",
+    "themeNotice": "The colors come from Fader UI's theme. Add it one time with <code>{command}</code>, or <link>paste the theme CSS</link>.",
+    "dependencies": "Install its packages",
     "layer": "Add the UI SDK layer",
-    "layerHint": "This component is built on UI SDK. Put this line first in your global stylesheet, above Tailwind, so your own styles win over UI SDK's.",
+    "layerHint": "Put this line first in your global stylesheet, above Tailwind, so your own styles win over UI SDK's.",
     "addFiles": "{count, plural, one {Add # file} other {Add # files}}",
-    "filesHint": "Each file keeps the path shown in this list. To read one before you copy it, open it in the Code tab above.",
+    "filesHint": "Each one goes at the path it has here.",
+    "copyFile": "Copy {path}",
     "copyAll": "Copy all"
   },
   "copyButton": {
@@ -64,7 +56,6 @@
     "copyAria": "Copy link to {section}",
     "copied": "Link copied"
   },
-  "expandCode": "Expand Code",
   "copyPage": {
     "copy": "Copy Page",
     "tryAgain": "Try again",
@@ -75,30 +66,10 @@
     "viewMarkdown": "View as Markdown",
     "openIn": "Open in {app}"
   },
-  "keepInMind": {
-    "title": "Keep in mind",
-    "body": "A number of components here began as someone else's idea on the web, rebuilt to learn how they work and sometimes taken further. The credit belongs to the people who made them first. If something looks familiar and its credit is missing, <link>open an issue</link> and it will be fixed right away."
-  },
   "pager": {
     "label": "Previous and next components",
-    "previous": "Previous",
-    "next": "Next",
     "previousNamed": "Previous: {name}",
     "nextNamed": "Next: {name}"
-  },
-  "previewExpand": {
-    "expand": "Expand preview",
-    "replay": "Replay preview",
-    "exit": "Exit expanded preview",
-    "exitTitle": "Exit (Esc)",
-    "replayLabel": "Replay",
-    "expandLabel": "Expand"
-  },
-  "propsTable": {
-    "prop": "Prop",
-    "type": "Type",
-    "default": "Default",
-    "description": "What it does"
   },
   "rail": {
     "label": "Install and contents",
@@ -136,5 +107,29 @@
     "opensInNewTab": "(opens in a new tab)",
     "ctaHeading": "Use the ready-made one",
     "ctaBody": "Every component here installs with one shadcn command, and the source is yours to change."
+  },
+  "stage": {
+    "replay": "Replay",
+    "full": "Full window",
+    "back": "Back to the page"
+  },
+  "code": {
+    "example": "Example",
+    "all": "All {count} lines",
+    "less": "Show less"
+  },
+  "forAi": {
+    "line": "An AI reads each name and value from the page above, and calls the action.",
+    "nothing": "Nothing here to press or set, so there is nothing for an AI to do.",
+    "how": "How it works",
+    "more": "and {count} more"
+  },
+  "props": {
+    "label": "Props",
+    "parts": "Parts",
+    "calls": "Calls",
+    "required": "required",
+    "also": "And the usual {props}.",
+    "count": "{count, plural, one {# prop} other {# props}}"
   }
 }

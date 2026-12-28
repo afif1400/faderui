@@ -14,7 +14,7 @@ export function CreditSummary({ groups, className }: { groups: CreditGroup[]; cl
   let next = 0;
   return (
     <p className={cn("flex items-center gap-2 text-sm text-muted-foreground", className)}>
-      <span aria-hidden="true" className="flex shrink-0">
+      <span aria-hidden="true" className="flex shrink-0 empty:hidden">
         {groups.slice(0, 2).map(({ credit }, index) =>
           credit.avatar ? (
             <img

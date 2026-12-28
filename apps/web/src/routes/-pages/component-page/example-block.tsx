@@ -1,77 +1,38 @@
 import { useTranslations } from "use-intl";
-import { DocSection } from "@/components/app/docs/doc-layout";
-import { NewBadge } from "@/components/app/docs/new-badge";
-import { PreviewCard } from "@/components/app/docs/preview-card";
-import { PropsTable } from "@/components/app/docs/props-table";
+import { CodeTabs } from "@/components/app/docs/code-tabs";
+import { Install } from "@/components/app/docs/install";
+import { PropsSheet } from "@/components/app/docs/props-sheet";
+import { SheetRow } from "@/components/app/docs/sheet-row";
+import { Stage } from "@/components/app/docs/stage";
 import { previews } from "@/components/previews";
-import type { SourceBundle } from "@/lib/source-cache";
 import { CreditLink } from "./credit-link";
 import type { ExampleData } from "./types";
 
-/**
- * One example. The first is the page's stage: its name sits in the stage's
- * toolbar. The others get a section heading above their stage.
- */
-export function ExampleBlock({
-  data,
-  showCredit,
-  first,
-  pageInstall,
-}: {
-  data: ExampleData;
-  showCredit: boolean;
-  first: boolean;
-  /** The page's own install, shown under the first example. */
-  pageInstall?: { slug: string; manual: SourceBundle | null };
-}) {
+/** One example of a page with several: its name, its stage, then its own install, code and props. */
+export function ExampleBlock({ data, showCredit }: { data: ExampleData; showCredit: boolean }) {
   const t = useTranslations("Docs.component");
-  const { example, usage, bundle, propsDocs } = data;
+  const { example, usage, bundle, props } = data;
   const Preview = previews[example.previewKey];
-  const install = example.installSlug
-    ? { slug: example.installSlug, manual: bundle }
-    : first
-      ? pageInstall
-      : undefined;
-  const badge = example.badge === "new" ? <NewBadge launchedAt={example.launchedAt} /> : null;
-  const credit = example.credit && showCredit ? <CreditLink credit={example.credit} /> : null;
-
-  const card = (
-    <div id={`${example.slug}-preview`} className="scroll-mt-24">
-      <PreviewCard
-        stageId={`${example.slug}-stage`}
-        minHeight={first ? "min-h-[340px]" : "min-h-[260px]"}
-        preview={Preview ? <Preview /> : null}
-        usage={usage}
-        bundle={bundle}
-        title={first ? example.name : undefined}
-        install={install}
-      />
-    </div>
-  );
-  const props = propsDocs.length ? (
-    <div id={`${example.slug}-api-reference`} className="mt-8 scroll-mt-24">
-      <h3 className="mb-3 font-sans text-[15px] font-semibold text-foreground">{t("props")}</h3>
-      <PropsTable docs={propsDocs} idPrefix={`${example.slug}-api-reference`} />
-    </div>
-  ) : null;
-
-  if (first) {
-    return (
-      <section id={example.slug} className="mt-8 scroll-mt-24">
-        {badge || credit ? <div className="mb-3 flex flex-wrap items-center gap-2">{badge}{credit}</div> : null}
-        {card}
-        {props}
-      </section>
-    );
-  }
   return (
-    <DocSection
-      id={example.slug}
-      title={example.name}
-      intro={badge || credit ? <div className="flex flex-wrap items-center gap-2">{badge}{credit}</div> : null}
-    >
-      {card}
-      {props}
-    </DocSection>
+    <section id={example.slug} aria-labelledby={`${example.slug}-title`} className="scroll-mt-20 pt-12">
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+        <h2 id={`${example.slug}-title`} className="text-[22px] font-semibold tracking-[-0.03em]">
+          {example.name}
+        </h2>
+        {example.credit && showCredit ? <CreditLink credit={example.credit} /> : null}
+      </div>
+      <Stage className="mt-5">{Preview ? <Preview /> : null}</Stage>
+      <div className="mt-8 [&>section:first-child]:border-t-0">
+        {example.installSlug ? (
+          <SheetRow label={t("install")}>
+            <Install slug={example.installSlug} manual={bundle} />
+          </SheetRow>
+        ) : null}
+        <SheetRow label={t("code")}>
+          <CodeTabs usage={usage} bundle={bundle} />
+        </SheetRow>
+        <PropsSheet id={`${example.slug}-api-reference`} view={props} />
+      </div>
+    </section>
   );
 }
