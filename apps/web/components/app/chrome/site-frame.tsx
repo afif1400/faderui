@@ -12,15 +12,16 @@ import { usePathname } from "@/lib/navigation";
 /**
  * The frame around a page. The library and the docs each have the list of their
  * pages beside them, which stays as you go from one to the next. The home page
- * stands alone. Every page ends with the site footer.
+ * stands alone and sets its own widths. Every page ends with the site footer.
  */
 export function SiteFrame({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const list = isTopLevelPath(pathname) ? <LibraryList /> : isDocsPath(pathname) ? <DocsList /> : null;
   const page = <PageTransition>{children}</PageTransition>;
+  const alone = pathname === "/" ? page : <div className="site-wrap">{page}</div>;
   return (
     <>
-      {list ? <WithSideList list={list}>{page}</WithSideList> : page}
+      {list ? <WithSideList list={list}>{page}</WithSideList> : alone}
       <SiteFooter />
     </>
   );
