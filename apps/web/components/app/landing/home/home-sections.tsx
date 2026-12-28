@@ -76,7 +76,14 @@ function Take() {
 function Controls() {
   const t = useTranslations("Landing.controls");
   const rows: { does: string; call: string; gives: ReactNode }[] = [
-    { does: t("see"), call: CALLS.see, gives: t("sees") },
+    {
+      does: t("see"),
+      call: CALLS.see,
+      gives: t.rich("sees", {
+        light: (chunks) => <span className="dark:hidden">{chunks}</span>,
+        dark: (chunks) => <span className="hidden dark:inline">{chunks}</span>,
+      }),
+    },
     {
       does: t("use"),
       call: CALLS.use,

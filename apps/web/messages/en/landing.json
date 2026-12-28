@@ -47,7 +47,7 @@
     "line": "Every control tells an AI its name, its value and what it can do. No screenshots, no guessing where to click.",
     "more": "Components for AI",
     "see": "It sees the page",
-    "sees": "Weight 600, Theme light, Sound on",
+    "sees": "Weight 600, Theme <light>light</light><dark>dark</dark>, Sound on",
     "use": "It uses a control",
     "uses": "<old>600</old><to> to </to>300",
     "ask": "It asks you first",
