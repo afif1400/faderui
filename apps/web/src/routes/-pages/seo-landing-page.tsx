@@ -52,6 +52,8 @@ export const getSeoIndexPage = createServerFn({ method: "GET" })
   });
 
 export async function loadSeoLandingPage(input: { kind: SeoPageKind; slug: string }) {
+  // The built site stores data for real pages only, so a wrong address stops here.
+  if (!findSeoPage(input.kind, input.slug)) throw notFound();
   const data = await getSeoLandingPage({ data: input });
   if (!data) throw notFound();
   return data;

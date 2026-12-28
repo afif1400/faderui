@@ -185,6 +185,8 @@ export type ComponentPageData = NonNullable<Awaited<ReturnType<typeof getCompone
 
 /** Loader for every route that renders a component page. */
 export async function loadComponentPage(input: ComponentPageInput) {
+  // The built site stores data for real pages only, so a wrong address stops here.
+  if (!findComponent(input.category, input.slug)) throw notFound();
   const data = await getComponentPage({ data: input });
   if (!data) throw notFound();
   await preloadVisibleSources([...data.examples, ...(data.main ? [data.main] : [])]);

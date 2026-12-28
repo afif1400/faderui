@@ -25,6 +25,10 @@ export const changelogEntries: ChangelogEntry[] = [
         href: "/components/eq-curve",
         label: "EQ Curve",
       },
+      {
+        type: "fixed",
+        text: "A wrong address under a section, such as a component that doesn't exist, now shows Page not found and a way back, not an error message.",
+      },
     ],
   },
   {
