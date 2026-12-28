@@ -75,7 +75,7 @@ describe("ChannelFader", () => {
   test("each strip gives an agent its own entry, and an agent sets level, mute and solo", async () => {
     const agent = createAgent();
     const { getByRole } = render(desk);
-    const entries = agent.snapshot().filter((item) => item.component === "channel-fader");
+    const entries = agent.snapshot().filter((item) => item.component === "channel-fader" && !item.offPage);
     expect(entries.length).toBe(3);
     expect(entries[0]).toMatchObject({
       component: "channel-fader",

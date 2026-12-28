@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, test } from "bun:test";
-import { act, cleanup, fireEvent, render, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
 import { createAgent } from "@ui-sdk/react/agent";
 import { axe } from "jest-axe";
 import { initPrefersReducedMotion, prefersReducedMotion } from "motion-dom";
@@ -68,7 +68,9 @@ describe("Terminal", () => {
     let restore = withClipboard(async (text) => {
       copied.push(text);
     });
-    const { getByRole } = render(<Terminal title="zsh" session={SESSION} />);
+    const { container } = render(<Terminal title="zsh" session={SESSION} />);
+    // The page also has UI SDK's own announcer once anything has used it.
+    const { getByRole } = within(container);
     try {
       await act(async () => fireEvent.click(getByRole("button", { name: "Copy commands" })));
       expect(copied).toEqual(["bun install\nbun test"]);
