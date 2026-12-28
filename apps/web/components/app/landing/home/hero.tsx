@@ -18,7 +18,6 @@ import { findCategory } from "@/lib/registry";
 import { cn } from "@/lib/utils";
 import { GLIDE_S, OldValue, PartName, REVEAL, SNAP_S, WeightFader } from "./hero-parts";
 import { LandingButton } from "./landing-button";
-import { WRAP } from "./section-heading";
 import { type HeroAgent, type HeroFont, type HeroTheme, heroAllow, heroConfirm, useHeroAgent } from "./use-hero-agent";
 
 const COMPONENT_COUNT = findCategory("components")?.components.length ?? 0;
@@ -37,7 +36,7 @@ const COLUMNS = "md:grid-cols-[16.75rem_minmax(0,1fr)_auto] lg:grid-cols-[16.75r
 /** Text in a row. */
 const ROW_TEXT = "text-[17px] font-medium tracking-[-0.012em] md:text-[19px]";
 /** A value the AI set. Values a person set stay in ink. */
-const BY_AI = "text-(color:--hero-ai-ink) [--fader-accent-foreground:var(--hero-on-ai)] [--fader-accent:var(--hero-ai)]";
+const BY_AI = "text-(color:--ai-ink) [--fader-accent-foreground:var(--on-ai)] [--fader-accent:var(--ai)]";
 
 function Row({ name, slug, label, className, children }: {
   name: string;
@@ -49,13 +48,17 @@ function Row({ name, slug, label, className, children }: {
   return (
     <li
       className={cn(
-        "group/row grid min-h-[clamp(3.375rem,8.4vh,4.75rem)] grid-cols-[minmax(0,1fr)_auto] items-center border-t border-border",
+        "group/row grid min-h-15 grid-cols-[minmax(0,1fr)_auto] items-center border-t border-border md:min-h-[clamp(3.375rem,8.4vh,4.75rem)]",
         ROW_TEXT,
         COLUMNS,
         className,
       )}
     >
-      <PartName name={name} slug={slug} />
+      {/* What it is for stands over its name, until there is room for a column of its own. */}
+      <span className="min-w-0 max-lg:py-2">
+        <span className="block leading-6 lg:hidden">{label}</span>
+        <PartName name={name} slug={slug} />
+      </span>
       <span className="hidden lg:block">{label}</span>
       {children}
     </li>
@@ -117,7 +120,7 @@ function HeroBar({ hero }: { hero: HeroAgent }) {
       <SiteTooltip content={t("scripted")}>
         <Button
           size="lg"
-          className="bg-(--hero-ai) px-6 text-base text-(color:--hero-on-ai) hover:bg-(--hero-ai)/88"
+          className="bg-(--ai) px-6 text-base text-(color:--on-ai) hover:bg-(--ai)/88"
           onClick={() => void hero.run()}
         >
           {t("ask")}
@@ -181,8 +184,8 @@ export function Hero() {
 
   return (
     // The spacing gives way first, so that a laptop shows the whole screen down to the bar.
-    <section className={cn(WRAP, "pt-5 pb-7 md:pt-[clamp(1.25rem,15vh-3.75rem,4.25rem)]")}>
-      <div className="grid gap-x-10 gap-y-5 pb-7 md:pb-[clamp(1.25rem,13vh-3.5rem,3.625rem)] lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:items-end xl:grid-cols-[minmax(0,1fr)_20.5rem]">
+    <section className="site-wrap pt-3 pb-7 md:pt-[clamp(1.25rem,15vh-3.75rem,4.25rem)]">
+      <div className="grid gap-x-10 gap-y-5 pb-4 md:pb-[clamp(1.25rem,13vh-3.5rem,3.625rem)] lg:grid-cols-[minmax(0,1fr)_17.5rem] lg:items-end xl:grid-cols-[minmax(0,1fr)_20.5rem]">
         <h1
           className="text-[41px] leading-[1.04] tracking-[-0.045em] whitespace-nowrap text-foreground md:text-[clamp(3.375rem,5vw,4.5rem)]"
           // The one thing here that moves and isn't a transform: the weight is what the fader sets.
@@ -195,7 +198,7 @@ export function Hero() {
             {t.rich("headline", {
               line: (chunks) => <span className="block">{chunks}</span>,
               part: (chunks) => <span className="block md:inline">{chunks}</span>,
-              ai: (chunks) => <span className="block text-(color:--hero-ai) md:inline">{chunks}</span>,
+              ai: (chunks) => <span className="block text-(color:--ai) md:inline">{chunks}</span>,
             })}
           </span>
         </h1>
@@ -251,7 +254,7 @@ export function Hero() {
                     value={choice}
                     className={cn(
                       "h-11 px-4 text-[length:inherit]",
-                      before.theme !== undefined && "data-[checked]:text-(color:--hero-ai-ink)",
+                      before.theme !== undefined && "data-[checked]:text-(color:--ai-ink)",
                     )}
                   >
                     {t(`rows.${choice}`)}
@@ -300,7 +303,7 @@ export function Hero() {
               <span
                 className={cn(
                   "rounded-full transition-shadow duration-200",
-                  hero.asking && "shadow-[0_0_0_3px_var(--background),0_0_0_5.5px_var(--hero-ai)]",
+                  hero.asking && "shadow-[0_0_0_3px_var(--background),0_0_0_5.5px_var(--ai)]",
                 )}
               >
                 <Button

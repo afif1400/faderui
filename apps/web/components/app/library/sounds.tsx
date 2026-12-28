@@ -58,6 +58,10 @@ function Bars({ shape, count, className }: { shape: number[]; count: number; cla
 const ALL = GROUPS.flatMap(groupItems);
 const TOTAL_MS = ALL.reduce((sum, item) => sum + waveOf(item.slug).ms, 0);
 
+export const SOUND_COUNT = ALL.length;
+/** All of them, one after the other, to a tenth of a second. */
+export const SOUND_SECONDS = Math.round(TOTAL_MS / 100) / 10;
+
 /** Every sound in one row, each key as wide as the sound is long. Press one, or drag across them. */
 export function SoundStrip() {
   const t = useTranslations("Library.sounds");
@@ -65,7 +69,7 @@ export function SoundStrip() {
   const strip = useRef<HTMLDivElement>(null);
   const played = useRef(-1);
   const down = useRef(false);
-  const [at, setAt] = useState(() => ALL.findIndex((item) => item.slug === "whoosh"));
+  const [at, setAt] = useState(() => ALL.findIndex((item) => item.slug === "success-chime"));
   const now = ALL[at] as ComponentEntry;
 
   const playAt = (index: number) => {

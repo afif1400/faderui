@@ -10,7 +10,14 @@ import { useSiteSound } from "@/components/app/chrome/site-sound";
 import { createAgentConfirm } from "@/components/ui/agent-confirm";
 import { allowWithCursor } from "@/components/ui/agent-cursor";
 import { getMotionSpeed } from "@/lib/motion-speed";
-import { useHydrated } from "./use-reduced-motion";
+
+/** False on the server and while its page is taken over, true from then on. */
+const useHydrated = () =>
+  useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
 
 export type HeroTheme = "light" | "dark";
 export type HeroFont = "geist" | "mono" | "serif";

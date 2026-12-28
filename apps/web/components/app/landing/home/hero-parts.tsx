@@ -162,7 +162,7 @@ export function WeightFader({
           />
           {left === undefined ? null : (
             <>
-              <span ref={trail} className="absolute inset-0 origin-left bg-(--hero-ai)" />
+              <span ref={trail} className="absolute inset-0 origin-left bg-(--ai)" />
               <span
                 style={{ left: `${at(left) * 100}%` }}
                 className={cn(
@@ -180,7 +180,7 @@ export function WeightFader({
               CAP,
               "border-0 bg-foreground shadow-[0_0_0_4px_var(--background)] hover:scale-100 data-[dragging]:scale-100 data-[dragging]:shadow-[0_0_0_4px_var(--background)] has-[:focus-visible]:outline-offset-4",
               "after:absolute after:inset-x-1 after:top-1/2 after:-mt-px after:h-0.5 after:rounded-full after:bg-background",
-              before !== undefined && "bg-(--hero-ai) after:bg-(--hero-on-ai)",
+              before !== undefined && "bg-(--ai) after:bg-(--on-ai)",
             )}
           />
         </SliderTrack>
