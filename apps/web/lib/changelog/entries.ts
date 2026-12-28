@@ -19,6 +19,12 @@ export const changelogEntries: ChangelogEntry[] = [
         href: "/components/agent-cursor",
         label: "Agent Cursor",
       },
+      {
+        type: "fixed",
+        text: "Inside a box that a page scales up or down, EQ Curve drew its curve at the wrong size and a dragged band ran away from the pointer. Both now follow the plot you see.",
+        href: "/components/eq-curve",
+        label: "EQ Curve",
+      },
     ],
   },
   {

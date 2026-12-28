@@ -298,19 +298,22 @@ const eqPrimitive = definePrimitive({
     };
 
     const scale = (el: HTMLElement) => {
-      // The inside of the plot's border, where the bands and the curve are drawn.
+      // The inside of the plot's border, where the bands and the curve are drawn,
+      // as it is on screen: a transform on a parent may have scaled it.
       const rect = el.getBoundingClientRect();
-      const box = { left: rect.left + el.clientLeft, top: rect.top + el.clientTop, width: el.clientWidth, height: el.clientHeight };
+      const zoom = el.offsetWidth ? rect.width / el.offsetWidth : 1;
       const { minFrequency, maxFrequency, gainRange } = limitsOf(context.options());
       const lo = Math.log(minFrequency);
       const span = Math.log(maxFrequency) - lo;
-      const width = Math.max(1, box.width - PAD_X * 2);
-      const height = Math.max(1, box.height - PAD_Y * 2);
+      const left = rect.left + (el.clientLeft + PAD_X) * zoom;
+      const top = rect.top + (el.clientTop + PAD_Y) * zoom;
+      const width = Math.max(1, (el.clientWidth - PAD_X * 2) * zoom);
+      const height = Math.max(1, (el.clientHeight - PAD_Y * 2) * zoom);
       return {
-        x: (frequency: number) => box.left + PAD_X + ((Math.log(frequency) - lo) / span) * width,
-        y: (gain: number) => box.top + PAD_Y + (0.5 - gain / (2 * gainRange)) * height,
-        frequency: (x: number) => Math.exp(lo + ((x - box.left - PAD_X) / width) * span),
-        gain: (y: number) => (0.5 - (y - box.top - PAD_Y) / height) * 2 * gainRange,
+        x: (frequency: number) => left + ((Math.log(frequency) - lo) / span) * width,
+        y: (gain: number) => top + (0.5 - gain / (2 * gainRange)) * height,
+        frequency: (x: number) => Math.exp(lo + ((x - left) / width) * span),
+        gain: (y: number) => (0.5 - (y - top) / height) * 2 * gainRange,
       };
     };
 
@@ -977,9 +980,10 @@ function Plot({
   useEffect(() => {
     const box = boxRef.current;
     if (!box) return;
+    // Its size on the page, not on screen, so a scaled parent doesn't scale the curve twice.
     const measure = () => {
-      const rect = box.getBoundingClientRect();
-      setSize((was) => (was.width === rect.width && was.height === rect.height ? was : { width: rect.width, height: rect.height }));
+      const { offsetWidth: width, offsetHeight: height } = box;
+      setSize((was) => (was.width === width && was.height === height ? was : { width, height }));
     };
     measure();
     const observer = new ResizeObserver(measure);
