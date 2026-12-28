@@ -70,7 +70,7 @@ export function Stage({ ref, children, className }: {
         </StageButton>
       </div>
       {/* Clipped at the sides only: what reaches out of a component there would make the whole page scroll. */}
-      <div ref={ref} className="flex min-h-84 w-full min-w-0 items-center justify-center overflow-x-clip px-5 py-16 md:min-h-100">
+      <div ref={ref} className="flex min-h-84 w-full min-w-0 items-center justify-center overflow-x-clip px-4 py-16 md:min-h-100 md:px-5">
         {/* A new key mounts it again, so an entrance can be watched once more. */}
         <Fragment key={round}>{children}</Fragment>
       </div>
