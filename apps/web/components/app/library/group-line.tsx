@@ -26,7 +26,9 @@ export function GroupLine({ groups, more = [] }: {
 
   useEffect(() => {
     const current = at && line.current?.querySelector<HTMLElement>("[aria-current]");
-    if (current) line.current?.scrollTo({ left: current.offsetLeft - 24 });
+    if (!current) return;
+    // The one before it is just out of sight. The first has none, and stays in line with the page.
+    line.current?.scrollTo({ left: current.parentElement?.previousElementSibling ? current.offsetLeft - 24 : 0 });
   }, [at]);
 
   return (
