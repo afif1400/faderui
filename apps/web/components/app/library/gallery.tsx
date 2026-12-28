@@ -12,7 +12,8 @@ export function Sheet({ category, items, notOnPhone = [], className }: {
   className?: string;
 }) {
   return (
-    <div className="overflow-hidden border-y border-border">
+    // Clipped, not hidden: a hidden box still moves by that pixel when the keyboard reaches its last column.
+    <div className="overflow-clip border-y border-border">
       <ul className={cn("-mr-px -mb-px grid grid-flow-dense grid-cols-2", className)}>
         {items.map((item) => (
           <Cell

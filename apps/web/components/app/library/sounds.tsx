@@ -197,7 +197,7 @@ export function SoundSheet() {
       className="scroll-mt-16 pt-14 first:pt-10 lg:scroll-mt-8"
     >
       <GroupTitle group={group} />
-      <div className="overflow-hidden border-y border-border">
+      <div className="overflow-clip border-y border-border">
         <ul className="-mr-px -mb-px grid grid-cols-2 xl:grid-cols-4">
           {groupItems(group).map((item) => (
             <SoundCell key={item.slug} item={item} play={play} />
