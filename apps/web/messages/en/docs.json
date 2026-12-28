@@ -80,16 +80,16 @@
   },
   "changelog": {
     "title": "Changelog",
-    "heading": "What's new in Fader UI",
+    "line": "What is new, and what got better.",
     "description": "Each Fader UI release: the components it added, and what it changed or fixed.",
     "rss": "RSS feed",
     "new": "New",
     "improved": "Improved",
     "fixed": "Fixed",
-    "view": "View {name}",
     "learnMore": "Learn more",
     "all": "All",
-    "filterLabel": "Filter changes by type"
+    "filterLabel": "Filter changes by type",
+    "changes": "{count, plural, one {# change} other {# changes}}"
   },
   "seoIndex": {
     "guides": {
