@@ -1,13 +1,24 @@
+"use client";
+
 import { ChevronDown } from "lucide-react";
 import { Fragment } from "react";
 import { useTranslations } from "use-intl";
 import { SheetRow } from "@/components/app/docs/sheet-row";
+import { useOpenLinked } from "@/components/app/use-open-linked";
 import type { PropLine, PropSheet, PropsView } from "@/lib/props-view";
 import { cn } from "@/lib/utils";
 
 /** About three lines of type: what still reads at a glance. */
 const LONG_TYPE = 200;
 const SUMMARY = "cursor-pointer list-none rounded-sm [&::-webkit-details-marker]:hidden";
+
+/** `SliderThumb` is `slider-thumb` in an address. */
+const kebab = (name: string) =>
+  name
+    .replace(/([a-z0-9])([A-Z])/g, "$1-$2")
+    .replace(/[^a-zA-Z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .toLowerCase();
 
 /** Text with the code in it set as code. */
 function Prose({ text }: { text: string }) {
@@ -128,6 +139,7 @@ function Part({ part, open }: { part: PropSheet; open: boolean }) {
  */
 export function PropsSheet({ id, view: { own, parts } }: { id: string; view: PropsView }) {
   const t = useTranslations("Docs.props");
+  useOpenLinked();
   return (
     <>
       {own ? (
@@ -139,7 +151,7 @@ export function PropsSheet({ id, view: { own, parts } }: { id: string; view: Pro
         <SheetRow id={own ? `${id}-parts` : id} label={own ? t("parts") : t("calls")}>
           <ul className="-my-3">
             {parts.map((part) => (
-              <li key={part.name} className="border-border not-first:border-t">
+              <li key={part.name} id={`${id}-${kebab(part.name)}`} className="scroll-mt-20 border-border not-first:border-t">
                 <Part part={part} open={!own} />
               </li>
             ))}

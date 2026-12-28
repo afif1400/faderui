@@ -1,11 +1,12 @@
 "use client";
 
 import { ChevronDown, Rss } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useFormatter, useTranslations } from "use-intl";
 import { SiteTooltip } from "@/components/app/chrome/site-tooltip";
 import { TEXT_LINK } from "@/components/app/docs/text-link";
 import { PageTitle } from "@/components/app/page-title";
+import { useOpenLinked } from "@/components/app/use-open-linked";
 import { SegmentedControl, SegmentedControlItem } from "@/components/ui/segmented-control";
 import { CHANGELOG_FEED_PATH, changelogAnchor, changelogEntries, changelogItemLink } from "@/lib/changelog";
 import type { ChangelogEntry, ChangelogItem } from "@/lib/changelog/types";
@@ -14,23 +15,11 @@ import { Link } from "@/lib/navigation";
 const FILTERS = ["all", "new", "improved", "fixed"] as const;
 type Filter = (typeof FILTERS)[number];
 
-/** The feed links a release by its date. The one an address points at opens, and the others stay as they are. */
-function useOpenLinked() {
-  useEffect(() => {
-    const open = () => {
-      const changes = document.getElementById(window.location.hash.slice(1))?.querySelector("details");
-      if (changes) changes.open = true;
-    };
-    open();
-    window.addEventListener("hashchange", open);
-    return () => window.removeEventListener("hashchange", open);
-  }, []);
-}
-
 /** Every release, newest first, with its changes folded under it. */
 export function ChangelogContent() {
   const t = useTranslations("Docs.changelog");
   const [filter, setFilter] = useState<Filter>("all");
+  // The feed links a release by its date.
   useOpenLinked();
   const releases = changelogEntries
     .map((entry) => ({ ...entry, items: entry.items.filter((item) => filter === "all" || item.type === filter) }))
