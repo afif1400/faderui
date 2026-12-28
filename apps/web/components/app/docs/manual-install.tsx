@@ -7,8 +7,9 @@ import { CodeBlock } from "@/components/app/docs/code-block";
 import { CodeFile } from "@/components/app/docs/code-file";
 import { sourceText } from "@/components/app/docs/source/code-html";
 import { TEXT_LINK } from "@/components/app/docs/text-link";
+import { installCommand } from "@/lib/install-command";
 import { Link } from "@/lib/navigation";
-import { SITE_URL } from "@/lib/site";
+import { usePackageManager } from "@/lib/package-manager";
 import type { SourceBundle, SourceRef } from "@/lib/source-cache";
 import { cn } from "@/lib/utils";
 import { CopyButton } from "./copy-button";
@@ -56,6 +57,7 @@ function FileRow({ file }: { file: SourceRef }) {
 /** The way without the shadcn CLI: the theme once, the packages, then every file at its path. */
 export function ManualInstall({ bundle }: { bundle: SourceBundle }) {
   const t = useTranslations("Docs.install");
+  const manager = usePackageManager();
   const { dependencies, layerImport, files } = bundle;
   const heading = "text-[15px] font-medium";
   const text = "max-w-[42em] text-[15px] leading-relaxed text-pretty text-muted-foreground";
@@ -63,7 +65,7 @@ export function ManualInstall({ bundle }: { bundle: SourceBundle }) {
     <div className="flex flex-col gap-8">
       <p className={text}>
         {t.rich("themeNotice", {
-          command: `npx shadcn@latest add ${SITE_URL}/r/theme.json`,
+          command: installCommand("theme", manager),
           code: (chunks) => <code className="font-mono text-[0.92em] wrap-anywhere text-foreground">{chunks}</code>,
           link: (chunks) => (
             <Link href="/docs/theme" className={TEXT_LINK}>
@@ -75,7 +77,7 @@ export function ManualInstall({ bundle }: { bundle: SourceBundle }) {
       {dependencies ? (
         <section>
           <h3 className={cn(heading, "mb-3")}>{t("dependencies")}</h3>
-          <CodeBlock {...dependencies} />
+          <CodeBlock {...dependencies[manager]} />
         </section>
       ) : null}
       {layerImport ? (

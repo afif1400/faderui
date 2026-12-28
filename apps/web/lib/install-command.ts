@@ -8,6 +8,7 @@ const RUNNERS = {
   yarn: "yarn dlx shadcn@latest add",
   bun: "bunx --bun shadcn@latest add",
 } as const;
+const ADDERS = { npm: "npm i", pnpm: "pnpm add", yarn: "yarn add", bun: "bun add" } as const;
 
 export type PackageManager = keyof typeof RUNNERS;
 export const PACKAGE_MANAGERS = Object.keys(RUNNERS) as PackageManager[];
@@ -25,4 +26,9 @@ export function installCommandParts(slug: string, manager: PackageManager = "npm
 export function installCommand(slug: string, manager?: PackageManager) {
   const { start, name } = installCommandParts(slug, manager);
   return start + name;
+}
+
+/** The command that adds npm packages. */
+export function packagesCommand(names: string[], manager: PackageManager) {
+  return `${ADDERS[manager]} ${names.join(" ")}`;
 }

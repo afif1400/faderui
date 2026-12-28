@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
-import { type HighlightedCode, highlight } from "@/lib/highlight";
+import { highlight } from "@/lib/highlight";
+import { type PackageManager, packagesCommand } from "@/lib/install-command";
 import { buildEntry } from "@/lib/registry-server";
 import { withSignature } from "@/lib/signature";
 import type { SourceBundle, SourceFileContent, SourceRef } from "@/lib/source-cache";
@@ -62,8 +63,9 @@ export async function sourceBundle({
     files.unshift(selected);
   }
   const deps = (entry?.dependencies ?? []).filter((dep) => !SKIP_DEPS.has(dep));
-  const dependencies: HighlightedCode | null = deps.length
-    ? await highlight(`npm i ${deps.join(" ")}`, { lang: "bash" })
+  const add = (manager: PackageManager) => highlight(packagesCommand(deps, manager), { lang: "bash" });
+  const dependencies = deps.length
+    ? { npm: await add("npm"), pnpm: await add("pnpm"), yarn: await add("yarn"), bun: await add("bun") }
     : null;
   const layerImport = entry?.requires_ui_sdk ? await highlight(UI_SDK_LAYER_IMPORT, { lang: "css" }) : null;
   return { files, selected: selected.hash, dependencies, layerImport };
