@@ -4,6 +4,7 @@ import {
   transformerNotationHighlight,
   transformerStyleToClass,
 } from "@shikijs/transformers";
+import type { ShikiTransformer } from "shiki/core";
 import { DOCS_THEME_DARK, DOCS_THEME_LIGHT } from "@/lib/docs-code-theme";
 import { codeToHtml } from "@/lib/docs-highlighter";
 
@@ -24,6 +25,26 @@ const LANG_MAP: Record<string, string> = {
   json: "json",
   bash: "bash",
   sh: "bash",
+};
+
+/** A command wraps between its words: their spaces stand outside them, and an address may end a line before its file. */
+const wrapsByWord: ShikiTransformer = {
+  line(line) {
+    line.children = line.children.flatMap((token) => {
+      const text = token.type === "element" ? token.children[0] : undefined;
+      if (token.type !== "element" || text?.type !== "text") return [token];
+      const word = text.value.trimStart();
+      const file = word.startsWith("http") ? word.lastIndexOf("/") + 1 : 0;
+      token.children = [{ type: "text", value: word.slice(file) }];
+      if (file) {
+        token.children.unshift(
+          { type: "text", value: word.slice(0, file) },
+          { type: "element", tagName: "wbr", properties: {}, children: [] },
+        );
+      }
+      return [{ type: "text", value: text.value.slice(0, text.value.length - word.length) }, token];
+    });
+  },
 };
 
 /**
@@ -68,6 +89,7 @@ async function render(code: string, lang: string, filename: string | undefined):
       transformerNotationDiff(),
       transformerNotationFocus(),
       styleToClass,
+      ...(shikiLang === "bash" ? [wrapsByWord] : []),
     ],
   });
   return {

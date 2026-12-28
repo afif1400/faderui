@@ -166,7 +166,12 @@ function SoundCell({ item, play }: { item: ComponentEntry; play: (slug: string) 
         aria-label={t("play", { name: item.name })}
         className="absolute inset-0 cursor-pointer text-muted-foreground/70 transition-colors duration-150 focus-visible:-outline-offset-2 group-hover/cell:text-foreground active:text-foreground"
       >
-        <Bars shape={shape} count={Math.round(8 + Math.sqrt(ms) * 2.6)} className="px-5 py-13" />
+        {/* On phones every third bar is left out, so the longest sound still fits its cell. */}
+        <Bars
+          shape={shape}
+          count={Math.round(8 + Math.sqrt(ms) * 2.6)}
+          className="px-5 py-13 max-md:[&>:nth-child(3n)]:hidden"
+        />
         <span className="absolute bottom-3.5 left-4 flex items-center gap-2 text-[13px] text-ink-3 tabular-nums transition-colors group-hover/cell:text-foreground md:left-5">
           <Play aria-hidden="true" className="size-3 fill-current" />
           {t("length", { ms })}
