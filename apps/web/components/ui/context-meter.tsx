@@ -9,6 +9,7 @@ import { RollingCounter } from "@/components/micro/rolling-counter";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { EASE_OUT } from "@/lib/ease";
 import { formatNumber, useLocale, useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -351,7 +352,8 @@ export function ContextMeter({
               {onCompact ? (
                 <parts.Compact
                   className={cn(
-                    "inline-flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground shadow-xs",
+                    "inline-flex h-8 w-full cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-medium text-foreground",
+                    CHIP,
                     "transition-[background-color,border-color,scale] duration-150 ease-[var(--ease-fader-out)]",
                     "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
                     "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

@@ -6,6 +6,7 @@ import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 import { type ComponentProps, type ReactNode, useEffect, useId, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useLocale, useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { detentSound } from "@/lib/sounds/detent";
@@ -877,7 +878,8 @@ function BandChip({ id, index, label }: { id: string; index: number; label: stri
     {
       "aria-label": label,
       className: cn(
-        "inline-grid size-8 cursor-pointer place-items-center rounded-full border border-border bg-background font-mono text-xs font-medium tabular-nums text-foreground/75",
+        "inline-grid size-8 cursor-pointer place-items-center rounded-full font-mono text-xs font-medium tabular-nums text-foreground/75",
+        CHIP,
         "transition-[background-color,color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:text-foreground active:scale-[0.94] motion-reduce:active:scale-100",
         "data-[selected]:border-fader-accent data-[selected]:bg-fader-accent data-[selected]:text-fader-accent-foreground",
@@ -932,7 +934,8 @@ function BypassButton({ label }: { label: string }) {
     {},
     {
       className: cn(
-        "inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3.5 text-xs font-medium text-foreground/80",
+        "inline-flex h-8 cursor-pointer items-center gap-2 rounded-full px-3.5 text-xs font-medium text-foreground/80",
+        CHIP,
         "transition-[background-color,color,border-color] duration-150 hover:border-border-strong hover:text-foreground",
         "data-[on]:border-foreground data-[on]:bg-foreground data-[on]:text-background",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-disabled:cursor-not-allowed",

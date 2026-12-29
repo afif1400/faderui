@@ -3,6 +3,7 @@
 import { Button as UiButton } from "@ui-sdk/react/button";
 import { Loader2 } from "lucide-react";
 import type { ComponentProps } from "react";
+import { CHIP, KEY, KEY_RED, LIT } from "@/lib/material";
 import { useSound } from "@/lib/sound";
 import { clickSound } from "@/lib/sounds/click";
 import { withClasses } from "@/lib/with-classes";
@@ -12,15 +13,15 @@ export type ButtonSize = "sm" | "md" | "lg" | "icon";
 
 const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   primary:
-    "border-transparent bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
+    `border-transparent bg-primary text-primary-foreground hover:bg-primary/90 ${KEY}`,
   secondary:
-    "border-border bg-secondary text-secondary-foreground hover:border-border-strong hover:bg-surface-3",
+    `border-border bg-secondary text-secondary-foreground hover:border-border-strong hover:bg-surface-3 ${LIT}`,
   outline:
-    "border-border bg-card text-foreground shadow-xs hover:border-border-strong hover:bg-surface-2",
+    `text-foreground hover:border-border-strong hover:bg-surface-2 ${CHIP}`,
   ghost:
     "border-transparent bg-transparent text-foreground hover:bg-surface-2",
   destructive:
-    "border-transparent bg-destructive text-white shadow-xs hover:bg-destructive/90 dark:bg-[#dc2626] dark:hover:bg-[#b91c1c]",
+    `border-transparent bg-destructive text-white hover:bg-destructive/90 dark:bg-[#dc2626] dark:hover:bg-[#b91c1c] ${KEY_RED}`,
 };
 
 const SIZE_CLASSES: Record<ButtonSize, string> = {

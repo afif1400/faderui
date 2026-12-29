@@ -40,6 +40,7 @@ import {
   useState,
 } from "react";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { mergeRefs } from "@/lib/merge-refs";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
@@ -215,7 +216,8 @@ export function MenuTrigger({ className, ...props }: MenuTriggerProps) {
           ? className
           : withClasses(
               className,
-              "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground shadow-xs",
+              "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full px-4 text-sm font-medium text-foreground",
+              CHIP,
               "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
               "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
               "data-[open]:border-border-strong data-[open]:bg-surface-2",

@@ -40,7 +40,7 @@ export const autocompleteMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-22" },
+  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-30" },
   picker: [
     {
       ask: "A freeform text input with filtered autocomplete suggestions",

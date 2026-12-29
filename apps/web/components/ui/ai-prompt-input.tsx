@@ -6,6 +6,7 @@ import { ArrowUp, FileCode2, FileText, Image as ImageIcon, Paperclip, Square, X 
 import { AnimatePresence, motion } from "motion/react";
 import { type ComponentProps, type ReactNode, useEffect, useRef } from "react";
 import { useMessages } from "@/lib/i18n";
+import { KEY } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { clickSound } from "@/lib/sounds/click";
@@ -514,10 +515,10 @@ function PromptComposerBody({
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               "disabled:pointer-events-none",
               isStreaming
-                ? "bg-foreground text-background ring-4 ring-foreground/10 hover:opacity-90"
+                ? `bg-foreground text-background ring-4 ring-foreground/10 hover:opacity-90 ${KEY}`
                 : isEmpty
                   ? "border border-border bg-surface-2 text-ink-3 opacity-65"
-                  : "bg-fader-accent text-fader-accent-foreground shadow-xs hover:opacity-90",
+                  : `bg-fader-accent text-fader-accent-foreground hover:opacity-90 ${KEY}`,
             )}
           >
             <AnimatePresence mode="wait" initial={false}>

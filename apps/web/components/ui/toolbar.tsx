@@ -13,6 +13,7 @@ import {
   ToolbarSeparator as UiToolbarSeparator,
 } from "@ui-sdk/react/toolbar";
 import type { ComponentProps } from "react";
+import { CHIP, KEY } from "@/lib/material";
 import { withClasses } from "@/lib/with-classes";
 
 export { createToolbarController };
@@ -62,9 +63,9 @@ const BUTTON_VARIANT_CLASSES: Record<ToolbarButtonVariant, string> = {
   ghost:
     "border-transparent bg-transparent text-foreground hover:bg-surface-2 data-[open]:bg-surface-2",
   outline:
-    "border-border bg-background text-foreground shadow-xs hover:border-border-strong hover:bg-surface-2",
+    `text-foreground hover:border-border-strong hover:bg-surface-2 ${CHIP}`,
   primary:
-    "border-transparent bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
+    `border-transparent bg-primary text-primary-foreground hover:bg-primary/90 ${KEY}`,
 };
 
 export type ToolbarButtonProps = ComponentProps<typeof UiToolbarButton> & {

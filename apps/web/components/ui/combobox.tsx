@@ -72,6 +72,7 @@ import {
 } from "react";
 import { SPRING_LAYOUT } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { mergeRefs } from "@/lib/merge-refs";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
@@ -349,7 +350,8 @@ export function ComboboxTrigger({
       aria-label={ariaLabel ?? t("toggle")}
       className={withClasses(
         className,
-        "group/trigger inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs outline-none",
+        "group/trigger inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none",
+        CHIP,
         "transition-[border-color,background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

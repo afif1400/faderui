@@ -40,7 +40,7 @@ export const flipCardMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-30" },
   picker: [
     {
       ask: "a card that flips to show its back, flashcards",

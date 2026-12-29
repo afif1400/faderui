@@ -8,6 +8,7 @@ import { type ComponentProps, useRef } from "react";
 import { EASE_OUT } from "@/lib/ease";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { confirmSound } from "@/lib/sounds/confirm";
@@ -132,7 +133,8 @@ export function LikeButton({
         onLikedChange?.(next);
       }}
       className={cn(
-        "group/like relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-border bg-card text-sm font-medium text-foreground shadow-xs",
+        "group/like relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-full text-sm font-medium text-foreground",
+        CHIP,
         // With a count it is a pill; without one it is a circle, and on touch
         // screens it keeps the 46 px wide hit area it had before it became
         // 36 px wide.

@@ -35,6 +35,7 @@ import {
   type PopoverTriggerProps,
 } from "@/components/ui/popover";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { withClasses } from "@/lib/with-classes";
@@ -580,7 +581,8 @@ export function ColorPickerEyeDropper({
       aria-label={ariaLabel ?? t("eyeDropper")}
       className={withClasses(
         className,
-        "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs outline-none",
+        "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none",
+        CHIP,
         "transition-[border-color,background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

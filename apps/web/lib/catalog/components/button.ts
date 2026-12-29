@@ -34,7 +34,7 @@ export const buttonMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-16" },
+  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-30" },
   picker: [
     {
       ask: "A button with press motion and async loading state",

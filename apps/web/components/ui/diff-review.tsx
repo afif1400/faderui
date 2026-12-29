@@ -6,6 +6,7 @@ import { Check, ChevronsUpDown, FileCode2, Undo2, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { type ComponentProps, Fragment, memo, useEffect, useMemo, useRef, useState } from "react";
 import { useMessages } from "@/lib/i18n";
+import { CHIP, KEY } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { confirmSound } from "@/lib/sounds/confirm";
@@ -527,8 +528,8 @@ const BUTTON =
   "active:scale-(--press-scale) motion-reduce:active:scale-100 " +
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring " +
   "disabled:cursor-not-allowed disabled:opacity-45 disabled:active:scale-100";
-const OUTLINE = "border-border bg-card text-foreground hover:border-border-strong hover:bg-surface-2";
-const PRIMARY = "border-transparent bg-primary text-primary-foreground hover:bg-primary/90";
+const OUTLINE = `text-foreground hover:border-border-strong hover:bg-surface-2 ${CHIP}`;
+const PRIMARY = `border-transparent bg-primary text-primary-foreground hover:bg-primary/90 ${KEY}`;
 const GHOST = "border-transparent bg-transparent text-muted-foreground hover:bg-surface-2 hover:text-foreground";
 
 /**

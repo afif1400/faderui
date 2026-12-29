@@ -52,6 +52,7 @@ import {
   CalendarYearSelect,
 } from "@/components/ui/calendar";
 import { useLocale, useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { mergeRefs } from "@/lib/merge-refs";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
@@ -312,7 +313,8 @@ export function DatePickerTrigger({
       aria-label={resolvedAriaLabel}
       className={withClasses(
         className,
-        "inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs outline-none",
+        "inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none",
+        CHIP,
         "transition-[border-color,background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -433,7 +435,8 @@ export function DatePickerPreset({ className, ...props }: DatePickerPresetProps)
       {...props}
       className={withClasses(
         className,
-        "inline-flex h-8 cursor-pointer select-none items-center justify-center rounded-full border border-border bg-background px-3.5 text-xs font-medium text-foreground outline-none",
+        "inline-flex h-8 cursor-pointer select-none items-center justify-center rounded-full px-3.5 text-xs font-medium text-foreground outline-none",
+        CHIP,
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

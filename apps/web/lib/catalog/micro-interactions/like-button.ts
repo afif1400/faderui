@@ -30,7 +30,7 @@ export const likeButtonMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-16" },
+  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-30" },
   picker: [
     {
       ask: "An animated heart or favorite toggle button",

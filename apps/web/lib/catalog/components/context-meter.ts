@@ -40,7 +40,7 @@ export const contextMeterMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-30" },
   picker: [
     {
       ask: "how full an AI model's context window is, token usage",

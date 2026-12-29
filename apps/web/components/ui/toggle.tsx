@@ -15,6 +15,7 @@ import {
   type ReactNode,
   useContext,
 } from "react";
+import { CHIP } from "@/lib/material";
 import { useSound } from "@/lib/sound";
 import { clickSound } from "@/lib/sounds/click";
 import { withClasses } from "@/lib/with-classes";
@@ -38,7 +39,7 @@ const VARIANT_CLASSES: Record<ToggleVariant, string> = {
   default:
     "border-transparent bg-transparent text-muted-foreground hover:bg-surface-2 hover:text-foreground data-[pressed]:border-fader-accent data-[pressed]:bg-fader-accent data-[pressed]:text-fader-accent-foreground data-[pressed]:shadow-xs",
   outline:
-    "border-border bg-card text-muted-foreground shadow-xs hover:border-border-strong hover:bg-surface-2 hover:text-foreground data-[pressed]:border-fader-accent data-[pressed]:bg-fader-accent data-[pressed]:text-fader-accent-foreground",
+    `text-muted-foreground hover:border-border-strong hover:bg-surface-2 hover:text-foreground data-[pressed]:border-fader-accent data-[pressed]:bg-fader-accent data-[pressed]:text-fader-accent-foreground ${CHIP}`,
   ghost:
     "border-transparent bg-transparent text-muted-foreground hover:bg-surface-2 hover:text-foreground data-[pressed]:bg-surface-3 data-[pressed]:text-foreground",
 };

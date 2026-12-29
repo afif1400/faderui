@@ -17,6 +17,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { CHIP } from "@/lib/material";
 import { mergeRefs } from "@/lib/merge-refs";
 import { type OpenChange, useLayerBridge, usePanelMotion } from "@/lib/ui-sdk-popup";
 import { cn } from "@/lib/utils";
@@ -140,7 +141,8 @@ export function TooltipTrigger({ className, ...props }: TooltipTriggerProps) {
           ? className
           : withClasses(
               className,
-              "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground shadow-xs",
+              "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full px-4 text-sm font-medium text-foreground",
+              CHIP,
               "transition-[background-color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
               "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

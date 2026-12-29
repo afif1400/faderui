@@ -8,6 +8,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { EASE_OUT } from "@/lib/ease";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { confirmSound } from "@/lib/sounds/confirm";
@@ -241,7 +242,7 @@ export type HoldToConfirmProps = Omit<ComponentProps<"button">, "onChange"> & {
 const VARIANT_CLASSES: Record<HoldToConfirmVariant, string> = {
   destructive: "border-destructive/40 bg-destructive/10 text-destructive",
   primary: "border-primary/25 bg-primary/10 text-foreground",
-  outline: "border-border bg-card text-foreground",
+  outline: `text-foreground ${CHIP}`,
 };
 
 const FILL_CLASSES: Record<HoldToConfirmVariant, string> = {
