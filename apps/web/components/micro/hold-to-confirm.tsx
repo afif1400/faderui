@@ -8,7 +8,7 @@ import type { ComponentProps, ReactNode } from "react";
 import { EASE_OUT } from "@/lib/ease";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
-import { CHIP } from "@/lib/material";
+import { CHIP, LIT, LIT_SHADOW } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { confirmSound } from "@/lib/sounds/confirm";
@@ -240,8 +240,8 @@ export type HoldToConfirmProps = Omit<ComponentProps<"button">, "onChange"> & {
 };
 
 const VARIANT_CLASSES: Record<HoldToConfirmVariant, string> = {
-  destructive: "border-destructive/40 bg-destructive/10 text-destructive",
-  primary: "border-primary/25 bg-primary/10 text-foreground",
+  destructive: `border-destructive/40 bg-destructive/10 text-destructive ${LIT_SHADOW}`,
+  primary: `border-primary/25 bg-primary/10 text-foreground ${LIT}`,
   outline: `text-foreground ${CHIP}`,
 };
 
@@ -289,7 +289,7 @@ export function HoldToConfirm({
       }}
       onCancel={onCancel}
       className={cn(
-        "relative inline-flex h-9 shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium shadow-xs",
+        "relative inline-flex h-9 shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium",
         // On touch screens the hit area stays the 40 px it was before the
         // button moved to the 36 px scale.
         "any-pointer-coarse:before:absolute any-pointer-coarse:before:inset-x-0 any-pointer-coarse:before:-inset-y-0.75",

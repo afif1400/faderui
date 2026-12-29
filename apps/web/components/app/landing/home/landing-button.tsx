@@ -1,11 +1,12 @@
 import { PressLink, type PressLinkProps } from "@/components/app/press-link";
+import { CHIP, KEY } from "@/lib/material";
 import { cn } from "@/lib/utils";
 
 type LandingButtonVariant = "primary" | "outline" | "ghost";
 
 const VARIANTS: Record<LandingButtonVariant, string> = {
-  primary: "bg-foreground text-background hover:bg-foreground/88",
-  outline: "border border-border-strong bg-transparent text-foreground hover:bg-surface-2",
+  primary: `bg-foreground text-background hover:bg-foreground/88 ${KEY}`,
+  outline: `text-foreground hover:bg-surface-2 ${CHIP} border-border-strong`,
   ghost: "text-muted-foreground hover:text-foreground",
 };
 
