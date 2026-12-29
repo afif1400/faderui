@@ -210,7 +210,7 @@ function Pill({
         "transition-[background-color,border-color,color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        "disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-border disabled:hover:bg-popover",
+        "disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-border disabled:hover:bg-[color:var(--mat-face)]",
         // The chosen pill fills for the moment it lifts away.
         "data-[leaving]:border-transparent data-[leaving]:bg-foreground data-[leaving]:text-background",
       ),

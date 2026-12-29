@@ -178,7 +178,7 @@ function Args({ args, label, empty }: { args: unknown; label: string; empty: str
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute inset-x-px bottom-0 h-14 rounded-b-lg bg-gradient-to-t from-[color-mix(in_oklab,var(--surface-2)_75%,var(--popover))] to-transparent dark:from-[color-mix(in_oklab,var(--background)_70%,var(--popover))] transition-opacity duration-200",
+          "pointer-events-none absolute inset-x-px bottom-0 h-14 rounded-b-lg bg-gradient-to-t from-[color:var(--mat-face)] to-transparent transition-opacity duration-200",
           more ? "opacity-100" : "opacity-0",
         )}
       />
@@ -430,7 +430,7 @@ export function ToolApproval({
       aria-labelledby={titleId}
       data-status={status}
       className={cn(
-        "w-full min-w-0 overflow-hidden rounded-xl text-popover-foreground transition-[background-color,box-shadow] duration-300 ease-[var(--ease-fader-out)]",
+        "w-full min-w-0 overflow-hidden rounded-xl text-foreground transition-[background-color,box-shadow] duration-300 ease-[var(--ease-fader-out)]",
         // Only a request that waits for an answer stands up from the page.
         open ? RAISED : WELL,
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

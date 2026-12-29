@@ -273,9 +273,9 @@ export function CalendarNext({
  */
 const SELECT_CLASS = cn(
   // The arrow is the background image, so the light here is a colour and a shadow, not a gradient.
-  "dark:bg-[color-mix(in_oklab,var(--popover),white_5%)]",
+  "[--mat-face:var(--background)] dark:[--mat-face:color-mix(in_oklab,var(--card),white_5%)] bg-[color:var(--mat-face)]",
   LIT_SHADOW,
-  "h-8 cursor-pointer appearance-none rounded-full border border-border bg-popover ps-3.5 pe-7 text-xs pointer-coarse:text-base font-medium text-foreground outline-none",
+  "h-8 cursor-pointer appearance-none rounded-full border border-border ps-3.5 pe-7 text-xs pointer-coarse:text-base font-medium text-foreground outline-none",
   "bg-[image:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23858585%27%20stroke-width=%272.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27m6%209%206%206%206-6%27/%3E%3C/svg%3E)] bg-[size:0.75rem] bg-[position:right_0.75rem_center] bg-no-repeat rtl:bg-[position:left_0.75rem_center]",
 );
 
