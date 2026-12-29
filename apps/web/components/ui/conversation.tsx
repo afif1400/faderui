@@ -232,9 +232,14 @@ export function Conversation({
   const measure = useCallback(() => {
     const el = viewport.current;
     if (!el) return;
-    // The edges soften by as much as there is to scroll to, so nothing pops in.
-    el.style.setProperty("--fade-start", `${Math.min(FADE, Math.max(0, el.scrollTop))}px`);
-    el.style.setProperty("--fade-end", `${Math.min(FADE, Math.max(0, distance(el)))}px`);
+    // The edges soften by as much as there is to scroll to, so nothing pops in, and never by more than a third of a short view.
+    const most = Math.min(FADE, Math.floor(el.clientHeight / 3));
+    const fade = (name: string, hidden: number) => {
+      const next = `${Math.min(most, Math.max(0, hidden))}px`;
+      if (el.style.getPropertyValue(name) !== next) el.style.setProperty(name, next);
+    };
+    fade("--fade-start", el.scrollTop);
+    fade("--fade-end", distance(el));
     const atEnd = distance(el) <= latest.current.threshold;
     if (atEnd) unread.current.clear();
     else if (unread.current.size) {
@@ -477,7 +482,7 @@ export function Conversation({
       "aria-live": "off",
       className: cn(
         "h-full min-h-0 overflow-y-auto overscroll-contain outline-none [overflow-anchor:none]",
-        "[mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-start,0px),#000_calc(100%-var(--fade-end,0px)),transparent)] focus-visible:[mask-image:none]",
+        "[mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-start,0px),#000_calc(100%-var(--fade-end,0px)),transparent)] has-focus-visible:[mask-image:none] focus-visible:[mask-image:none] forced-colors:[mask-image:none]",
         "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring",
         viewportClassName,
       ),
