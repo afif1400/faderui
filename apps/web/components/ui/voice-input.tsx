@@ -643,6 +643,7 @@ export function VoiceInput({
       className={cn(
         "relative inline-flex h-9 max-w-full rounded-full text-sm text-foreground",
         CHIP,
+        status === "denied" && "border-destructive/35",
         disabled && "opacity-50",
         className,
       )}
@@ -678,7 +679,7 @@ export function VoiceInput({
           className={cn(
             "relative grid size-7 shrink-0 place-items-center rounded-full transition-colors duration-200",
             status === "listening"
-              ? "bg-destructive bg-[linear-gradient(180deg,rgb(255_255_255/0.2),transparent_70%)] text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.3)]"
+              ? "bg-destructive bg-[linear-gradient(180deg,rgb(255_255_255/0.2),transparent_70%)] text-white dark:bg-[#dc2626] shadow-[inset_0_1px_0_rgb(255_255_255/0.3)]"
               : "bg-surface-2 text-foreground",
             status === "denied" && "text-destructive",
             status === "unavailable" && "text-muted-foreground",
