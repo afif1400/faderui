@@ -3,7 +3,7 @@
   <h1>Fader UI</h1>
   <p><strong>React components AI can use. Changes you can undo.</strong></p>
   <p>
-    157 spring-animated, agent-operable React &amp; Next.js components, micro-interactions, and zero-dependency Web Audio sounds built on <a href="https://ui-sdk.dev">Vercel Labs' UI SDK</a>, <a href="https://motion.dev">Motion</a>, and Tailwind CSS v4.
+    157 agent-operable React &amp; Next.js components, micro-interactions, and zero-dependency Web Audio sounds built on <a href="https://ui-sdk.dev">Vercel Labs' UI SDK</a>, <a href="https://motion.dev">Motion</a>, and Tailwind CSS v4.
   </p>
   <p>
     <a href="https://faderui.pages.dev"><strong>Live Docs</strong></a> ·
