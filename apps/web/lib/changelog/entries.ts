@@ -2,6 +2,24 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 
 export const changelogEntries: ChangelogEntry[] = [
   {
+    date: "2026-12-30",
+    title: "Demos that stay in place",
+    items: [
+      {
+        type: "fixed",
+        text: "A component's demo no longer vanishes while its page loads. It did when the theme you picked here was not the one your system uses.",
+        href: "/components",
+        label: "Components",
+      },
+      {
+        type: "fixed",
+        text: "Going from one component to the next shows its demo with the page. Its place was empty for a moment before.",
+        href: "/components",
+        label: "Components",
+      },
+    ],
+  },
+  {
     date: "2026-12-28",
     title: "Every component sorted by the job it does",
     summary:
