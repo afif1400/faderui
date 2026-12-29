@@ -127,6 +127,16 @@ Controls that sit side by side must match. Every control is a full pill or a cir
 - 40 px (`h-10`) and 48 px (`h-12`) are not on the scale. Use 36 px unless the size has a real functional reason.
 - If the rule would break what a component is, keep the component working, take the option closest to the rule, and say why in one code comment. The owner decides exceptions.
 
+## Finish
+
+A thing a person presses stands up from the page; everything else lies flat. The light and shadow come from `lib/material.ts`, which never sets a size or a corner.
+
+- `CHIP`: a neutral button, trigger or pill. `LIT` is the same light without the border and colour, for a part that has its own. `LIT_SHADOW` is the shadow alone, for a part whose background image is taken.
+- `KEY`: the one main action, on the primary or accent colour. `KEY_RED`: a filled red action. Its light ends above the label, because white text on red must keep a contrast of 4.5.
+- `RAISED`: a card that waits for an answer. `WELL`: a tray of data, or a card that has been answered.
+- Flat on purpose: text fields, badges, checkboxes, tabs and segmented controls. A toggle that is on changes its colour and does not get `KEY`; that shine belongs to the main action.
+- The light lies over the part's own colour, so hover colours and an app's own `bg-*` classes still work. Do not put the colour in the gradient.
+
 ## Code conventions
 
 - Named exports only. Every component accepts `className` merged via `cn()` from `lib/utils`. Interactive components are `"use client"`.
