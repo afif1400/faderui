@@ -302,7 +302,7 @@ export function AlertDialogClose({
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[pending]:cursor-wait data-[pending]:opacity-80",
         variant === "destructive"
-          ? `border-transparent bg-destructive text-white hover:bg-destructive/90 ${KEY_RED}`
+          ? `border-transparent bg-destructive text-white hover:bg-destructive/90 dark:bg-[#dc2626] dark:hover:bg-[#b91c1c] ${KEY_RED}`
           : variant === "primary"
             ? `border-transparent bg-primary text-primary-foreground hover:bg-primary/90 ${KEY}`
             : `text-foreground hover:border-border-strong hover:bg-surface-2 ${CHIP}`,
