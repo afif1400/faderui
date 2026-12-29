@@ -8,6 +8,7 @@ import { type ComponentProps, type ReactNode, useEffect, useId, useLayoutEffect,
 import { Button } from "@/components/ui/button";
 import { EASE_OUT } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
+import { CHIP, RAISED, WELL } from "@/lib/material";
 import { mergeRefs } from "@/lib/merge-refs";
 import { useMotionPresets } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -149,7 +150,7 @@ function Args({ args, label, empty }: { args: unknown; label: string; empty: str
     return <p className="text-xs text-muted-foreground">{empty}</p>;
   }
   return (
-    <div className="relative rounded-lg border border-border/70 bg-surface-2/45">
+    <div className={cn("relative rounded-lg", WELL)}>
       {/* Long arguments scroll, and Safari's keyboard only reaches a scroller that is a tab stop. */}
       {/* biome-ignore lint/a11y/useSemanticElements: a fieldset groups form fields, this groups what the tool will run with */}
       <div
@@ -177,7 +178,7 @@ function Args({ args, label, empty }: { args: unknown; label: string; empty: str
       <span
         aria-hidden="true"
         className={cn(
-          "pointer-events-none absolute inset-x-px bottom-0 h-14 rounded-b-lg bg-gradient-to-t from-card to-transparent transition-opacity duration-200",
+          "pointer-events-none absolute inset-x-px bottom-0 h-14 rounded-b-lg bg-gradient-to-t from-[color-mix(in_oklab,var(--surface-2)_75%,var(--popover))] to-transparent dark:from-[color-mix(in_oklab,var(--background)_70%,var(--popover))] transition-opacity duration-200",
           more ? "opacity-100" : "opacity-0",
         )}
       />
@@ -429,7 +430,9 @@ export function ToolApproval({
       aria-labelledby={titleId}
       data-status={status}
       className={cn(
-        "w-full min-w-0 overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-xs",
+        "w-full min-w-0 overflow-hidden rounded-xl text-popover-foreground transition-[background-color,box-shadow] duration-300 ease-[var(--ease-fader-out)]",
+        // Only a request that waits for an answer stands up from the page.
+        open ? RAISED : WELL,
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         className,
       )}
@@ -451,7 +454,7 @@ export function ToolApproval({
                     <div className="flex min-w-0 flex-[1_1_15rem] items-start gap-3">
                       <span
                         aria-hidden="true"
-                        className="flex size-8 shrink-0 items-center justify-center rounded-full border border-border bg-surface-2 text-foreground"
+                        className={cn("flex size-8 shrink-0 items-center justify-center rounded-full text-foreground", CHIP)}
                       >
                         <Wrench className="size-3.5" />
                       </span>

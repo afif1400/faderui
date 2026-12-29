@@ -17,6 +17,7 @@ import {
 } from "react";
 import { EASE_OUT } from "@/lib/ease";
 import { useLocale, useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { mergeRefs } from "@/lib/merge-refs";
 import { useMotionPresets } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -480,6 +481,8 @@ export function ChatMessage({
                 "inline-flex shrink-0 items-center gap-1 text-muted-foreground",
                 // A delivered turn in a group needs no mark of its own; one on its way still shows.
                 isContinued && status === "sent" && "sr-only",
+                // Delivery is news only about what the person sent.
+                !isUser && status === "sent" && "sr-only",
               )}
             >
               <StatusMark status={status} />
@@ -548,7 +551,7 @@ export function ChatMessage({
                 aria-hidden="true"
                 className={cn(
                   "mt-0.5 inline-flex size-7 shrink-0 items-center justify-center overflow-hidden rounded-full text-xs font-semibold",
-                  avatar === undefined && "border border-border bg-surface-2 text-foreground",
+                  avatar === undefined && cn("text-foreground", CHIP),
                   // The group's later turns keep the avatar's column but not the avatar.
                   isContinued && "invisible",
                 )}
@@ -562,7 +565,8 @@ export function ChatMessage({
                 <BodyPart
                   handle={handle}
                   className={cn(
-                    "max-w-[85%] rounded-[20px] bg-surface-2 px-4 py-2.5 text-[14px] leading-relaxed text-foreground [overflow-wrap:anywhere]",
+                    "max-w-[85%] rounded-[20px] bg-surface-2 px-4 py-2.5 text-[14px] leading-relaxed text-pretty text-foreground [overflow-wrap:anywhere]",
+                    "shadow-[inset_0_0_0_1px_rgb(9_9_11/0.035)] dark:bg-foreground/9 dark:shadow-[inset_0_1px_0_rgb(255_255_255/0.05)]",
                     isContinued && "rounded-tr-md",
                     status === "sending" && "opacity-70",
                     "transition-opacity duration-300",
@@ -573,7 +577,7 @@ export function ChatMessage({
               ) : (
                 <BodyPart
                   handle={handle}
-                  className="flex min-w-0 flex-col gap-3 text-[14px] leading-relaxed text-foreground [overflow-wrap:anywhere]"
+                  className="flex min-w-0 flex-col gap-3 text-[14px] leading-relaxed text-pretty text-foreground [overflow-wrap:anywhere]"
                 >
                   {children}
                 </BodyPart>
@@ -603,9 +607,11 @@ function RetryPart({ handle, label }: { handle: ChatMessageHandle; label: string
     {},
     {
       className: cn(
-        "inline-flex h-7 cursor-pointer select-none items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-medium text-foreground",
+        "inline-flex h-7 cursor-pointer select-none items-center gap-1.5 rounded-full px-3 text-xs font-medium text-foreground",
+        CHIP,
+        "hover:border-border-strong hover:bg-surface-2",
         "transition-[background-color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
-        "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
+        "active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[retrying]:cursor-progress",
       ),
