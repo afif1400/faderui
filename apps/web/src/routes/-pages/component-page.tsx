@@ -14,7 +14,7 @@ import { SheetRow } from "@/components/app/docs/sheet-row";
 import { Stage } from "@/components/app/docs/stage";
 import { TEXT_LINK } from "@/components/app/docs/text-link";
 import { PageTitle } from "@/components/app/page-title";
-import { getPreview } from "@/components/previews";
+import { getPreview, previews } from "@/components/previews";
 import { getTranslations } from "@/i18n/server";
 import { componentAbout } from "@/lib/component-about";
 import { componentDates } from "@/lib/component-dates";
@@ -194,8 +194,11 @@ export type ComponentPageData = NonNullable<Awaited<ReturnType<typeof getCompone
 /** Loader for every route that renders a component page. */
 export async function loadComponentPage(input: ComponentPageInput) {
   // The built site stores data for real pages only, so a wrong address stops here.
-  if (!findComponent(input.category, input.slug)) throw notFound();
-  const data = await getComponentPage({ data: input });
+  const comp = findComponent(input.category, input.slug);
+  if (!comp) throw notFound();
+  // The demos' code comes with the page. Asked for at the first draw, it leaves the stage empty for a moment.
+  const demos = comp.examples?.length ? comp.examples.map((example) => example.previewKey) : [`${input.category}/${input.slug}`];
+  const [data] = await Promise.all([getComponentPage({ data: input }), ...demos.map((key) => previews[key]?.preload())]);
   if (!data) throw notFound();
   await preloadVisibleSources([...data.examples, ...(data.main ? [data.main] : [])]);
   return data;
