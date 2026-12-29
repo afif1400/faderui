@@ -14,7 +14,7 @@ export const changelogEntries: ChangelogEntry[] = [
       },
       {
         type: "improved",
-        text: "A Tool Approval that waits for your answer stands up from the page. Once you answer, it lies flat.",
+        text: "A Tool Approval or an Agent Confirm that waits for your answer stands up from the page. Once you answer a Tool Approval, it lies flat.",
         component: "tool-approval",
       },
       {
@@ -30,6 +30,11 @@ export const changelogEntries: ChangelogEntry[] = [
       {
         type: "improved",
         text: "Voice Input draws a finer wave with clear peaks and dips, and no red ring while it listens.",
+        component: "voice-input",
+      },
+      {
+        type: "fixed",
+        text: "The stop button in Voice Input is a deeper red in dark mode, so the white square in it is easier to see.",
         component: "voice-input",
       },
       {
