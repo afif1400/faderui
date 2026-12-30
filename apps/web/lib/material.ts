@@ -32,6 +32,9 @@ export const LIT = [
 /** A small raised part: a neutral button, a chip, an avatar. */
 export const CHIP = `border border-border ${FACE} ${LIT}`;
 
+/** The chosen item of a set that shares a grey tray: always a step lighter than the tray. */
+export const SELECTED = `border border-border [--mat-face:var(--background)] dark:[--mat-face:var(--surface-3)] bg-[color:var(--mat-face)] ${LIT}`;
+
 /** The one control to press, on the primary colour: a bright top edge, the full colour below it. */
 export const KEY = [
   "[--mat-light:linear-gradient(180deg,rgb(255_255_255/0.15),transparent_70%)]",

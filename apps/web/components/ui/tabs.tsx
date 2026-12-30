@@ -9,6 +9,7 @@ import {
   TabsTab as UiTabsTab,
 } from "@ui-sdk/react/tabs";
 import { type ComponentProps, createContext, useContext } from "react";
+import { SELECTED } from "@/lib/material";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { withClasses } from "@/lib/with-classes";
@@ -135,7 +136,7 @@ export function TabsIndicator({ className, ...props }: TabsIndicatorProps) {
         "transition-[translate,width,height,opacity] duration-[var(--spring-layout-duration)] ease-[var(--spring-layout)]",
         "data-[activation-direction=none]:transition-none motion-reduce:transition-none",
         variant === "pill" &&
-          "left-0 top-0 rounded-full border border-border/80 bg-card shadow-xs [translate:var(--active-tab-left,0px)_var(--active-tab-top,0px)] [width:var(--active-tab-width,0px)] [height:var(--active-tab-height,0px)]",
+          `left-0 top-0 rounded-full [translate:var(--active-tab-left,0px)_var(--active-tab-top,0px)] [width:var(--active-tab-width,0px)] [height:var(--active-tab-height,0px)] ${SELECTED}`,
         variant === "underline" &&
           "left-0 bottom-[-1px] h-0.5 rounded-full bg-fader-accent [translate:var(--active-tab-left,0px)_0] [width:var(--active-tab-width,0px)] data-[orientation=vertical]:bottom-auto data-[orientation=vertical]:left-auto data-[orientation=vertical]:top-0 data-[orientation=vertical]:right-[-1px] data-[orientation=vertical]:w-0.5 data-[orientation=vertical]:[translate:0_var(--active-tab-top,0px)] data-[orientation=vertical]:[height:var(--active-tab-height,0px)]",
       )}
