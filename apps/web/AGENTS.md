@@ -129,12 +129,13 @@ Controls that sit side by side must match. Every control is a full pill or a cir
 
 ## Finish
 
-A thing a person presses stands up from the page; everything else lies flat. The light and shadow come from `lib/material.ts`, which never sets a size or a corner.
+A thing a person presses stands up from the page, and so does the selected item of a set; everything else lies flat. The light and shadow come from `lib/material.ts`, which never sets a size or a corner.
 
 - `CHIP`: a neutral button, trigger or pill. `LIT` is the same light without the border and colour, for a part that has its own. `LIT_SHADOW` is the shadow and the lit edge alone, for a part whose background image is taken, or one with red text on a pale red, where more light would drop the contrast under 4.5.
-- `KEY`: the one main action, on the primary or accent colour. `KEY_RED`: a filled red action. Its light ends above the label, because white text on red must keep a contrast of 4.5.
+- `SELECTED`: the chosen item of a set that shares a grey tray, as in Segmented Control, Tabs and Floating Dock. It is lighter than its tray in both themes. Coloured text on it must keep a contrast of 4.5 in dark, where it is a mid grey.
+- `KEY`: the one main action, on the primary or accent colour, and a chosen item filled with that colour: the current page in Pagination, a Toggle that is on. `KEY_RED`: a filled red action. Its light ends above the label, because white text on red must keep a contrast of 4.5.
 - `RAISED`: a card that waits for an answer. `WELL`: a tray of data, or a card that has been answered.
-- Flat on purpose: text fields, badges, checkboxes, tabs and segmented controls. A toggle that is on changes its colour and does not get `KEY`; that shine belongs to the main action.
+- Flat on purpose: text fields, badges, checkboxes, rows in a list, calendar days, the trigger of an open menu, and a `ghost` toggle that is on, as in a Toolbar.
 - The light lies over the part's own colour, so hover colours and an app's own `bg-*` classes still work. Do not put the colour in the gradient.
 - Each layer is one class without a `dark:` twin; the values for light and dark sit in `--mat-*`. So `shadow-none` and `bg-none` turn a layer off in both themes, and `bg-transparent` on the part itself turns off both layers. To give one part a different shadow, set `--mat-shadow` after the material, as `agent-confirm.tsx` does. A `dark:shadow-*` or `dark:bg-*` in a material would stay behind when an app turns the part flat.
 

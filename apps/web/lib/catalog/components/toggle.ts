@@ -35,5 +35,5 @@ export const toggleMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-30" },
+  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-31" },
 });

@@ -2,15 +2,30 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 
 export const changelogEntries: ChangelogEntry[] = [
   {
-    date: "2026-12-30",
+    date: "2026-12-31",
     title: "Buttons that stand up from the page",
     summary:
-      "Everything you press now has light on its top edge and a soft shadow under it. Sizes and corners are the same as before.",
+      "Everything you press now has light on its top edge and a soft shadow under it, and so does the item you select. Sizes and corners are the same as before, except in Floating Dock.",
     items: [
       {
         type: "improved",
-        text: "Buttons, select and menu triggers, arrows and pills have the same light and shadow across the library. Text fields, badges and tabs stay flat.",
+        text: "Buttons, select and menu triggers, arrows and pills have the same light and shadow across the library. Text fields and badges stay flat.",
         component: "button",
+      },
+      {
+        type: "improved",
+        text: "The selected item in Segmented Control and Tabs stands up from its tray. In dark mode it is lighter than the tray. It was darker.",
+        component: "segmented-control",
+      },
+      {
+        type: "improved",
+        text: "Floating Dock marks the current item with a raised circle that glides from one item to the next. The dot under the icon is gone, and the dock is smaller.",
+        component: "floating-dock",
+      },
+      {
+        type: "improved",
+        text: "The current page in Pagination and a Toggle that is on have the same light and shadow as the main button.",
+        component: "pagination",
       },
       {
         type: "improved",
