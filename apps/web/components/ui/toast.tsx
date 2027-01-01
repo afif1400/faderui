@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { type ComponentProps, createContext, useContext } from "react";
 import { useMessages } from "@/lib/i18n";
+import { LIT } from "@/lib/material";
 import { cn } from "@/lib/utils";
 import { withClasses } from "@/lib/with-classes";
 
@@ -234,6 +235,7 @@ export function ToastAction({ className, ...props }: ToastActionProps) {
       className={withClasses(
         className,
         "inline-flex h-7 cursor-pointer items-center justify-center rounded-full border border-border bg-surface-2 px-3 text-xs font-medium text-foreground",
+        LIT,
         "transition-[background-color,border-color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong hover:bg-surface-3 active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

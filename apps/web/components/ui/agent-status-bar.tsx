@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { type ComponentProps, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { EASE_IN_OUT, EASE_OUT } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
+import { KEY } from "@/lib/material";
 import { mergeRefs } from "@/lib/merge-refs";
 import { useMotionPresets } from "@/lib/motion";
 import { PresenceGate } from "@/lib/presence-gate";
@@ -317,6 +318,7 @@ export function AgentStatusBar({
                   <AgentStatusBarStop
                     className={cn(
                       "inline-flex cursor-pointer select-none items-center gap-1.5 rounded-full bg-fader-accent text-xs font-medium text-fader-accent-foreground",
+                      KEY,
                       "transition-[background-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                       "hover:bg-fader-accent/85 active:scale-(--press-scale) motion-reduce:active:scale-100",
                       "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

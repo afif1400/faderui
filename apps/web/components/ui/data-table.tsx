@@ -29,6 +29,7 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { clickSound } from "@/lib/sounds/click";
@@ -1022,7 +1023,7 @@ export function DataTable<TData>({
                             commitFilter("");
                             if (sound) playClick({ pitch: 0.9 });
                           }}
-                          className="mt-1 inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
+                          className={`mt-1 inline-flex h-8 cursor-pointer items-center rounded-full px-3.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45 ${CHIP}`}
                         >
                           {t("resetFilter")}
                         </button>
@@ -1086,7 +1087,7 @@ export function DataTable<TData>({
                     ?.querySelector<HTMLElement>('thead [role="checkbox"]')
                     ?.focus();
                 }}
-                className="inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
+                className={`inline-flex h-8 cursor-pointer items-center rounded-full px-3.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45 ${CHIP}`}
               >
                 {t("clearSelection")}
               </button>

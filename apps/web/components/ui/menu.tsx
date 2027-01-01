@@ -40,6 +40,7 @@ import {
   useState,
 } from "react";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { mergeRefs } from "@/lib/merge-refs";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
@@ -215,11 +216,12 @@ export function MenuTrigger({ className, ...props }: MenuTriggerProps) {
           ? className
           : withClasses(
               className,
-              "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground shadow-xs",
+              "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full px-4 text-sm font-medium text-foreground",
+              CHIP,
               "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
               "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
               "data-[open]:border-border-strong data-[open]:bg-surface-2",
-              "in-data-[slot=menubar]:h-8 in-data-[slot=menubar]:border-transparent in-data-[slot=menubar]:bg-transparent in-data-[slot=menubar]:px-3.5 in-data-[slot=menubar]:shadow-none",
+              "in-data-[slot=menubar]:h-8 in-data-[slot=menubar]:border-transparent in-data-[slot=menubar]:bg-transparent in-data-[slot=menubar]:bg-none in-data-[slot=menubar]:px-3.5 in-data-[slot=menubar]:shadow-none",
               "in-data-[slot=menubar]:hover:border-transparent in-data-[slot=menubar]:hover:bg-surface-2 in-data-[slot=menubar]:data-[open]:border-transparent in-data-[slot=menubar]:data-[open]:bg-surface-2",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               "disabled:cursor-not-allowed disabled:opacity-45 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",

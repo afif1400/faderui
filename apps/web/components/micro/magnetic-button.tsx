@@ -7,6 +7,7 @@ import { type ComponentProps, useCallback, useEffect, useRef } from "react";
 import { SPRING_MOUSE } from "@/lib/ease";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
+import { CHIP, KEY, LIT } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { clickSound } from "@/lib/sounds/click";
@@ -22,11 +23,11 @@ export type MagneticButtonSize = "sm" | "md" | "lg";
 
 const VARIANT_CLASSES: Record<MagneticButtonVariant, string> = {
   primary:
-    "border-transparent bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
+    `border-transparent bg-primary text-primary-foreground hover:bg-primary/90 ${KEY}`,
   secondary:
-    "border-border bg-secondary text-secondary-foreground hover:border-border-strong hover:bg-surface-3",
+    `border-border bg-secondary text-secondary-foreground hover:border-border-strong hover:bg-surface-3 ${LIT}`,
   outline:
-    "border-border bg-card text-foreground shadow-xs hover:border-border-strong hover:bg-surface-2",
+    `text-foreground hover:border-border-strong hover:bg-surface-2 ${CHIP}`,
   ghost:
     "border-transparent bg-transparent text-foreground hover:bg-surface-2",
 };

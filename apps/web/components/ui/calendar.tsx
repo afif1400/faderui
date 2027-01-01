@@ -37,6 +37,7 @@ import {
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { type ComponentProps, createContext, useCallback, useContext, useMemo } from "react";
 import { useLocale, useMessages } from "@/lib/i18n";
+import { CHIP, LIT_SHADOW } from "@/lib/material";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { cn } from "@/lib/utils";
@@ -218,7 +219,8 @@ export function CalendarPrevious({
       aria-label={ariaLabel ?? t("previousMonth")}
       className={withClasses(
         className,
-        "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-muted-foreground outline-none",
+        "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none",
+        CHIP,
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -252,7 +254,8 @@ export function CalendarNext({
       aria-label={ariaLabel ?? t("nextMonth")}
       className={withClasses(
         className,
-        "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-muted-foreground outline-none",
+        "inline-flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground outline-none",
+        CHIP,
         "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -269,7 +272,10 @@ export function CalendarNext({
  * its own shape and arrow, so both come from here; the arrow's grey reads on light and dark.
  */
 const SELECT_CLASS = cn(
-  "h-8 cursor-pointer appearance-none rounded-full border border-border bg-background ps-3.5 pe-7 text-xs pointer-coarse:text-base font-medium text-foreground outline-none",
+  // The arrow is the background image, so the light here is a colour and a shadow, not a gradient.
+  "[--mat-face:var(--background)] dark:[--mat-face:color-mix(in_oklab,var(--card),white_5%)] bg-[color:var(--mat-face)]",
+  LIT_SHADOW,
+  "h-8 cursor-pointer appearance-none rounded-full border border-border ps-3.5 pe-7 text-xs pointer-coarse:text-base font-medium text-foreground outline-none",
   "bg-[image:url(data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%2024%2024%27%20fill=%27none%27%20stroke=%27%23858585%27%20stroke-width=%272.5%27%20stroke-linecap=%27round%27%20stroke-linejoin=%27round%27%3E%3Cpath%20d=%27m6%209%206%206%206-6%27/%3E%3C/svg%3E)] bg-[size:0.75rem] bg-[position:right_0.75rem_center] bg-no-repeat rtl:bg-[position:left_0.75rem_center]",
 );
 

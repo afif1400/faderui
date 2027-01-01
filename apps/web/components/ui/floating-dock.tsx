@@ -7,15 +7,18 @@ import {
   type MotionValue,
   motion,
   useMotionValue,
+  useMotionValueEvent,
   useSpring,
   useTransform,
 } from "motion/react";
 import {
   type ComponentProps,
+  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
+  type RefObject,
   useContext,
-  useId,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -30,6 +33,7 @@ import {
 import { SPRING_MOUSE } from "@/lib/ease";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
+import { SELECTED } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { clickSound } from "@/lib/sounds/click";
@@ -150,7 +154,7 @@ const { Root: FloatingDockRoot } = createParts(floatingDockPrimitive, {
 export type FloatingDockProps = Omit<ComponentProps<"div">, "children"> & {
   /** Action items rendered across the floating dock bar. */
   items: FloatingDockItem[];
-  /** Controlled active item ID showing the subtle indicator dot below the icon. */
+  /** Controlled active item ID. A raised circle marks this item. */
   activeId?: string | null;
   /** Initial uncontrolled active item ID. Default: null */
   defaultActiveId?: string | null;
@@ -170,6 +174,9 @@ export type FloatingDockProps = Omit<ComponentProps<"div">, "children"> & {
   labels?: Partial<typeof floatingDockMessages>;
 };
 
+/** How far, in pixels, an item rises under the pointer. */
+const LIFT = 7;
+
 type DockItemSlotProps = {
   item: FloatingDockItem;
   isActive: boolean;
@@ -179,9 +186,6 @@ type DockItemSlotProps = {
   magnifyEnabled: boolean;
   magnification: number;
   distance: number;
-  reduced: boolean;
-  layoutTransition: ReturnType<typeof useMotionPresets>["layout"];
-  indicatorGroupId: string;
   buttonRef: (node: HTMLButtonElement | null) => void;
   onFocus: () => void;
   onKeyDown: (event: ReactKeyboardEvent<HTMLButtonElement>) => void;
@@ -197,9 +201,6 @@ function DockItemSlot({
   magnifyEnabled,
   magnification,
   distance,
-  reduced,
-  layoutTransition,
-  indicatorGroupId,
   buttonRef,
   onFocus,
   onKeyDown,
@@ -215,7 +216,7 @@ function DockItemSlot({
   });
 
   const targetScale = useTransform(deltaX, [-distance, 0, distance], [1, magnification, 1]);
-  const targetLift = useTransform(deltaX, [-distance, 0, distance], [0, -7, 0]);
+  const targetLift = useTransform(deltaX, [-distance, 0, distance], [0, -LIFT, 0]);
 
   const springScale = useSpring(targetScale, SPRING_MOUSE);
   const springLift = useSpring(targetLift, SPRING_MOUSE);
@@ -225,7 +226,7 @@ function DockItemSlot({
       ref={wrapperRef}
       data-slot="floating-dock-item"
       data-active={isActive ? "" : undefined}
-      className="relative flex shrink-0 flex-col items-center"
+      className="relative flex shrink-0 items-center"
     >
       <motion.div
         style={
@@ -248,14 +249,12 @@ function DockItemSlot({
             onKeyDown={onKeyDown}
             onClick={onActivate}
             className={cn(
-              "inline-flex size-11 cursor-pointer items-center justify-center rounded-full border p-0 text-muted-foreground shadow-none",
-              "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
+              "inline-flex size-11 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-muted-foreground hover:bg-transparent hover:text-foreground",
+              "transition-[color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
               "active:scale-(--press-scale) motion-reduce:active:scale-100",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               "disabled:cursor-not-allowed disabled:opacity-40",
-              isActive
-                ? "border-border-strong bg-surface-2 text-foreground"
-                : "border-transparent bg-transparent hover:border-border hover:bg-surface-2/80 hover:text-foreground",
+              isActive && "text-foreground",
             )}
           >
             <span aria-hidden="true" className="inline-flex size-4.5 items-center justify-center">
@@ -268,17 +267,67 @@ function DockItemSlot({
           </TooltipContent>
         </Tooltip>
       </motion.div>
-
-      <div className="mt-1 flex h-1.5 items-center justify-center" aria-hidden="true">
-        {isActive ? (
-          <motion.span
-            layoutId={reduced ? undefined : indicatorGroupId}
-            transition={layoutTransition}
-            className="size-1 rounded-full bg-foreground"
-          />
-        ) : null}
-      </div>
     </div>
+  );
+}
+
+type DockIndicatorProps = {
+  index: number;
+  buttonRefs: RefObject<Array<HTMLButtonElement | null>>;
+  mouseX: MotionValue<number>;
+  magnifyEnabled: boolean;
+  magnification: number;
+  distance: number;
+  reduced: boolean;
+};
+
+// One circle for the whole dock, behind the icons. The outer span glides to the active item; the
+// inner one grows and rises with that item under the pointer.
+function DockIndicator({
+  index,
+  buttonRefs,
+  mouseX,
+  magnifyEnabled,
+  magnification,
+  distance,
+  reduced,
+}: DockIndicatorProps) {
+  const scale = useSpring(1, SPRING_MOUSE);
+  const lift = useSpring(0, SPRING_MOUSE);
+
+  const follow = (x: number) => {
+    const button = buttonRefs.current[index];
+    let near = 0;
+    if (magnifyEnabled && button && !button.disabled && Number.isFinite(x)) {
+      const rect = button.getBoundingClientRect();
+      near = Math.max(0, 1 - Math.abs(x - (rect.left + rect.width / 2)) / distance);
+    }
+    scale.set(1 + (magnification - 1) * near);
+    lift.set(-LIFT * near);
+  };
+  useMotionValueEvent(mouseX, "change", follow);
+  // The active item can change while the pointer rests, so this also runs after each render.
+  useEffect(() => follow(mouseX.get()));
+
+  return (
+    <span
+      aria-hidden="true"
+      data-slot="floating-dock-indicator"
+      style={{ "--dock-index": index } as CSSProperties}
+      className={cn(
+        "pointer-events-none absolute start-[7px] top-[7px] size-11",
+        // One step is an item and the gap after it: size-11 and gap-1.5.
+        "[translate:calc(var(--dock-index)*3.125rem)_0] rtl:[translate:calc(var(--dock-index)*-3.125rem)_0]",
+        reduced
+          ? "transition-none"
+          : "transition-[translate] duration-[var(--spring-layout-duration)] ease-[var(--spring-layout)] motion-reduce:transition-none",
+      )}
+    >
+      <motion.span
+        style={{ scale, y: lift, transformOrigin: "50% 100%" }}
+        className={cn("absolute inset-0 rounded-full", SELECTED)}
+      />
+    </span>
   );
 }
 
@@ -304,16 +353,16 @@ export function FloatingDock({
   ...props
 }: FloatingDockProps) {
   const t = useMessages("floating-dock", floatingDockMessages, labels);
-  const { reduced: osReduced, layout } = useMotionPresets();
+  const { reduced: osReduced } = useMotionPresets();
   const motionConfig = useContext(MotionConfigContext);
   const reduced = osReduced || motionConfig.reducedMotion === "always";
   const hoverCapable = useHoverCapable();
   const playClick = useSound(clickSound, { enabled: sound });
   const playTick = useSound(tickSound, { enabled: sound });
-  const indicatorGroupId = useId();
 
   const [internalActiveId, setInternalActiveId] = useState<string | null>(defaultActiveId);
   const currentActiveId = activeId !== undefined ? activeId : internalActiveId;
+  const activeIndex = items.findIndex((item) => item.id === currentActiveId);
 
   const firstEnabledIndex = useMemo(
     () => Math.max(0, items.findIndex((item) => !item.disabled)),
@@ -401,11 +450,22 @@ export function FloatingDock({
             mouseX.set(Number.POSITIVE_INFINITY);
           }}
           className={cn(
-            "inline-flex max-w-full items-end gap-1.5 rounded-full border border-border-strong/75 bg-card/95 px-3 pt-2 pb-1.5 backdrop-blur-md sm:gap-2.5 sm:px-3.5",
+            "relative inline-flex max-w-full items-center gap-1.5 rounded-full border border-border-strong/75 bg-surface-2/95 p-[7px] backdrop-blur-md",
             "shadow-[0_1px_0_0_rgb(255_255_255/0.05)_inset,0_16px_36px_-18px_rgb(0_0_0/0.32)]",
             "dark:shadow-[0_1px_0_0_rgb(255_255_255/0.06)_inset,0_18px_40px_-16px_rgb(0_0_0/0.85)]",
           )}
         >
+          {activeIndex >= 0 ? (
+            <DockIndicator
+              index={activeIndex}
+              buttonRefs={buttonRefs}
+              mouseX={mouseX}
+              magnifyEnabled={magnifyEnabled}
+              magnification={magnification}
+              distance={distance}
+              reduced={reduced}
+            />
+          ) : null}
           {items.map((item, index) => {
             const isDisabled = disabled || Boolean(item.disabled);
             const isActive = currentActiveId === item.id;
@@ -425,9 +485,6 @@ export function FloatingDock({
                 magnifyEnabled={magnifyEnabled}
                 magnification={magnification}
                 distance={distance}
-                reduced={reduced}
-                layoutTransition={layout}
-                indicatorGroupId={indicatorGroupId}
                 buttonRef={(node) => {
                   buttonRefs.current[index] = node;
                 }}

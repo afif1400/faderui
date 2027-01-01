@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { type ComponentProps, createContext, useCallback, useContext } from "react";
 import { useMessages } from "@/lib/i18n";
+import { KEY } from "@/lib/material";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { cn } from "@/lib/utils";
@@ -135,12 +136,15 @@ export function PaginationLink({ className, ...props }: PaginationLinkProps) {
       {...props}
       // A page number works like an icon: 8 px side padding keeps one and two digit pages
       // inside the 36 px circle, where the text-button padding would stretch them into pills.
-      className={withClasses(
-        className,
-        CONTROL_BASE,
-        "px-2 tabular-nums",
-        "data-[current]:border-fader-accent data-[current]:bg-fader-accent data-[current]:text-fader-accent-foreground data-[current]:shadow-xs data-[current]:hover:bg-fader-accent",
-      )}
+      className={(state) =>
+        cn(
+          CONTROL_BASE,
+          "px-2 tabular-nums",
+          "data-[current]:border-fader-accent data-[current]:bg-fader-accent data-[current]:text-fader-accent-foreground data-[current]:hover:bg-fader-accent",
+          state.current && KEY,
+          typeof className === "function" ? className(state) : className,
+        )
+      }
     />
   );
 }

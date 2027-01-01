@@ -19,6 +19,7 @@ import { type ComponentProps, useEffect, useId, useRef, useSyncExternalStore } f
 import { Button } from "@/components/ui/button";
 import { EASE_OUT } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
+import { RAISED } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { PresenceGate } from "@/lib/presence-gate";
 import { useSound } from "@/lib/sound";
@@ -362,11 +363,13 @@ export function AgentConfirm({
                 }
                 transition={panel}
                 className={cn(
-                  "flex w-full flex-wrap items-center gap-x-4 gap-y-3 border border-border bg-card p-3.5 text-card-foreground outline-none",
+                  "flex w-full flex-wrap items-center gap-x-4 gap-y-3 p-3.5 text-foreground outline-none",
+                  RAISED,
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
                   placement === "bottom"
-                    ? "max-w-xl rounded-2xl shadow-[0_20px_50px_-16px_rgb(0_0_0/0.28)]"
-                    : "rounded-xl shadow-xs",
+                    ? // Over the page, not in it, so its shadow is deeper.
+                      "max-w-xl rounded-2xl [--mat-shadow:0_20px_50px_-16px_rgb(0_0_0/0.28)] dark:[--mat-shadow:inset_0_1px_0_rgb(255_255_255/0.05),0_20px_50px_-16px_rgb(0_0_0/0.7)]"
+                    : "rounded-xl",
                 )}
               >
                 {/* Keyed by question: the next one in line fades in over the same banner. */}

@@ -14,6 +14,7 @@ import {
 } from "react";
 import { EASE_OUT } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
+import { CHIP, LIT } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { dismissSound } from "@/lib/sounds/dismiss";
@@ -392,7 +393,8 @@ export function NotificationStack({
               onClick={() => commitExpanded(!isExpanded)}
               className={cn(
                 // Tighter padding below `sm`: with the full 14 px the heading is cut off at 390 px wide.
-                "inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border bg-card px-2.5 text-xs font-medium text-foreground sm:px-3.5",
+                "inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-medium text-foreground sm:px-3.5",
+                CHIP,
                 "transition-[background-color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                 "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
                 "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -501,7 +503,7 @@ export function NotificationStack({
                         disabled={disabled}
                         data-notification-more=""
                         onClick={() => commitExpanded(true)}
-                        className="mt-2 inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-surface-2/75 px-3.5 font-mono text-xs text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45"
+                        className={`mt-2 inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-surface-2/75 px-3.5 font-mono text-xs text-foreground transition-colors hover:border-border-strong hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45 ${LIT}`}
                       >
                         +{items.length - 1} {t("moreHidden")}
                       </button>

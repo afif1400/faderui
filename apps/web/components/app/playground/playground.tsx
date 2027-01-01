@@ -7,6 +7,8 @@ import { SpeedQuickToggle } from "@/components/app/chrome/speed-control";
 import { STAGE_TOOL, StageButton } from "@/components/app/docs/stage";
 import { PageTitle } from "@/components/app/page-title";
 import { Tabs, TabsList, TabsPanel, TabsTab } from "@/components/ui/tabs";
+import { LIT } from "@/lib/material";
+import { cn } from "@/lib/utils";
 import { CodePanel } from "./code-panel";
 import { Controls } from "./controls";
 import type { ControlValue, Values } from "./core";
@@ -97,7 +99,7 @@ export function Playground() {
                       key={preset.name}
                       type="button"
                       onClick={() => applyPreset(preset.values)}
-                      className="inline-flex h-8 cursor-pointer items-center rounded-full bg-surface-2 px-3.5 text-[13px] font-medium transition-colors hover:bg-surface-3 pointer-coarse:h-10"
+                      className={cn("inline-flex h-8 cursor-pointer items-center rounded-full bg-surface-2 px-3.5 text-[13px] font-medium transition-colors hover:bg-surface-3 pointer-coarse:h-10", LIT)}
                     >
                       {preset.name}
                     </button>

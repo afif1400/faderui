@@ -8,6 +8,7 @@ import { type ComponentProps, type ReactNode, useId, useLayoutEffect, useRef, us
 import { SPRING_MORPH } from "@/lib/ease";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
+import { KEY } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { confirmSound } from "@/lib/sounds/confirm";
@@ -355,7 +356,7 @@ export function MorphButton({
                   ? "border-destructive/40 bg-destructive/10 text-destructive"
                   : state.status === "success"
                     ? "border-border-strong bg-surface-2 text-foreground"
-                    : "border-transparent bg-primary text-primary-foreground",
+                    : `border-transparent bg-primary text-primary-foreground ${KEY}`,
                 hoverCapable && state.status === "idle" && !state.disabled && "group-hover/morph:bg-primary/90",
               )}
             >

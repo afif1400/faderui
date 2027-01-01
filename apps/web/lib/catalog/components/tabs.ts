@@ -30,7 +30,7 @@ export const tabsMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-16" },
+  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-31" },
   picker: [
     {
       ask: "Animated tabs with a sliding active indicator",

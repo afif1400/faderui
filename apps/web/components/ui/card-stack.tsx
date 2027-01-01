@@ -20,6 +20,7 @@ import {
 } from "react";
 import { EASE_OUT, SPRING_LAYOUT, SPRING_PANEL } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
+import { CHIP, KEY } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { popInSound } from "@/lib/sounds/pop-in";
@@ -485,7 +486,8 @@ export function CardStack({
             onClick={(event) => request("back", KEY_SPEED, "right", event.nativeEvent)}
             className={cn(
               pill,
-              "w-9 border-border bg-card px-0 text-muted-foreground hover:border-border-strong hover:text-foreground",
+              CHIP,
+              "w-9 px-0 text-muted-foreground hover:border-border-strong hover:text-foreground",
             )}
           >
             <Undo2 aria-hidden="true" className="size-4" />
@@ -500,8 +502,8 @@ export function CardStack({
               className={cn(
                 pill,
                 side === "left"
-                  ? "border-border bg-card text-foreground hover:border-border-strong hover:bg-surface-2"
-                  : "border-transparent bg-primary text-primary-foreground hover:bg-primary/90",
+                  ? `text-foreground hover:border-border-strong hover:bg-surface-2 ${CHIP}`
+                  : `border-transparent bg-primary text-primary-foreground hover:bg-primary/90 ${KEY}`,
               )}
             >
               {choices[side]}
@@ -511,7 +513,7 @@ export function CardStack({
           <button
             type="button"
             onClick={(event) => request("next", KEY_SPEED, "right", event.nativeEvent)}
-            className={cn(pill, "border-border bg-card text-foreground hover:border-border-strong hover:bg-surface-2")}
+            className={cn(pill, `text-foreground hover:border-border-strong hover:bg-surface-2 ${CHIP}`)}
           >
             {t("next")}
             <ArrowRight aria-hidden="true" className="size-4" />

@@ -8,6 +8,7 @@ import type { ComponentProps } from "react";
 import { SPRING_MORPH } from "@/lib/ease";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { confirmSound } from "@/lib/sounds/confirm";
@@ -361,7 +362,8 @@ export function ShareBar({
               >
                 <ShareTrigger
                   className={cn(
-                    "inline-flex h-9 shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground shadow-xs",
+                    "inline-flex h-9 shrink-0 cursor-pointer select-none items-center justify-center gap-2 rounded-full px-4 text-sm font-medium text-foreground",
+                    CHIP,
                     "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                     hoverCapable && "hover:border-border-strong hover:bg-surface-2",
                     "active:scale-(--press-scale) motion-reduce:active:scale-100",

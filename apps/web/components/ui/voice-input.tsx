@@ -15,6 +15,7 @@ import {
   useState,
 } from "react";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { dismissSound } from "@/lib/sounds/dismiss";
@@ -206,14 +207,14 @@ export type VoiceInputProps = Omit<ComponentProps<"div">, "children" | "onError"
 
 type Display = "ready" | Notice | Exclude<VoiceInputStatus, "idle" | "unavailable"> | Unavailable;
 
-const BARS = 16;
+const BARS = 20;
 const BAR_KEYS = Array.from({ length: BARS }, (_, index) => `bar-${index}`);
 /** How long a result stays on the button before it reads ready again. */
 const NOTICE_MS = { transcribed: 2000, nothingHeard: 2400, failed: 4000, cancelled: 0 } as const;
-const STEP_MS = 70;
-const QUIET = 0.18;
+const STEP_MS = 60;
+const QUIET = 0.11;
 /** Tallest bar in pixels; heights, not scaling, keep the bar ends round. */
-const BAR_PX = 16;
+const BAR_PX = 20;
 const barHeight = (level: number) => `${Math.max(3, Math.round(level * BAR_PX))}px`;
 
 type Session = {
@@ -329,7 +330,8 @@ export function VoiceInput({
       if (now - stepped >= STEP_MS) {
         stepped = now;
         history.shift();
-        history.push(Math.max(QUIET, level));
+        // Eased towards full height, so a loud voice still has peaks and dips.
+        history.push(Math.max(QUIET, Math.tanh(level ** 2 * 2.2)));
         history.forEach((value, index) => {
           const bar = bars.current[index];
           if (bar) bar.style.height = barHeight(value);
@@ -639,9 +641,8 @@ export function VoiceInput({
       aria-label={label}
       onKeyDown={onRootKeyDown}
       className={cn(
-        "relative inline-flex h-9 max-w-full rounded-full border border-border bg-card text-sm text-foreground shadow-xs",
-        "transition-[border-color,box-shadow] duration-200 ease-[var(--ease-fader-out)]",
-        status === "listening" && "border-destructive/45 shadow-[0_0_0_3px_color-mix(in_oklab,var(--destructive)_10%,transparent)]",
+        "relative inline-flex h-9 max-w-full rounded-full text-sm text-foreground",
+        CHIP,
         status === "denied" && "border-destructive/35",
         disabled && "opacity-50",
         className,
@@ -677,7 +678,9 @@ export function VoiceInput({
           aria-hidden="true"
           className={cn(
             "relative grid size-7 shrink-0 place-items-center rounded-full transition-colors duration-200",
-            status === "listening" ? "bg-destructive text-white" : "bg-surface-2 text-foreground",
+            status === "listening"
+              ? "bg-destructive bg-[linear-gradient(180deg,rgb(255_255_255/0.2),transparent_70%)] text-white dark:bg-[#dc2626] shadow-[inset_0_1px_0_rgb(255_255_255/0.3)]"
+              : "bg-surface-2 text-foreground",
             status === "denied" && "text-destructive",
             status === "unavailable" && "text-muted-foreground",
           )}
@@ -720,7 +723,7 @@ export function VoiceInput({
               >
                 {layer.key === "listening" ? (
                   <span className="flex items-center gap-2.5 pe-7">
-                    <span className="flex h-4 items-center gap-[2px]">
+                    <span className="flex h-5 items-center gap-[2px]">
                       {/* Fixed slots; the trace scrolls through them, newest on the right. */}
                       {BAR_KEYS.map((key, index) => (
                         <span
@@ -728,7 +731,7 @@ export function VoiceInput({
                           ref={(element) => {
                             bars.current[index] = element;
                           }}
-                          className="w-[3px] rounded-full bg-current transition-[height] duration-75 ease-linear"
+                          className="w-[2px] rounded-full bg-current transition-[height] duration-75 ease-linear"
                           style={{ height: barHeight(QUIET), opacity: 0.3 + (0.7 * (index + 1)) / BARS }}
                         />
                       ))}

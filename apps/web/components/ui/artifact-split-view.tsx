@@ -12,6 +12,7 @@ import {
   SegmentedControlItem,
 } from "@/components/ui/segmented-control";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { mergeRefs } from "@/lib/merge-refs";
 import { useSound } from "@/lib/sound";
 import { confirmSound } from "@/lib/sounds/confirm";
@@ -356,7 +357,7 @@ export function ArtifactSplitView({
             type="button"
             aria-label={copyState === "copied" ? t("copied") : copyState === "failed" ? t("copyFailed") : t("copyCode")}
             onClick={() => void handleCopy()}
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 font-mono text-[11px] text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+            className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full px-3.5 font-mono text-[11px] text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring ${CHIP}`}
           >
             {copyState === "copied" ? (
               <Check className="size-3 text-success" aria-hidden="true" />

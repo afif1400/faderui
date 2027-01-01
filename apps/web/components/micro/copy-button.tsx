@@ -6,6 +6,7 @@ import { Check, Copy } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import type { ComponentProps, ReactNode } from "react";
 import { useMessages } from "@/lib/i18n";
+import { CHIP, KEY } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { confirmSound } from "@/lib/sounds/confirm";
@@ -163,11 +164,11 @@ export function CopyButton({
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "disabled:pointer-events-none disabled:opacity-45",
         variant === "outline" &&
-          "border-border bg-card text-foreground shadow-xs hover:border-border-strong hover:bg-surface-2",
+          `text-foreground hover:border-border-strong hover:bg-surface-2 ${CHIP}`,
         variant === "ghost" &&
           "border-transparent bg-transparent text-muted-foreground hover:bg-surface-2 hover:text-foreground",
         variant === "primary" &&
-          "border-transparent bg-primary text-primary-foreground shadow-xs hover:bg-primary/90",
+          `border-transparent bg-primary text-primary-foreground hover:bg-primary/90 ${KEY}`,
         children
           ? size === "sm"
             ? "h-8 rounded-full px-3.5 text-xs"

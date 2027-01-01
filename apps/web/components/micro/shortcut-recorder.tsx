@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { type ComponentProps, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { confirmSound } from "@/lib/sounds/confirm";
@@ -495,7 +496,8 @@ export function ShortcutRecorder({
               <RecorderClear
                 aria-label={t("clear")}
                 className={cn(
-                  "relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground",
+                  "relative inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground",
+                  CHIP,
                   // On touch screens the hit area keeps the 40 px it had.
                   "any-pointer-coarse:before:absolute any-pointer-coarse:before:-inset-0.75",
                   "transition-[background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",

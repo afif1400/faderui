@@ -22,6 +22,7 @@ import {
   useState,
 } from "react";
 import { useMessages } from "@/lib/i18n";
+import { CHIP, KEY, KEY_RED, LIT_SHADOW } from "@/lib/material";
 import { mergeRefs } from "@/lib/merge-refs";
 import { BACKDROP_CLASS, useBody, useKeepLayersAbove } from "@/lib/ui-sdk-dialog";
 import { byKeyboard, type OpenChange, useLayerBridge, usePanelMotion } from "@/lib/ui-sdk-popup";
@@ -150,14 +151,14 @@ export function AlertDialogTrigger({
           ? className
           : withClasses(
               className,
-              "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium shadow-xs",
+              "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full border px-4 text-sm font-medium",
               "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
               "active:scale-(--press-scale) motion-reduce:active:scale-100",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
               "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50",
               variant === "destructive"
-                ? "border-destructive/30 bg-destructive/10 text-destructive hover:border-destructive/50 hover:bg-destructive/15"
-                : "border-border bg-card text-foreground hover:border-border-strong hover:bg-surface-2",
+                ? `border-destructive/30 bg-destructive/10 text-destructive hover:border-destructive/50 hover:bg-destructive/15 ${LIT_SHADOW}`
+                : `text-foreground hover:border-border-strong hover:bg-surface-2 ${CHIP}`,
             )
       }
     />
@@ -301,10 +302,10 @@ export function AlertDialogClose({
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[pending]:cursor-wait data-[pending]:opacity-80",
         variant === "destructive"
-          ? "border-transparent bg-destructive text-white shadow-xs hover:bg-destructive/90"
+          ? `border-transparent bg-destructive text-white hover:bg-destructive/90 dark:bg-[#dc2626] dark:hover:bg-[#b91c1c] ${KEY_RED}`
           : variant === "primary"
-            ? "border-transparent bg-primary text-primary-foreground shadow-xs hover:bg-primary/90"
-            : "border-border bg-card text-foreground hover:border-border-strong hover:bg-surface-2",
+            ? `border-transparent bg-primary text-primary-foreground hover:bg-primary/90 ${KEY}`
+            : `text-foreground hover:border-border-strong hover:bg-surface-2 ${CHIP}`,
       )}
     />
   );

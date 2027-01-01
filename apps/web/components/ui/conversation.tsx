@@ -18,6 +18,7 @@ import { RollingCounter } from "@/components/micro/rolling-counter";
 import { type ChatThread, ChatThreadContext, type ChatThreadEntry } from "@/components/ui/chat-message";
 import { EASE_OUT, SPRING_PANEL } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -117,6 +118,8 @@ const conversationPrimitive = definePrimitive({
 
 const ITEM = "[data-conversation-item]";
 const SPEECH_LIMIT = 400;
+/** How far messages fade out under an edge that has more behind it, in pixels. */
+const FADE = 28;
 
 /** Pixels between the bottom of the view and the bottom of the content. */
 const distance = (el: HTMLElement) => el.scrollHeight - el.scrollTop - el.clientHeight;
@@ -229,6 +232,14 @@ export function Conversation({
   const measure = useCallback(() => {
     const el = viewport.current;
     if (!el) return;
+    // The edges soften by as much as there is to scroll to, so nothing pops in, and never by more than a third of a short view.
+    const most = Math.min(FADE, Math.floor(el.clientHeight / 3));
+    const fade = (name: string, hidden: number) => {
+      const next = `${Math.min(most, Math.max(0, hidden))}px`;
+      if (el.style.getPropertyValue(name) !== next) el.style.setProperty(name, next);
+    };
+    fade("--fade-start", el.scrollTop);
+    fade("--fade-end", distance(el));
     const atEnd = distance(el) <= latest.current.threshold;
     if (atEnd) unread.current.clear();
     else if (unread.current.size) {
@@ -471,6 +482,7 @@ export function Conversation({
       "aria-live": "off",
       className: cn(
         "h-full min-h-0 overflow-y-auto overscroll-contain outline-none [overflow-anchor:none]",
+        "[mask-image:linear-gradient(to_bottom,transparent,#000_var(--fade-start,0px),#000_calc(100%-var(--fade-end,0px)),transparent)] has-focus-visible:[mask-image:none] focus-visible:[mask-image:none] forced-colors:[mask-image:none]",
         "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring",
         viewportClassName,
       ),
@@ -490,9 +502,11 @@ export function Conversation({
     {
       "aria-label": scroll.unreadCount ? t("jumpWithNew", { count: scroll.unreadCount }) : undefined,
       className: cn(
-        "inline-flex h-9 cursor-pointer select-none items-center gap-2 rounded-full border border-border bg-popover/95 pr-4 pl-3 text-sm font-medium text-foreground shadow-[0_10px_30px_-12px_rgb(0_0_0/0.35)] backdrop-blur",
-        "transition-[background-color,border-color,scale] duration-150 ease-[var(--ease-fader-out)]",
-        "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
+        "inline-flex h-9 cursor-pointer select-none items-center gap-2 rounded-full pr-4 pl-3 text-sm font-medium text-foreground",
+        CHIP,
+        "hover:border-border-strong hover:bg-surface-2",
+        "transition-[background-color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
+        "active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
       ),
       children: (

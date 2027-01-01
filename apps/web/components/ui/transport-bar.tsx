@@ -15,6 +15,7 @@ import { type ComponentProps, type ReactNode, useId, useMemo, useRef } from "rea
 import { flushSync } from "react-dom";
 import { SPRING_SWAP } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
@@ -889,7 +890,8 @@ function TransportButton({
     {
       "aria-label": label,
       className: cn(
-        "group/btn inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-background text-foreground/75",
+        "group/btn inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full text-foreground/75",
+        CHIP,
         primary ? "size-10" : "size-8",
         "transition-[background-color,color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:text-foreground active:scale-[0.94] motion-reduce:active:scale-100",

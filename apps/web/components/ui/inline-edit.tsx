@@ -12,6 +12,7 @@ import {
   useState,
 } from "react";
 import { useMessages } from "@/lib/i18n";
+import { CHIP, KEY } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { confirmSound } from "@/lib/sounds/confirm";
@@ -411,7 +412,8 @@ export function InlineEdit({
                   handleCommit(draft, true);
                 }}
                 className={cn(
-                  "inline-flex cursor-pointer items-center justify-center bg-fader-accent text-fader-accent-foreground shadow-xs",
+                  "inline-flex cursor-pointer items-center justify-center bg-fader-accent text-fader-accent-foreground",
+                  KEY,
                   SIZE_ACTION[size],
                   "transition-[opacity,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                   "hover:opacity-90 active:scale-(--press-scale) motion-reduce:active:scale-100",
@@ -430,7 +432,8 @@ export function InlineEdit({
                   handleCancel(true);
                 }}
                 className={cn(
-                  "inline-flex cursor-pointer items-center justify-center border border-border bg-card text-muted-foreground",
+                  "inline-flex cursor-pointer items-center justify-center text-muted-foreground",
+                  CHIP,
                   SIZE_ACTION[size],
                   "transition-[background-color,color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                   "hover:border-border-strong hover:bg-surface-2 hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",

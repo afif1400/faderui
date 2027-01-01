@@ -6,6 +6,7 @@ import {
   SegmentedControlItem as UiSegmentedControlItem,
 } from "@ui-sdk/react/segmented-control";
 import { type ComponentProps, createContext, useContext } from "react";
+import { SELECTED } from "@/lib/material";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { withClasses } from "@/lib/with-classes";
@@ -121,7 +122,8 @@ export function SegmentedControlIndicator({
       {...props}
       className={withClasses(
         className,
-        "pointer-events-none absolute top-0 left-0 z-0 rounded-full border border-border/80 bg-card shadow-xs opacity-0 data-[visible]:opacity-100",
+        SELECTED,
+        "pointer-events-none absolute top-0 left-0 z-0 rounded-full opacity-0 data-[visible]:opacity-100",
         "[translate:var(--segmented-control-indicator-left,0px)_var(--segmented-control-indicator-top,0px)]",
         "[width:var(--segmented-control-indicator-width,0px)] [height:var(--segmented-control-indicator-height,0px)]",
         "transition-[translate,width,height,opacity] duration-[var(--spring-layout-duration)] ease-[var(--spring-layout)]",

@@ -575,8 +575,12 @@ function PermissionControl({
           className={cn(
             // A choice of its own reads stronger than one that follows Everything else.
             "group-data-[inherited]/permission:data-[checked]:text-muted-foreground",
-            permission === "deny" &&
+            // In dark the selected item is a lighter grey, where plain red text is too hard to read.
+            permission === "deny" && [
               "data-[checked]:text-destructive group-data-[inherited]/permission:data-[checked]:text-destructive/80",
+              "dark:data-[checked]:text-[color:color-mix(in_oklab,var(--destructive)_75%,var(--foreground))]",
+              "dark:group-data-[inherited]/permission:data-[checked]:text-[color:color-mix(in_oklab,var(--destructive)_75%,var(--foreground))]/90",
+            ],
           )}
         >
           {t(permission)}

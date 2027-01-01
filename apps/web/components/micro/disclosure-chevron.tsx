@@ -7,6 +7,7 @@ import { motion } from "motion/react";
 import type { ComponentProps, ReactNode } from "react";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
@@ -151,7 +152,7 @@ export function DisclosureChevron({
         "active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "disabled:pointer-events-none disabled:opacity-45",
-        variant === "outline" && "border-border bg-card shadow-xs",
+        variant === "outline" && CHIP,
         variant === "ghost" && "border-transparent bg-transparent",
         hoverCapable &&
           (variant === "outline"

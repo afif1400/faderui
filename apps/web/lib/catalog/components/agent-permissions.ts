@@ -66,7 +66,7 @@ export const agentPermissionsMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-31" },
   picker: [
     {
       ask: "agent permissions, what the AI may touch, allow ask deny per control",

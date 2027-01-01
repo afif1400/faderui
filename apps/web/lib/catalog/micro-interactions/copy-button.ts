@@ -30,7 +30,7 @@ export const copyButtonMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-16" },
+  dates: { publishedAt: "2026-12-10", updatedAt: "2026-12-30" },
   picker: [
     {
       ask: "A copy-to-clipboard button with checkmark feedback",

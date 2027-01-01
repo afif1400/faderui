@@ -10,6 +10,7 @@ import type { MotionRecipe } from "@/components/app/docs/motion-recipes";
 import { EASE_IN_OUT, EASE_OUT, SPRING_PRESS } from "@/lib/ease";
 import type { HighlightedCode } from "@/lib/highlight";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
+import { CHIP, KEY } from "@/lib/material";
 import { cn } from "@/lib/utils";
 
 const CONTINUITY_SPRING: Transition = {
@@ -192,7 +193,10 @@ function RecipeDemo({ recipe }: { recipe: MotionRecipe }) {
         type="button"
         whileTap={reduce ? undefined : { scale: 0.97 }}
         transition={SPRING_PRESS}
-        className="h-11 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className={cn(
+          "h-11 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          KEY,
+        )}
       >
         {t("pressMe")}
       </motion.button>
@@ -209,7 +213,10 @@ function RecipeDemo({ recipe }: { recipe: MotionRecipe }) {
         onMouseLeave={() => setIconActive(false)}
         onFocus={() => setIconActive(true)}
         onBlur={() => setIconActive(false)}
-        className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className={cn(
+          "inline-flex h-11 items-center gap-2 rounded-full px-5 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          CHIP,
+        )}
       >
         <motion.span
           animate={active ? { rotate: [0, 12, -8, 4, 0] } : { rotate: 0 }}
@@ -269,7 +276,10 @@ function RecipeDemo({ recipe }: { recipe: MotionRecipe }) {
           whileTap={reduce ? undefined : { scale: 0.97 }}
           transition={transition}
           style={{ borderRadius: 9999 }}
-          className="relative inline-flex h-11 items-center gap-2 overflow-hidden rounded-full border border-border bg-card p-1 pr-1 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className={cn(
+            "relative inline-flex h-11 items-center gap-2 overflow-hidden rounded-full p-1 pr-1 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+            CHIP,
+          )}
         >
           <motion.span
             layout="position"

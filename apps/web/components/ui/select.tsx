@@ -18,6 +18,7 @@ import {
 } from "@ui-sdk/react/select";
 import { Check, ChevronDown } from "lucide-react";
 import { type ComponentProps, createContext, type ReactNode, useCallback, useContext, useState } from "react";
+import { CHIP } from "@/lib/material";
 import { mergeRefs } from "@/lib/merge-refs";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
@@ -143,7 +144,8 @@ export function SelectTrigger({ className, children, ...props }: SelectTriggerPr
       {...props}
       className={withClasses(
         className,
-        "group/trigger inline-flex h-9 w-full min-w-44 cursor-pointer items-center justify-between gap-2 rounded-full border border-border bg-card ps-4 pe-3 text-sm text-foreground shadow-xs outline-none",
+        "group/trigger inline-flex h-9 w-full min-w-44 cursor-pointer items-center justify-between gap-2 rounded-full ps-4 pe-3 text-sm text-foreground outline-none",
+        CHIP,
         "transition-[border-color,box-shadow,background-color,transform] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/25",
         "data-[disabled]:cursor-not-allowed data-[disabled]:bg-surface-2 data-[disabled]:opacity-55",

@@ -7,6 +7,7 @@ import { motion, useMotionValueEvent, useSpring, useTransform } from "motion/rea
 import { type ComponentProps, type ReactNode, type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SPRING_PANEL } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
@@ -312,7 +313,8 @@ function FlipBody({
                 data-flip-turn=""
                 aria-label={face === "front" ? t("showBack") : t("showFront")}
                 className={cn(
-                  "absolute top-3 right-3 inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground",
+                  "absolute top-3 right-3 inline-flex size-8 cursor-pointer items-center justify-center rounded-full text-muted-foreground",
+                  CHIP,
                   "transition-[color,background-color,border-color,scale] duration-150 ease-[var(--ease-fader-out)]",
                   "hover:border-border-strong hover:text-foreground active:scale-(--press-scale) motion-reduce:active:scale-100",
                   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

@@ -19,6 +19,7 @@ import {
   MenuSeparator,
   MenuTrigger,
 } from "@/components/ui/menu";
+import { CHIP } from "@/lib/material";
 import { cn } from "@/lib/utils";
 
 type CopyState = "idle" | "copying" | "copied" | "error";
@@ -87,7 +88,7 @@ export function CopyPage({
 
   return (
     <div className="hidden shrink-0 whitespace-nowrap sm:block">
-      <div className="inline-flex rounded-full border border-border bg-card">
+      <div className={cn("inline-flex rounded-full", CHIP)}>
         <button
           type="button"
           onClick={copyMarkdown}
