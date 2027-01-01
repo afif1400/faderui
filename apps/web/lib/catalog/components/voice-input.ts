@@ -40,7 +40,7 @@ export const voiceInputMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-30" },
   picker: [
     {
       ask: "a microphone button that records speech for dictation or a voice prompt",

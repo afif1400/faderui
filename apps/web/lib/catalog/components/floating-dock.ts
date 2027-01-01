@@ -26,7 +26,7 @@ export const floatingDockMeta = defineCatalogItem({
   },
   about: {
     overview:
-      "Combines pointer-tracked spring magnification (SPRING_MOUSE) with @ui-sdk/react Tooltip labels, a shared-layout active indicator dot, and roving toolbar keyboard navigation while disabling magnification under reduced motion and on touch devices.",
+      "Combines pointer-tracked spring magnification (SPRING_MOUSE) with @ui-sdk/react Tooltip labels, a raised circle that glides to the active item, and roving toolbar keyboard navigation while disabling magnification under reduced motion and on touch devices.",
     useWhen: [
       "Offering quick bottom-centered workspace switching, canvas tools, or compact app actions with hover tooltips.",
       "Exposing programmatic select, trigger, next, and previous actions through createAgent().",
@@ -53,5 +53,5 @@ export const floatingDockMeta = defineCatalogItem({
       avoid: "Avoid `toolbar` or `menubar` when you want a floating icon dock with pointer spring magnification.",
     },
   ],
-  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-13" },
+  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-31" },
 });

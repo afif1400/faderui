@@ -51,7 +51,7 @@ export const agentStatusBarMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-16" },
+  dates: { publishedAt: "2026-12-16", updatedAt: "2026-12-30" },
   picker: [
     {
       ask: "show what an AI agent is doing now, with a Stop button",

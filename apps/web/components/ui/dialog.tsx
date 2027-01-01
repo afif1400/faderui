@@ -22,6 +22,7 @@ import {
   useState,
 } from "react";
 import { useMessages } from "@/lib/i18n";
+import { CHIP, KEY } from "@/lib/material";
 import { mergeRefs } from "@/lib/merge-refs";
 import { BACKDROP_CLASS, DIALOG_CONTENT, useBody, useKeepLayersAbove } from "@/lib/ui-sdk-dialog";
 import { byKeyboard, type OpenChange, useLayerBridge, usePanelMotion } from "@/lib/ui-sdk-popup";
@@ -142,7 +143,8 @@ export function DialogTrigger({ className, ...props }: DialogTriggerProps) {
           ? className
           : withClasses(
               className,
-              "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium text-foreground shadow-xs",
+              "inline-flex h-9 cursor-pointer select-none items-center justify-center gap-2 rounded-full px-4 text-sm font-medium text-foreground",
+              CHIP,
               "transition-[background-color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
               "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
               "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
@@ -336,8 +338,8 @@ export function DialogClose({
         "active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         variant === "primary"
-          ? "border-transparent bg-primary text-primary-foreground shadow-xs hover:bg-primary/90"
-          : "border-border bg-card text-foreground hover:border-border-strong hover:bg-surface-2",
+          ? `border-transparent bg-primary text-primary-foreground hover:bg-primary/90 ${KEY}`
+          : `text-foreground hover:border-border-strong hover:bg-surface-2 ${CHIP}`,
       )}
     />
   );

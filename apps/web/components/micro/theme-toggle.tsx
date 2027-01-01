@@ -260,8 +260,9 @@ export function ThemeToggle({
             </SegmentedControlItem>
           ))}
           {/* Over the choices, so the glyph that moves hides the one it lands on.
-              Until it is measured it is not shown and every choice still reads. */}
-          <SegmentedControlIndicator className="z-20 inline-flex items-center justify-center text-foreground [--phase-ground:var(--card)]">
+              Until it is measured it is not shown and every choice still reads.
+              In dark the ground includes the light that lies over the indicator. */}
+          <SegmentedControlIndicator className="z-20 inline-flex items-center justify-center text-foreground [--phase-ground:var(--mat-face)] dark:[--phase-ground:color-mix(in_srgb,var(--mat-face)_95%,white)]">
             <Phase phase={(state.value ?? "system") as ThemeChoice} className={GLYPH_CLASSES[size]} />
           </SegmentedControlIndicator>
         </>

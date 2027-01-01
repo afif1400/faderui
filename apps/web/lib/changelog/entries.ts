@@ -2,9 +2,61 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 
 export const changelogEntries: ChangelogEntry[] = [
   {
-    date: "2026-12-30",
-    title: "Demos that stay in place",
+    date: "2027-01-01",
+    title: "Buttons that stand up from the page",
+    summary:
+      "Everything you press now has light on its top edge and a soft shadow under it, and so does the item you select. Sizes and corners are the same as before, except in Floating Dock.",
     items: [
+      {
+        type: "improved",
+        text: "Buttons, select and menu triggers, arrows and pills have the same light and shadow across the library. Text fields and badges stay flat.",
+        component: "button",
+      },
+      {
+        type: "improved",
+        text: "The selected item in Segmented Control and Tabs stands up from its tray. In dark mode it is lighter than the tray. It was darker.",
+        component: "segmented-control",
+      },
+      {
+        type: "improved",
+        text: "Floating Dock marks the current item with a raised circle that glides from one item to the next. The dot under the icon is gone, and the dock is smaller.",
+        component: "floating-dock",
+      },
+      {
+        type: "improved",
+        text: "The current page in Pagination and a Toggle that is on have the same light and shadow as the main button.",
+        component: "pagination",
+      },
+      {
+        type: "improved",
+        text: "A Tool Approval or an Agent Confirm that waits for your answer stands up from the page. Once you answer a Tool Approval, it lies flat.",
+        component: "tool-approval",
+      },
+      {
+        type: "improved",
+        text: "Messages in a Conversation fade out at an edge when there are more behind it.",
+        component: "conversation",
+      },
+      {
+        type: "improved",
+        text: "Chat Message shows a sent mark only on messages from the person. A screen reader still hears it on both.",
+        component: "chat-message",
+      },
+      {
+        type: "improved",
+        text: "Voice Input draws a finer wave with clear peaks and dips, and no red ring while it listens.",
+        component: "voice-input",
+      },
+      {
+        type: "fixed",
+        text: "The stop button in Voice Input is a deeper red in dark mode, so the white square in it is easier to see.",
+        component: "voice-input",
+      },
+      {
+        type: "fixed",
+        text: "The red button in an Alert Dialog is solid red in dark mode. It was pale.",
+        component: "alert-dialog",
+      },
       {
         type: "fixed",
         text: "A component's demo no longer vanishes while its page loads. It did when the theme you picked here was not the one your system uses.",

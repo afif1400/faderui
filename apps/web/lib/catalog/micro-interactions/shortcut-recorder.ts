@@ -40,7 +40,7 @@ export const shortcutRecorderMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-16" },
+  dates: { publishedAt: "2026-12-13", updatedAt: "2026-12-30" },
   picker: [
     {
       ask: "A field that records a keyboard shortcut or hotkey chord",

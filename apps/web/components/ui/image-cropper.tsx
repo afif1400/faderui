@@ -15,6 +15,7 @@ import {
 import { FlipHorizontal2, FlipVertical2, RotateCw } from "lucide-react";
 import { type ComponentProps, createContext, useContext } from "react";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useSound } from "@/lib/sound";
 import { tickSound } from "@/lib/sounds/tick";
 import { withClasses } from "@/lib/with-classes";
@@ -262,7 +263,7 @@ export function ImageCropperZoom({
 }
 
 const CONTROL_BUTTON_CLASS =
-  "inline-flex h-8 shrink-0 cursor-pointer select-none items-center justify-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground shadow-xs transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)] hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45";
+  `inline-flex h-8 shrink-0 cursor-pointer select-none items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-medium text-foreground transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)] hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:transition-none motion-reduce:active:scale-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-45 ${CHIP}`;
 
 // The default icon-only buttons are circles, like the Button `icon` size.
 const ICON_ONLY_CLASS = "w-8 px-0";

@@ -7,6 +7,7 @@ import { MotionConfigContext, useAnimate, useReducedMotion } from "motion/react"
 import { type ComponentProps, type ReactNode, useContext, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { cn } from "@/lib/utils";
 
 /** Default English labels for MarqueeStrip. */
@@ -306,7 +307,8 @@ export function MarqueeStrip({
               <MarqueeToggle
                 aria-label={state.paused ? t("play") : t("pause")}
                 className={cn(
-                  "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground",
+                  "inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground",
+                  CHIP,
                   "transition-[background-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                   hoverCapable && "hover:bg-surface-2 hover:text-foreground",
                   "active:scale-(--press-scale) motion-reduce:active:scale-100",

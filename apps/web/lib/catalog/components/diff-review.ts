@@ -40,7 +40,7 @@ export const diffReviewMeta = defineCatalogItem({
       },
     ],
   },
-  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-22" },
+  dates: { publishedAt: "2026-12-22", updatedAt: "2026-12-30" },
   picker: [
     {
       ask: "review, approve or reject an AI agent's code change, a diff viewer",

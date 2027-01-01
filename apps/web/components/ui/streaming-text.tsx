@@ -7,6 +7,7 @@ import { motion } from "motion/react";
 import { type ComponentProps, type ReactNode, useEffect, useRef } from "react";
 import { EASE_OUT } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
+import { CHIP, LIT } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { getMotionSpeed } from "@/lib/motion-speed";
 import { useSound } from "@/lib/sound";
@@ -788,7 +789,7 @@ export function StreamingText({
                       onClick={() => {
                         if (sound) playTick({ pitch: isPaused ? 1.08 : 0.94 });
                       }}
-                      className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface-2 px-3.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-background focus-visible:outline-2 focus-visible:outline-ring"
+                      className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-surface-2 px-3.5 text-xs font-medium text-foreground transition-colors hover:border-border-strong hover:bg-background focus-visible:outline-2 focus-visible:outline-ring ${LIT}`}
                     >
                       {isComplete ? (
                         <>
@@ -814,7 +815,7 @@ export function StreamingText({
                         onClick={() => {
                           if (sound) playTick({ pitch: 1.15 });
                         }}
-                        className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-border bg-background px-3.5 text-xs text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40"
+                        className={`inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-3.5 text-xs text-muted-foreground transition-colors hover:border-border-strong hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-40 ${CHIP}`}
                       >
                         <FastForward className="size-3" aria-hidden="true" />
                         <span>{t("skip")}</span>

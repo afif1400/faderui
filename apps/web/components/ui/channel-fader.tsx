@@ -26,6 +26,7 @@ import {
 import { flushSync } from "react-dom";
 import { SPRING_GLIDE } from "@/lib/ease";
 import { useLocale, useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { detentSound } from "@/lib/sounds/detent";
@@ -713,7 +714,8 @@ function FaderToggle({ slotName, label, short }: { slotName: "mute" | "solo"; la
     {
       "aria-label": label,
       className: cn(
-        "inline-flex size-8 cursor-pointer items-center justify-center rounded-full border border-border bg-background font-mono text-xs font-semibold text-muted-foreground",
+        "inline-flex size-8 cursor-pointer items-center justify-center rounded-full font-mono text-xs font-semibold text-muted-foreground",
+        CHIP,
         "transition-[background-color,color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:text-foreground active:scale-[0.94] motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

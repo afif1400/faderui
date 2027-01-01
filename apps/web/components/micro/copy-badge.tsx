@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { ComponentProps } from "react";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
+import { CHIP, LIT } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { confirmSound } from "@/lib/sounds/confirm";
@@ -164,8 +165,8 @@ export function CopyBadge({
         "data-[copied]:border-success/50 data-[copied]:bg-success/10",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "disabled:pointer-events-none disabled:opacity-45",
-        variant === "subtle" && "border-border bg-surface-2",
-        variant === "outline" && "border-border bg-card shadow-xs",
+        variant === "subtle" && `border-border bg-surface-2 ${LIT}`,
+        variant === "outline" && CHIP,
         hoverCapable &&
           (variant === "subtle"
             ? "hover:border-border-strong hover:bg-surface-3"

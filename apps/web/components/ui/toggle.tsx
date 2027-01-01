@@ -15,8 +15,10 @@ import {
   type ReactNode,
   useContext,
 } from "react";
+import { CHIP, KEY } from "@/lib/material";
 import { useSound } from "@/lib/sound";
 import { clickSound } from "@/lib/sounds/click";
+import { cn } from "@/lib/utils";
 import { withClasses } from "@/lib/with-classes";
 
 export { createToggleController, createToggleGroupController };
@@ -36,9 +38,9 @@ const ToggleGroupStyleContext = createContext<ToggleGroupStyleContextValue>({
 
 const VARIANT_CLASSES: Record<ToggleVariant, string> = {
   default:
-    "border-transparent bg-transparent text-muted-foreground hover:bg-surface-2 hover:text-foreground data-[pressed]:border-fader-accent data-[pressed]:bg-fader-accent data-[pressed]:text-fader-accent-foreground data-[pressed]:shadow-xs",
+    "border-transparent text-muted-foreground hover:bg-surface-2 hover:text-foreground data-[pressed]:border-fader-accent data-[pressed]:bg-fader-accent data-[pressed]:text-fader-accent-foreground",
   outline:
-    "border-border bg-card text-muted-foreground shadow-xs hover:border-border-strong hover:bg-surface-2 hover:text-foreground data-[pressed]:border-fader-accent data-[pressed]:bg-fader-accent data-[pressed]:text-fader-accent-foreground",
+    `text-muted-foreground hover:border-border-strong hover:bg-surface-2 hover:text-foreground data-[pressed]:border-fader-accent data-[pressed]:bg-fader-accent data-[pressed]:text-fader-accent-foreground ${CHIP}`,
   ghost:
     "border-transparent bg-transparent text-muted-foreground hover:bg-surface-2 hover:text-foreground data-[pressed]:bg-surface-3 data-[pressed]:text-foreground",
 };
@@ -102,16 +104,20 @@ export function Toggle({
           playClick({ pitch: pressed ? 1.06 : 0.92 });
         }
       }}
-      className={withClasses(
-        className,
-        "group/toggle relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center border font-medium whitespace-nowrap",
-        "transition-[background-color,border-color,color,box-shadow,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
-        "active:scale-(--press-scale) motion-reduce:active:scale-100",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        "disabled:cursor-not-allowed disabled:opacity-45 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
-        VARIANT_CLASSES[resolvedVariant],
-        isIconOnly(props.children) ? ICON_SIZE_CLASSES[resolvedSize] : SIZE_CLASSES[resolvedSize],
-      )}
+      className={(state) =>
+        cn(
+          "group/toggle relative inline-flex shrink-0 cursor-pointer select-none items-center justify-center border font-medium whitespace-nowrap",
+          "transition-[background-color,border-color,color,box-shadow,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
+          "active:scale-(--press-scale) motion-reduce:active:scale-100",
+          "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+          "disabled:cursor-not-allowed disabled:opacity-45 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-45",
+          VARIANT_CLASSES[resolvedVariant],
+          // On, it is filled like the main button and has the same light. A ghost only turns grey.
+          state.pressed === true && resolvedVariant !== "ghost" && KEY,
+          isIconOnly(props.children) ? ICON_SIZE_CLASSES[resolvedSize] : SIZE_CLASSES[resolvedSize],
+          typeof className === "function" ? className(state) : className,
+        )
+      }
     />
   );
 }

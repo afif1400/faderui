@@ -6,6 +6,7 @@ import { usePart, usePrimitive } from "@ui-sdk/react/primitive";
 import { type ComponentProps, type KeyboardEvent as ReactKeyboardEvent, type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useLocale, useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { detentSound } from "@/lib/sounds/detent";
@@ -720,7 +721,8 @@ function ScaleButton({ slot, label }: { slot: "half" | "double"; label: string }
     {},
     {
       className: cn(
-        "inline-flex h-8 cursor-pointer items-center rounded-full border border-border bg-background px-3 text-xs font-medium text-foreground/80",
+        "inline-flex h-8 cursor-pointer items-center rounded-full px-3 text-xs font-medium text-foreground/80",
+        CHIP,
         "transition-[background-color,color,border-color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
         "hover:border-border-strong hover:text-foreground active:scale-[0.95] motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",

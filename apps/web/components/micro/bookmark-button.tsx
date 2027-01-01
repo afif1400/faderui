@@ -8,6 +8,7 @@ import { type ComponentProps, type ReactNode, useRef } from "react";
 import { EASE_OUT } from "@/lib/ease";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { confirmSound } from "@/lib/sounds/confirm";
@@ -146,7 +147,7 @@ export function BookmarkButton({
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
         "disabled:pointer-events-none disabled:opacity-45",
         variant === "outline" &&
-          "border-border bg-card text-foreground shadow-xs data-[bookmarked]:border-fader-accent/55 data-[bookmarked]:bg-fader-accent/10 data-[bookmarked]:text-fader-accent",
+          `text-foreground data-[bookmarked]:border-fader-accent/55 data-[bookmarked]:bg-fader-accent/10 data-[bookmarked]:text-fader-accent ${CHIP}`,
         variant === "ghost" &&
           "border-transparent bg-transparent text-muted-foreground data-[bookmarked]:bg-fader-accent/10 data-[bookmarked]:text-fader-accent",
         hoverCapable &&

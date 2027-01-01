@@ -14,6 +14,7 @@ import {
 import { ArrowDown } from "lucide-react";
 import type { ComponentProps, CSSProperties } from "react";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { withClasses } from "@/lib/with-classes";
 
 export { createScrollAreaController };
@@ -201,7 +202,8 @@ export function ScrollAreaScrollToEnd({
       {...props}
       className={withClasses(
         className,
-        "absolute bottom-3 left-1/2 z-20 inline-flex h-8 -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-xs font-medium text-foreground shadow-sm",
+        "absolute bottom-3 left-1/2 z-20 inline-flex h-8 -translate-x-1/2 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-medium text-foreground",
+        CHIP,
         "opacity-0 scale-95 transition-[opacity,scale,background-color] duration-150 ease-[var(--ease-fader-out)]",
         "data-[visible]:opacity-100 data-[visible]:scale-100",
         "hover:bg-surface-2 active:scale-(--press-scale)",

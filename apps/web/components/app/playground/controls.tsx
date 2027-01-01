@@ -11,6 +11,8 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
+import { LIT } from "@/lib/material";
+import { cn } from "@/lib/utils";
 import type { ControlDef, ControlValue, Values } from "./core";
 import { CurveEditor } from "./curve-editor";
 
@@ -162,7 +164,7 @@ export function Controls({
                   <button
                     type="button"
                     onClick={add}
-                    className="inline-flex h-8 cursor-pointer items-center gap-1.5 self-start rounded-full bg-surface-2 px-3.5 text-[13px] font-medium transition-colors hover:bg-surface-3 pointer-coarse:h-10"
+                    className={cn("inline-flex h-8 cursor-pointer items-center gap-1.5 self-start rounded-full bg-surface-2 px-3.5 text-[13px] font-medium transition-colors hover:bg-surface-3 pointer-coarse:h-10", LIT)}
                   >
                     <Plus className="h-3.5 w-3.5" />
                     {t("addCheckpoint")}

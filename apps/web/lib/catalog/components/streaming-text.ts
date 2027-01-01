@@ -53,5 +53,5 @@ export const streamingTextMeta = defineCatalogItem({
       avoid: "Avoid unguarded setInterval typewriter effects that ignore prefers-reduced-motion.",
     },
   ],
-  dates: { publishedAt: "2026-12-12", updatedAt: "2026-12-16" },
+  dates: { publishedAt: "2026-12-12", updatedAt: "2026-12-30" },
 });

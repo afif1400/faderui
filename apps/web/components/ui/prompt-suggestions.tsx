@@ -6,6 +6,7 @@ import { AnimatePresence, motion, useIsPresent } from "motion/react";
 import { type ComponentProps, type ReactNode, type Ref, useLayoutEffect, useRef, useState } from "react";
 import { EASE_OUT, SPRING_LAYOUT } from "@/lib/ease";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { useSound } from "@/lib/sound";
 import { clickSound } from "@/lib/sounds/click";
@@ -203,12 +204,13 @@ function Pill({
         />
       ),
       className: cn(
-        "inline-flex h-9 min-w-0 shrink-0 cursor-pointer select-none items-center gap-2 rounded-full border border-border bg-card px-4 text-sm text-foreground shadow-xs",
+        "inline-flex h-9 min-w-0 shrink-0 cursor-pointer select-none items-center gap-2 rounded-full px-4 text-sm text-foreground",
+        CHIP,
         layout === "scroll" ? "max-w-72" : "max-w-full",
         "transition-[background-color,border-color,color,scale] duration-150 ease-[var(--ease-fader-out)]",
         "hover:border-border-strong hover:bg-surface-2 active:scale-(--press-scale) motion-reduce:active:scale-100",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
-        "disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-border disabled:hover:bg-card",
+        "disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:border-border disabled:hover:bg-[color:var(--mat-face)]",
         // The chosen pill fills for the moment it lifts away.
         "data-[leaving]:border-transparent data-[leaving]:bg-foreground data-[leaving]:text-background",
       ),

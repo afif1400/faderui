@@ -8,6 +8,7 @@ import { type ComponentProps, useRef } from "react";
 import { SPRING_MORPH } from "@/lib/ease";
 import { useHoverCapable } from "@/lib/hooks/use-hover-capable";
 import { useMessages } from "@/lib/i18n";
+import { CHIP } from "@/lib/material";
 import { useMotionPresets } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
@@ -271,7 +272,8 @@ export function ExpandableSearch({
                 ref={triggerRef}
                 aria-label={t("open")}
                 className={cn(
-                  "inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-xs",
+                  "inline-flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full text-muted-foreground",
+                  CHIP,
                   "transition-[background-color,border-color,color,scale] duration-[var(--spring-press-duration)] ease-[var(--spring-press)]",
                   hoverCapable && "hover:border-border-strong hover:bg-surface-2 hover:text-foreground",
                   "active:scale-(--press-scale) motion-reduce:active:scale-100",
