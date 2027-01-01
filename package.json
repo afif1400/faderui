@@ -13,5 +13,8 @@
   },
   "devDependencies": {
     "typescript": "^5.9.3"
+  },
+  "patchedDependencies": {
+    "next-themes@0.4.6": "patches/next-themes@0.4.6.patch"
   }
 }

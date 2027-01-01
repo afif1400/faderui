@@ -2,7 +2,7 @@ import type { ChangelogEntry } from "@/lib/changelog/types";
 
 export const changelogEntries: ChangelogEntry[] = [
   {
-    date: "2026-12-31",
+    date: "2027-01-01",
     title: "Buttons that stand up from the page",
     summary:
       "Everything you press now has light on its top edge and a soft shadow under it, and so does the item you select. Sizes and corners are the same as before, except in Floating Dock.",
@@ -56,6 +56,18 @@ export const changelogEntries: ChangelogEntry[] = [
         type: "fixed",
         text: "The red button in an Alert Dialog is solid red in dark mode. It was pale.",
         component: "alert-dialog",
+      },
+      {
+        type: "fixed",
+        text: "A component's demo no longer vanishes while its page loads. It did when the theme you picked here was not the one your system uses.",
+        href: "/components",
+        label: "Components",
+      },
+      {
+        type: "fixed",
+        text: "Going from one component to the next shows its demo with the page. Its place was empty for a moment before.",
+        href: "/components",
+        label: "Components",
       },
     ],
   },

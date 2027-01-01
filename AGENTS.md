@@ -28,6 +28,7 @@ bun run build    # static site prerender and registry build; run when asked or b
 - `@ui-sdk/core` and `@ui-sdk/react` in `apps/web` are pinned to exact `0.1.0-beta.25`. Do not bump them mid-wave; beta APIs (including `@experimental` exports) can change between releases.
 - `react` and `react-dom` in `apps/web` are pinned to `19.3.0` so only one copy of React resolves across the workspace and test runner.
 - `@biomejs/biome` in `apps/web` is pinned to `2.5.14` to keep lint diagnostics stable across CI and local runs.
+- `next-themes` in `apps/web` is pinned to `0.4.6`, because `patches/next-themes@0.4.6.patch` fits that version only. Without the patch, a visitor whose saved theme differs from the system's sees the demos vanish while a page loads. Before you change the version, check that the new one reads the system's theme on the first render.
 - `ai` in `mcp` is `7.0.4`. With `7.1.1` the worker fails on `initialize` while typecheck still passes.
 - `zod` for `@modelcontextprotocol/sdk` is the root copy, zod 3, the one `mcp` uses. The SDK also accepts zod 4. If an update adds a nested `@modelcontextprotocol/sdk/zod` entry to `bun.lock`, `bun run typecheck` in `mcp` runs out of memory; remove that entry and run `bun install`.
 - `typescript` in the root `package.json` (`^5.9.3`) decides which version is hoisted for `apps/web` and `mcp`.
